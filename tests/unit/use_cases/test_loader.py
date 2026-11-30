@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from app.core.contracts import PhoneConstraints, RatingConstraints
 from app.core.exceptions import UseCaseValidationError
 from app.use_cases.loader import load_use_case
 
@@ -13,9 +14,29 @@ ONTOLOGY = Path("use_cases/reservation_management.yaml")
 def test_loads_reservation_ontology() -> None:
     uc = load_use_case(ONTOLOGY)
     assert uc.name == "reservation_management" and uc.languages == ["en", "fr"]
-    assert len(uc.intents) == 10
+    assert len(uc.intents) == 11 and uc.intents[-1].name == "none"
     required = {s.name for s in uc.slots_for("reservation.create") if s.required}
     assert required == {"party_size", "booking_date", "booking_time", "customer_name"}
+    t = uc.thresholds
+    assert (t.language, t.intent, t.slot) == (0.80, 0.50, 0.50)
+
+
+def test_ontology_v02_entity_rules() -> None:
+    uc = load_use_case(ONTOLOGY)
+    entities = {e.name: e for e in uc.entities}
+    assert "previous_value" not in entities and "new_value" not in entities
+    assert "feedback_rating" not in entities
+    rating = entities["stated_rating"]
+    assert rating.type == "rating" and rating.constraints == RatingConstraints(scales=[5, 10])
+    assert entities["phone"].constraints == PhoneConstraints(default_region="MA")
+    status = entities["reservation_status"]
+    assert status.aliases is not None and set(status.aliases) == {"en", "fr"}
+    assert status.aliases["fr"]["en attente"] == "pending"
+    labels = {lb.name: lb for lb in uc.labels}
+    assert labels["feedback_rating"].allowed_values == ["1", "2", "3", "4", "5"]
+    slot = {s.name: s for s in uc.slots_for("feedback.submit")}["feedback_rating"]
+    assert slot.accepted_entities == ["stated_rating"]
+    assert slot.accepted_labels == ["feedback_rating"]
 
 
 def test_ontology_covers_dataset_intents_and_types() -> None:

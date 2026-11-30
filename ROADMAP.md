@@ -20,18 +20,22 @@ Delivered on `main`:
 
 Design: `docs/superpowers/specs/2026-11-30-readme-and-foundation-design.md`
 
-## 🔜 Phase 1.5: Architecture v0.2 alignment
+## ✅ Phase 1.5: Architecture v0.2 alignment
 
-Bring the code and ontology in line with the architecture decided after Phase 1:
-- **Ontology:**
-  - add the `rating` type and switch `feedback_rating` to it
-  - add `constraints` at entity and slot level, each type with its own allowed keys
-  - add the `none` intent
-  - add thresholds (language, intent, slot confidence)
-- **Contracts:** `SlotValue` gains `confidence`, `reason` and `rejected`.
-- **Spec:** §6.4 (trained slots) is already updated in TECHNICAL_SPECS v0.2.
+Delivered:
+- **Ontology schema:**
+  - per-type `constraints` on entities and slots (unknown keys are load errors; slot constraints may only tighten)
+  - the `rating` type
+  - a built-in `none` intent (never declared in a use case)
+  - thresholds (language, intent, slot)
+  - status `aliases` per language
+  - slots that accept labels (`accepted_labels`)
+- **Contracts:** `SlotValue` gains `confidence`, `reason` and `rejected`; `OpenBound` for open-ended counts (">6" → `{min: 7}`).
+- **Ontology** rewritten to v3, EN/FR only. Feedback rating is a mix: an explicit `stated_rating` entity wins, and the `feedback_rating` label (1–5, from a classifier) fills in otherwise.
 
-## ⏳ Phase 2: Language identification & preprocessing (layer 0)
+Design: `docs/superpowers/specs/2026-11-30-architecture-v02-alignment-design.md`
+
+## 🔜 Phase 2: Language identification & preprocessing (layer 0)
 
 - the language policy: the caller's language → FastText `lid.176.ftz` → reject if unsupported or uncertain
 - a capability registry: which language supports detection, tokenization, models
@@ -45,7 +49,7 @@ Bring the code and ontology in line with the architecture decided after Phase 1:
 ## ⏳ Phase 3: Entity recognition & normalization (layers 1–2)
 
 - the Duckling adapter: dimensions per locale, reference time and timezone, timeouts, error handling
-- pattern extractors: `reference`, `email`, `phone` (with `phonenumbers`), `rating`
+- pattern extractors: `reference`, `email`, `phone` (with `phonenumbers`, normalized to E.164), `rating` (`stated_rating`)
 - dictionary extractor: `status` (EN/FR forms), with exact, normalized and fuzzy matching
 - overlap resolution with configurable precedence; losing candidates kept
 - per-type normalizers, including splitting a datetime into date and time parts
@@ -66,7 +70,7 @@ Bring the code and ontology in line with the architecture decided after Phase 1:
 
 - TF-IDF (word and character n-grams) with Logistic Regression, one model per language
 - a `none` intent and a threshold
-- label classifiers for `policy_topic` and `modification_field`
+- label classifiers for `policy_topic`, `modification_field` and `feedback_rating` (1–5)
 - evaluation: macro F1 per language, plus per-intent precision and recall
 
 ## ⏳ Phase 6: Slot tagging & resolution (layers 4–5)
@@ -105,6 +109,9 @@ Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.
 - **`none` intent:** 30–50 out-of-scope messages
 - **`policy_topic`:** merge the 52 topics into about 8–12 groups of at least 10 examples each
 - **spans:** every span-type value has exact offsets (no paraphrased `feedback_text`, `cancellation_reason` or `reservation_status`)
+- **feedback rating:** rename explicit rating spans to `stated_rating`, normalized as `{value, scale}` (now `feedback_rating` with a bare number); add a `feedback_rating` label (`1`–`5`) on every `feedback.submit` example
+- **open-ended party sizes:** normalize as `{min: N}` (now the strings `'>6'` / `'>=10'`)
+- **phones:** fix the spans `"7"` and `555-9021`; give US numbers their `+1` (they will not parse under the `MA` default)
 - **hard cases on purpose:** two numbers, from→to changes, names that are also ordinary words, French "une table", several values in one message
 
 ## Open decisions
@@ -115,4 +122,4 @@ Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.
 | 2 | Language and intent confidence thresholds | calibrated on eval data | Phase 7 |
 | 3 | Shared vs per-intent slot tagger | shared (benchmark per-intent in Phase 6) | Phase 6 |
 | 4 | `modification_field`: classifier or derived from role slots | derived first, classifier if needed | Phase 6 |
-| 5 | Phone `default_region` | `MA` | Phase 3 |
+| 5 | Phone `default_region` | **decided:** `MA`, used only for numbers without a country code; any country accepted, normalized to E.164 | — |
