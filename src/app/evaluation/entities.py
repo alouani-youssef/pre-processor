@@ -17,6 +17,7 @@ import httpx
 import yaml
 
 from app.core.contracts import EntityDefinition, LanguageCode, ProcessingContext
+from app.core.exceptions import ExternalServiceError
 from app.core.interfaces import EntityExtractor
 from app.extraction.aggregation import resolve
 from app.extraction.candidates import extract_candidates
@@ -160,9 +161,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1] if __doc__ else None)
     parser.add_argument("--split", choices=["eval", "train", "all"], default="eval")
     parser.add_argument("--language", choices=["en", "fr", "all"], default="all")
+    parser.add_argument(
+        "--duckling-url", help="defaults to DUCKLING_URL (.env uses the Docker name `duckling`)"
+    )
     args = parser.parse_args(argv)
 
     settings = get_settings()
+    duckling_url = args.duckling_url or settings.duckling_url
     use_case = load_use_case(settings.use_case_path)
     root = settings.use_case_path.parent
     status = next((d for d in use_case.entities if d.type == "status"), None)
@@ -171,12 +176,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     languages: list[LanguageCode] = ["en", "fr"] if args.language == "all" else [args.language]
     splits = ["eval", "train"] if args.split == "all" else [args.split]
-    examples = [
-        ex
-        for lang in languages
-        for split in splits
-        for ex in _load(root / lang / f"{use_case.name}_{split}.yaml", lang)
-    ]
+    try:
+        examples = [
+            ex
+            for lang in languages
+            for split in splits
+            for ex in _load(root / lang / f"{use_case.name}_{split}.yaml", lang)
+        ]
+    except FileNotFoundError as exc:
+        print(f"Dataset file not found: {exc.filename}", file=sys.stderr)
+        return 1
 
     status_extractors: list[EntityExtractor] = (
         [StatusDictionary(status.aliases or {}, status.allowed_values or [])] if status else []
@@ -189,8 +198,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             RatingExtractor(),
             *status_extractors,
         ]
-        duckling = DucklingExtractor(client, settings.duckling_url)
-        report = evaluate(examples, extractors, use_case.entities, then=[duckling])
+        duckling = DucklingExtractor(client, duckling_url)
+        try:
+            report = evaluate(examples, extractors, use_case.entities, then=[duckling])
+        except ExternalServiceError as exc:
+            print(
+                f"Duckling is not reachable at {duckling_url} ({exc}).\n"
+                "Start it with `docker compose up -d duckling`. When running on your machine "
+                "rather than in Docker, use DUCKLING_URL=http://localhost:8000 "
+                "(or --duckling-url http://localhost:8000).",
+                file=sys.stderr,
+            )
+            return 1
     print(format_report(report))
     return 0
 

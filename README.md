@@ -125,6 +125,18 @@ curl -s localhost:3000/v1/process -H 'content-type: application/json' \
   -d '{"text": "Je voudrais réserver une table pour 4 personnes"}'
 ```
 
+### Entity scorecard
+
+Measures layers 1–2 against the annotated datasets. Duckling must be running:
+
+```bash
+docker compose up -d duckling
+DUCKLING_URL=http://localhost:8000 uv run python -m app.evaluation.entities            # eval sets
+DUCKLING_URL=http://localhost:8000 uv run python -m app.evaluation.entities --split all
+```
+
+`.env` points `DUCKLING_URL` at the Docker service name `duckling`, which only resolves inside Docker Compose. On your machine, override it as shown (or pass `--duckling-url`).
+
 ## Configuration
 
 All settings are read from environment variables, then from `.env` (see `src/settings/envs.py`).

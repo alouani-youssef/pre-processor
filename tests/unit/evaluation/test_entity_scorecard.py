@@ -121,3 +121,28 @@ def test_phone_value_is_not_compared_to_raw_text(en: ProcessingContext) -> None:
     fake = Fake({text: [ent("phone", 0, 10, "+212612345678")]})
     row = evaluate([(en, {"text": text, "entities": annotations})], [fake], defs).rows["phone"]
     assert (row.exact, row.value_checked) == (1, 0)
+
+
+def test_cli_explains_unreachable_duckling(capsys: Any, monkeypatch: Any) -> None:
+    from app.evaluation.entities import main
+
+    monkeypatch.setenv("DUCKLING_URL", "http://duckling.invalid:8000")
+    from settings import get_settings
+
+    get_settings.cache_clear()
+    try:
+        code = main(["--split", "eval", "--language", "en"])
+    finally:
+        get_settings.cache_clear()
+    err = capsys.readouterr().err
+    assert code == 1
+    assert "Duckling is not reachable at http://duckling.invalid:8000" in err
+    assert "DUCKLING_URL=http://localhost:8000" in err
+    assert "Traceback" not in err
+
+
+def test_cli_duckling_url_option(capsys: Any) -> None:
+    from app.evaluation.entities import main
+
+    code = main(["--duckling-url", "http://duckling.invalid:8000", "--language", "en"])
+    assert code == 1 and "http://duckling.invalid:8000" in capsys.readouterr().err
