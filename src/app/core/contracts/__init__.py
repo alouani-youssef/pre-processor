@@ -23,7 +23,13 @@ from .entities import Entity, EntityRole
 from .inference import InferenceOptions, InferenceRequest, InferenceResponse, ResponseMetadata
 from .intents import IntentCandidate, IntentPrediction
 from .labels import MessageLabel
-from .language import SUPPORTED_LANGUAGES, DetectedLanguage, LanguageCode
+from .language import (
+    SUPPORTED_LANGUAGES,
+    DetectedLanguage,
+    DetectionStatus,
+    LanguageCode,
+    LanguageDetection,
+)
 from .slots import RejectedCandidate, SlotSource, SlotStatus, SlotValue
 from .use_case import (
     NONE_INTENT,
@@ -66,6 +72,8 @@ __all__ = [
     "SlotDefinition",
     "UseCase",
     "DetectedLanguage",
+    "DetectionStatus",
+    "LanguageDetection",
     "Entity",
     "EntityRole",
     "InferenceOptions",

@@ -2,11 +2,11 @@
 
 from typing import Protocol
 
-from .contracts import DetectedLanguage, Entity, IntentPrediction, ProcessingContext
+from .contracts import Entity, IntentPrediction, LanguageDetection, ProcessingContext
 
 
 class LanguageDetector(Protocol):
-    def detect(self, text: str) -> DetectedLanguage: ...
+    def detect(self, text: str) -> LanguageDetection: ...
 
 
 class EntityExtractor(Protocol):

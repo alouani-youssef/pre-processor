@@ -11,6 +11,7 @@ from app.core.contracts import (
     InferenceResponse,
     IntentCandidate,
     IntentPrediction,
+    LanguageDetection,
     MessageLabel,
     OpenBound,
     RejectedCandidate,
@@ -174,3 +175,23 @@ def test_open_bound_number() -> None:
     assert OpenBound(min=7).model_dump() == {"min": 7}
     with pytest.raises(ValidationError):
         OpenBound(min=-1)
+
+
+def test_detection_detected_needs_language() -> None:
+    with pytest.raises(ValidationError, match="language must be set exactly when status"):
+        LanguageDetection(status="detected", confidence=0.9)
+
+
+def test_detection_uncertain_has_no_language() -> None:
+    with pytest.raises(ValidationError):
+        LanguageDetection(status="uncertain", language="en", confidence=0.5)
+
+
+def test_detection_round_trips() -> None:
+    d = LanguageDetection(
+        status="detected",
+        language="fr",
+        confidence=0.95,
+        candidates=[DetectedLanguage(code="fr", confidence=0.9)],
+    )
+    assert LanguageDetection.model_validate_json(d.model_dump_json()) == d
