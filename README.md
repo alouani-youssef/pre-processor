@@ -125,6 +125,17 @@ curl -s localhost:3000/v1/process -H 'content-type: application/json' \
   -d '{"text": "Je voudrais réserver une table pour 4 personnes"}'
 ```
 
+### Dataset tooling
+
+```bash
+uv run python -m app.datasets validate                 # errors exit 1; run before training
+uv run python -m app.datasets report --split train     # examples per intent, slot shortfalls
+DATABASE_HOST=localhost uv run alembic upgrade head
+DATABASE_HOST=localhost uv run python -m app.datasets register   # validate, then record versions
+```
+
+`register` records each file's version and SHA-256 in Postgres. Registering the same content again is a no-op; changed content needs a new `version` in the file header.
+
 ### Entity scorecard
 
 Measures layers 1–2 against the annotated datasets. Duckling must be running:

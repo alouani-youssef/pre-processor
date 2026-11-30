@@ -39,9 +39,16 @@ def coverage(raw: dict[str, Any], use_case: UseCase, split: Split) -> Coverage:
     for e in (raw.get("dataset") or {}).get("examples") or []:
         intent = e.get("intent")
         cov.intents[intent] += 1
-        for a in e.get("entities") or []:
-            key = (intent, a.get("type"))
-            (cov.labels if a.get("type") in label_names else cov.slots)[key] += 1
+        types = {a.get("type") for a in e.get("entities") or []}
+        for t in types & label_names:
+            cov.labels[(intent, t)] += sum(a.get("type") == t for a in e.get("entities") or [])
+        # A slot counts once per example when any entity or label it accepts is annotated.
+        for slot in use_case.slots_for(intent):
+            accepted = {slot.name, *slot.accepted_entities, *slot.accepted_labels}
+            if slot.accepts_roles:
+                accepted = {slot.name}  # role slots are annotated under their own name
+            if types & accepted:
+                cov.slots[(intent, slot.name)] += 1
 
     def short(target: str, have: int, want: int, message: str | None = None) -> None:
         cov.shortfalls.append(

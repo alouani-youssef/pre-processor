@@ -58,7 +58,7 @@ Designs: `docs/superpowers/specs/2026-11-30-language-detection-design.md` (2a), 
 - entity-level constraint checks
 - golden tests, plus layer 1–2 evaluation on the eval sets
 
-## ⏳ Phase 4: Dataset tooling
+## ✅ Phase 4: Dataset tooling
 
 - loading and validating datasets against the ontology and [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md):
   - spans match the text, with no overlaps
@@ -68,7 +68,9 @@ Designs: `docs/superpowers/specs/2026-11-30-language-detection-design.md` (2a), 
 - quality reports: examples per intent and per slot, duplicates, train/eval overlap
 - immutable dataset versions, recorded in Postgres
 
-## ⏳ Phase 5: Intent classification (layer 3)
+Delivered as `python -m app.datasets validate | report | register`. Design: `docs/superpowers/specs/2026-11-30-dataset-tooling-design.md`. The data was cleaned to v1.5 first (`docs/data/2026-11-30-annotation-fixes.md`).
+
+## 🔜 Phase 5: Intent classification (layer 3)
 
 - TF-IDF (word and character n-grams) with Logistic Regression, one model per language
 - a `none` intent and a threshold

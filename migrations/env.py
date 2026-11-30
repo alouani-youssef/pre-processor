@@ -8,6 +8,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
+from app.persistence import models  # noqa: F401  (registers the tables on Base)
 from app.persistence.db import Base, create_db_engine
 from settings import get_settings
 

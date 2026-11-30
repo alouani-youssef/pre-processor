@@ -63,3 +63,13 @@ def test_none_has_a_ceiling() -> None:
     nones = [{"id": f"N{i}", "intent": "none", "text": f"hi {i}"} for i in range(60)]
     short = {s.target: s for s in coverage(dataset(nones), USE_CASE, split="train").shortfalls}
     assert short["intent none"].message == "60 examples, more than the 50 maximum"
+
+
+def test_slot_counts_annotations_of_any_accepted_entity() -> None:
+    ex = {"id": "F1", "intent": "feedback.submit", "text": "great, 5 stars", "entities": [
+        {"type": "stated_rating", "value": "5 stars", "start": 7, "end": 14},
+        {"type": "feedback_rating", "value": "5"},
+    ]}
+    cov = coverage(dataset([ex]), USE_CASE, split="train")
+    # the slot accepts the stated_rating entity and the feedback_rating label: one example
+    assert cov.slots[("feedback.submit", "feedback_rating")] == 1
