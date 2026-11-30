@@ -31,6 +31,7 @@ from .language import (
     LanguageDetection,
 )
 from .slots import RejectedCandidate, SlotSource, SlotStatus, SlotValue
+from .text import CharSpan, NormalizedText, ProcessedText, Token
 from .use_case import (
     NONE_INTENT,
     EntityDefinition,
@@ -44,6 +45,10 @@ from .use_case import (
 from .values import NumberValue, OpenBound
 
 __all__ = [
+    "CharSpan",
+    "NormalizedText",
+    "ProcessedText",
+    "Token",
     "CONSTRAINT_MODELS",
     "NONE_INTENT",
     "Thresholds",
