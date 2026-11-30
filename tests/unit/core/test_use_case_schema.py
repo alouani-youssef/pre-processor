@@ -268,3 +268,39 @@ def test_label_only_slot_rejects_constraints() -> None:
     )
     with pytest.raises(ValidationError, match="constraints need an accepted entity"):
         UseCase.model_validate(data)
+
+
+def test_label_groups_map_every_value_once() -> None:
+    data = variant()
+    data["labels"][0] = {
+        "name": "policy_topic",
+        "allowed_values": ["dress_code", "pet_policy", "deposit"],
+        "groups": {"house_rules": ["dress_code"], "animals": ["pet_policy"], "money": ["deposit"]},
+    }
+    label = UseCase.model_validate(data).labels[0]
+    assert label.group_of("pet_policy") == "animals"
+    assert label.group_values == ["animals", "house_rules", "money"]
+
+
+def test_label_groups_must_cover_every_value() -> None:
+    data = variant()
+    data["labels"][0] = {"name": "policy_topic", "allowed_values": ["dress_code", "deposit"],
+                         "groups": {"house_rules": ["dress_code"]}}
+    with pytest.raises(ValidationError, match="policy_topic: values without a group: deposit"):
+        UseCase.model_validate(data)
+
+
+def test_label_groups_reject_unknown_or_repeated_values() -> None:
+    data = variant()
+    data["labels"][0] = {"name": "policy_topic", "allowed_values": ["dress_code"],
+                         "groups": {"a": ["dress_code", "nope"], "b": ["dress_code"]}}
+    with pytest.raises(ValidationError, match="policy_topic: unknown value 'nope' in groups"):
+        UseCase.model_validate(data)
+    data["labels"][0]["groups"] = {"a": ["dress_code"], "b": ["dress_code"]}
+    with pytest.raises(ValidationError, match="'dress_code' is in more than one group"):
+        UseCase.model_validate(data)
+
+
+def test_label_without_groups() -> None:
+    label = UseCase.model_validate(MINIMAL).labels[0]
+    assert label.groups is None and label.group_of("dress_code") is None

@@ -27,7 +27,6 @@ SPAN_TYPE = {
     "booking_reference": "reference",
     "email": "email",
     "phone": "phone",
-    "feedback_rating": "rating",
     "stated_rating": "rating",
     "reservation_status": "status",
 }
@@ -54,7 +53,11 @@ def test_annotated_spans_are_found() -> None:
         for split in ("train", "eval"):
             path = ROOT / f"use_cases/{lang}/reservation_management_{split}.yaml"
             for example in yaml.safe_load(path.read_text())["dataset"]["examples"]:
-                annotations = [s for s in example.get("entities") or [] if s["type"] in SPAN_TYPE]
+                annotations = [
+                    s
+                    for s in example.get("entities") or []
+                    if s["type"] in SPAN_TYPE and "start" in s
+                ]
                 if not annotations:
                     continue
                 entities = [e for x in extractors for e in x.extract(example["text"], ctx)]

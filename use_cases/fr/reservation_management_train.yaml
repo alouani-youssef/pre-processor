@@ -1,11 +1,11 @@
 dataset:
   name: reservation_management_train_fr
-  version: '1.6'
+  version: '1.7'
   language: fr
   domain: reservation_management
   entity_schema:
     name: reservation_management
-    version: 3
+    version: 4
   reference_date: '2026-11-30'
   reference_timezone: Africa/Casablanca
   reference_time: '2026-11-30T08:00:00Z'
@@ -2510,6 +2510,9 @@ dataset:
       value: La nourriture était délicieuse et le personnel très accueillant
       start: 45
       end: 108
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: FR209
   - intent: feedback.submit
     text: Dîner exceptionnel ce soir ! Le magret de canard était cuit à la perfection et le service impeccable.
@@ -2531,6 +2534,9 @@ dataset:
       value: Le magret de canard était cuit à la perfection et le service impeccable
       start: 29
       end: 100
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: FR211
   - intent: feedback.submit
     text: 'Très mauvaise expérience vendredi soir : la musique était assourdissante et les plats sont arrivés tièdes.
@@ -2552,6 +2558,9 @@ dataset:
       value: la musique était assourdissante et les plats sont arrivés tièdes
       start: 41
       end: 105
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
     id: FR212
   - intent: feedback.submit
     text: Superbe repas d'anniversaire hier pour le dossier BK-2026-8812. Ambiance chaleureuse et serveurs aux petits
@@ -2577,6 +2586,9 @@ dataset:
       value: Ambiance chaleureuse et serveurs aux petits soins
       start: 64
       end: 113
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: FR214
   - intent: feedback.submit
     text: Belle ambiance et cocktails réussis ce soir, mais les pâtes manquaient d'assaisonnement. Dans l'ensemble
@@ -2598,6 +2610,9 @@ dataset:
       value: Belle ambiance et cocktails réussis
       start: 0
       end: 35
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
     id: FR215
   - intent: feedback.submit
     text: Service d'une lenteur incroyable dimanche midi. Plus d'une heure pour recevoir les entrées. 2 étoiles.
@@ -2622,6 +2637,9 @@ dataset:
       value: Plus d'une heure pour recevoir les entrées
       start: 48
       end: 90
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
     id: FR217
   - intent: feedback.submit
     text: Mets raffinés et accords mets-vins magnifiques pour le dossier REF-99014. Nous reviendrons ! 5/5 étoiles.
@@ -2641,6 +2659,9 @@ dataset:
       value: Mets raffinés et accords mets-vins magnifiques
       start: 0
       end: 46
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: FR218
   - intent: feedback.submit
     text: Passage décevant samedi dernier. Table trop étroite et bruyante près des cuisines. 2.5/5.
@@ -2661,6 +2682,9 @@ dataset:
       value: Table trop étroite et bruyante près des cuisines
       start: 33
       end: 81
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
     id: FR220
   - intent: feedback.submit
     text: J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage. 5 étoiles méritées.
@@ -2676,6 +2700,9 @@ dataset:
       value: J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage
       start: 0
       end: 77
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: FR221
   - intent: feedback.submit
     text: Accueil déplorable à notre arrivée pour le dossier BK-2026-1188. Personnel froid et distant. 1/5 étoile.
@@ -2699,6 +2726,9 @@ dataset:
       value: Personnel froid et distant
       start: 65
       end: 91
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
     id: FR223
   - intent: feedback.submit
     text: Le plus beau dîner de l'année ! Carte des vins prestigieuse et chariot de desserts fabuleux. 10 sur 10.
@@ -2714,6 +2744,9 @@ dataset:
       value: Carte des vins prestigieuse et chariot de desserts fabuleux
       start: 32
       end: 91
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: FR224
   - intent: feedback.submit
     text: Fête de remise de diplôme célébrée hier soir chez vous. Accueil irréprochable et assiettes généreuses
@@ -2735,6 +2768,9 @@ dataset:
       value: Accueil irréprochable et assiettes généreuses
       start: 56
       end: 101
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: FR226
   - intent: feedback.submit
     text: Une erreur de facturation sur une bouteille sur REF-77120, bien que corrigée rapidement avec courtoisie.
@@ -2759,6 +2795,9 @@ dataset:
       value: bien que corrigée rapidement avec courtoisie
       start: 59
       end: 103
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
     id: FR227
   - intent: feedback.submit
     text: Soirée mémorable hier ! Sommelier passionnant et entrecôte fondante. 5/5.
@@ -2779,6 +2818,9 @@ dataset:
       value: Sommelier passionnant et entrecôte fondante
       start: 24
       end: 67
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: FR229
   - intent: feedback.submit
     text: Table placée près de l'entrée avec des courants d'air désagréables toute la soirée. 2 sur 5 étoiles.
@@ -2794,6 +2836,9 @@ dataset:
       value: Table placée près de l'entrée avec des courants d'air désagréables toute la soirée
       start: 0
       end: 82
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
     id: FR230
   - intent: feedback.submit
     text: La soupe est arrivée tiède et les boissons après 30 minutes. Nous ne reviendrons plus. 1 étoile.
@@ -2809,6 +2854,9 @@ dataset:
       value: La soupe est arrivée tiède et les boissons après 30 minutes
       start: 0
       end: 59
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
     id: FR232
   - intent: feedback.submit
     text: Déjeuner de famille très réussi vendredi pour la réservation BK-2026-9921. Les enfants ont adoré. 5 étoiles.
@@ -2833,6 +2881,9 @@ dataset:
       value: Déjeuner de famille très réussi
       start: 0
       end: 31
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: FR233
   - intent: feedback.submit
     text: Dîner agréable dans l'ensemble, serveurs polis et propreté impeccable. 4 étoiles.
@@ -2848,6 +2899,9 @@ dataset:
       value: Dîner agréable dans l'ensemble, serveurs polis et propreté impeccable
       start: 0
       end: 69
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
     id: FR234
   - intent: feedback.inquiry
     text: Comment puis-je laisser un avis sur mon expérience dans votre restaurant ?
@@ -7511,6 +7565,9 @@ dataset:
       value: La nourriture était délicieuse et le personnel très accueillant
       start: 60
       end: 123
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1437
     text: 'à propos de notre visite : Dîner exceptionnel ce soir ! Le magret de canard était cuit à la perfection
       et le service impeccable. Note 10/10 ! svp'
@@ -7532,6 +7589,9 @@ dataset:
       value: Le magret de canard était cuit à la perfection et le service impeccable
       start: 56
       end: 127
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1438
     text: 'je voulais dire que Très mauvaise expérience vendredi soir : la musique était assourdissante et les plats
       sont arrivés tièdes. 1 étoile. :)'
@@ -7553,6 +7613,9 @@ dataset:
       value: la musique était assourdissante et les plats sont arrivés tièdes
       start: 61
       end: 125
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES1439
     text: 'mon avis : Superbe repas d''anniversaire hier pour le dossier BK-2026-8812. Ambiance chaleureuse et serveurs
       aux petits soins, 4.5/5 ! stp'
@@ -7578,6 +7641,9 @@ dataset:
       value: Ambiance chaleureuse et serveurs aux petits soins
       start: 75
       end: 124
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1440
     text: 'retour après le dîner : Belle ambiance et cocktails réussis ce soir, mais les pâtes manquaient d''assaisonnement.
       Dans l''ensemble 4/5.!'
@@ -7599,6 +7665,9 @@ dataset:
       value: Belle ambiance et cocktails réussis
       start: 24
       end: 59
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES1441
     text: 'voici notre commentaire : Service d''une lenteur incroyable dimanche midi. Plus d''une heure pour recevoir
       les entrées. 2 étoiles. merci'
@@ -7624,6 +7693,9 @@ dataset:
       value: Plus d'une heure pour recevoir les entrées
       start: 74
       end: 116
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: RES1442
     text: on a passé un moment Mets raffinés et accords mets-vins magnifiques pour le dossier REF-99014. Nous reviendrons
       ! 5/5 étoiles. svp
@@ -7644,6 +7716,9 @@ dataset:
       value: Mets raffinés et accords mets-vins magnifiques
       start: 21
       end: 67
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1443
     text: 'note et commentaire : Passage décevant samedi dernier. Table trop étroite et bruyante près des cuisines.
       2.5/5. :)'
@@ -7665,6 +7740,9 @@ dataset:
       value: Table trop étroite et bruyante près des cuisines
       start: 55
       end: 103
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: RES1444
     text: 'je souhaite laisser un avis : J''ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage.
       5 étoiles méritées. stp'
@@ -7681,6 +7759,9 @@ dataset:
       value: J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage
       start: 30
       end: 107
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1445
     text: 'notre expérience : Accueil déplorable à notre arrivée pour le dossier BK-2026-1188. Personnel froid et
       distant. 1/5 étoile.!'
@@ -7705,6 +7786,9 @@ dataset:
       value: Personnel froid et distant
       start: 84
       end: 110
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES1446
     text: 'un mot sur le service : Le plus beau dîner de l''année ! Carte des vins prestigieuse et chariot de desserts
       fabuleux. 10 sur 10. merci'
@@ -7721,6 +7805,9 @@ dataset:
       value: Carte des vins prestigieuse et chariot de desserts fabuleux
       start: 56
       end: 115
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1447
     text: 'après notre repas : Fête de remise de diplôme célébrée hier soir chez vous. Accueil irréprochable et
       assiettes généreuses ! 5 étoiles. svp'
@@ -7742,6 +7829,9 @@ dataset:
       value: Accueil irréprochable et assiettes généreuses
       start: 76
       end: 121
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1448
     text: 'j’aimerais partager : Une erreur de facturation sur une bouteille sur REF-77120, bien que corrigée rapidement
       avec courtoisie. 3.5/5. :)'
@@ -7766,6 +7856,9 @@ dataset:
       value: bien que corrigée rapidement avec courtoisie
       start: 81
       end: 125
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES1449
     text: 'avis rapide : Soirée mémorable hier ! Sommelier passionnant et entrecôte fondante. 5/5. stp'
     intent: feedback.submit
@@ -7786,6 +7879,9 @@ dataset:
       value: Sommelier passionnant et entrecôte fondante
       start: 38
       end: 81
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1450
     text: 'pour notre visite : Table placée près de l''entrée avec des courants d''air désagréables toute la soirée.
       2 sur 5 étoiles.!'
@@ -7802,6 +7898,9 @@ dataset:
       value: Table placée près de l'entrée avec des courants d'air désagréables toute la soirée
       start: 20
       end: 102
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: RES1451
     text: 'commentaire client : La soupe est arrivée tiède et les boissons après 30 minutes. Nous ne reviendrons
       plus. 1 étoile. merci'
@@ -7818,6 +7917,9 @@ dataset:
       value: La soupe est arrivée tiède et les boissons après 30 minutes
       start: 21
       end: 80
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES1452
     text: 'on a adoré : Déjeuner de famille très réussi vendredi pour la réservation BK-2026-9921. Les enfants ont
       adoré. 5 étoiles. svp'
@@ -7843,6 +7945,9 @@ dataset:
       value: Déjeuner de famille très réussi
       start: 13
       end: 44
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1453
     text: 'retour sur le repas : Dîner agréable dans l''ensemble, serveurs polis et propreté impeccable. 4 étoiles.
       :)'
@@ -7859,6 +7964,9 @@ dataset:
       value: Dîner agréable dans l'ensemble, serveurs polis et propreté impeccable
       start: 22
       end: 91
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES1454
     text: 'voici mon retour : Nous avons passé une excellente soirée hier. La nourriture était délicieuse et le
       personnel très accueillant. Je vous donne 5 étoiles. stp'
@@ -7880,6 +7988,9 @@ dataset:
       value: La nourriture était délicieuse et le personnel très accueillant
       start: 64
       end: 127
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1455
     text: 'je donne cette note : Dîner exceptionnel ce soir ! Le magret de canard était cuit à la perfection et
       le service impeccable. Note 10/10 !!'
@@ -7901,6 +8012,9 @@ dataset:
       value: Le magret de canard était cuit à la perfection et le service impeccable
       start: 51
       end: 122
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1456
     text: 'petit retour : Très mauvaise expérience vendredi soir : la musique était assourdissante et les plats
       sont arrivés tièdes. 1 étoile. merci'
@@ -7922,6 +8036,9 @@ dataset:
       value: la musique était assourdissante et les plats sont arrivés tièdes
       start: 56
       end: 120
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES1457
     text: 'à propos de notre visite : Superbe repas d''anniversaire hier pour le dossier BK-2026-8812. Ambiance
       chaleureuse et serveurs aux petits soins, 4.5/5 ! svp'
@@ -7947,6 +8064,9 @@ dataset:
       value: Ambiance chaleureuse et serveurs aux petits soins
       start: 91
       end: 140
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1458
     text: je voulais dire que Belle ambiance et cocktails réussis ce soir, mais les pâtes manquaient d'assaisonnement.
       Dans l'ensemble 4/5. :)
@@ -7968,6 +8088,9 @@ dataset:
       value: Belle ambiance et cocktails réussis
       start: 20
       end: 55
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES1459
     text: 'mon avis : Service d''une lenteur incroyable dimanche midi. Plus d''une heure pour recevoir les entrées.
       2 étoiles. stp'
@@ -7993,6 +8116,9 @@ dataset:
       value: Plus d'une heure pour recevoir les entrées
       start: 59
       end: 101
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: RES1460
     text: 'retour après le dîner : Mets raffinés et accords mets-vins magnifiques pour le dossier REF-99014. Nous
       reviendrons ! 5/5 étoiles.!'
@@ -8013,6 +8139,9 @@ dataset:
       value: Mets raffinés et accords mets-vins magnifiques
       start: 24
       end: 70
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1461
     text: 'voici notre commentaire : Passage décevant samedi dernier. Table trop étroite et bruyante près des cuisines.
       2.5/5. merci'
@@ -8034,6 +8163,9 @@ dataset:
       value: Table trop étroite et bruyante près des cuisines
       start: 59
       end: 107
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: RES1462
     text: on a passé un moment J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage. 5
       étoiles méritées. svp
@@ -8050,6 +8182,9 @@ dataset:
       value: J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage
       start: 21
       end: 98
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1463
     text: 'note et commentaire : Accueil déplorable à notre arrivée pour le dossier BK-2026-1188. Personnel froid
       et distant. 1/5 étoile. :)'
@@ -8074,6 +8209,9 @@ dataset:
       value: Personnel froid et distant
       start: 87
       end: 113
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES1464
     text: 'je souhaite laisser un avis : Le plus beau dîner de l''année ! Carte des vins prestigieuse et chariot
       de desserts fabuleux. 10 sur 10. stp'
@@ -8090,6 +8228,9 @@ dataset:
       value: Carte des vins prestigieuse et chariot de desserts fabuleux
       start: 62
       end: 121
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1465
     text: 'notre expérience : Fête de remise de diplôme célébrée hier soir chez vous. Accueil irréprochable et assiettes
       généreuses ! 5 étoiles.!'
@@ -8111,6 +8252,9 @@ dataset:
       value: Accueil irréprochable et assiettes généreuses
       start: 75
       end: 120
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1466
     text: 'un mot sur le service : Une erreur de facturation sur une bouteille sur REF-77120, bien que corrigée
       rapidement avec courtoisie. 3.5/5. merci'
@@ -8135,6 +8279,9 @@ dataset:
       value: bien que corrigée rapidement avec courtoisie
       start: 83
       end: 127
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES1467
     text: 'après notre repas : Soirée mémorable hier ! Sommelier passionnant et entrecôte fondante. 5/5. svp'
     intent: feedback.submit
@@ -8155,6 +8302,9 @@ dataset:
       value: Sommelier passionnant et entrecôte fondante
       start: 44
       end: 87
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES1468
     text: 'où envoyer un avis : Comment puis-je laisser un avis sur mon expérience dans votre restaurant ? merci'
     intent: feedback.inquiry
@@ -8707,6 +8857,9 @@ dataset:
       value: Ambiance chaleureuse et serveurs aux petits soins
       start: 73
       end: 122
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES8018
     text: Au fait, Mets raffinés et accords mets-vins magnifiques pour le dossier REF-99014. Nous reviendrons !
       5/5 étoiles.
@@ -8727,6 +8880,9 @@ dataset:
       value: Mets raffinés et accords mets-vins magnifiques
       start: 9
       end: 55
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES8019
     text: Au fait, Accueil déplorable à notre arrivée pour le dossier BK-2026-1188. Personnel froid et distant.
       1/5 étoile.
@@ -8751,6 +8907,9 @@ dataset:
       value: Personnel froid et distant
       start: 74
       end: 100
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES8020
     text: Au fait, Une erreur de facturation sur une bouteille sur REF-77120, bien que corrigée rapidement avec
       courtoisie. 3.5/5.
@@ -8775,6 +8934,9 @@ dataset:
       value: bien que corrigée rapidement avec courtoisie
       start: 68
       end: 112
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES8021
     text: Au fait, Quelle est votre règle d'annulation pour les groupes de 10 personnes ou plus ?
     intent: policy.cancellation

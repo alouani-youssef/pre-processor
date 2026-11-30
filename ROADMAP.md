@@ -112,10 +112,12 @@ Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.
 - **training:** 40–50 examples per intent, every slot of an intent at least 15–20 times, in at least 3 phrasings and positions
 - **eval:** at least 20 examples per intent, never a rewrite of a training example
 - **`none` intent:** 30–50 out-of-scope messages
-- **`policy_topic`:** merge the 52 topics into about 8–12 groups of at least 10 examples each
+- ✅ **`policy_topic`:** the 52 topics are mapped to 11 groups in the ontology (v4)
+- ✅ **`none` in eval:** 20 out-of-scope messages per language (v1.7; review the drafts)
+- **slot annotations on hard cases:** some RES600x messages carry values but no annotations
 - ✅ **spans:** every span-type value has exact offsets (done in v1.5: 324 positions added or paraphrases replaced)
 - ✅ **explicit ratings** renamed `stated_rating`, normalized `{value, scale}` (v1.5)
-- **feedback rating label:** add a `feedback_rating` label (`1`–`5`) on every `feedback.submit` example, including those with no written rating (still to do)
+- ✅ **feedback rating label** (`1`–`5`) on every `feedback.submit` example (v1.7)
 - ✅ **open-ended party sizes** normalized as `{min: N}` (v1.5)
 - **phones:** give US numbers their `+1` (`555-9021`, `415.555.0182` will not parse under the `MA` default)
 - **hard cases on purpose:** two numbers, from→to changes, names that are also ordinary words, French "une table", several values in one message

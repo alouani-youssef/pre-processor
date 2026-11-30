@@ -68,6 +68,36 @@ class LabelDefinition(FrozenModel):
     name: str
     description: str | None = None
     allowed_values: list[str] = Field(min_length=1)
+    # Optional coarser classes the classifier predicts: group -> the values it contains.
+    groups: dict[str, list[str]] | None = None
+
+    @model_validator(mode="after")
+    def _check_groups(self) -> Self:
+        if self.groups is None:
+            return self
+        seen: set[str] = set()
+        allowed = set(self.allowed_values)
+        for values in self.groups.values():
+            for v in values:
+                if v not in allowed:
+                    raise ValueError(f"{self.name}: unknown value '{v}' in groups")
+                if v in seen:
+                    raise ValueError(f"{self.name}: '{v}' is in more than one group")
+                seen.add(v)
+        missing = [v for v in self.allowed_values if v not in seen]
+        if missing:
+            raise ValueError(f"{self.name}: values without a group: {', '.join(missing)}")
+        return self
+
+    def group_of(self, value: str) -> str | None:
+        for group, values in (self.groups or {}).items():
+            if value in values:
+                return group
+        return None
+
+    @property
+    def group_values(self) -> list[str]:
+        return sorted(self.groups or {})
 
 
 class SlotDefinition(FrozenModel):

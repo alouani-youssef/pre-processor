@@ -1,11 +1,11 @@
 dataset:
   name: reservation_management_eval_fr
-  version: '1.6'
+  version: '1.7'
   language: fr
   domain: reservation_management
   entity_schema:
     name: reservation_management
-    version: 3
+    version: 4
   reference_date: '2026-11-30'
   reference_timezone: Africa/Casablanca
   reference_time: '2026-11-30T08:00:00Z'
@@ -317,6 +317,9 @@ dataset:
       value: Le serveur était vraiment sympa et les fruits de mer étaient excellents
       start: 30
       end: 101
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: FREVAL018
     text: Franchement, l'expérience n'était pas terrible. Le service était trop lent et la musique beaucoup trop
       forte. Je mettrais 2 étoiles.
@@ -333,6 +336,9 @@ dataset:
       value: Le service était trop lent et la musique beaucoup trop forte
       start: 48
       end: 108
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: FREVAL019
     text: Je suis venu le week-end dernier et j'aimerais faire remonter quelque chose concernant le service. À qui
       je peux m'adresser ?
@@ -1541,6 +1547,9 @@ dataset:
       value: Notre table n'était même pas prête à notre arrivée
       start: 42
       end: 92
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: FREVAL086
     source_id: FR213
     text: Les pâtisseries étaient succulentes mais nous avons attendu les plats principaux 50 minutes. Je mets 3
@@ -1558,6 +1567,9 @@ dataset:
       value: Les pâtisseries étaient succulentes mais nous avons attendu les plats principaux 50 minutes
       start: 0
       end: 91
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: FREVAL087
     source_id: FR216
     text: Notre serveur Marc a été sensationnel ! Très attentionné, il a rendu notre dîner parfait. 5 sur 5.
@@ -1574,6 +1586,9 @@ dataset:
       value: Notre serveur Marc a été sensationnel ! Très attentionné, il a rendu notre dîner parfait
       start: 0
       end: 88
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: FREVAL088
     source_id: FR219
     text: Le risotto aux fruits de mer était extraordinaire. Félicitations au chef ! 9/10.
@@ -1590,6 +1605,9 @@ dataset:
       value: Le risotto aux fruits de mer était extraordinaire
       start: 0
       end: 49
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: FREVAL089
     source_id: FR222
     text: Expérience très moyenne au vu des prix pratiqués. Nous espérions bien mieux. 3/5.
@@ -1606,6 +1624,9 @@ dataset:
       value: Expérience très moyenne au vu des prix pratiqués. Nous espérions bien mieux
       start: 0
       end: 75
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: FREVAL090
     source_id: FR225
     text: Cadre charmant mais la cuisson du canard laissait à désirer. Note de 3 étoiles.
@@ -1622,6 +1643,9 @@ dataset:
       value: Cadre charmant mais la cuisson du canard laissait à désirer
       start: 0
       end: 59
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: FREVAL091
     source_id: FR228
     text: 'Repas convenable sans être marquant. Service correct néanmoins. Note : 3/5.'
@@ -1638,6 +1662,9 @@ dataset:
       value: Repas convenable sans être marquant. Service correct néanmoins
       start: 0
       end: 62
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: FREVAL092
     source_id: FR231
     text: Brunch gourmand remarquable ce midi ! Les œufs bénédictine étaient un vrai régal. 4.8/5.
@@ -1659,6 +1686,9 @@ dataset:
       value: Les œufs bénédictine étaient un vrai régal
       start: 38
       end: 80
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: FREVAL093
     source_id: FR236
     text: Est-ce que je peux transmettre un commentaire concernant ma réservation BK-2026-1042 ?
@@ -3141,6 +3171,9 @@ dataset:
       value: Le serveur était vraiment sympa et les fruits de mer étaient excellents
       start: 56
       end: 127
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: EVAL1182
     text: on a passé un moment Franchement, l'expérience n'était pas terrible. Le service était trop lent et la
       musique beaucoup trop forte. Je mettrais 2 étoiles.
@@ -3157,6 +3190,9 @@ dataset:
       value: Le service était trop lent et la musique beaucoup trop forte
       start: 69
       end: 129
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: EVAL1183
     text: 'note et commentaire : Je suis déçu par le temps d''attente hier. Notre table n''était même pas prête
       à notre arrivée. Note : 2/5.'
@@ -3182,6 +3218,9 @@ dataset:
       value: Notre table n'était même pas prête à notre arrivée
       start: 64
       end: 114
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: EVAL1184
     text: 'je souhaite laisser un avis : Les pâtisseries étaient succulentes mais nous avons attendu les plats principaux
       50 minutes. Je mets 3 étoiles sur 5.'
@@ -3198,6 +3237,9 @@ dataset:
       value: Les pâtisseries étaient succulentes mais nous avons attendu les plats principaux 50 minutes
       start: 30
       end: 121
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: EVAL1185
     text: 'notre expérience : Notre serveur Marc a été sensationnel ! Très attentionné, il a rendu notre dîner parfait.
       5 sur 5.'
@@ -3214,6 +3256,9 @@ dataset:
       value: Notre serveur Marc a été sensationnel ! Très attentionné, il a rendu notre dîner parfait
       start: 19
       end: 107
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: EVAL1186
     text: 'un mot sur le service : Le risotto aux fruits de mer était extraordinaire. Félicitations au chef ! 9/10.'
     intent: feedback.submit
@@ -3229,6 +3274,9 @@ dataset:
       value: Le risotto aux fruits de mer était extraordinaire
       start: 24
       end: 73
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: EVAL1187
     text: 'après notre repas : Expérience très moyenne au vu des prix pratiqués. Nous espérions bien mieux. 3/5.'
     intent: feedback.submit
@@ -3244,6 +3292,9 @@ dataset:
       value: Expérience très moyenne au vu des prix pratiqués. Nous espérions bien mieux
       start: 20
       end: 95
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: EVAL1188
     text: 'j’aimerais partager : Cadre charmant mais la cuisson du canard laissait à désirer. Note de 3 étoiles.'
     intent: feedback.submit
@@ -3259,6 +3310,9 @@ dataset:
       value: Cadre charmant mais la cuisson du canard laissait à désirer
       start: 22
       end: 81
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: EVAL1189
     text: 'avis rapide : Repas convenable sans être marquant. Service correct néanmoins. Note : 3/5.'
     intent: feedback.submit
@@ -3274,6 +3328,9 @@ dataset:
       value: Repas convenable sans être marquant. Service correct néanmoins
       start: 14
       end: 76
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: EVAL1190
     text: 'pour notre visite : Brunch gourmand remarquable ce midi ! Les œufs bénédictine étaient un vrai régal.
       4.8/5.'
@@ -3295,6 +3352,9 @@ dataset:
       value: Les œufs bénédictine étaient un vrai régal
       start: 58
       end: 100
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: EVAL1191
     text: 'je cherche le formulaire : Je suis venu le week-end dernier et j''aimerais faire remonter quelque chose
       concernant le service. À qui je peux m''adresser ?'
@@ -3381,3 +3441,83 @@ dataset:
       start: 98
       end: 114
       normalized: '2026-11-27'
+  - id: FREVALNONE001
+    text: combien de calories dans un avocat ?
+    intent: none
+    entities: []
+  - id: FREVALNONE002
+    text: donne-moi une recette de tajine au poulet
+    intent: none
+    entities: []
+  - id: FREVALNONE003
+    text: peux-tu m'appeler un taxi pour la gare ?
+    intent: none
+    entities: []
+  - id: FREVALNONE004
+    text: je cherche une chambre d'hôtel à Marrakech pour deux nuits
+    intent: none
+    entities: []
+  - id: FREVALNONE005
+    text: quel est le score du match du Raja ?
+    intent: none
+    entities: []
+  - id: FREVALNONE006
+    text: comment renouveler mon passeport ?
+    intent: none
+    entities: []
+  - id: FREVALNONE007
+    text: est-ce qu'il fera beau ce week-end ?
+    intent: none
+    entities: []
+  - id: FREVALNONE008
+    text: pose-moi une devinette
+    intent: none
+    entities: []
+  - id: FREVALNONE009
+    text: en quelle année est tombé le mur de Berlin ?
+    intent: none
+    entities: []
+  - id: FREVALNONE010
+    text: la batterie de mon téléphone se vide trop vite
+    intent: none
+    entities: []
+  - id: FREVALNONE011
+    text: conseille-moi un podcast d'histoire
+    intent: none
+    entities: []
+  - id: FREVALNONE012
+    text: à quelle distance se trouve la Lune ?
+    intent: none
+    entities: []
+  - id: FREVALNONE013
+    text: convertis 50 euros en dirhams
+    intent: none
+    entities: []
+  - id: FREVALNONE014
+    text: écris un petit poème sur la mer
+    intent: none
+    entities: []
+  - id: FREVALNONE015
+    text: tu es un robot ?
+    intent: none
+    entities: []
+  - id: FREVALNONE016
+    text: bon après-midi !
+    intent: none
+    entities: []
+  - id: FREVALNONE017
+    text: merci, bonne journée
+    intent: none
+    entities: []
+  - id: FREVALNONE018
+    text: où est la pharmacie la plus proche ?
+    intent: none
+    entities: []
+  - id: FREVALNONE019
+    text: comment faire pousser mes plantes plus vite ?
+    intent: none
+    entities: []
+  - id: FREVALNONE020
+    text: quelle est la meilleure façon d'apprendre l'anglais ?
+    intent: none
+    entities: []

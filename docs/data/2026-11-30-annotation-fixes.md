@@ -83,3 +83,12 @@ The stricter validator (role values must fit the type their `modification_field`
 December 4th at 8 PM") but carried only `modification_field: booking_date`. Guidelines §5 say one
 label per changed field, so each got `modification_field: booking_time` (EN 9 train + 2 eval,
 FR 9 train + 2 eval). Each was checked to have a time-valued before/after span.
+
+## v1.6 → v1.7 (ontology v4): Phase 5 data
+
+- **`policy_topic` groups** (ontology v4): the 52 topics are mapped to 11 groups. The classifier predicts the group; the fine topics stay in the data unchanged. Groups: cancellation_fees, refunds_deposits, cancellation_special_cases, cancellation_timing, payment_billing, house_rules, outside_items, children_family, dietary, animals, access_seating.
+- **`feedback_rating` label (1–5)** on all 149 `feedback.submit` examples, from the written rating: `round_half_up(value × 5 / scale)`, clamped to 1–5. For example "4/5" → 4, "9/10" → 5, "2.5/5" → 3, "3.5/5" → 4, "4.8/5" → 5. Every feedback message carried a written rating, so no sentiment judgement was needed.
+- **RES6007** ("mark was lovely, food was great — 5/5") had no annotations. It now has `feedback_text` and `stated_rating`.
+- **20 out-of-scope eval messages per language** (`EVALNONE001–020`, `FREVALNONE001–020`). Each one is new: no overlap with the 40 `none` training messages. They include hard near-domain negatives (a taxi, a hotel room, a tagine recipe). Drafted for owner review.
+
+Noted, not changed: a few hard-case messages carry no slot annotations although they contain values, e.g. RES600x "is Rose's booking confirmed?" (no `customer_name` or `reservation_status`). This matters for slot tagging (Phase 6).

@@ -1,11 +1,11 @@
 dataset:
   name: reservation_management_train
-  version: '1.6'
+  version: '1.7'
   language: en
   domain: reservation_management
   entity_schema:
     name: reservation_management
-    version: 3
+    version: 4
   reference_date: '2026-11-30'
   reference_timezone: Africa/Casablanca
   reference_time: '2026-11-30T08:00:00Z'
@@ -2510,6 +2510,9 @@ dataset:
       value: The food was excellent and the staff were very friendly
       start: 38
       end: 93
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: RES209
   - intent: feedback.submit
     text: Amazing dining experience tonight! The steak was cooked to perfection and our waiter was super attentive.
@@ -2531,6 +2534,9 @@ dataset:
       value: The steak was cooked to perfection and our waiter was super attentive
       start: 35
       end: 104
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: RES211
   - intent: feedback.submit
     text: Terrible experience on Friday evening. The music was way too loud and our order arrived cold. 1 star.
@@ -2551,6 +2557,9 @@ dataset:
       value: The music was way too loud and our order arrived cold
       start: 39
       end: 92
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
     id: RES212
   - intent: feedback.submit
     text: Had a great birthday celebration here yesterday for ref BK-2026-8812. Lovely atmosphere and polite staff,
@@ -2576,6 +2585,9 @@ dataset:
       value: Lovely atmosphere and polite staff
       start: 70
       end: 104
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: RES214
   - intent: feedback.submit
     text: Great ambiance and cocktails tonight, but pasta was slightly oversalted. Overall 4/5.
@@ -2600,6 +2612,9 @@ dataset:
       value: but pasta was slightly oversalted
       start: 38
       end: 71
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
     id: RES215
   - intent: feedback.submit
     text: Extremely slow service during Sunday lunch. Waited an hour for appetizers. 2 stars.
@@ -2624,6 +2639,9 @@ dataset:
       value: Waited an hour for appetizers
       start: 44
       end: 73
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
     id: RES217
   - intent: feedback.submit
     text: Delicious food and great wine pairings for booking REF-99014. We will definitely return! 5/5 stars.
@@ -2643,6 +2661,9 @@ dataset:
       value: Delicious food and great wine pairings
       start: 0
       end: 38
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: RES218
   - intent: feedback.submit
     text: 'Disappointing visit last Saturday. Table was cramped and noisy near the kitchen. Rating: 2.5/5.'
@@ -2663,6 +2684,9 @@ dataset:
       value: Table was cramped and noisy near the kitchen
       start: 35
       end: 79
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
     id: RES220
   - intent: feedback.submit
     text: Loved the vegan tasting menu! Creative flavors and lovely presentation. Solid 5 stars.
@@ -2678,6 +2702,9 @@ dataset:
       value: Loved the vegan tasting menu! Creative flavors and lovely presentation
       start: 0
       end: 70
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: RES221
   - intent: feedback.submit
     text: Poor customer care when we arrived for BK-2026-1188. Host was rude and unhelpful. 1/5 stars.
@@ -2697,6 +2724,9 @@ dataset:
       value: Host was rude and unhelpful
       start: 53
       end: 80
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
     id: RES223
   - intent: feedback.submit
     text: Best dining experience of the year! Exceptional wine list and dessert cart. 10 out of 10.
@@ -2712,6 +2742,9 @@ dataset:
       value: Exceptional wine list and dessert cart
       start: 36
       end: 74
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: RES224
   - intent: feedback.submit
     text: We celebrated our graduation last night. Flawless hospitality and generous portions! 5 stars.
@@ -2732,6 +2765,9 @@ dataset:
       value: Flawless hospitality and generous portions
       start: 41
       end: 83
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: RES226
   - intent: feedback.submit
     text: The bill had an incorrect bottle of wine charged on REF-77120. Rectified quickly though. 3.5/5.
@@ -2755,6 +2791,9 @@ dataset:
       value: Rectified quickly though
       start: 63
       end: 87
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
     id: RES227
   - intent: feedback.submit
     text: Superb experience yesterday evening! Friendly sommelier and mouthwatering ribeye. 5/5.
@@ -2775,6 +2814,9 @@ dataset:
       value: Friendly sommelier and mouthwatering ribeye
       start: 37
       end: 80
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: RES229
   - intent: feedback.submit
     text: Our table was right next to the drafty front entrance. Very cold dining. 2 out of 5 stars.
@@ -2790,6 +2832,9 @@ dataset:
       value: Our table was right next to the drafty front entrance. Very cold dining
       start: 0
       end: 71
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
     id: RES230
   - intent: feedback.submit
     text: The soup was cold and drinks took 30 minutes to arrive. Not returning. 1 star.
@@ -2805,6 +2850,9 @@ dataset:
       value: The soup was cold and drinks took 30 minutes to arrive
       start: 0
       end: 54
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
     id: RES232
   - intent: feedback.submit
     text: Great family gathering on Friday for booking BK-2026-9921. Kids loved the pizzas! 5 stars.
@@ -2833,6 +2881,9 @@ dataset:
       value: Kids loved the pizzas
       start: 59
       end: 80
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
     id: RES233
   - intent: feedback.submit
     text: Pleasant dinner overall, polite waitstaff and clean restrooms. 4 stars.
@@ -2848,6 +2899,9 @@ dataset:
       value: Pleasant dinner overall, polite waitstaff and clean restrooms
       start: 0
       end: 61
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
     id: RES234
   - intent: feedback.inquiry
     text: How can I leave a review about my experience at your restaurant?
@@ -7506,6 +7560,9 @@ dataset:
       value: The food was excellent and the staff were very friendly
       start: 48
       end: 103
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11257
     text: just wanted to say Amazing dining experience tonight! The steak was cooked to perfection and our waiter
       was super attentive. 10/10! :)
@@ -7527,6 +7584,9 @@ dataset:
       value: The steak was cooked to perfection and our waiter was super attentive
       start: 54
       end: 123
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11258
     text: 'about our visit: Terrible experience on Friday evening. The music was way too loud and our order arrived
       cold. 1 star. pls'
@@ -7548,6 +7608,9 @@ dataset:
       value: The music was way too loud and our order arrived cold
       start: 56
       end: 109
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES11259
     text: review — Had a great birthday celebration here yesterday for ref BK-2026-8812. Lovely atmosphere and polite
       staff, 4.5/5!
@@ -7573,6 +7636,9 @@ dataset:
       value: Lovely atmosphere and polite staff
       start: 79
       end: 113
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11260
     text: we had a Great ambiance and cocktails tonight, but pasta was slightly oversalted. Overall 4/5.
     intent: feedback.submit
@@ -7597,6 +7663,9 @@ dataset:
       value: but pasta was slightly oversalted
       start: 47
       end: 80
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES11261
     text: 'my experience: Extremely slow service during Sunday lunch. Waited an hour for appetizers. 2 stars. thanks!'
     intent: feedback.submit
@@ -7621,6 +7690,9 @@ dataset:
       value: Waited an hour for appetizers
       start: 59
       end: 88
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: RES11262
     text: 'rating and comments: Delicious food and great wine pairings for booking REF-99014. We will definitely
       return! 5/5 stars. :)'
@@ -7641,6 +7713,9 @@ dataset:
       value: Delicious food and great wine pairings
       start: 21
       end: 59
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11263
     text: 'after dinner, Disappointing visit last Saturday. Table was cramped and noisy near the kitchen. Rating:
       2.5/5. pls'
@@ -7662,6 +7737,9 @@ dataset:
       value: Table was cramped and noisy near the kitchen
       start: 49
       end: 93
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: RES11264
     text: 'here’s our feedback: Loved the vegan tasting menu! Creative flavors and lovely presentation. Solid 5
       stars.'
@@ -7678,6 +7756,9 @@ dataset:
       value: Loved the vegan tasting menu! Creative flavors and lovely presentation
       start: 21
       end: 91
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11265
     text: 'wanted to share: Poor customer care when we arrived for BK-2026-1188. Host was rude and unhelpful. 1/5
       stars.'
@@ -7698,6 +7779,9 @@ dataset:
       value: Host was rude and unhelpful
       start: 70
       end: 97
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES11266
     text: 'honest review: Best dining experience of the year! Exceptional wine list and dessert cart. 10 out of
       10. thanks!'
@@ -7714,6 +7798,9 @@ dataset:
       value: Exceptional wine list and dessert cart
       start: 51
       end: 89
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11267
     text: our meal was We celebrated our graduation last night. Flawless hospitality and generous portions! 5 stars.
       :)
@@ -7735,6 +7822,9 @@ dataset:
       value: Flawless hospitality and generous portions
       start: 54
       end: 96
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11268
     text: 'service feedback: The bill had an incorrect bottle of wine charged on REF-77120. Rectified quickly though.
       3.5/5. pls'
@@ -7759,6 +7849,9 @@ dataset:
       value: Rectified quickly though
       start: 81
       end: 105
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES11269
     text: By the way, Superb experience yesterday evening! Friendly sommelier and mouthwatering ribeye. 5/5.
     intent: feedback.submit
@@ -7779,6 +7872,9 @@ dataset:
       value: Friendly sommelier and mouthwatering ribeye
       start: 49
       end: 92
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11270
     text: we visited and Our table was right next to the drafty front entrance. Very cold dining. 2 out of 5 stars.
     intent: feedback.submit
@@ -7794,6 +7890,9 @@ dataset:
       value: Our table was right next to the drafty front entrance. Very cold dining
       start: 15
       end: 86
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: RES11271
     text: 'stars and a comment: The soup was cold and drinks took 30 minutes to arrive. Not returning. 1 star. thanks!'
     intent: feedback.submit
@@ -7809,6 +7908,9 @@ dataset:
       value: The soup was cold and drinks took 30 minutes to arrive
       start: 21
       end: 75
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES11272
     text: 'please record this feedback: Great family gathering on Friday for booking BK-2026-9921. Kids loved the
       pizzas! 5 stars. :)'
@@ -7838,6 +7940,9 @@ dataset:
       value: Kids loved the pizzas
       start: 88
       end: 109
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11273
     text: 'following our meal: Pleasant dinner overall, polite waitstaff and clean restrooms. 4 stars. pls'
     intent: feedback.submit
@@ -7853,6 +7958,9 @@ dataset:
       value: Pleasant dinner overall, polite waitstaff and clean restrooms
       start: 20
       end: 81
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES11274
     text: 'a comment on our visit: We had a wonderful dinner last night. The food was excellent and the staff were
       very friendly. I''d give you 5 stars.'
@@ -7874,6 +7982,9 @@ dataset:
       value: The food was excellent and the staff were very friendly
       start: 62
       end: 117
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11275
     text: we’d rate it Amazing dining experience tonight! The steak was cooked to perfection and our waiter was
       super attentive. 10/10!
@@ -7895,6 +8006,9 @@ dataset:
       value: The steak was cooked to perfection and our waiter was super attentive
       start: 48
       end: 117
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11276
     text: 'feedback: Terrible experience on Friday evening. The music was way too loud and our order arrived cold.
       1 star. thanks!'
@@ -7916,6 +8030,9 @@ dataset:
       value: The music was way too loud and our order arrived cold
       start: 49
       end: 102
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES11277
     text: just wanted to say Had a great birthday celebration here yesterday for ref BK-2026-8812. Lovely atmosphere
       and polite staff, 4.5/5! :)
@@ -7941,6 +8058,9 @@ dataset:
       value: Lovely atmosphere and polite staff
       start: 89
       end: 123
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11278
     text: 'about our visit: Great ambiance and cocktails tonight, but pasta was slightly oversalted. Overall 4/5.
       pls'
@@ -7966,6 +8086,9 @@ dataset:
       value: but pasta was slightly oversalted
       start: 55
       end: 88
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES11279
     text: review — Extremely slow service during Sunday lunch. Waited an hour for appetizers. 2 stars.
     intent: feedback.submit
@@ -7990,6 +8113,9 @@ dataset:
       value: Waited an hour for appetizers
       start: 53
       end: 82
+    - type: feedback_rating
+      value: '2'
+      normalized: '2'
   - id: RES11280
     text: we had a Delicious food and great wine pairings for booking REF-99014. We will definitely return! 5/5
       stars.
@@ -8010,6 +8136,9 @@ dataset:
       value: Delicious food and great wine pairings
       start: 9
       end: 47
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11281
     text: 'my experience: Disappointing visit last Saturday. Table was cramped and noisy near the kitchen. Rating:
       2.5/5. thanks!'
@@ -8031,6 +8160,9 @@ dataset:
       value: Table was cramped and noisy near the kitchen
       start: 50
       end: 94
+    - type: feedback_rating
+      value: '3'
+      normalized: '3'
   - id: RES11282
     text: 'rating and comments: Loved the vegan tasting menu! Creative flavors and lovely presentation. Solid 5
       stars. :)'
@@ -8047,6 +8179,9 @@ dataset:
       value: Loved the vegan tasting menu! Creative flavors and lovely presentation
       start: 21
       end: 91
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11283
     text: after dinner, Poor customer care when we arrived for BK-2026-1188. Host was rude and unhelpful. 1/5 stars.
       pls
@@ -8067,6 +8202,9 @@ dataset:
       value: Host was rude and unhelpful
       start: 67
       end: 94
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES11284
     text: 'here’s our feedback: Best dining experience of the year! Exceptional wine list and dessert cart. 10 out
       of 10.'
@@ -8083,6 +8221,9 @@ dataset:
       value: Exceptional wine list and dessert cart
       start: 57
       end: 95
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11285
     text: 'wanted to share: We celebrated our graduation last night. Flawless hospitality and generous portions!
       5 stars.'
@@ -8104,6 +8245,9 @@ dataset:
       value: Flawless hospitality and generous portions
       start: 58
       end: 100
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11286
     text: 'honest review: The bill had an incorrect bottle of wine charged on REF-77120. Rectified quickly though.
       3.5/5. thanks!'
@@ -8128,6 +8272,9 @@ dataset:
       value: Rectified quickly though
       start: 78
       end: 102
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES11287
     text: our meal was Superb experience yesterday evening! Friendly sommelier and mouthwatering ribeye. 5/5. :)
     intent: feedback.submit
@@ -8148,6 +8295,9 @@ dataset:
       value: Friendly sommelier and mouthwatering ribeye
       start: 50
       end: 93
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES11288
     text: 'where can i send feedback: How can I leave a review about my experience at your restaurant? thanks!'
     intent: feedback.inquiry
@@ -8531,7 +8681,21 @@ dataset:
   - id: RES6007
     text: mark was lovely, food was great — 5/5
     intent: feedback.submit
-    entities: []
+    entities:
+    - type: feedback_text
+      value: mark was lovely, food was great
+      start: 0
+      end: 31
+    - type: stated_rating
+      value: 5/5
+      start: 34
+      end: 37
+      normalized:
+        value: 5
+        scale: 5
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES6008
     text: pls cancel my booking, name rose
     intent: reservation.cancel
@@ -9088,6 +9252,9 @@ dataset:
       value: Lovely atmosphere and polite staff
       start: 76
       end: 110
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES9018
     text: Also, Delicious food and great wine pairings for booking REF-99014. We will definitely return! 5/5 stars.
     intent: feedback.submit
@@ -9107,6 +9274,9 @@ dataset:
       value: Delicious food and great wine pairings
       start: 6
       end: 44
+    - type: feedback_rating
+      value: '5'
+      normalized: '5'
   - id: RES9019
     text: Also, Poor customer care when we arrived for BK-2026-1188. Host was rude and unhelpful. 1/5 stars.
     intent: feedback.submit
@@ -9126,6 +9296,9 @@ dataset:
       value: Host was rude and unhelpful
       start: 59
       end: 86
+    - type: feedback_rating
+      value: '1'
+      normalized: '1'
   - id: RES9020
     text: Also, The bill had an incorrect bottle of wine charged on REF-77120. Rectified quickly though. 3.5/5.
     intent: feedback.submit
@@ -9149,6 +9322,9 @@ dataset:
       value: Rectified quickly though
       start: 69
       end: 93
+    - type: feedback_rating
+      value: '4'
+      normalized: '4'
   - id: RES9021
     text: Also, What is your cancellation rule for parties of 10 or more guests?
     intent: policy.cancellation

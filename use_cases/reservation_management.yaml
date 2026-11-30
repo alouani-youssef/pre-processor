@@ -1,5 +1,5 @@
 name: reservation_management
-version: 3
+version: 4
 languages:
 - en
 - fr
@@ -135,7 +135,7 @@ labels:
   - phone
   - special_request
 - name: policy_topic
-  description: Restaurant policy subject the customer is asking about.
+  description: Restaurant policy subject the customer is asking about. The classifier predicts the group.
   allowed_values:
   - accessibility
   - age_restriction
@@ -189,6 +189,70 @@ labels:
   - travel_disruption_policy
   - walk_in_policy
   - weather_cancellation
+  groups:
+    cancellation_fees:
+    - cancellation_fee
+    - late_cancellation
+    - no_show_fee
+    - partial_cancellation_fee
+    - party_size_reduction_fee
+    - same_day_cancellation
+    refunds_deposits:
+    - refund_policy
+    - deposit
+    - deposit_refund
+    - credit_card_hold
+    - credit_transfer
+    - refund_processing_time
+    cancellation_special_cases:
+    - holiday_cancellation
+    - large_group_cancellation
+    - emergency_cancellation
+    - private_dining_cancellation
+    - travel_disruption_policy
+    - weather_cancellation
+    - restaurant_cancellation
+    cancellation_timing:
+    - cancellation_deadline
+    - cancellation_grace_period
+    - cancellation_method
+    - rescheduling_policy
+    payment_billing:
+    - payment_methods
+    - gratuity_policy
+    - split_bill
+    - gift_cards
+    - minimum_spend
+    - private_dining_minimum
+    house_rules:
+    - dress_code
+    - smoking_policy
+    - photography_policy
+    - dining_duration_limit
+    - reservation_requirement
+    - walk_in_policy
+    - late_arrival_grace_period
+    outside_items:
+    - outside_food
+    - outside_beverage
+    - corkage_fee
+    - cake_cutting_fee
+    - decorations_policy
+    children_family:
+    - children_policy
+    - kids_menu
+    - age_restriction
+    dietary:
+    - dietary_restrictions
+    - allergies
+    - halal_kosher
+    animals:
+    - pet_policy
+    - service_animals
+    access_seating:
+    - accessibility
+    - parking
+    - bar_seating
 - name: feedback_rating
   description: Rating 1–5, predicted from the whole message.
   allowed_values:

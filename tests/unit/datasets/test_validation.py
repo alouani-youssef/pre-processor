@@ -16,7 +16,7 @@ BASE: dict[str, Any] = {
         "name": "t",
         "version": "1.0",
         "language": "en",
-        "entity_schema": {"name": "reservation_management", "version": 3},
+        "entity_schema": {"name": "reservation_management", "version": 4},
         "reference_date": "2026-11-30",
         "reference_timezone": "Africa/Casablanca",
         "reference_time": "2026-11-30T08:00:00Z",
