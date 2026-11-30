@@ -8,7 +8,7 @@ from settings import Settings, get_settings
 ENV_VARS = [
     "HOST", "PORT", "DATABASE_HOST", "DATABASE_PORT", "DATABASE_USERNAME", "DATABASE_PASSWORD",
     "DATABASE_DB", "DUCKLING_URL", "DUCKLING_TIMEOUT_SECONDS", "USE_CASE_PATH", "ARTIFACTS_DIR",
-    "FASTTEXT_MODEL_PATH", "SPACY_MODELS",
+    "FASTTEXT_MODEL_PATH", "SPACY_MODELS", "LANGUAGE_THRESHOLD", "LANGUAGE_FLOOR",
 ]
 
 
@@ -78,3 +78,18 @@ def test_language_models_installed() -> None:
     assert s.fasttext_model_path.is_file()
     for package in s.spacy_models.values():
         assert importlib.util.find_spec(package) is not None, package
+
+
+def test_language_threshold_defaults() -> None:
+    s = make()
+    assert (s.language_threshold, s.language_floor) == (0.80, 0.30)
+
+
+@pytest.mark.parametrize("name", ["LANGUAGE_THRESHOLD", "LANGUAGE_FLOOR"])
+@pytest.mark.parametrize("value", ["0", "1.5"])
+def test_rejects_language_threshold_out_of_range(
+    monkeypatch: pytest.MonkeyPatch, name: str, value: str
+) -> None:
+    monkeypatch.setenv(name, value)
+    with pytest.raises(ValidationError):
+        make()

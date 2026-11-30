@@ -88,3 +88,19 @@ def test_check_returns_not_ready_within_deadline_when_dependencies_hang(blackhol
     assert report.status == "not_ready"
     assert report.dependencies["database"] == DependencyStatus(ok=False, detail="Timeout")
     assert report.dependencies["duckling"] == DependencyStatus(ok=False, detail="Timeout")
+
+
+def test_static_entries_are_reported_and_gate_readiness() -> None:
+    ok = httpx.MockTransport(lambda request: httpx.Response(200, text="quack!"))
+    failed = DependencyStatus(ok=False, detail="FileNotFoundError")
+    service = ReadinessService(
+        create_engine("sqlite://"),
+        httpx.Client(transport=ok),
+        "http://duckling",
+        static={"fasttext_model": failed, "spacy_models": DependencyStatus(ok=True)},
+    )
+    report = service.check()
+    assert report.status == "not_ready"
+    assert report.dependencies["fasttext_model"] == failed
+    assert report.dependencies["spacy_models"].ok is True
+    assert report.dependencies["database"].ok and report.dependencies["duckling"].ok

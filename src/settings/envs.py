@@ -28,6 +28,8 @@ class Settings(BaseSettings):
 
     fasttext_model_path: Path = Path("models/lid.176.ftz")
     spacy_models: dict[str, str] = {"en": "en_core_web_md", "fr": "fr_core_news_md"}
+    language_threshold: float = Field(default=0.80, gt=0, le=1)
+    language_floor: float = Field(default=0.30, gt=0, le=1)
 
     @property
     def database_url(self) -> URL:

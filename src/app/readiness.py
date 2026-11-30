@@ -1,5 +1,6 @@
-"""Readiness checks for external dependencies (Postgres, Duckling)."""
+"""Readiness checks: Postgres and Duckling live, plus static results such as model loading."""
 
+from collections.abc import Mapping
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from typing import Literal, Protocol
 
@@ -55,6 +56,9 @@ class ReadinessService:
     Driver timeouts do not cover every hang (e.g. a pooled connection to a frozen
     Postgres blocks on a socket read), so a check that misses the deadline is reported
     as failed. Its worker thread is abandoned; the small fixed pool bounds that leak.
+
+    `static` entries are results known at startup (e.g. whether a model loaded); they are
+    reported as-is and count towards readiness.
     """
 
     def __init__(
@@ -63,11 +67,13 @@ class ReadinessService:
         client: httpx.Client,
         duckling_url: str,
         deadline_seconds: float = 3.0,
+        static: Mapping[str, DependencyStatus] | None = None,
     ) -> None:
         self._engine = engine
         self._client = client
         self._duckling_url = duckling_url
         self._deadline_seconds = deadline_seconds
+        self._static = dict(static or {})
         self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="readiness")
 
     def check(self) -> ReadinessReport:
@@ -79,7 +85,7 @@ class ReadinessService:
         dependencies = {
             name: future.result() if future.done() else DependencyStatus(ok=False, detail="Timeout")
             for name, future in futures.items()
-        }
+        } | self._static
         ready = all(dep.ok for dep in dependencies.values())
         return ReadinessReport(status="ready" if ready else "not_ready", dependencies=dependencies)
 

@@ -6,7 +6,9 @@ import pytest
 FORBIDDEN = ("settings", "fastapi", "app.use_cases", "app.app", "uvicorn")
 
 
-@pytest.mark.parametrize("module", ["app.language.detection", "app.language.processing"])
+@pytest.mark.parametrize(
+    "module", ["app.language.detection", "app.language.processing", "app.language.capabilities"]
+)
 def test_language_module_imports_nothing_app_level(module: str) -> None:
     """The language layer is independent: importing it must not load settings or HTTP."""
     code = f"import sys, {module}; print([m for m in {FORBIDDEN!r} if m in sys.modules])"
