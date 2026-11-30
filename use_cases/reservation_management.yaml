@@ -1,0 +1,311 @@
+# Reservation management use case: ontology (spec §7.2).
+# Draft intent→slot mapping, pending owner review.
+# Span entities are copied from the message with offsets; labels have no position.
+# previous_value / new_value slots take a span entity carrying the matching role.
+
+name: reservation_management
+version: 1
+languages:
+- en
+- fr
+intents:
+- name: reservation.create
+  description: Request a new booking
+- name: reservation.check_in
+  description: Announce arrival for an existing booking
+- name: reservation.modify
+  description: Change a detail of an existing booking
+- name: reservation.cancel
+  description: Cancel an existing booking
+- name: reservation.status
+  description: Ask about the status of a booking
+- name: reservation.availability
+  description: Ask whether a table is available
+- name: policy.inquiry
+  description: Ask about a restaurant policy
+- name: policy.cancellation
+  description: Ask about cancellation rules, fees or refunds
+- name: feedback.submit
+  description: Give feedback about a visit
+- name: feedback.inquiry
+  description: Follow up on previously submitted feedback
+entities:
+- name: customer_name
+  type: person
+  extractor_hint: ner
+- name: phone
+  type: phone
+  extractor_hint: pattern
+- name: email
+  type: email
+  extractor_hint: pattern
+- name: party_size
+  type: number
+  extractor_hint: duckling
+- name: booking_date
+  type: date
+  extractor_hint: duckling
+- name: booking_time
+  type: time
+  extractor_hint: duckling
+- name: booking_reference
+  type: reference
+  extractor_hint: pattern
+- name: special_request
+  type: text
+- name: cancellation_reason
+  type: text
+- name: feedback_text
+  type: text
+- name: feedback_rating
+  type: number
+  extractor_hint: duckling
+- name: reservation_status
+  type: status
+  extractor_hint: dictionary
+  allowed_values:
+  - confirmed
+  - pending
+  - waitlisted
+  - cancelled
+  - seated
+  - unconfirmed
+labels:
+- name: modification_field
+  allowed_values: &id001
+  - party_size
+  - booking_date
+  - booking_time
+  - customer_name
+  - email
+  - phone
+  - special_request
+- name: policy_topic
+  allowed_values:
+  - accessibility
+  - age_restriction
+  - allergies
+  - bar_seating
+  - cake_cutting_fee
+  - cancellation_deadline
+  - cancellation_fee
+  - cancellation_grace_period
+  - cancellation_method
+  - children_policy
+  - corkage_fee
+  - credit_card_hold
+  - credit_transfer
+  - decorations_policy
+  - deposit
+  - deposit_refund
+  - dietary_restrictions
+  - dining_duration_limit
+  - dress_code
+  - emergency_cancellation
+  - gift_cards
+  - gratuity_policy
+  - halal_kosher
+  - holiday_cancellation
+  - kids_menu
+  - large_group_cancellation
+  - late_arrival_grace_period
+  - late_cancellation
+  - minimum_spend
+  - no_show_fee
+  - outside_beverage
+  - outside_food
+  - parking
+  - partial_cancellation_fee
+  - party_size_reduction_fee
+  - payment_methods
+  - pet_policy
+  - photography_policy
+  - private_dining_cancellation
+  - private_dining_minimum
+  - refund_policy
+  - refund_processing_time
+  - rescheduling_policy
+  - reservation_requirement
+  - restaurant_cancellation
+  - same_day_cancellation
+  - service_animals
+  - smoking_policy
+  - split_bill
+  - travel_disruption_policy
+  - walk_in_policy
+  - weather_cancellation
+slots:
+  reservation.create:
+  - name: party_size
+    accepted_entities:
+    - party_size
+    required: true
+  - name: booking_date
+    accepted_entities:
+    - booking_date
+    required: true
+  - name: booking_time
+    accepted_entities:
+    - booking_time
+    required: true
+  - name: customer_name
+    accepted_entities:
+    - customer_name
+    required: true
+  - name: phone
+    accepted_entities:
+    - phone
+  - name: email
+    accepted_entities:
+    - email
+  - name: special_request
+    accepted_entities:
+    - special_request
+  reservation.check_in:
+  - name: customer_name
+    accepted_entities:
+    - customer_name
+  - name: booking_reference
+    accepted_entities:
+    - booking_reference
+  - name: party_size
+    accepted_entities:
+    - party_size
+  - name: booking_date
+    accepted_entities:
+    - booking_date
+  - name: booking_time
+    accepted_entities:
+    - booking_time
+  - name: special_request
+    accepted_entities:
+    - special_request
+  reservation.modify:
+  - name: booking_reference
+    accepted_entities:
+    - booking_reference
+    required: true
+  - name: customer_name
+    accepted_entities:
+    - customer_name
+  - name: previous_value
+    accepted_entities: *id001
+    accepts_roles:
+    - previous
+  - name: new_value
+    accepted_entities: *id001
+    accepts_roles:
+    - new
+    required: true
+  reservation.cancel:
+  - name: booking_reference
+    accepted_entities:
+    - booking_reference
+    required: true
+  - name: customer_name
+    accepted_entities:
+    - customer_name
+  - name: booking_date
+    accepted_entities:
+    - booking_date
+  - name: booking_time
+    accepted_entities:
+    - booking_time
+  - name: party_size
+    accepted_entities:
+    - party_size
+  - name: email
+    accepted_entities:
+    - email
+  - name: cancellation_reason
+    accepted_entities:
+    - cancellation_reason
+  reservation.status:
+  - name: booking_reference
+    accepted_entities:
+    - booking_reference
+  - name: customer_name
+    accepted_entities:
+    - customer_name
+  - name: email
+    accepted_entities:
+    - email
+  - name: booking_date
+    accepted_entities:
+    - booking_date
+  - name: booking_time
+    accepted_entities:
+    - booking_time
+  - name: party_size
+    accepted_entities:
+    - party_size
+  - name: reservation_status
+    accepted_entities:
+    - reservation_status
+  reservation.availability:
+  - name: party_size
+    accepted_entities:
+    - party_size
+    required: true
+  - name: booking_date
+    accepted_entities:
+    - booking_date
+    required: true
+  - name: booking_time
+    accepted_entities:
+    - booking_time
+  - name: special_request
+    accepted_entities:
+    - special_request
+  policy.inquiry:
+  - name: party_size
+    accepted_entities:
+    - party_size
+  - name: special_request
+    accepted_entities:
+    - special_request
+  policy.cancellation:
+  - name: booking_date
+    accepted_entities:
+    - booking_date
+  - name: party_size
+    accepted_entities:
+    - party_size
+  - name: previous_value
+    accepted_entities: *id001
+    accepts_roles:
+    - previous
+  - name: new_value
+    accepted_entities: *id001
+    accepts_roles:
+    - new
+  feedback.submit:
+  - name: feedback_text
+    accepted_entities:
+    - feedback_text
+    required: true
+  - name: feedback_rating
+    accepted_entities:
+    - feedback_rating
+  - name: booking_date
+    accepted_entities:
+    - booking_date
+  - name: booking_reference
+    accepted_entities:
+    - booking_reference
+  feedback.inquiry:
+  - name: booking_reference
+    accepted_entities:
+    - booking_reference
+  - name: customer_name
+    accepted_entities:
+    - customer_name
+  - name: email
+    accepted_entities:
+    - email
+  - name: booking_date
+    accepted_entities:
+    - booking_date
+  - name: feedback_text
+    accepted_entities:
+    - feedback_text
