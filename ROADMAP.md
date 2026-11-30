@@ -70,14 +70,16 @@ Designs: `docs/superpowers/specs/2026-11-30-language-detection-design.md` (2a), 
 
 Delivered as `python -m app.datasets validate | report | register`. Design: `docs/superpowers/specs/2026-11-30-dataset-tooling-design.md`. The data was cleaned to v1.5 first (`docs/data/2026-11-30-annotation-fixes.md`).
 
-## 🔜 Phase 5: Intent classification (layer 3)
+## ✅ Phase 5: Intent classification (layer 3)
 
 - TF-IDF (word and character n-grams) with Logistic Regression, one model per language
 - a `none` intent and a threshold
 - label classifiers for `policy_topic`, `modification_field` and `feedback_rating` (1–5)
 - evaluation: macro F1 per language, plus per-intent precision and recall
 
-## ⏳ Phase 6: Slot tagging & resolution (layers 4–5)
+Delivered as `python -m app.classification` (design: `docs/superpowers/specs/2026-11-30-intent-classification-design.md`). Intent macro F1 0.920 (EN) / 0.920 (FR) by best guess. The `none` threshold of 0.50 wrongly rejects 28% / 34% of in-scope messages: see the sweep, and calibrate in Phase 7. `modification_field` is derived from role slots in Phase 6 (decision #4). `policy_topic` (11 groups) and `feedback_rating` are weak (31–45%, 40%) with this little data.
+
+## 🔜 Phase 6: Slot tagging & resolution (layers 4–5)
 
 - a shared CRF per language (`python-crfsuite`) with Botpress-style inputs
 - word-vector clusters (k-means over spaCy `en_core_web_md` / `fr_core_news_md` vectors), kept only if they improve slot accuracy

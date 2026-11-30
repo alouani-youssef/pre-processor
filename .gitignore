@@ -17,3 +17,6 @@ models/
 
 # Superpowers scratch
 .superpowers/
+
+# Trained models and metrics (Phase 7 packages them)
+artifacts/

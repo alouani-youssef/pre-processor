@@ -136,6 +136,14 @@ DATABASE_HOST=localhost uv run python -m app.datasets register   # validate, the
 
 `register` records each file's version and SHA-256 in Postgres. Registering the same content again is a no-op; changed content needs a new `version` in the file header.
 
+### Intent and label classifiers
+
+```bash
+uv run python -m app.classification             # train EN + FR, evaluate on eval, print metrics
+```
+
+Models and `metrics.json` go to `artifacts/classifiers/<lang>/` (git-ignored). Training refuses a dataset that fails `python -m app.datasets validate`. The report includes a threshold sweep for the `none` decision.
+
 ### Entity scorecard
 
 Measures layers 1–2 against the annotated datasets. Duckling must be running:
