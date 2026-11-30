@@ -19,7 +19,7 @@ from .constraints import (
 )
 from .context import ProcessingContext, validate_timezone
 from .dataset import AnnotatedLabel, AnnotatedSpan, DatasetExample
-from .entities import Entity, EntityRole
+from .entities import Entity, EntityRole, RejectedEntity, ResolvedEntities
 from .inference import InferenceOptions, InferenceRequest, InferenceResponse, ResponseMetadata
 from .intents import IntentCandidate, IntentPrediction
 from .labels import MessageLabel
@@ -81,6 +81,8 @@ __all__ = [
     "LanguageDetection",
     "Entity",
     "EntityRole",
+    "RejectedEntity",
+    "ResolvedEntities",
     "InferenceOptions",
     "InferenceRequest",
     "InferenceResponse",

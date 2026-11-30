@@ -25,3 +25,16 @@ class Entity(FrozenModel):
         if self.end <= self.start:
             raise ValueError(f"entity span must satisfy end > start, got [{self.start}:{self.end}]")
         return self
+
+
+class RejectedEntity(FrozenModel):
+    """A candidate that lost an overlap; kept for diagnostics, never silently dropped."""
+
+    entity: Entity
+    reason: str
+    beaten_by: Entity
+
+
+class ResolvedEntities(FrozenModel):
+    entities: list[Entity] = Field(default_factory=list)
+    rejected: list[RejectedEntity] = Field(default_factory=list)
