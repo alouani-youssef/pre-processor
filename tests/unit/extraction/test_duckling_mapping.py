@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.contracts import Entity
-from app.extraction.duckling import to_entities
+from app.extraction.duckling import interval_endpoints, to_entities
 
 FIXTURES = json.loads((Path(__file__).parent / "fixtures/duckling_responses.json").read_text())
 
@@ -13,6 +13,16 @@ def mapped(case: str) -> list[Entity]:
     out: list[Entity] = []
     for item in fixture["response"]:
         out.extend(to_entities(item, fixture["text"]))
+    return out
+
+
+def endpoints(case: str) -> list[tuple[str, str, object, str]]:
+    fixture = FIXTURES[case]
+    language = "fr" if fixture["locale"].startswith("fr") else "en"
+    out = []
+    for item in fixture["response"]:
+        for e in interval_endpoints(item, fixture["text"], language):
+            out.append((e.metadata["side"], e.type, e.value, fixture["text"][e.start : e.end]))
     return out
 
 
@@ -115,3 +125,64 @@ def test_month_interval_end_is_inclusive() -> None:
     }
     (entity,) = to_entities(item, "from January to March")
     assert entity.value == {"from": "2027-01-01", "to": "2027-03-01"}
+
+
+# --- intervals: review fixes (live fixtures, reftime 2026-11-30T08:00Z, Africa/Casablanca) ---
+
+
+def test_open_to_end_is_not_shifted() -> None:
+    assert [e.value for e in mapped("until_friday")] == [{"from": None, "to": "2026-12-04"}]
+    assert mapped("before_7pm")[0].value == {"from": None, "to": "19:00"}
+
+
+def test_overnight_range_keeps_from_day() -> None:
+    entities = mapped("fr_23h_1h")
+    assert [(e.type, e.value) for e in entities] == [
+        ("time", {"from": "23:00", "to": "01:00"}),
+        ("date", "2026-11-30"),
+    ]
+
+
+def test_multi_day_sub_day_grain_is_a_date_range() -> None:
+    assert [(e.type, e.value) for e in mapped("by_friday")] == [
+        ("date", {"from": "2026-11-30", "to": "2026-12-03"})
+    ]
+    assert [(e.type, e.value) for e in mapped("this_weekend")] == [
+        ("date", {"from": "2026-12-04", "to": "2026-12-06"})
+    ]
+
+
+def test_endpoints_take_values_from_the_interval() -> None:
+    assert endpoints("fr_23h_1h") == [
+        ("from", "time", "23:00", "23h"),
+        ("to", "time", "01:00", "1h"),
+    ]
+    assert endpoints("fr_730_9h") == [
+        ("from", "time", "07:30", "7h30"),
+        ("to", "time", "09:00", "9h"),
+    ]
+
+
+def test_endpoints_when_left_side_has_no_meridiem() -> None:
+    assert endpoints("from_7_to_830pm") == [
+        ("from", "time", "19:00", "7"),
+        ("to", "time", "20:30", "8:30 PM"),
+    ]
+
+
+def test_date_interval_endpoints() -> None:
+    assert endpoints("fr_1er_3_janvier") == [
+        ("from", "date", "2027-01-01", "1er"),
+        ("to", "date", "2027-01-03", "3 janvier"),
+    ]
+
+
+def test_open_interval_has_no_endpoints() -> None:
+    assert endpoints("until_friday") == [] and endpoints("interval_open") == []
+
+
+def test_duckling_meridiem_slip_is_flagged() -> None:
+    (rng, _date) = mapped("between_7_and_9pm")
+    assert rng.value == {"from": "07:00", "to": "21:00"}
+    assert rng.metadata.get("ambiguous_meridiem") is True
+    assert mapped("interval_minute")[0].metadata.get("ambiguous_meridiem") is None

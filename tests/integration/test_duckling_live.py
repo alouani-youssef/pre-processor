@@ -57,3 +57,17 @@ def test_modify_interval_endpoints_fr(extractor: DucklingExtractor) -> None:
     text = "passer de 19h à 20h30"
     ends = [e for e in extractor.extract(text, ctx("fr")) if e.metadata.get("part") == "endpoint"]
     assert [e.value for e in ends] == ["19:00", "20:30"]
+
+
+def endpoint_values(extractor: DucklingExtractor, text: str, language: LanguageCode) -> list[str]:
+    entities = extractor.extract(text, ctx(language))
+    return [str(e.value) for e in entities if e.metadata.get("part") == "endpoint"]
+
+
+def test_review_interval_cases(extractor: DucklingExtractor) -> None:
+    assert endpoint_values(extractor, "from 7 to 8:30 PM", "en") == ["19:00", "20:30"]
+    assert endpoint_values(extractor, "de 23h à 1h", "fr") == ["23:00", "01:00"]
+    assert ("date", "{'from': None, 'to': '2026-12-04'}") in found(extractor, "until Friday", "en")
+    assert ("time", "{'from': None, 'to': '19:00'}") in found(extractor, "before 7pm", "en")
+    weekend = found(extractor, "this weekend", "en")
+    assert ("date", "{'from': '2026-12-04', 'to': '2026-12-06'}") in weekend
