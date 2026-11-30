@@ -1,3 +1,3 @@
-from .envs import Settings, load_settings, settings
+from .envs import Settings, get_settings
 
-__all__ = ["Settings", "load_settings", "settings"]
+__all__ = ["Settings", "get_settings"]

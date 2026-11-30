@@ -1,44 +1,45 @@
-from dataclasses import dataclass
-import os
-from dotenv import load_dotenv
+from functools import lru_cache
+from pathlib import Path
 
-load_dotenv()
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
 
 
-@dataclass(frozen=True, slots=True)
-class Settings:
-    """Application configuration loaded from environment variables."""
+class Settings(BaseSettings):
+    """Application configuration loaded from environment variables (and `.env`)."""
 
-    host: str
-    port: int
-    database_host: str
-    database_port: int
-    database_username: str
-    database_password: str
-    database_db: str
-    duckling_url: str
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    host: str = "0.0.0.0"
+    port: int = 3000
+
+    database_host: str = "localhost"
+    database_port: int = 5432
+    database_username: str = "postgres"
+    database_password: SecretStr = SecretStr("postgres")
+    database_db: str = "app_db"
+
+    duckling_url: str = "http://localhost:8000"
+    duckling_timeout_seconds: float = Field(default=5.0, gt=0)
+
+    use_case_path: Path = Path("use_cases/reservation_management.yaml")
+    artifacts_dir: Path = Path("artifacts")
 
     @property
-    def database_url(self) -> str:
-        """Build the SQLAlchemy PostgreSQL connection URL."""
-        return (
-            f"postgresql+psycopg2://{self.database_username}:{self.database_password}"
-            f"@{self.database_host}:{self.database_port}/{self.database_db}"
+    def database_url(self) -> URL:
+        """SQLAlchemy URL for PostgreSQL via psycopg 3; credentials are escaped by URL.create."""
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.database_username,
+            password=self.database_password.get_secret_value(),
+            host=self.database_host,
+            port=self.database_port,
+            database=self.database_db,
         )
 
 
-def load_settings() -> Settings:
-    """Load and return application settings from the environment."""
-    return Settings(
-        host=os.getenv("HOST", "0.0.0.0"),
-        port=int(os.getenv("PORT", "3000")),
-        database_host=os.getenv("DATABASE_HOST", "localhost"),
-        database_port=int(os.getenv("DATABASE_PORT", "5432")),
-        database_username=os.getenv("DATABASE_USERNAME", "postgres"),
-        database_password=os.getenv("DATABASE_PASSWORD", "postgres"),
-        database_db=os.getenv("DATABASE_DB", "app_db"),
-        duckling_url=os.getenv("DUCKLING_URL", "http://localhost:8000"),
-    )
-
-
-settings = load_settings()
+@lru_cache
+def get_settings() -> Settings:
+    """Return the process-wide settings, loaded once."""
+    return Settings()
