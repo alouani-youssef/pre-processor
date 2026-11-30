@@ -1,5 +1,22 @@
 """Typed contracts shared by every engine. No FastAPI or SQLAlchemy imports here."""
 
+from .constraints import (
+    CONSTRAINT_MODELS,
+    Constraints,
+    DateConstraints,
+    EmailConstraints,
+    EntityType,
+    NumberConstraints,
+    PersonConstraints,
+    PhoneConstraints,
+    RatingConstraints,
+    ReferenceConstraints,
+    StatusConstraints,
+    TextConstraints,
+    TimeConstraints,
+    loosened_keys,
+    parse_constraints,
+)
 from .context import ProcessingContext, validate_timezone
 from .dataset import AnnotatedLabel, AnnotatedSpan, DatasetExample
 from .entities import Entity, EntityRole
@@ -10,7 +27,6 @@ from .language import SUPPORTED_LANGUAGES, DetectedLanguage, LanguageCode
 from .slots import SlotSource, SlotStatus, SlotValue
 from .use_case import (
     EntityDefinition,
-    EntityType,
     ExtractorHint,
     IntentDefinition,
     LabelDefinition,
@@ -19,6 +35,20 @@ from .use_case import (
 )
 
 __all__ = [
+    "CONSTRAINT_MODELS",
+    "Constraints",
+    "DateConstraints",
+    "EmailConstraints",
+    "NumberConstraints",
+    "PersonConstraints",
+    "PhoneConstraints",
+    "RatingConstraints",
+    "ReferenceConstraints",
+    "StatusConstraints",
+    "TextConstraints",
+    "TimeConstraints",
+    "loosened_keys",
+    "parse_constraints",
     "SUPPORTED_LANGUAGES",
     "AnnotatedLabel",
     "AnnotatedSpan",

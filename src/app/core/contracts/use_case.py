@@ -7,12 +7,10 @@ from typing import Any, Literal, Self
 from pydantic import Field, model_validator
 
 from ._base import FrozenModel
+from .constraints import EntityType
 from .entities import EntityRole
 from .language import LanguageCode
 
-EntityType = Literal[
-    "person", "phone", "email", "number", "date", "time", "reference", "text", "status"
-]
 ExtractorHint = Literal["duckling", "pattern", "dictionary", "ner"]
 
 
