@@ -186,3 +186,18 @@ def test_duckling_meridiem_slip_is_flagged() -> None:
     assert rng.value == {"from": "07:00", "to": "21:00"}
     assert rng.metadata.get("ambiguous_meridiem") is True
     assert mapped("interval_minute")[0].metadata.get("ambiguous_meridiem") is None
+
+
+def test_endpoint_split_prefers_the_interval_connector() -> None:
+    """ "du 5 décembre à 19h au 6 décembre à 20h": split at "au", not at the first "à"."""
+    text = "du 5 décembre à 19h au 6 décembre à 20h"
+    item = {"body": text, "start": 0, "end": len(text), "dim": "time", "value": {
+        "type": "interval",
+        "from": {"grain": "hour", "value": "2026-12-05T19:00:00.000+01:00"},
+        "to": {"grain": "hour", "value": "2026-12-06T21:00:00.000+01:00"},
+    }}
+    ends = interval_endpoints(item, text, "fr")
+    assert [(e.metadata["side"], text[e.start : e.end]) for e in ends] == [
+        ("from", "5 décembre à 19h"),
+        ("to", "6 décembre à 20h"),
+    ]

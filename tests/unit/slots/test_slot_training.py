@@ -128,3 +128,55 @@ def test_short_generic_messages_do_not_merge_unrelated_ones() -> None:
     g = _groups(texts)
     assert g[1] == g[3]  # a wrapper stays with its base sentence
     assert len({g[0], g[1], g[2]}) == 3  # "hello" links neither unrelated message
+
+
+def test_evaluate_values_end_to_end() -> None:
+    from app.slots.training import evaluate_values
+
+    text = "table for 4 on Friday under Karim"
+    ents = [
+        Entity(
+            type="number",
+            raw="4",
+            value=4,
+            start=10,
+            end=11,
+            extractor="t",
+            metadata={"fits": {"party_size": []}},
+        ),
+        Entity(
+            type="date",
+            raw="Friday",
+            value="2026-12-04",
+            start=15,
+            end=21,
+            extractor="t",
+            metadata={"fits": {"booking_date": []}},
+        ),
+    ]
+    ex = SlotExample(
+        text=text,
+        entities=ents,
+        spans=[(10, 11, "party_size"), (15, 21, "booking_date"), (28, 33, "customer_name")],
+    )
+    gold = {(10, 11): 4, (15, 21): "2026-12-03", (28, 33): "Karim"}  # date annotated differently
+    tagger = FakeTagger({text: [(10, 11, "party_size"), (15, 21, "booking_date")]})
+    m = evaluate_values(tagger, [(ex, "reservation.create", gold)], USE_CASE)
+    assert m["per_slot"]["party_size"] == {"correct": 1, "wrong": 0, "not_filled": 0, "total": 1}
+    assert m["per_slot"]["booking_date"]["wrong"] == 1
+    assert m["per_slot"]["customer_name"]["not_filled"] == 1
+    assert m["accuracy"] == pytest.approx(1 / 3)
+    assert m["states"]["filled"] >= 2 and m["states"]["missing"] >= 1
+
+
+def test_evaluate_values_rating_dict_is_one_value() -> None:
+    from app.slots.training import evaluate_values
+
+    text = "great evening, 10/10"
+    ents = [Entity(type="rating", raw="10/10", value={"value": 10, "scale": 10}, start=15,
+                   end=20, extractor="t", metadata={"fits": {"stated_rating": []}})]
+    ex = SlotExample(text=text, entities=ents, spans=[(15, 20, "stated_rating")])
+    tagger = FakeTagger({text: [(15, 20, "stated_rating")]})
+    m = evaluate_values(tagger, [(ex, "feedback.submit", {(15, 20): {"value": 10, "scale": 10}})],
+                        USE_CASE)
+    assert m["per_slot"]["feedback_rating"]["correct"] == 1

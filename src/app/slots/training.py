@@ -28,6 +28,7 @@ from .tagger import SlotExample, SlotTagger, TaggedSpan
 
 Extract = Callable[[str], list[Entity]]
 Labelled = tuple[SlotExample, str]  # (example, gold intent)
+GoldValues = dict[tuple[int, int], Any]  # annotated span → its normalized value (or its text)
 
 
 class Tagger(Protocol):
@@ -42,6 +43,14 @@ def allowed_labels(use_case: UseCase, intent: str) -> set[str]:
     for slot in use_case.slots_for(intent):
         labels |= {slot.name} if slot.accepts_roles else set(slot.accepted_entities)
     return labels
+
+
+def gold_values(raw_example: dict[str, Any]) -> GoldValues:
+    return {
+        (a["start"], a["end"]): a.get("normalized", a["value"])
+        for a in raw_example.get("entities") or []
+        if isinstance(a, dict) and "start" in a
+    }
 
 
 def examples_from(raw: Any, extract: Extract) -> list[tuple[SlotExample, str, str]]:
@@ -129,6 +138,69 @@ def evaluate(tagger: Tagger, examples: Sequence[Labelled], use_case: UseCase) ->
     }
 
 
+def _gold_slot(use_case: UseCase, intent: str, annotation_type: str) -> str | None:
+    for slot in use_case.slots_for(intent):
+        if annotation_type == slot.name or (
+            not slot.accepts_roles and annotation_type in slot.accepted_entities
+        ):
+            return slot.name
+    return None
+
+
+def evaluate_values(
+    tagger: Tagger,
+    items: Sequence[tuple[SlotExample, str, GoldValues]],
+    use_case: UseCase,
+    ctx: Any = None,
+) -> dict[str, Any]:
+    """End to end (6b): tag, resolve, and compare each annotated value with its slot's value."""
+    from datetime import UTC, datetime
+
+    from app.core.contracts import ProcessingContext, SlotStatus
+
+    from .resolution import resolve_slots
+
+    ctx = ctx or ProcessingContext(
+        language="en",
+        reference_time=datetime(2026, 11, 30, tzinfo=UTC),
+        timezone="UTC",
+        locale="en_US",
+    )
+    per_slot: dict[str, dict[str, int]] = defaultdict(
+        lambda: {"correct": 0, "wrong": 0, "not_filled": 0, "total": 0}
+    )
+    states: dict[str, int] = defaultdict(int)
+    for ex, intent, gold in items:
+        spans = tagger.tag(ex.text, ex.entities, allowed_labels(use_case, intent))
+        resolved = resolve_slots(intent, spans, ex.entities, use_case, ctx)
+        for value in resolved.slots.values():
+            states[value.status.value] += 1
+        for start, end, annotation_type in ex.spans:
+            slot = _gold_slot(use_case, intent, annotation_type)
+            if slot is None:
+                continue
+            row = per_slot[slot]
+            row["total"] += 1
+            got = resolved.slots[slot]
+            if got.status not in (SlotStatus.FILLED, SlotStatus.NEEDS_CONFIRMATION):
+                row["not_filled"] += 1
+                continue
+            expected = gold.get((start, end))
+            role = any(sl.name == slot and sl.accepts_roles for sl in use_case.slots_for(intent))
+            # Only a before/after slot holds {field: value}; a rating {value, scale} is one value.
+            values = (
+                list(got.value.values()) if role and isinstance(got.value, dict) else [got.value]
+            )
+            row["correct" if any(v == expected for v in values) else "wrong"] += 1
+    total = sum(r["total"] for r in per_slot.values())
+    correct = sum(r["correct"] for r in per_slot.values())
+    return {
+        "accuracy": correct / total if total else 0.0,
+        "per_slot": {k: dict(v) for k, v in sorted(per_slot.items())},
+        "states": dict(sorted(states.items())),
+    }
+
+
 def _print(lang: str, m: dict[str, Any]) -> None:
     e, b = m["eval"], m["eval_base_sentences"]
     print(
@@ -141,6 +213,15 @@ def _print(lang: str, m: dict[str, Any]) -> None:
         print(
             f"  {slot:<22}{s['precision']:>6.2f}{s['recall']:>6.2f}{s['f1']:>7.2f}{s['support']:>6}"
         )
+    v = m.get("values")
+    if v:
+        print(f"  end-to-end values (tag + resolve, gold intent): {v['accuracy']:.1%} correct")
+        for slot, r in v["per_slot"].items():
+            print(
+                f"    {slot:<22} correct {r['correct']:>3}/{r['total']:<3} wrong {r['wrong']:>3}"
+                f"  not filled {r['not_filled']:>3}"
+            )
+        print(f"  slot states: {v['states']}")
 
 
 def _extractor(duckling_url: str, use_case: UseCase, language: LanguageCode) -> tuple[Extract, Any]:
@@ -148,6 +229,7 @@ def _extractor(duckling_url: str, use_case: UseCase, language: LanguageCode) -> 
 
     from app.extraction.aggregation import resolve
     from app.extraction.candidates import extract_candidates
+    from app.extraction.constraints import check
     from app.extraction.dictionary import StatusDictionary
     from app.extraction.duckling import DucklingExtractor
     from app.extraction.patterns import (
@@ -171,7 +253,9 @@ def _extractor(duckling_url: str, use_case: UseCase, language: LanguageCode) -> 
     ctx_holder: dict[str, Any] = {}
 
     def extract(text: str) -> list[Entity]:
-        return resolve(extract_candidates(text, ctx_holder["ctx"], first, then)).entities
+        ctx = ctx_holder["ctx"]
+        found = resolve(extract_candidates(text, ctx, first, then)).entities
+        return check(found, use_case.entities, ctx)  # `fits`, as at runtime
 
     ctx_holder["language"] = language
     return extract, (client, ctx_holder)
@@ -233,6 +317,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     locale="en_US" if lang == "en" else "fr_FR",
                 )
                 built[split] = examples_from(raw[split], extract)
+            eval_ctx = holder["ctx"]  # the eval split's reference time and timezone
         except ExternalServiceError as exc:
             print(
                 f"Duckling is not reachable at {duckling_url} ({exc}). Start it with "
@@ -249,6 +334,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         epochs_run: dict[str, int] = {}
         tagger = SlotTagger.train(lang, train, dev, progress=epochs_run)
         eval_labelled = [(ex, intent) for ex, intent, _ in built["eval"]]
+        gold_by_id = {e["id"]: gold_values(e) for e in examples_of(raw["eval"])}
+        value_items = [(ex, intent, gold_by_id[eid]) for ex, intent, eid in built["eval"]]
         base = is_base([ex.text for ex, _ in eval_labelled])
         metrics = {
             "train_examples": len(train),
@@ -259,6 +346,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "eval_base_sentences": evaluate(
                 tagger, [x for x, b in zip(eval_labelled, base, strict=True) if b], use_case
             ),
+            "values": evaluate_values(tagger, value_items, use_case, eval_ctx),
             "labels": tagger.labels,
             "use_case": {"name": use_case.name, "version": use_case.version},
             "dataset_versions": {s: raw[s]["dataset"]["version"] for s in ("train", "eval")},

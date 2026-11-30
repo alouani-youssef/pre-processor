@@ -135,9 +135,16 @@ def to_entities(item: dict[str, Any], text: str) -> list[Entity]:
     return []
 
 
-_CONNECTORS: dict[str, re.Pattern[str]] = {
-    "en": re.compile(r"\s+(?:to|until|till|and)\s+|\s*-\s*", re.IGNORECASE),
-    "fr": re.compile(r"\s+(?:à|au|jusqu'à|jusqu’à|et)\s+|\s*-\s*", re.IGNORECASE),
+# Tried in order: the first connector that occurs wins. "au" / "to" / "until" outrank "à" /
+# "-", so "du 5 décembre à 19h au 6 décembre à 20h" splits at "au", not inside "5 décembre à 19h".
+_CONNECTORS: dict[str, list[re.Pattern[str]]] = {
+    "en": [
+        re.compile(p, re.IGNORECASE) for p in (r"\s+(?:until|till|to)\s+", r"\s+and\s+", r"\s*-\s*")
+    ],
+    "fr": [
+        re.compile(p, re.IGNORECASE)
+        for p in (r"\s+(?:jusqu'à|jusqu’à|au)\s+", r"\s+(?:à|et)\s+", r"\s*-\s*")
+    ],
 }
 _LEADING: dict[str, re.Pattern[str]] = {
     "en": re.compile(r"\b(?:from|between)\s+", re.IGNORECASE),
@@ -159,7 +166,7 @@ def interval_endpoints(item: dict[str, Any], text: str, language: str) -> list[E
     as_time = _is_time_range(start, stop, grain)
     fmt = _time if as_time else _date
     body, base = item["body"], item["start"]
-    match = next(_CONNECTORS[language].finditer(body), None)
+    match = next((m for p in _CONNECTORS[language] if (m := p.search(body))), None)
     if match is None:
         return []
     left_lo = 0
