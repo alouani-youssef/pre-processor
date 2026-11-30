@@ -26,16 +26,20 @@ from .labels import MessageLabel
 from .language import SUPPORTED_LANGUAGES, DetectedLanguage, LanguageCode
 from .slots import SlotSource, SlotStatus, SlotValue
 from .use_case import (
+    NONE_INTENT,
     EntityDefinition,
     ExtractorHint,
     IntentDefinition,
     LabelDefinition,
     SlotDefinition,
+    Thresholds,
     UseCase,
 )
 
 __all__ = [
     "CONSTRAINT_MODELS",
+    "NONE_INTENT",
+    "Thresholds",
     "Constraints",
     "DateConstraints",
     "EmailConstraints",

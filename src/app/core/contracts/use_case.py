@@ -7,15 +7,24 @@ from typing import Any, Literal, Self
 from pydantic import Field, model_validator
 
 from ._base import FrozenModel
-from .constraints import EntityType
+from .constraints import (
+    CONSTRAINT_MODELS,
+    Constraints,
+    EntityType,
+    loosened_keys,
+    parse_constraints,
+)
 from .entities import EntityRole
 from .language import LanguageCode
 
 ExtractorHint = Literal["duckling", "pattern", "dictionary", "ner"]
 
+NONE_INTENT = "none"
+_NONE_DEFINITION = {"name": NONE_INTENT, "description": "Out-of-scope message (built in)"}
+
 
 class IntentDefinition(FrozenModel):
-    name: str = Field(pattern=r"^[a-z_]+\.[a-z_]+$")
+    name: str = Field(pattern=r"^([a-z_]+\.[a-z_]+|none)$")
     description: str | None = None
 
 
@@ -23,21 +32,58 @@ class EntityDefinition(FrozenModel):
     name: str
     kind: Literal["span"] = "span"
     type: EntityType
+    description: str | None = None
     extractor_hint: ExtractorHint | None = None
     allowed_values: list[str] | None = None
+    aliases: dict[LanguageCode, dict[str, str]] | None = None
+    constraints: Constraints | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _parse_constraints(cls, data: Any) -> Any:
+        if isinstance(data, dict) and isinstance(data.get("constraints"), dict):
+            entity_type = data.get("type")
+            if entity_type in CONSTRAINT_MODELS:
+                data = {**data, "constraints": parse_constraints(entity_type, data["constraints"])}
+        return data
+
+    @model_validator(mode="after")
+    def _check_status(self) -> Self:
+        if self.aliases is not None and self.type != "status":
+            raise ValueError(f"entities.{self.name}: aliases are only allowed on status entities")
+        if self.type == "status" and not self.allowed_values:
+            raise ValueError(f"entities.{self.name}: status entities need allowed_values")
+        allowed = set(self.allowed_values or [])
+        for lang, table in (self.aliases or {}).items():
+            for alias, target in table.items():
+                if target not in allowed:
+                    raise ValueError(
+                        f"entities.{self.name}.aliases.{lang}: "
+                        f"'{alias}' maps to unknown value '{target}'"
+                    )
+        return self
 
 
 class LabelDefinition(FrozenModel):
     name: str
+    description: str | None = None
     allowed_values: list[str] = Field(min_length=1)
 
 
 class SlotDefinition(FrozenModel):
     name: str
-    accepted_entities: list[str] = Field(min_length=1)
+    accepted_entities: list[str] = Field(default_factory=list)
+    accepted_labels: list[str] = Field(default_factory=list)
     required: bool = False
     accepts_roles: list[EntityRole] = Field(default_factory=list)
+    constraints: dict[str, Any] = Field(default_factory=dict)
     default: Any = None
+
+
+class Thresholds(FrozenModel):
+    language: float = Field(default=0.80, ge=0, le=1)
+    intent: float = Field(default=0.50, ge=0, le=1)
+    slot: float = Field(default=0.50, ge=0, le=1)
 
 
 def _duplicates(names: Iterable[str]) -> list[str]:
@@ -48,10 +94,21 @@ class UseCase(FrozenModel):
     name: str
     version: int = Field(ge=1)
     languages: list[LanguageCode] = Field(min_length=1)
+    thresholds: Thresholds = Field(default_factory=Thresholds)
     intents: list[IntentDefinition]
     entities: list[EntityDefinition]
     labels: list[LabelDefinition] = Field(default_factory=list)
     slots: dict[str, list[SlotDefinition]] = Field(default_factory=dict)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _add_none_intent(cls, data: Any) -> Any:
+        if not isinstance(data, dict) or not isinstance(data.get("intents"), list):
+            return data
+        for intent in data["intents"]:
+            if isinstance(intent, dict) and intent.get("name") == NONE_INTENT:
+                raise ValueError(f"intents: '{NONE_INTENT}' is built in, do not declare it")
+        return {**data, "intents": [*data["intents"], _NONE_DEFINITION]}
 
     @model_validator(mode="after")
     def _check_references(self) -> Self:
@@ -63,21 +120,44 @@ class UseCase(FrozenModel):
             for name in _duplicates(names):
                 raise ValueError(f"duplicate {kind} name: {name}")
 
-        entity_names = {e.name for e in self.entities}
-        for name in sorted(entity_names & {lb.name for lb in self.labels}):
+        entities = {e.name: e for e in self.entities}
+        label_names = {lb.name for lb in self.labels}
+        for name in sorted(entities.keys() & label_names):
             raise ValueError(f"name used by both an entity and a label: {name}")
 
         intent_names = {i.name for i in self.intents}
         for intent, slots in self.slots.items():
+            if intent == NONE_INTENT:
+                raise ValueError("slots.none: the none intent takes no slots")
             if intent not in intent_names:
                 raise ValueError(f"slots.{intent}: unknown intent")
             for slot_name in _duplicates(s.name for s in slots):
                 raise ValueError(f"slots.{intent}: duplicate slot '{slot_name}'")
             for slot in slots:
+                where = f"slots.{intent}.{slot.name}"
+                if not slot.accepted_entities and not slot.accepted_labels:
+                    raise ValueError(f"{where}: accepts no entity or label")
                 for entity in slot.accepted_entities:
-                    if entity not in entity_names:
-                        raise ValueError(f"slots.{intent}.{slot.name}: unknown entity '{entity}'")
+                    if entity not in entities:
+                        raise ValueError(f"{where}: unknown entity '{entity}'")
+                for label in slot.accepted_labels:
+                    if label not in label_names:
+                        raise ValueError(f"{where}: unknown label '{label}'")
+                for entity_name in slot.accepted_entities:
+                    _check_slot_constraints(where, slot, entities[entity_name])
         return self
 
     def slots_for(self, intent: str) -> list[SlotDefinition]:
         return list(self.slots.get(intent, []))
+
+
+def _check_slot_constraints(where: str, slot: SlotDefinition, entity: EntityDefinition) -> None:
+    if not slot.constraints:
+        return
+    try:
+        parsed = parse_constraints(entity.type, slot.constraints)
+    except ValueError as exc:
+        raise ValueError(f"{where}: {exc} (entity '{entity.name}')") from exc
+    base = entity.constraints or CONSTRAINT_MODELS[entity.type]()
+    for key in loosened_keys(base, parsed):
+        raise ValueError(f"{where}: constraint '{key}' loosens entity '{entity.name}'")

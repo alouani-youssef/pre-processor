@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.core.contracts import UseCase
+from app.core.contracts import NumberConstraints, UseCase
 
 MINIMAL: dict[str, Any] = {
     "name": "reservation_management",
@@ -91,3 +91,165 @@ def test_rejects_unsupported_language() -> None:
 
 def test_slots_for_unknown_intent_is_empty() -> None:
     assert UseCase.model_validate(MINIMAL).slots_for("feedback.submit") == []
+
+
+def test_none_intent_is_built_in() -> None:
+    names = [i.name for i in UseCase.model_validate(MINIMAL).intents]
+    assert names == ["reservation.create", "none"]
+
+
+def test_declaring_none_is_rejected() -> None:
+    data = variant()
+    data["intents"].append({"name": "none"})
+    with pytest.raises(ValidationError, match="'none' is built in"):
+        UseCase.model_validate(data)
+
+
+def test_none_intent_takes_no_slots() -> None:
+    data = variant()
+    data["slots"]["none"] = []
+    with pytest.raises(ValidationError, match="slots.none: the none intent takes no slots"):
+        UseCase.model_validate(data)
+
+
+def test_thresholds_default_and_bounds() -> None:
+    t = UseCase.model_validate(MINIMAL).thresholds
+    assert (t.language, t.intent, t.slot) == (0.80, 0.50, 0.50)
+    data = variant()
+    data["thresholds"] = {"slot": 1.5}
+    with pytest.raises(ValidationError):
+        UseCase.model_validate(data)
+
+
+def test_entity_constraints_are_typed() -> None:
+    data = variant()
+    data["entities"][0]["constraints"] = {"min": 1, "max": 50, "integer": True}
+    c = UseCase.model_validate(data).entities[0].constraints
+    assert isinstance(c, NumberConstraints) and c.max == 50
+
+
+def test_entity_constraint_typo_is_rejected() -> None:
+    data = variant()
+    data["entities"][0]["constraints"] = {"maxx": 50}
+    with pytest.raises(ValidationError, match="unknown constraint key 'maxx' for type 'number'"):
+        UseCase.model_validate(data)
+
+
+def test_slot_constraint_may_tighten() -> None:
+    data = variant()
+    data["entities"][0]["constraints"] = {"min": 1, "max": 50}
+    data["slots"]["reservation.create"][0]["constraints"] = {"max": 20}
+    slot = UseCase.model_validate(data).slots_for("reservation.create")[0]
+    assert slot.constraints == {"max": 20}
+
+
+def test_slot_constraint_may_not_loosen() -> None:
+    data = variant()
+    data["entities"][0]["constraints"] = {"min": 1, "max": 50}
+    data["slots"]["reservation.create"][0]["constraints"] = {"max": 80}
+    with pytest.raises(ValidationError, match="constraint 'max' loosens entity 'party_size'"):
+        UseCase.model_validate(data)
+
+
+def test_slot_constraint_must_fit_every_accepted_entity() -> None:
+    data = variant()
+    data["slots"]["reservation.create"].append(
+        {
+            "name": "new_value",
+            "accepted_entities": ["party_size", "booking_date"],
+            "accepts_roles": ["new"],
+            "constraints": {"max": 20},
+        }
+    )
+    with pytest.raises(
+        ValidationError,
+        match=r"slots\.reservation\.create\.new_value: .*'max'.*entity 'booking_date'",
+    ):
+        UseCase.model_validate(data)
+
+
+def test_slot_accepts_labels() -> None:
+    data = variant()
+    data["slots"]["reservation.create"].append(
+        {"name": "topic", "accepted_labels": ["policy_topic"]}
+    )
+    slot = UseCase.model_validate(data).slots_for("reservation.create")[1]
+    assert slot.accepted_labels == ["policy_topic"] and slot.accepted_entities == []
+
+
+def test_slot_unknown_label_is_rejected() -> None:
+    data = variant()
+    data["slots"]["reservation.create"][0]["accepted_labels"] = ["nope"]
+    with pytest.raises(ValidationError, match="unknown label 'nope'"):
+        UseCase.model_validate(data)
+
+
+def test_slot_needs_entity_or_label() -> None:
+    data = variant()
+    data["slots"]["reservation.create"].append({"name": "x"})
+    with pytest.raises(ValidationError, match="accepts no entity or label"):
+        UseCase.model_validate(data)
+
+
+def test_rating_type_is_accepted() -> None:
+    data = variant()
+    data["entities"].append(
+        {"name": "stated_rating", "type": "rating", "constraints": {"scales": [5, 10]}}
+    )
+    UseCase.model_validate(data)
+
+
+def _status(**extra: Any) -> dict[str, Any]:
+    return {"name": "reservation_status", "type": "status", **extra}
+
+
+def test_status_aliases() -> None:
+    data = variant()
+    data["entities"].append(
+        _status(
+            allowed_values=["confirmed", "pending"],
+            aliases={"en": {"approved": "confirmed"}, "fr": {"en attente": "pending"}},
+        )
+    )
+    status = UseCase.model_validate(data).entities[-1]
+    assert status.aliases == {"en": {"approved": "confirmed"}, "fr": {"en attente": "pending"}}
+
+
+def test_alias_target_must_be_allowed() -> None:
+    data = variant()
+    data["entities"].append(
+        _status(allowed_values=["confirmed"], aliases={"en": {"approved": "confirmd"}})
+    )
+    with pytest.raises(ValidationError, match="'approved' maps to unknown value 'confirmd'"):
+        UseCase.model_validate(data)
+
+
+def test_alias_language_must_be_supported() -> None:
+    data = variant()
+    data["entities"].append(
+        _status(allowed_values=["confirmed"], aliases={"ar": {"مؤكد": "confirmed"}})
+    )
+    with pytest.raises(ValidationError):
+        UseCase.model_validate(data)
+
+
+def test_aliases_only_on_status() -> None:
+    data = variant()
+    data["entities"][1]["aliases"] = {"en": {"tmrw": "tomorrow"}}
+    with pytest.raises(ValidationError, match="aliases are only allowed on status entities"):
+        UseCase.model_validate(data)
+
+
+def test_status_needs_allowed_values() -> None:
+    data = variant()
+    data["entities"].append(_status())
+    with pytest.raises(ValidationError, match="status entities need allowed_values"):
+        UseCase.model_validate(data)
+
+
+def test_description_on_entities_and_labels() -> None:
+    data = variant()
+    data["entities"][0]["description"] = "Guests"
+    data["labels"][0]["description"] = "Topic"
+    uc = UseCase.model_validate(data)
+    assert uc.entities[0].description == "Guests" and uc.labels[0].description == "Topic"
