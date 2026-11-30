@@ -1,0 +1,78 @@
+"""Coverage of a dataset against the targets in ROADMAP "Data work". Informational only."""
+
+from collections import Counter
+from dataclasses import dataclass, field
+from typing import Any, Literal
+
+from app.core.contracts import NONE_INTENT, UseCase
+
+Split = Literal["train", "eval"]
+
+# ROADMAP "Data work": training 40-50 per intent, each slot of an intent at least 15 times;
+# eval at least 20 per intent; `none` 30-50 out-of-scope messages.
+TRAIN_PER_INTENT = 40
+EVAL_PER_INTENT = 20
+TRAIN_PER_SLOT = 15
+NONE_MIN, NONE_MAX = 30, 50
+
+
+@dataclass(frozen=True)
+class Shortfall:
+    target: str
+    have: int
+    want: int
+    message: str
+
+
+@dataclass
+class Coverage:
+    split: Split
+    intents: Counter[str] = field(default_factory=Counter)
+    slots: Counter[tuple[str, str]] = field(default_factory=Counter)
+    labels: Counter[tuple[str, str]] = field(default_factory=Counter)
+    shortfalls: list[Shortfall] = field(default_factory=list)
+
+
+def coverage(raw: dict[str, Any], use_case: UseCase, split: Split) -> Coverage:
+    cov = Coverage(split=split)
+    label_names = {lb.name for lb in use_case.labels}
+    for e in (raw.get("dataset") or {}).get("examples") or []:
+        intent = e.get("intent")
+        cov.intents[intent] += 1
+        for a in e.get("entities") or []:
+            key = (intent, a.get("type"))
+            (cov.labels if a.get("type") in label_names else cov.slots)[key] += 1
+
+    def short(target: str, have: int, want: int, message: str | None = None) -> None:
+        cov.shortfalls.append(
+            Shortfall(target, have, want, message or f"{have} examples, target {want}")
+        )
+
+    per_intent = TRAIN_PER_INTENT if split == "train" else EVAL_PER_INTENT
+    for intent in (i.name for i in use_case.intents):
+        have = cov.intents[intent]
+        if intent == NONE_INTENT:
+            want = NONE_MIN if split == "train" else EVAL_PER_INTENT
+            if have < want:
+                short("intent none", have, want)
+            elif split == "train" and have > NONE_MAX:
+                short(
+                    "intent none",
+                    have,
+                    NONE_MAX,
+                    f"{have} examples, more than the {NONE_MAX} maximum",
+                )
+            continue
+        if have < per_intent:
+            short(f"intent {intent}", have, per_intent)
+        if split == "train":
+            for slot in use_case.slots_for(intent):
+                count = cov.slots[(intent, slot.name)]
+                if count < TRAIN_PER_SLOT:
+                    short(
+                        f"slot {intent}.{slot.name}",
+                        count,
+                        TRAIN_PER_SLOT,
+                        f"{count} annotations, target {TRAIN_PER_SLOT}",
+                    )
+    return cov
