@@ -105,9 +105,14 @@ class UseCase(FrozenModel):
     def _add_none_intent(cls, data: Any) -> Any:
         if not isinstance(data, dict) or not isinstance(data.get("intents"), list):
             return data
-        for intent in data["intents"]:
-            if isinstance(intent, dict) and intent.get("name") == NONE_INTENT:
-                raise ValueError(f"intents: '{NONE_INTENT}' is built in, do not declare it")
+        declared = [
+            i for i in data["intents"] if isinstance(i, dict) and i.get("name") == NONE_INTENT
+        ]
+        # A dumped UseCase carries the built-in entry verbatim; only a hand-written one is an error.
+        if declared == [_NONE_DEFINITION] and data["intents"][-1] == _NONE_DEFINITION:
+            return data
+        if declared:
+            raise ValueError(f"intents: '{NONE_INTENT}' is built in, do not declare it")
         return {**data, "intents": [*data["intents"], _NONE_DEFINITION]}
 
     @model_validator(mode="after")
@@ -137,6 +142,8 @@ class UseCase(FrozenModel):
                 where = f"slots.{intent}.{slot.name}"
                 if not slot.accepted_entities and not slot.accepted_labels:
                     raise ValueError(f"{where}: accepts no entity or label")
+                if slot.constraints and not slot.accepted_entities:
+                    raise ValueError(f"{where}: constraints need an accepted entity")
                 for entity in slot.accepted_entities:
                     if entity not in entities:
                         raise ValueError(f"{where}: unknown entity '{entity}'")

@@ -253,3 +253,18 @@ def test_description_on_entities_and_labels() -> None:
     data["labels"][0]["description"] = "Topic"
     uc = UseCase.model_validate(data)
     assert uc.entities[0].description == "Guests" and uc.labels[0].description == "Topic"
+
+
+def test_dumped_use_case_round_trips() -> None:
+    uc = UseCase.model_validate(MINIMAL)
+    assert UseCase.model_validate(uc.model_dump()) == uc
+    assert UseCase.model_validate_json(uc.model_dump_json()) == uc
+
+
+def test_label_only_slot_rejects_constraints() -> None:
+    data = variant()
+    data["slots"]["reservation.create"].append(
+        {"name": "topic", "accepted_labels": ["policy_topic"], "constraints": {"maxx": 3}}
+    )
+    with pytest.raises(ValidationError, match="constraints need an accepted entity"):
+        UseCase.model_validate(data)
