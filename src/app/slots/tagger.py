@@ -16,7 +16,8 @@ import spacy
 from spacy.language import Language
 from spacy.tokens import Doc, Span
 from spacy.training import Example
-from spacy.util import fix_random_seed, minibatch
+from spacy.util import minibatch
+from thinc.api import fix_random_seed
 
 from app.core.contracts import Entity
 from app.core.contracts._base import FrozenModel
@@ -131,7 +132,8 @@ class SlotTagger:
 
     @property
     def labels(self) -> list[str]:
-        return sorted(self.nlp.get_pipe("spancat_singlelabel").labels)
+        pipe: Any = self.nlp.get_pipe("spancat_singlelabel")
+        return sorted(pipe.labels)
 
     @classmethod
     def train(
@@ -142,11 +144,12 @@ class SlotTagger:
         epochs: int = 40,
         patience: int = 5,
         seed: int = 0,
+        progress: dict[str, int] | None = None,
     ) -> "SlotTagger":
         """Train with a fixed seed; with a dev set, keep the epoch with the best span F1."""
         fix_random_seed(seed)
         nlp = load_language(language)
-        spancat = nlp.add_pipe("spancat_singlelabel", config=_spancat_config())
+        spancat: Any = nlp.add_pipe("spancat_singlelabel", config=_spancat_config())
         for label in sorted({slot for ex in train for _, _, slot in ex.spans}):
             spancat.add_label(label)
         examples = [_example(nlp, ex) for ex in train]
@@ -154,9 +157,11 @@ class SlotTagger:
         tagger = cls(nlp)
         rng = random.Random(seed)
         best, best_f1, stale = nlp.to_bytes(), -1.0, 0
-        for _ in range(epochs):
+        for epoch in range(1, epochs + 1):
+            if progress is not None:
+                progress["epochs"] = epoch
             rng.shuffle(examples)
-            for batch in minibatch(examples, size=16):
+            for batch in minibatch(examples, size=16):  # type: ignore[no-untyped-call]
                 nlp.update(batch, drop=0.2)
             if not dev:
                 continue
