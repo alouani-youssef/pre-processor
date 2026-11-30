@@ -1,3 +1,1 @@
-from .app import main
-
-__all__ = ["main"]
+"""Pre-Processor application package. Kept import-free so sub-layers stay independent."""

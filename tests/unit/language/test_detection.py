@@ -4,12 +4,10 @@ import pytest
 
 from app.language.detection import FastTextDetector, mask_for_detection
 
-MODEL = Path("models/lid.176.ftz")
-
 
 @pytest.fixture(scope="module")
-def detector() -> FastTextDetector:
-    return FastTextDetector(MODEL)
+def detector(fasttext_model_path: Path) -> FastTextDetector:
+    return FastTextDetector(fasttext_model_path)
 
 
 def test_mask_drops_digits_and_emails() -> None:

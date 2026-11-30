@@ -1,0 +1,15 @@
+import subprocess
+import sys
+
+FORBIDDEN = ("settings", "fastapi", "app.use_cases", "app.app", "uvicorn")
+
+
+def test_detection_module_imports_nothing_app_level() -> None:
+    """The language layer is independent: importing it must not load settings or HTTP."""
+    code = (
+        f"import sys, app.language.detection; print([m for m in {FORBIDDEN!r} if m in sys.modules])"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    assert out == "[]", out
