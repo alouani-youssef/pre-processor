@@ -6,6 +6,8 @@ from fastapi import FastAPI
 
 from settings import get_settings
 
+from .api.v1 import router as v1_router
+from .language_services import load_language_services
 from .persistence.db import create_db_engine
 from .readiness import ReadinessService
 from .routes import router
@@ -16,7 +18,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     engine = create_db_engine(settings)  # connects lazily: startup never needs Postgres up
     client = httpx.Client(timeout=settings.duckling_timeout_seconds)
-    readiness = ReadinessService(engine, client, settings.duckling_url)
+    language = load_language_services(settings)  # a failed model is reported, never fatal
+    app.state.language_detector = language.detector
+    app.state.text_processor = language.processor
+    readiness = ReadinessService(engine, client, settings.duckling_url, static=language.statuses)
     app.state.readiness = readiness
     try:
         yield
@@ -30,6 +35,7 @@ def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
     application = FastAPI(title="pre-processor", lifespan=lifespan)
     application.include_router(router)
+    application.include_router(v1_router)
     return application
 
 

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from settings import Settings
 
 from .core.contracts import SUPPORTED_LANGUAGES
-from .core.interfaces import LanguageDetector
+from .core.interfaces import LanguageDetector, LanguageProcessor
 from .language.detection import FastTextDetector
 from .language.processing import SpacyTokenizer, TextProcessor
 from .readiness import DependencyStatus
@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class LanguageServices:
     detector: LanguageDetector | None
-    processor: TextProcessor | None
+    processor: LanguageProcessor | None
     statuses: dict[str, DependencyStatus] = field(default_factory=dict)
 
 
@@ -39,7 +39,7 @@ def _load_detector(settings: Settings) -> tuple[LanguageDetector | None, Depende
     return detector, DependencyStatus(ok=True)
 
 
-def _load_processor(settings: Settings) -> tuple[TextProcessor | None, DependencyStatus]:
+def _load_processor(settings: Settings) -> tuple[LanguageProcessor | None, DependencyStatus]:
     missing = [lang for lang in SUPPORTED_LANGUAGES if lang not in settings.spacy_models]
     if missing:
         logger.error("No spaCy model configured for: %s", ", ".join(missing))

@@ -6,7 +6,7 @@ from settings import Settings
 
 
 def settings(**overrides: object) -> Settings:
-    return Settings(_env_file=None, **overrides)  # type: ignore[call-arg, arg-type]
+    return Settings(_env_file=None, **overrides)  # type: ignore[arg-type]
 
 
 def test_loads_real_models(fasttext_model_path: Path) -> None:
