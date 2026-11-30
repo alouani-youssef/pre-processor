@@ -34,7 +34,8 @@ Duckling supplies `number`, `date` and `time` candidates (layer 1), normalized i
   | interval `{from, to}` | `time` `{"from": "HH:MM", "to": "HH:MM"}` when the grain is below a day, otherwise `date` `{from, to}`, plus a `date` part when both ends fall on the same day |
 
   - The date and time are read from Duckling's local ISO string, which Duckling has already resolved in `tz`. No timezone conversion is done in Python.
-  - An interval end that is missing (open-ended) is `null`.
+  - Duckling's interval `to` is **exclusive**: "to 8:30 PM" comes back as `20:31`, and "to December 3" as December 4. One unit of the `to` end's grain is subtracted.
+- An interval end that is missing (open-ended) is `null`.
   - `metadata`: `{"grain", "part": "date" | "time" | "range" | "endpoint", "duckling_dim", "duckling_value"}`.
 - **Interval ends:** for each interval, also emit the two ends as separate `time` (or `date`) candidates with their own offsets. They are found by re-parsing the left and right parts of the interval body, split at a connector:
   - EN: `to`, `until`, `till`, `-`, `and`

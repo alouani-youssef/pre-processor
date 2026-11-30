@@ -1,0 +1,363 @@
+{
+ "number_int": {
+  "text": "for 4 people",
+  "locale": "en_US",
+  "dim": "number",
+  "response": [
+   {
+    "body": "4",
+    "dim": "number",
+    "end": 5,
+    "latent": false,
+    "start": 4,
+    "value": {
+     "type": "value",
+     "value": 4
+    }
+   }
+  ]
+ },
+ "number_float": {
+  "text": "rating 4.5 out of 5",
+  "locale": "en_US",
+  "dim": "number",
+  "response": [
+   {
+    "body": "4.5",
+    "dim": "number",
+    "end": 10,
+    "latent": false,
+    "start": 7,
+    "value": {
+     "type": "value",
+     "value": 4.5
+    }
+   },
+   {
+    "body": "5",
+    "dim": "number",
+    "end": 19,
+    "latent": false,
+    "start": 18,
+    "value": {
+     "type": "value",
+     "value": 5
+    }
+   }
+  ]
+ },
+ "time_minute": {
+  "text": "tomorrow at 7:30 PM",
+  "locale": "en_US",
+  "dim": "time",
+  "response": [
+   {
+    "body": "tomorrow at 7:30 PM",
+    "dim": "time",
+    "end": 19,
+    "latent": false,
+    "start": 0,
+    "value": {
+     "grain": "minute",
+     "type": "value",
+     "value": "2026-12-01T19:30:00.000+01:00",
+     "values": [
+      {
+       "grain": "minute",
+       "type": "value",
+       "value": "2026-12-01T19:30:00.000+01:00"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "time_day": {
+  "text": "on December 15th",
+  "locale": "en_US",
+  "dim": "time",
+  "response": [
+   {
+    "body": "on December 15th",
+    "dim": "time",
+    "end": 16,
+    "latent": false,
+    "start": 0,
+    "value": {
+     "grain": "day",
+     "type": "value",
+     "value": "2026-12-15T00:00:00.000+01:00",
+     "values": [
+      {
+       "grain": "day",
+       "type": "value",
+       "value": "2026-12-15T00:00:00.000+01:00"
+      },
+      {
+       "grain": "day",
+       "type": "value",
+       "value": "2027-12-15T00:00:00.000+01:00"
+      },
+      {
+       "grain": "day",
+       "type": "value",
+       "value": "2028-12-15T00:00:00.000+01:00"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "time_month": {
+  "text": "in January",
+  "locale": "en_US",
+  "dim": "time",
+  "response": [
+   {
+    "body": "in January",
+    "dim": "time",
+    "end": 10,
+    "latent": false,
+    "start": 0,
+    "value": {
+     "grain": "month",
+     "type": "value",
+     "value": "2027-01-01T00:00:00.000+01:00",
+     "values": [
+      {
+       "grain": "month",
+       "type": "value",
+       "value": "2027-01-01T00:00:00.000+01:00"
+      },
+      {
+       "grain": "month",
+       "type": "value",
+       "value": "2028-01-01T00:00:00.000+01:00"
+      },
+      {
+       "grain": "month",
+       "type": "value",
+       "value": "2029-01-01T00:00:00.000+01:00"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "interval_minute": {
+  "text": "from 7 PM to 8:30 PM",
+  "locale": "en_US",
+  "dim": "time",
+  "response": [
+   {
+    "body": "from 7 PM to 8:30 PM",
+    "dim": "time",
+    "end": 20,
+    "latent": false,
+    "start": 0,
+    "value": {
+     "from": {
+      "grain": "minute",
+      "value": "2026-11-30T19:00:00.000+01:00"
+     },
+     "to": {
+      "grain": "minute",
+      "value": "2026-11-30T20:31:00.000+01:00"
+     },
+     "type": "interval",
+     "values": [
+      {
+       "from": {
+        "grain": "minute",
+        "value": "2026-11-30T19:00:00.000+01:00"
+       },
+       "to": {
+        "grain": "minute",
+        "value": "2026-11-30T20:31:00.000+01:00"
+       },
+       "type": "interval"
+      },
+      {
+       "from": {
+        "grain": "minute",
+        "value": "2026-12-01T19:00:00.000+01:00"
+       },
+       "to": {
+        "grain": "minute",
+        "value": "2026-12-01T20:31:00.000+01:00"
+       },
+       "type": "interval"
+      },
+      {
+       "from": {
+        "grain": "minute",
+        "value": "2026-12-02T19:00:00.000+01:00"
+       },
+       "to": {
+        "grain": "minute",
+        "value": "2026-12-02T20:31:00.000+01:00"
+       },
+       "type": "interval"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "interval_open": {
+  "text": "after 8 PM",
+  "locale": "en_US",
+  "dim": "time",
+  "response": [
+   {
+    "body": "after 8 PM",
+    "dim": "time",
+    "end": 10,
+    "latent": false,
+    "start": 0,
+    "value": {
+     "from": {
+      "grain": "hour",
+      "value": "2026-11-30T20:00:00.000+01:00"
+     },
+     "type": "interval",
+     "values": [
+      {
+       "from": {
+        "grain": "hour",
+        "value": "2026-11-30T20:00:00.000+01:00"
+       },
+       "type": "interval"
+      },
+      {
+       "from": {
+        "grain": "hour",
+        "value": "2026-12-01T20:00:00.000+01:00"
+       },
+       "type": "interval"
+      },
+      {
+       "from": {
+        "grain": "hour",
+        "value": "2026-12-02T20:00:00.000+01:00"
+       },
+       "type": "interval"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "interval_days": {
+  "text": "from December 1 to December 3",
+  "locale": "en_US",
+  "dim": "time",
+  "response": [
+   {
+    "body": "from December 1 to December 3",
+    "dim": "time",
+    "end": 29,
+    "latent": false,
+    "start": 0,
+    "value": {
+     "from": {
+      "grain": "day",
+      "value": "2026-12-01T00:00:00.000+01:00"
+     },
+     "to": {
+      "grain": "day",
+      "value": "2026-12-04T00:00:00.000+01:00"
+     },
+     "type": "interval",
+     "values": [
+      {
+       "from": {
+        "grain": "day",
+        "value": "2026-12-01T00:00:00.000+01:00"
+       },
+       "to": {
+        "grain": "day",
+        "value": "2026-12-04T00:00:00.000+01:00"
+       },
+       "type": "interval"
+      },
+      {
+       "from": {
+        "grain": "day",
+        "value": "2027-12-01T00:00:00.000+01:00"
+       },
+       "to": {
+        "grain": "day",
+        "value": "2027-12-04T00:00:00.000+01:00"
+       },
+       "type": "interval"
+      },
+      {
+       "from": {
+        "grain": "day",
+        "value": "2028-12-01T00:00:00.000+01:00"
+       },
+       "to": {
+        "grain": "day",
+        "value": "2028-12-04T00:00:00.000+01:00"
+       },
+       "type": "interval"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "fr_minute": {
+  "text": "demain à 18h30",
+  "locale": "fr_FR",
+  "dim": "time",
+  "response": [
+   {
+    "body": "demain à 18h30",
+    "dim": "time",
+    "end": 14,
+    "latent": false,
+    "start": 0,
+    "value": {
+     "grain": "minute",
+     "type": "value",
+     "value": "2026-12-01T18:30:00.000+01:00",
+     "values": [
+      {
+       "grain": "minute",
+       "type": "value",
+       "value": "2026-12-01T18:30:00.000+01:00"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "late_night": {
+  "text": "tonight at 11:45 PM",
+  "locale": "en_US",
+  "dim": "time",
+  "response": [
+   {
+    "body": "tonight at 11:45 PM",
+    "dim": "time",
+    "end": 19,
+    "latent": false,
+    "start": 0,
+    "value": {
+     "grain": "minute",
+     "type": "value",
+     "value": "2026-11-30T23:45:00.000+01:00",
+     "values": [
+      {
+       "grain": "minute",
+       "type": "value",
+       "value": "2026-11-30T23:45:00.000+01:00"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
