@@ -1,8 +1,11 @@
 dataset:
   name: reservation_management_train_ar
-  version: '1.2'
+  version: '1.4'
   language: ar
   domain: reservation_management
+  entity_schema:
+    name: reservation_management
+    version: 2
   reference_date: '2026-11-30'
   reference_timezone: "Africa/Casablanca"
   reference_time: "2026-11-30T08:00:00Z"
@@ -849,6 +852,7 @@ dataset:
     - type: modification_field
       value: party_size
       annotation_kind: label
+      normalized: "party_size"
     - type: previous_value
       value: ثلاثة
       start: 51
@@ -871,6 +875,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: booking_date
       value: الليلة
       start: 76
@@ -897,6 +902,7 @@ dataset:
     - type: modification_field
       value: customer_name
       annotation_kind: label
+      normalized: "customer_name"
     - type: previous_value
       value: كمال العلمي
       start: 47
@@ -917,6 +923,7 @@ dataset:
     - type: modification_field
       value: booking_date
       annotation_kind: label
+      normalized: "booking_date"
     - type: previous_value
       value: الغد
       start: 46
@@ -943,6 +950,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: 7 مساءً
       start: 32
@@ -964,6 +972,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: 1:00 ظهراً
       start: 38
@@ -990,6 +999,7 @@ dataset:
     - type: modification_field
       value: special_request
       annotation_kind: label
+      normalized: "special_request"
     - type: previous_value
       value: القاعة الداخلية
       start: 48
@@ -1009,6 +1019,7 @@ dataset:
     - type: modification_field
       value: booking_date
       annotation_kind: label
+      normalized: "booking_date"
     - type: previous_value
       value: الليلة
       start: 33
@@ -1035,6 +1046,7 @@ dataset:
     - type: modification_field
       value: party_size
       annotation_kind: label
+      normalized: "party_size"
     - type: previous_value
       value: شخصين
       start: 46
@@ -1056,6 +1068,7 @@ dataset:
     - type: modification_field
       value: email
       annotation_kind: label
+      normalized: "email"
     - type: new_value
       value: newemail@example.com
       start: 57
@@ -1071,6 +1084,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: 8:30 مساءً
       start: 37
@@ -1092,6 +1106,7 @@ dataset:
     - type: modification_field
       value: party_size
       annotation_kind: label
+      normalized: "party_size"
     - type: previous_value
       value: '4'
       start: 54
@@ -1113,6 +1128,7 @@ dataset:
     - type: modification_field
       value: booking_date
       annotation_kind: label
+      normalized: "booking_date"
     - type: previous_value
       value: 8 ديسمبر
       start: 25
@@ -1149,6 +1165,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: الساعة 6 مساءً
       start: 37
@@ -1170,6 +1187,7 @@ dataset:
     - type: modification_field
       value: customer_name
       annotation_kind: label
+      normalized: "customer_name"
     - type: new_value
       value: سارة كونور
       start: 41
@@ -1185,6 +1203,7 @@ dataset:
     - type: modification_field
       value: booking_date
       annotation_kind: label
+      normalized: "booking_date"
     - type: previous_value
       value: السبت 5 ديسمبر
       start: 35
@@ -1206,6 +1225,7 @@ dataset:
     - type: modification_field
       value: party_size
       annotation_kind: label
+      normalized: "party_size"
     - type: previous_value
       value: 3 أفراد
       start: 39
@@ -1227,6 +1247,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: 9:00 مساءً
       start: 42
@@ -1519,6 +1540,7 @@ dataset:
     - type: reservation_status
       value: مؤكد
       annotation_kind: label
+      normalized: "confirmed"
     id: AR105
   - intent: reservation.status
     text: ما هي حالة الحجز ذي المرجع REF-77291؟ هل تمت الموافقة عليه؟
@@ -1530,6 +1552,7 @@ dataset:
     - type: reservation_status
       value: الموافقة عليه
       annotation_kind: label
+      normalized: "confirmed"
     id: AR107
   - intent: reservation.status
     text: هل تستطيعون التأكد مما إذا كان الحجز باسم هشام القادري ليوم غد ما زال مسجلاً
@@ -1565,6 +1588,7 @@ dataset:
     - type: reservation_status
       value: تأكد
       annotation_kind: label
+      normalized: "confirmed"
     id: AR110
   - intent: reservation.status
     text: هل يمكنكم التحقق من الوضع الحالي للحجز BK-2026-3312؟
@@ -1589,6 +1613,7 @@ dataset:
     - type: reservation_status
       value: مؤكداً
       annotation_kind: label
+      normalized: "confirmed"
     id: AR113
   - intent: reservation.status
     text: هل وافقت إدارة المطعم على طلب الحجز رقم REF-55410؟
@@ -1600,6 +1625,7 @@ dataset:
     - type: reservation_status
       value: وافقت
       annotation_kind: label
+      normalized: "confirmed"
     id: AR114
   - intent: reservation.status
     text: التحقق من حالة الحجز باسم إيمان بنجلون، بريد emane@example.com.
@@ -1623,6 +1649,7 @@ dataset:
     - type: reservation_status
       value: تثبيت
       annotation_kind: label
+      normalized: "confirmed"
     id: AR117
   - intent: reservation.status
     text: هل حجزنا BK-2026-9911 مسجل على قائمة الانتظار أم مؤكد؟
@@ -1634,9 +1661,11 @@ dataset:
     - type: reservation_status
       value: قائمة الانتظار
       annotation_kind: label
+      normalized: "waitlisted"
     - type: reservation_status
       value: مؤكد
       annotation_kind: label
+      normalized: "confirmed"
     id: AR119
   - intent: reservation.status
     text: استعلام عن حالة الحجز REF-33214 لأربعة أشخاص.
@@ -1661,6 +1690,7 @@ dataset:
     - type: reservation_status
       value: ساري المفعول
       annotation_kind: label
+      normalized: "confirmed"
     id: AR122
   - intent: reservation.status
     text: تحققوا من حالة الحجز REF-88901 باسم مراد الرفاعي.
@@ -1689,6 +1719,7 @@ dataset:
     - type: reservation_status
       value: مؤكد
       annotation_kind: label
+      normalized: "confirmed"
     id: AR125
   - intent: reservation.status
     text: هل يمكنكم مراجعة حالة الحجز لسعاد جوهر، souad@example.com؟
@@ -1725,6 +1756,7 @@ dataset:
     - type: reservation_status
       value: الموافقة عليه
       annotation_kind: label
+      normalized: "confirmed"
     id: AR129
   - intent: reservation.status
     text: أود الاطمئنان على أن حجزنا REF-66380 مؤكد بصفة رسمية.
@@ -1736,6 +1768,7 @@ dataset:
     - type: reservation_status
       value: مؤكد
       annotation_kind: label
+      normalized: "confirmed"
     id: AR130
   - intent: reservation.availability
     text: هل لديكم طاولات متاحة لستة أشخاص يوم 20 ديسمبر حوالي الساعة الثامنة مساءً؟
@@ -2060,6 +2093,7 @@ dataset:
     - type: policy_topic
       value: dress_code
       annotation_kind: label
+      normalized: "dress_code"
     id: AR157
   - intent: policy.inquiry
     text: ما هي سياستكم بخصوص اصطحاب الحيوانات الأليفة؟ هل الكلاب مسموح بها في الجلسات
@@ -2068,6 +2102,7 @@ dataset:
     - type: policy_topic
       value: pet_policy
       annotation_kind: label
+      normalized: "pet_policy"
     - type: special_request
       value: اصطحاب الحيوانات الأليفة
       start: 20
@@ -2079,9 +2114,11 @@ dataset:
     - type: policy_topic
       value: corkage_fee
       annotation_kind: label
+      normalized: "corkage_fee"
     - type: policy_topic
       value: outside_beverage
       annotation_kind: label
+      normalized: "outside_beverage"
     id: AR160
   - intent: policy.inquiry
     text: ما هي طرق الدفع المعتمدة لديكم؟ هل تقبلون بطاقات أمريكان إكسبريس أو الدفع
@@ -2090,6 +2127,7 @@ dataset:
     - type: policy_topic
       value: payment_methods
       annotation_kind: label
+      normalized: "payment_methods"
     id: AR162
   - intent: policy.inquiry
     text: هل الأطفال مرحب بهم في العشاء وهل تقدمون قائمة وجبات مخصصة للأطفال؟
@@ -2097,9 +2135,11 @@ dataset:
     - type: policy_topic
       value: children_policy
       annotation_kind: label
+      normalized: "children_policy"
     - type: policy_topic
       value: kids_menu
       annotation_kind: label
+      normalized: "kids_menu"
     id: AR163
   - intent: policy.inquiry
     text: هل تتوفر خدمة ركن السيارات أو موقف خاص مخصص لزبائن المطعم؟
@@ -2107,6 +2147,7 @@ dataset:
     - type: policy_topic
       value: parking
       annotation_kind: label
+      normalized: "parking"
     id: AR165
   - intent: policy.inquiry
     text: ما هي سياستكم بخصوص الحد الأقصى للوقت المسموح به للبقاء على الطاولة؟
@@ -2114,6 +2155,7 @@ dataset:
     - type: policy_topic
       value: dining_duration_limit
       annotation_kind: label
+      normalized: "dining_duration_limit"
     id: AR166
   - intent: policy.inquiry
     text: هل التدخين أو استخدام السجائر الإلكترونية مسموح به في التراس الخارجي؟
@@ -2121,6 +2163,7 @@ dataset:
     - type: policy_topic
       value: smoking_policy
       annotation_kind: label
+      normalized: "smoking_policy"
     id: AR168
   - intent: policy.inquiry
     text: هل تضاف رسوم خدمة تلقائية على الطاولات التي تضم أكثر من 6 أفراد؟
@@ -2128,6 +2171,7 @@ dataset:
     - type: policy_topic
       value: gratuity_policy
       annotation_kind: label
+      normalized: "gratuity_policy"
     - type: party_size
       value: أكثر من 6 أفراد
       start: 48
@@ -2140,9 +2184,11 @@ dataset:
     - type: policy_topic
       value: dietary_restrictions
       annotation_kind: label
+      normalized: "dietary_restrictions"
     - type: policy_topic
       value: halal_kosher
       annotation_kind: label
+      normalized: "halal_kosher"
     id: AR171
   - intent: policy.inquiry
     text: ما هي قواعد المطعم بشأن استخدام كاميرات التصوير الاحترافية داخل القاعة؟
@@ -2150,6 +2196,7 @@ dataset:
     - type: policy_topic
       value: photography_policy
       annotation_kind: label
+      normalized: "photography_policy"
     id: AR172
   - intent: policy.inquiry
     text: هل هناك رسوم لتقطيع وتقديم كعكة عيد الميلاد إذا أحضرناها معنا؟
@@ -2157,9 +2204,11 @@ dataset:
     - type: policy_topic
       value: cake_cutting_fee
       annotation_kind: label
+      normalized: "cake_cutting_fee"
     - type: policy_topic
       value: outside_food
       annotation_kind: label
+      normalized: "outside_food"
     id: AR174
   - intent: policy.inquiry
     text: هل تتوفر لديكم مقاعد مرتفعة ومخصصة للأطفال الصغار؟
@@ -2171,6 +2220,7 @@ dataset:
     - type: policy_topic
       value: children_policy
       annotation_kind: label
+      normalized: "children_policy"
     id: AR175
   - intent: policy.inquiry
     text: هل يُسمح بدخول كلاب الخدمة ومرافقة المكفوفين إلى داخل صالة المطعم؟
@@ -2178,9 +2228,11 @@ dataset:
     - type: policy_topic
       value: service_animals
       annotation_kind: label
+      normalized: "service_animals"
     - type: policy_topic
       value: accessibility
       annotation_kind: label
+      normalized: "accessibility"
     id: AR177
   - intent: policy.inquiry
     text: هل توفرون خيارات نباتية متكاملة وخالية من المشتقات الحيوانية في القائمة؟
@@ -2188,6 +2240,7 @@ dataset:
     - type: policy_topic
       value: dietary_restrictions
       annotation_kind: label
+      normalized: "dietary_restrictions"
     id: AR178
   - intent: policy.inquiry
     text: ما هو الحد الأدنى للإنفاق المطلوب لحجز غرفة طعام خاصة؟
@@ -2195,6 +2248,7 @@ dataset:
     - type: policy_topic
       value: private_dining_minimum
       annotation_kind: label
+      normalized: "private_dining_minimum"
     id: AR180
   - intent: policy.inquiry
     text: هل يُسمح لمن هم دون سن 18 بالجلوس في منطقة البار خلال المساء؟
@@ -2202,9 +2256,11 @@ dataset:
     - type: policy_topic
       value: age_restriction
       annotation_kind: label
+      normalized: "age_restriction"
     - type: policy_topic
       value: bar_seating
       annotation_kind: label
+      normalized: "bar_seating"
     id: AR181
   - intent: policy.inquiry
     text: هل تقبلون بطاقات الهدايا الرقمية أو الكوبونات الورقية كطريقة للدفع؟
@@ -2212,9 +2268,11 @@ dataset:
     - type: policy_topic
       value: gift_cards
       annotation_kind: label
+      normalized: "gift_cards"
     - type: policy_topic
       value: payment_methods
       annotation_kind: label
+      normalized: "payment_methods"
     id: AR182
   - intent: policy.cancellation
     text: ماذا يحدث إذا قمت بإلغاء الحجز قبل أقل من 24 ساعة من الموعد؟
@@ -2222,9 +2280,11 @@ dataset:
     - type: policy_topic
       value: cancellation_deadline
       annotation_kind: label
+      normalized: "cancellation_deadline"
     - type: policy_topic
       value: late_cancellation
       annotation_kind: label
+      normalized: "late_cancellation"
     id: AR183
   - intent: policy.cancellation
     text: كم تبلغ قيمة غرامة عدم الحضور التي يتم خصمها من العربون عند التخلف عن الموعد
@@ -2233,9 +2293,11 @@ dataset:
     - type: policy_topic
       value: no_show_fee
       annotation_kind: label
+      normalized: "no_show_fee"
     - type: policy_topic
       value: deposit
       annotation_kind: label
+      normalized: "deposit"
     id: AR185
   - intent: policy.cancellation
     text: إلى أي ساعة بالضبط يمكنني إلغاء الحجز مجاناً وبدون تطبيق أي غرامة مالية؟
@@ -2243,9 +2305,11 @@ dataset:
     - type: policy_topic
       value: cancellation_deadline
       annotation_kind: label
+      normalized: "cancellation_deadline"
     - type: policy_topic
       value: cancellation_fee
       annotation_kind: label
+      normalized: "cancellation_fee"
     id: AR186
   - intent: policy.cancellation
     text: ما هي شروط إلغاء الحجز واسترجاع المبالغ المدفوعة خلال مواسم الأعياد ورأس
@@ -2254,9 +2318,11 @@ dataset:
     - type: policy_topic
       value: holiday_cancellation
       annotation_kind: label
+      normalized: "holiday_cancellation"
     - type: policy_topic
       value: refund_policy
       annotation_kind: label
+      normalized: "refund_policy"
     id: AR188
   - intent: policy.cancellation
     text: هل هناك غرامة إذا تخلف جزء من أفراد المجموعة عن الحضور فقط؟
@@ -2264,6 +2330,7 @@ dataset:
     - type: policy_topic
       value: partial_cancellation_fee
       annotation_kind: label
+      normalized: "partial_cancellation_fee"
     id: AR189
   - intent: policy.cancellation
     text: ما هي سياستكم إذا تعذر الحضور بسبب حالة طوارئ طبية مثبتة بتقرير؟
@@ -2271,6 +2338,7 @@ dataset:
     - type: policy_topic
       value: emergency_cancellation
       annotation_kind: label
+      normalized: "emergency_cancellation"
     id: AR191
   - intent: policy.cancellation
     text: هل تطبقون رسوماً لكل فرد في حال الإلغاء في نفس يوم الحجز؟
@@ -2278,9 +2346,11 @@ dataset:
     - type: policy_topic
       value: same_day_cancellation
       annotation_kind: label
+      normalized: "same_day_cancellation"
     - type: policy_topic
       value: cancellation_fee
       annotation_kind: label
+      normalized: "cancellation_fee"
     id: AR192
   - intent: policy.cancellation
     text: هل يمكن تحويل عربون الحجز الملغى إلى رصيد للاستخدام في زيارة لاحقة؟
@@ -2288,9 +2358,11 @@ dataset:
     - type: policy_topic
       value: credit_transfer
       annotation_kind: label
+      normalized: "credit_transfer"
     - type: policy_topic
       value: refund_policy
       annotation_kind: label
+      normalized: "refund_policy"
     id: AR194
   - intent: policy.cancellation
     text: هل العربون المدفوع لحجز القاعة الخاصة غير قابل للاسترداد نهائياً؟
@@ -2298,9 +2370,11 @@ dataset:
     - type: policy_topic
       value: private_dining_cancellation
       annotation_kind: label
+      normalized: "private_dining_cancellation"
     - type: policy_topic
       value: deposit
       annotation_kind: label
+      normalized: "deposit"
     id: AR195
   - intent: policy.cancellation
     text: هل توجد مهلة سماح مجانية للإلغاء بعد تثبيت الحجز مباشرة؟
@@ -2308,6 +2382,7 @@ dataset:
     - type: policy_topic
       value: cancellation_grace_period
       annotation_kind: label
+      normalized: "cancellation_grace_period"
     id: AR197
   - intent: policy.cancellation
     text: هل يتطلب حجز عطلة الأسبوع تفويضاً على البطاقة يُخصم منه عند الإلغاء المتأخر؟
@@ -2315,9 +2390,11 @@ dataset:
     - type: policy_topic
       value: credit_card_hold
       annotation_kind: label
+      normalized: "credit_card_hold"
     - type: policy_topic
       value: late_cancellation
       annotation_kind: label
+      normalized: "late_cancellation"
     id: AR198
   - intent: policy.cancellation
     text: ما هي شروط الإلغاء للمجموعات التي تتجاوز 10 أشخاص فما فوق؟
@@ -2325,6 +2402,7 @@ dataset:
     - type: policy_topic
       value: large_group_cancellation
       annotation_kind: label
+      normalized: "large_group_cancellation"
     - type: party_size
       value: 10 أشخاص فما فوق
       start: 41
@@ -2337,6 +2415,7 @@ dataset:
     - type: policy_topic
       value: party_size_reduction_fee
       annotation_kind: label
+      normalized: "party_size_reduction_fee"
     - type: previous_value
       value: '6'
       start: 35
@@ -2354,9 +2433,11 @@ dataset:
     - type: policy_topic
       value: holiday_cancellation
       annotation_kind: label
+      normalized: "holiday_cancellation"
     - type: policy_topic
       value: cancellation_deadline
       annotation_kind: label
+      normalized: "cancellation_deadline"
     id: AR203
   - intent: policy.cancellation
     text: هل تعفون الزبون من رسوم الإلغاء إذا أُلغيت رحلته الجوية من قِبل شركة الطيران؟
@@ -2364,9 +2445,11 @@ dataset:
     - type: policy_topic
       value: travel_disruption_policy
       annotation_kind: label
+      normalized: "travel_disruption_policy"
     - type: policy_topic
       value: cancellation_fee
       annotation_kind: label
+      normalized: "cancellation_fee"
     id: AR204
   - intent: policy.cancellation
     text: هل يمكنني إلغاء الحجز عبر رسالة نصية أم ينبغي الاتصال هاتفياً لتجنب الرسوم؟
@@ -2374,6 +2457,7 @@ dataset:
     - type: policy_topic
       value: cancellation_method
       annotation_kind: label
+      normalized: "cancellation_method"
     id: AR206
   - intent: policy.cancellation
     text: كم هي الرسوم المفروضة في حال الإلغاء قبل ساعتين فقط من الموعد؟
@@ -2381,9 +2465,11 @@ dataset:
     - type: policy_topic
       value: late_cancellation
       annotation_kind: label
+      normalized: "late_cancellation"
     - type: policy_topic
       value: cancellation_fee
       annotation_kind: label
+      normalized: "cancellation_fee"
     id: AR207
   - intent: policy.cancellation
     text: هل يتم رد الودائع بالكامل إذا اضطر المطعم للإغلاق بسبب عطل مفاجئ في المطبخ؟
@@ -2391,9 +2477,11 @@ dataset:
     - type: policy_topic
       value: restaurant_cancellation
       annotation_kind: label
+      normalized: "restaurant_cancellation"
     - type: policy_topic
       value: refund_policy
       annotation_kind: label
+      normalized: "refund_policy"
     id: AR208
   - intent: feedback.submit
     text: قضينا أمسية رائعة أمس. كان الطعام لذيذاً جداً والموظفون في غاية اللطف. تقييمي

@@ -1,9 +1,12 @@
 
 dataset:
   name: reservation_management_eval_fr
-  version: '1.2'
+  version: '1.4'
   language: fr
   domain: reservation_management
+  entity_schema:
+    name: reservation_management
+    version: 2
   reference_date: "2026-11-30"
   reference_timezone: "Africa/Casablanca"
   reference_time: "2026-11-30T08:00:00Z"
@@ -64,7 +67,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "RS-99812", start: 71, end: 79 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "previous_value", value: "4", start: 32, end: 33, normalized: 4 }
         - { type: "new_value", value: "6", start: 19, end: 20, normalized: 6 }
 
@@ -73,7 +76,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "883921", start: 112, end: 118 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label" }
+        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
         - { type: "previous_value", value: "samedi", start: 40, end: 46 }
         - { type: "new_value", value: "dimanche", start: 68, end: 76 }
         - { type: "booking_time", value: "19h30", start: 95, end: 100, normalized: "19:30" }
@@ -106,7 +109,7 @@ dataset:
       intent: reservation.status
       entities:
         - { type: "booking_date", value: "hier", start: 73, end: 77, normalized: "2026-11-29" }
-        - { type: "reservation_status", value: "confirmation_missing", annotation_kind: "label" }
+        - { type: "reservation_status", value: "confirmation_missing", annotation_kind: "label", normalized: "confirmation_missing" }
 
     - id: FREVAL010
       text: "Juste pour vérifier, ma table pour 4 à 20h ce soir est toujours réservée ? C'est au nom de Sophie."
@@ -144,14 +147,14 @@ dataset:
       text: "Est-ce qu'il y a un minimum de consommation par personne ? On est un groupe de 12."
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "minimum_spend", annotation_kind: "label" }
+        - { type: "policy_topic", value: "minimum_spend", annotation_kind: "label", normalized: "minimum_spend" }
         - { type: "party_size", value: "12", start: 79, end: 81, normalized: 12 }
 
     - id: FREVAL014
       text: "Je peux venir avec mon chien ou les animaux sont interdits chez vous ?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "pet_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "pet_policy", annotation_kind: "label", normalized: "pet_policy" }
 
     # ==========================================
     # POLITIQUE D'ANNULATION
@@ -161,16 +164,16 @@ dataset:
       text: "Si j'annule quelques heures avant le dîner, est-ce que je perds mon acompte ?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "deposit_refund", annotation_kind: "label" }
-        - { type: "policy_topic", value: "late_cancellation", annotation_kind: "label" }
+        - { type: "policy_topic", value: "deposit_refund", annotation_kind: "label", normalized: "deposit_refund" }
+        - { type: "policy_topic", value: "late_cancellation", annotation_kind: "label", normalized: "late_cancellation" }
 
     - id: FREVAL016
       text: "Je risque de devoir annuler demain. Combien de temps à l'avance faut-il prévenir pour ne pas payer de frais ?"
       intent: policy.cancellation
       entities:
         - { type: "booking_date", value: "demain", start: 28, end: 34, normalized: "2026-12-01" }
-        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label" }
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label", normalized: "cancellation_deadline" }
+        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
 
     # ==========================================
     # SOUMISSION DE FEEDBACK
@@ -358,7 +361,7 @@ dataset:
       entities:
         - { type: "booking_reference", value: "REF-88321", start: 47, end: 56 }
         - { type: "customer_name", value: "Emma Wilson", start: 107, end: 118 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label" }
+        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
         - { type: "previous_value", value: "5 décembre", start: 60, end: 70, normalized: "2026-12-05" }
         - { type: "new_value", value: "6 décembre", start: 80, end: 90, normalized: "2026-12-06" }
         - { type: "previous_value", value: "19h", start: 73, end: 76, normalized: "19:00" }
@@ -369,7 +372,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-55201", start: 61, end: 70 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "booking_date", value: "12 décembre", start: 74, end: 85, normalized: "2026-12-12" }
         - { type: "previous_value", value: "6", start: 89, end: 90, normalized: 6 }
         - { type: "new_value", value: "4 personnes", start: 93, end: 104, normalized: 4 }
@@ -379,7 +382,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-99412", start: 33, end: 42 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "new_value", value: "6", start: 74, end: 75, normalized: 6 }
     - id: FREVAL040
       source_id: FR063
@@ -387,7 +390,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-30041", start: 68, end: 77 }
-        - { type: "modification_field", value: "phone", annotation_kind: "label" }
+        - { type: "modification_field", value: "phone", annotation_kind: "label", normalized: "phone" }
         - { type: "new_value", value: "0699887766", start: 81, end: 91 }
     - id: FREVAL041
       source_id: FR066
@@ -395,7 +398,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "BK-2026-8842", start: 39, end: 51 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label" }
+        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
         - { type: "previous_value", value: "15 décembre", start: 55, end: 66, normalized: "2026-12-15" }
         - { type: "new_value", value: "17 décembre", start: 70, end: 81, normalized: "2026-12-17" }
     - id: FREVAL042
@@ -404,7 +407,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-77182", start: 52, end: 61 }
-        - { type: "modification_field", value: "special_request", annotation_kind: "label" }
+        - { type: "modification_field", value: "special_request", annotation_kind: "label", normalized: "special_request" }
         - { type: "new_value", value: "chaise bébé", start: 20, end: 31 }
     - id: FREVAL043
       source_id: FR072
@@ -412,7 +415,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "BK-2026-1189", start: 52, end: 64 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "previous_value", value: "8", start: 62, end: 63, normalized: 8 }
         - { type: "new_value", value: "5", start: 72, end: 73, normalized: 5 }
     - id: FREVAL044
@@ -421,7 +424,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-33109", start: 43, end: 52 }
-        - { type: "modification_field", value: "special_request", annotation_kind: "label" }
+        - { type: "modification_field", value: "special_request", annotation_kind: "label", normalized: "special_request" }
         - { type: "new_value", value: "banquette", start: 62, end: 71 }
     - id: FREVAL045
       source_id: FR080
@@ -497,16 +500,16 @@ dataset:
       intent: reservation.status
       entities:
         - { type: "booking_reference", value: "BK-2026-8804", start: 26, end: 38 }
-        - { type: "reservation_status", value: "validée", annotation_kind: "label" }
-        - { type: "reservation_status", value: "en attente", annotation_kind: "label" }
+        - { type: "reservation_status", value: "validée", annotation_kind: "label", normalized: "confirmed" }
+        - { type: "reservation_status", value: "en attente", annotation_kind: "label", normalized: "pending" }
     - id: FREVAL055
       source_id: FR112
       text: "Est-ce que le dossier REF-90182 est actif ou a-t-il été annulé ?"
       intent: reservation.status
       entities:
         - { type: "booking_reference", value: "REF-90182", start: 22, end: 31 }
-        - { type: "reservation_status", value: "actif", annotation_kind: "label" }
-        - { type: "reservation_status", value: "annulé", annotation_kind: "label" }
+        - { type: "reservation_status", value: "actif", annotation_kind: "label", normalized: "confirmed" }
+        - { type: "reservation_status", value: "annulé", annotation_kind: "label", normalized: "cancelled" }
     - id: FREVAL056
       source_id: FR115
       text: "Où en est ma réservation BK-2026-6620 pour ce soir ?"
@@ -542,8 +545,8 @@ dataset:
       intent: reservation.status
       entities:
         - { type: "booking_reference", value: "BK-2026-5582", start: 11, end: 23 }
-        - { type: "reservation_status", value: "installé à table", annotation_kind: "label" }
-        - { type: "reservation_status", value: "en attente", annotation_kind: "label" }
+        - { type: "reservation_status", value: "installé à table", annotation_kind: "label", normalized: "seated" }
+        - { type: "reservation_status", value: "en attente", annotation_kind: "label", normalized: "pending" }
     - id: FREVAL061
       source_id: FR132
       text: "Je voudrais savoir si vous avez de la disponibilité demain soir pour deux personnes."
@@ -613,107 +616,107 @@ dataset:
       text: "Est-ce que vous acceptez qu'on apporte notre propre gâteau d'anniversaire ?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "outside_food", annotation_kind: "label" }
+        - { type: "policy_topic", value: "outside_food", annotation_kind: "label", normalized: "outside_food" }
         - { type: "special_request", value: "gâteau d'anniversaire", start: 52, end: 73 }
     - id: FREVAL070
       source_id: FR161
       text: "Votre établissement est-il accessible aux personnes à mobilité réduite en fauteuil roulant ?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "accessibility", annotation_kind: "label" }
+        - { type: "policy_topic", value: "accessibility", annotation_kind: "label", normalized: "accessibility" }
     - id: FREVAL071
       source_id: FR164
       text: "Adaptez-vous vos plats en cas d'allergies sévères aux arachides et au gluten ?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "allergies", annotation_kind: "label" }
-        - { type: "policy_topic", value: "dietary_restrictions", annotation_kind: "label" }
+        - { type: "policy_topic", value: "allergies", annotation_kind: "label", normalized: "allergies" }
+        - { type: "policy_topic", value: "dietary_restrictions", annotation_kind: "label", normalized: "dietary_restrictions" }
     - id: FREVAL072
       source_id: FR167
       text: "Peut-on partager l'addition sur plusieurs cartes bancaires pour un groupe ?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "split_bill", annotation_kind: "label" }
-        - { type: "policy_topic", value: "payment_methods", annotation_kind: "label" }
+        - { type: "policy_topic", value: "split_bill", annotation_kind: "label", normalized: "split_bill" }
+        - { type: "policy_topic", value: "payment_methods", annotation_kind: "label", normalized: "payment_methods" }
     - id: FREVAL073
       source_id: FR170
       text: "Peut-on apporter des décorations ou des ballons pour une fête privée ?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "decorations_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "decorations_policy", annotation_kind: "label", normalized: "decorations_policy" }
         - { type: "special_request", value: "ballons", start: 40, end: 47 }
     - id: FREVAL074
       source_id: FR173
       text: "Une tenue habillée est-elle exigée pour le service du soir ?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "dress_code", annotation_kind: "label" }
+        - { type: "policy_topic", value: "dress_code", annotation_kind: "label", normalized: "dress_code" }
     - id: FREVAL075
       source_id: FR176
       text: "Combien de temps gardez-vous la table réservée en cas de retard ?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "late_arrival_grace_period", annotation_kind: "label" }
+        - { type: "policy_topic", value: "late_arrival_grace_period", annotation_kind: "label", normalized: "late_arrival_grace_period" }
     - id: FREVAL076
       source_id: FR179
       text: "La réservation est-elle obligatoire le week-end ou acceptez-vous les passages à l'improviste ?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "reservation_requirement", annotation_kind: "label" }
-        - { type: "policy_topic", value: "walk_in_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "reservation_requirement", annotation_kind: "label", normalized: "reservation_requirement" }
+        - { type: "policy_topic", value: "walk_in_policy", annotation_kind: "label", normalized: "walk_in_policy" }
     - id: FREVAL077
       source_id: FR184
       text: "Est-ce que vous facturez des frais d'annulation pour les réservations de plus de 8 personnes ?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
         - { type: "party_size", value: "plus de 8 personnes", start: 73, end: 92, normalized: ">8" }
     - id: FREVAL078
       source_id: FR187
       text: "Si j'annule la réservation de mon groupe aujourd'hui, l'acompte versé sera-t-il remboursé sur ma carte ?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label" }
-        - { type: "policy_topic", value: "deposit", annotation_kind: "label" }
+        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label", normalized: "refund_policy" }
+        - { type: "policy_topic", value: "deposit", annotation_kind: "label", normalized: "deposit" }
     - id: FREVAL079
       source_id: FR190
       text: "Combien d'heures à l'avance dois-je annuler pour récupérer 100 % de mon acompte ?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label" }
-        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label", normalized: "cancellation_deadline" }
+        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label", normalized: "refund_policy" }
     - id: FREVAL080
       source_id: FR193
       text: "Quel est le montant facturé en cas de non-présentation le vendredi et samedi soir ?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label", normalized: "no_show_fee" }
     - id: FREVAL081
       source_id: FR196
       text: "Que se passe-t-il si la météo nous oblige à annuler une réservation en extérieur ?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "weather_cancellation", annotation_kind: "label" }
+        - { type: "policy_topic", value: "weather_cancellation", annotation_kind: "label", normalized: "weather_cancellation" }
     - id: FREVAL082
       source_id: FR199
       text: "Combien de jours prend le remboursement d'un acompte sur mon compte bancaire ?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "refund_processing_time", annotation_kind: "label" }
+        - { type: "policy_topic", value: "refund_processing_time", annotation_kind: "label", normalized: "refund_processing_time" }
     - id: FREVAL083
       source_id: FR202
       text: "Serai-je facturé si je reporte la date plutôt que d'annuler définitivement ?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "rescheduling_policy", annotation_kind: "label" }
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "rescheduling_policy", annotation_kind: "label", normalized: "rescheduling_policy" }
+        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
     - id: FREVAL084
       source_id: FR205
       text: "Comment prélevez-vous les frais de non-présentation lorsque la carte a été enregistrée ?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label" }
-        - { type: "policy_topic", value: "credit_card_hold", annotation_kind: "label" }
+        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label", normalized: "no_show_fee" }
+        - { type: "policy_topic", value: "credit_card_hold", annotation_kind: "label", normalized: "credit_card_hold" }
     - id: FREVAL085
       source_id: FR210
       text: "Je suis déçu par le temps d'attente hier. Notre table n'était même pas prête à notre arrivée. Note : 2/5."

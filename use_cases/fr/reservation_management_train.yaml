@@ -1,8 +1,11 @@
 dataset:
   name: reservation_management_train_fr
-  version: '1.2'
+  version: '1.4'
   language: fr
   domain: reservation_management
+  entity_schema:
+    name: reservation_management
+    version: 2
   reference_date: '2026-11-30'
   reference_timezone: "Africa/Casablanca"
   reference_time: "2026-11-30T08:00:00Z"
@@ -856,6 +859,7 @@ dataset:
     - type: modification_field
       value: party_size
       annotation_kind: label
+      normalized: "party_size"
     - type: previous_value
       value: '3'
       start: 62
@@ -878,6 +882,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: booking_date
       value: ce soir
       start: 80
@@ -905,6 +910,7 @@ dataset:
     - type: modification_field
       value: customer_name
       annotation_kind: label
+      normalized: "customer_name"
     - type: previous_value
       value: Robert Durand
       start: 57
@@ -925,6 +931,7 @@ dataset:
     - type: modification_field
       value: booking_date
       annotation_kind: label
+      normalized: "booking_date"
     - type: previous_value
       value: demain
       start: 59
@@ -951,6 +958,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: 19h
       start: 43
@@ -973,6 +981,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: 13h
       start: 52
@@ -1000,6 +1009,7 @@ dataset:
     - type: modification_field
       value: special_request
       annotation_kind: label
+      normalized: "special_request"
     - type: previous_value
       value: salle intérieure
       start: 52
@@ -1020,6 +1030,7 @@ dataset:
     - type: modification_field
       value: booking_date
       annotation_kind: label
+      normalized: "booking_date"
     - type: previous_value
       value: ce soir
       start: 49
@@ -1047,6 +1058,7 @@ dataset:
     - type: modification_field
       value: party_size
       annotation_kind: label
+      normalized: "party_size"
     - type: previous_value
       value: '2'
       start: 55
@@ -1069,6 +1081,7 @@ dataset:
     - type: modification_field
       value: email
       annotation_kind: label
+      normalized: "email"
     - type: new_value
       value: nouveau.mail@example.com
       start: 69
@@ -1084,6 +1097,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: 20h30
       start: 54
@@ -1106,6 +1120,7 @@ dataset:
     - type: modification_field
       value: party_size
       annotation_kind: label
+      normalized: "party_size"
     - type: previous_value
       value: '4'
       start: 62
@@ -1127,6 +1142,7 @@ dataset:
     - type: modification_field
       value: booking_date
       annotation_kind: label
+      normalized: "booking_date"
     - type: previous_value
       value: 8 décembre
       start: 37
@@ -1163,6 +1179,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: 18h
       start: 59
@@ -1184,6 +1201,7 @@ dataset:
     - type: modification_field
       value: customer_name
       annotation_kind: label
+      normalized: "customer_name"
     - type: new_value
       value: Sarah Connor
       start: 58
@@ -1200,6 +1218,7 @@ dataset:
     - type: modification_field
       value: booking_date
       annotation_kind: label
+      normalized: "booking_date"
     - type: previous_value
       value: samedi 5 décembre
       start: 48
@@ -1222,6 +1241,7 @@ dataset:
     - type: modification_field
       value: party_size
       annotation_kind: label
+      normalized: "party_size"
     - type: previous_value
       value: 3 personnes
       start: 57
@@ -1243,6 +1263,7 @@ dataset:
     - type: modification_field
       value: booking_time
       annotation_kind: label
+      normalized: "booking_time"
     - type: previous_value
       value: 21h
       start: 50
@@ -1539,6 +1560,7 @@ dataset:
     - type: reservation_status
       value: confirmée
       annotation_kind: label
+      normalized: "confirmed"
     id: FR105
   - intent: reservation.status
     text: Quel est le statut de mon dossier de réservation REF-77291 ? Est-elle acceptée
@@ -1551,6 +1573,7 @@ dataset:
     - type: reservation_status
       value: acceptée
       annotation_kind: label
+      normalized: "confirmed"
     id: FR107
   - intent: reservation.status
     text: Pourriez-vous vérifier si la réservation de demain au nom d'Henri Adam est
@@ -1586,6 +1609,7 @@ dataset:
     - type: reservation_status
       value: confirmé
       annotation_kind: label
+      normalized: "confirmed"
     id: FR110
   - intent: reservation.status
     text: Pouvez-vous vérifier l'état actuel de ma réservation BK-2026-3312 ?
@@ -1611,6 +1635,7 @@ dataset:
     - type: reservation_status
       value: confirmée
       annotation_kind: label
+      normalized: "confirmed"
     id: FR113
   - intent: reservation.status
     text: Pourriez-vous vérifier si la réservation REF-55410 a été approuvée par le
@@ -1623,6 +1648,7 @@ dataset:
     - type: reservation_status
       value: approuvée
       annotation_kind: label
+      normalized: "confirmed"
     id: FR114
   - intent: reservation.status
     text: Vérifier le statut de la réservation au nom d'Émilie Brun, email emilie@example.com.
@@ -1646,6 +1672,7 @@ dataset:
     - type: reservation_status
       value: validée
       annotation_kind: label
+      normalized: "confirmed"
     id: FR117
   - intent: reservation.status
     text: Notre réservation BK-2026-9911 est-elle sur liste d'attente ou bien confirmée
@@ -1658,9 +1685,11 @@ dataset:
     - type: reservation_status
       value: liste d'attente
       annotation_kind: label
+      normalized: "waitlisted"
     - type: reservation_status
       value: confirmée
       annotation_kind: label
+      normalized: "confirmed"
     id: FR119
   - intent: reservation.status
     text: Vérification du statut pour la réservation REF-33214 pour 4 personnes.
@@ -1685,6 +1714,7 @@ dataset:
     - type: reservation_status
       value: valide
       annotation_kind: label
+      normalized: "confirmed"
     id: FR122
   - intent: reservation.status
     text: Vérifiez l'état de ma réservation REF-88901 au nom de Marc Ruffalo.
@@ -1713,6 +1743,7 @@ dataset:
     - type: reservation_status
       value: confirmée
       annotation_kind: label
+      normalized: "confirmed"
     id: FR125
   - intent: reservation.status
     text: Pouvez-vous contrôler le statut de Scarlett Johansson, scarlett@example.com
@@ -1750,6 +1781,7 @@ dataset:
     - type: reservation_status
       value: accepté
       annotation_kind: label
+      normalized: "confirmed"
     id: FR129
   - intent: reservation.status
     text: Je souhaite vérifier si notre réservation REF-66380 est officiellement confirmée.
@@ -1761,6 +1793,7 @@ dataset:
     - type: reservation_status
       value: confirmée
       annotation_kind: label
+      normalized: "confirmed"
     id: FR130
   - intent: reservation.availability
     text: Avez-vous encore des tables disponibles pour 6 personnes le 20 décembre
@@ -2093,6 +2126,7 @@ dataset:
     - type: policy_topic
       value: dress_code
       annotation_kind: label
+      normalized: "dress_code"
     id: FR157
   - intent: policy.inquiry
     text: Acceptez-vous les animaux de compagnie ? Les chiens sont-ils admis en terrasse
@@ -2101,6 +2135,7 @@ dataset:
     - type: policy_topic
       value: pet_policy
       annotation_kind: label
+      normalized: "pet_policy"
     - type: special_request
       value: "admis en terrasse"
       start: 61
@@ -2113,9 +2148,11 @@ dataset:
     - type: policy_topic
       value: corkage_fee
       annotation_kind: label
+      normalized: "corkage_fee"
     - type: policy_topic
       value: outside_beverage
       annotation_kind: label
+      normalized: "outside_beverage"
     id: FR160
   - intent: policy.inquiry
     text: Quels sont vos moyens de paiement acceptés ? Prenez-vous les chèques vacances
@@ -2124,6 +2161,7 @@ dataset:
     - type: policy_topic
       value: payment_methods
       annotation_kind: label
+      normalized: "payment_methods"
     id: FR162
   - intent: policy.inquiry
     text: Les enfants sont-ils les bienvenus au dîner, et proposez-vous un menu enfant
@@ -2132,9 +2170,11 @@ dataset:
     - type: policy_topic
       value: children_policy
       annotation_kind: label
+      normalized: "children_policy"
     - type: policy_topic
       value: kids_menu
       annotation_kind: label
+      normalized: "kids_menu"
     id: FR163
   - intent: policy.inquiry
     text: Disposez-vous d'un service de voiturier ou d'un parking réservé aux clients
@@ -2143,6 +2183,7 @@ dataset:
     - type: policy_topic
       value: parking
       annotation_kind: label
+      normalized: "parking"
     id: FR165
   - intent: policy.inquiry
     text: Quelle est votre règle concernant la durée maximale passée à table ?
@@ -2150,6 +2191,7 @@ dataset:
     - type: policy_topic
       value: dining_duration_limit
       annotation_kind: label
+      normalized: "dining_duration_limit"
     id: FR166
   - intent: policy.inquiry
     text: Est-il autorisé de fumer ou vapoter sur la terrasse extérieure ?
@@ -2157,6 +2199,7 @@ dataset:
     - type: policy_topic
       value: smoking_policy
       annotation_kind: label
+      normalized: "smoking_policy"
     id: FR168
   - intent: policy.inquiry
     text: Ajoutez-vous des frais de service automatiques pour les tables de plus de
@@ -2165,6 +2208,7 @@ dataset:
     - type: policy_topic
       value: gratuity_policy
       annotation_kind: label
+      normalized: "gratuity_policy"
     - type: party_size
       value: plus de 6 personnes
       start: 66
@@ -2177,9 +2221,11 @@ dataset:
     - type: policy_topic
       value: dietary_restrictions
       annotation_kind: label
+      normalized: "dietary_restrictions"
     - type: policy_topic
       value: halal_kosher
       annotation_kind: label
+      normalized: "halal_kosher"
     id: FR171
   - intent: policy.inquiry
     text: Quelle est votre politique concernant l'utilisation d'appareils photo professionnels
@@ -2188,6 +2234,7 @@ dataset:
     - type: policy_topic
       value: photography_policy
       annotation_kind: label
+      normalized: "photography_policy"
     id: FR172
   - intent: policy.inquiry
     text: Facturez-vous un droit de découpe si nous amenons notre propre gâteau ?
@@ -2195,9 +2242,11 @@ dataset:
     - type: policy_topic
       value: cake_cutting_fee
       annotation_kind: label
+      normalized: "cake_cutting_fee"
     - type: policy_topic
       value: outside_food
       annotation_kind: label
+      normalized: "outside_food"
     id: FR174
   - intent: policy.inquiry
     text: Avez-vous des chaises hautes et des rehausseurs pour les tout-petits ?
@@ -2209,6 +2258,7 @@ dataset:
     - type: policy_topic
       value: children_policy
       annotation_kind: label
+      normalized: "children_policy"
     id: FR175
   - intent: policy.inquiry
     text: Les chiens guides d'aveugles sont-ils admis dans la salle principale ?
@@ -2216,9 +2266,11 @@ dataset:
     - type: policy_topic
       value: service_animals
       annotation_kind: label
+      normalized: "service_animals"
     - type: policy_topic
       value: accessibility
       annotation_kind: label
+      normalized: "accessibility"
     id: FR177
   - intent: policy.inquiry
     text: Y a-t-il des options végétaliennes et véganes dans votre menu dégustation
@@ -2227,6 +2279,7 @@ dataset:
     - type: policy_topic
       value: dietary_restrictions
       annotation_kind: label
+      normalized: "dietary_restrictions"
     id: FR178
   - intent: policy.inquiry
     text: Quel est le montant minimum de commande pour privatiser un salon particulier
@@ -2235,6 +2288,7 @@ dataset:
     - type: policy_topic
       value: private_dining_minimum
       annotation_kind: label
+      normalized: "private_dining_minimum"
     id: FR180
   - intent: policy.inquiry
     text: Les mineurs de moins de 18 ans peuvent-ils s'asseoir au comptoir du bar
@@ -2243,9 +2297,11 @@ dataset:
     - type: policy_topic
       value: age_restriction
       annotation_kind: label
+      normalized: "age_restriction"
     - type: policy_topic
       value: bar_seating
       annotation_kind: label
+      normalized: "bar_seating"
     id: FR181
   - intent: policy.inquiry
     text: Acceptez-vous les cartes cadeaux dématérialisées et les bons d'achat en
@@ -2254,9 +2310,11 @@ dataset:
     - type: policy_topic
       value: gift_cards
       annotation_kind: label
+      normalized: "gift_cards"
     - type: policy_topic
       value: payment_methods
       annotation_kind: label
+      normalized: "payment_methods"
     id: FR182
   - intent: policy.cancellation
     text: Que se passe-t-il si j'annule ma réservation moins de 24 heures avant l'heure
@@ -2265,9 +2323,11 @@ dataset:
     - type: policy_topic
       value: cancellation_deadline
       annotation_kind: label
+      normalized: "cancellation_deadline"
     - type: policy_topic
       value: late_cancellation
       annotation_kind: label
+      normalized: "late_cancellation"
     id: FR183
   - intent: policy.cancellation
     text: Quel est le montant des frais prélevés si l'on ne se présente pas sans avoir
@@ -2276,9 +2336,11 @@ dataset:
     - type: policy_topic
       value: no_show_fee
       annotation_kind: label
+      normalized: "no_show_fee"
     - type: policy_topic
       value: deposit
       annotation_kind: label
+      normalized: "deposit"
     id: FR185
   - intent: policy.cancellation
     text: Jusqu'à quelle heure puis-je annuler ma réservation sans être facturé d'une
@@ -2287,9 +2349,11 @@ dataset:
     - type: policy_topic
       value: cancellation_deadline
       annotation_kind: label
+      normalized: "cancellation_deadline"
     - type: policy_topic
       value: cancellation_fee
       annotation_kind: label
+      normalized: "cancellation_fee"
     id: FR186
   - intent: policy.cancellation
     text: Quelles sont vos conditions d'annulation et de remboursement pendant le
@@ -2298,9 +2362,11 @@ dataset:
     - type: policy_topic
       value: holiday_cancellation
       annotation_kind: label
+      normalized: "holiday_cancellation"
     - type: policy_topic
       value: refund_policy
       annotation_kind: label
+      normalized: "refund_policy"
     id: FR188
   - intent: policy.cancellation
     text: Y a-t-il une pénalité si seulement une partie des convives ne vient pas
@@ -2309,6 +2375,7 @@ dataset:
     - type: policy_topic
       value: partial_cancellation_fee
       annotation_kind: label
+      normalized: "partial_cancellation_fee"
     id: FR189
   - intent: policy.cancellation
     text: Quelle est votre politique d'annulation en cas d'urgence médicale justifiée
@@ -2317,6 +2384,7 @@ dataset:
     - type: policy_topic
       value: emergency_cancellation
       annotation_kind: label
+      normalized: "emergency_cancellation"
     id: FR191
   - intent: policy.cancellation
     text: Appliquez-vous un forfait par personne en cas d'annulation le jour même
@@ -2325,9 +2393,11 @@ dataset:
     - type: policy_topic
       value: same_day_cancellation
       annotation_kind: label
+      normalized: "same_day_cancellation"
     - type: policy_topic
       value: cancellation_fee
       annotation_kind: label
+      normalized: "cancellation_fee"
     id: FR192
   - intent: policy.cancellation
     text: L'acompte d'une réservation annulée peut-il être transformé en avoir utilisable
@@ -2336,9 +2406,11 @@ dataset:
     - type: policy_topic
       value: credit_transfer
       annotation_kind: label
+      normalized: "credit_transfer"
     - type: policy_topic
       value: refund_policy
       annotation_kind: label
+      normalized: "refund_policy"
     id: FR194
   - intent: policy.cancellation
     text: Les arrhes versées pour privatiser un salon sont-elles non remboursables
@@ -2347,9 +2419,11 @@ dataset:
     - type: policy_topic
       value: private_dining_cancellation
       annotation_kind: label
+      normalized: "private_dining_cancellation"
     - type: policy_topic
       value: deposit
       annotation_kind: label
+      normalized: "deposit"
     id: FR195
   - intent: policy.cancellation
     text: Y a-t-il un délai de rétractation sans frais après avoir confirmé une réservation
@@ -2358,6 +2432,7 @@ dataset:
     - type: policy_topic
       value: cancellation_grace_period
       annotation_kind: label
+      normalized: "cancellation_grace_period"
     id: FR197
   - intent: policy.cancellation
     text: Les réservations de week-end demandent-elles une empreinte bancaire débitée
@@ -2366,9 +2441,11 @@ dataset:
     - type: policy_topic
       value: credit_card_hold
       annotation_kind: label
+      normalized: "credit_card_hold"
     - type: policy_topic
       value: late_cancellation
       annotation_kind: label
+      normalized: "late_cancellation"
     id: FR198
   - intent: policy.cancellation
     text: Quelle est votre règle d'annulation pour les groupes de 10 personnes ou
@@ -2377,6 +2454,7 @@ dataset:
     - type: policy_topic
       value: large_group_cancellation
       annotation_kind: label
+      normalized: "large_group_cancellation"
     - type: party_size
       value: 10 personnes ou plus
       start: 56
@@ -2390,6 +2468,7 @@ dataset:
     - type: policy_topic
       value: party_size_reduction_fee
       annotation_kind: label
+      normalized: "party_size_reduction_fee"
     - type: previous_value
       value: '6'
       start: 25
@@ -2407,9 +2486,11 @@ dataset:
     - type: policy_topic
       value: holiday_cancellation
       annotation_kind: label
+      normalized: "holiday_cancellation"
     - type: policy_topic
       value: cancellation_deadline
       annotation_kind: label
+      normalized: "cancellation_deadline"
     id: FR203
   - intent: policy.cancellation
     text: Les frais d'annulation s'appliquent-ils si notre vol est annulé par la compagnie
@@ -2418,9 +2499,11 @@ dataset:
     - type: policy_topic
       value: travel_disruption_policy
       annotation_kind: label
+      normalized: "travel_disruption_policy"
     - type: policy_topic
       value: cancellation_fee
       annotation_kind: label
+      normalized: "cancellation_fee"
     id: FR204
   - intent: policy.cancellation
     text: Puis-je annuler par SMS ou dois-je téléphoner obligatoirement pour éviter
@@ -2429,6 +2512,7 @@ dataset:
     - type: policy_topic
       value: cancellation_method
       annotation_kind: label
+      normalized: "cancellation_method"
     id: FR206
   - intent: policy.cancellation
     text: Quel est le montant des frais si j'annule moins de 2 heures avant l'horaire
@@ -2437,9 +2521,11 @@ dataset:
     - type: policy_topic
       value: late_cancellation
       annotation_kind: label
+      normalized: "late_cancellation"
     - type: policy_topic
       value: cancellation_fee
       annotation_kind: label
+      normalized: "cancellation_fee"
     id: FR207
   - intent: policy.cancellation
     text: Les acomptes sont-ils remboursés si le restaurant doit fermer pour incident
@@ -2448,9 +2534,11 @@ dataset:
     - type: policy_topic
       value: restaurant_cancellation
       annotation_kind: label
+      normalized: "restaurant_cancellation"
     - type: policy_topic
       value: refund_policy
       annotation_kind: label
+      normalized: "refund_policy"
     id: FR208
   - intent: feedback.submit
     text: Nous avons passé une excellente soirée hier. La nourriture était délicieuse

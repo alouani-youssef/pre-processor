@@ -1,9 +1,12 @@
 
 dataset:
   name: reservation_management_eval_ar
-  version: '1.2'
+  version: '1.4'
   language: ar
   domain: reservation_management
+  entity_schema:
+    name: reservation_management
+    version: 2
   reference_date: "2026-11-30"
   reference_timezone: "Africa/Casablanca"
   reference_time: "2026-11-30T08:00:00Z"
@@ -64,7 +67,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "RS-99812", start: 63, end: 71 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "previous_value", value: "4", start: 38, end: 39, normalized: 4 }
         - { type: "new_value", value: "6", start: 30, end: 31, normalized: 6 }
 
@@ -73,7 +76,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "883921", start: 79, end: 85 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label" }
+        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
         - { type: "previous_value", value: "السبت", start: 23, end: 28 }
         - { type: "new_value", value: "الأحد", start: 40, end: 45 }
         - { type: "booking_time", value: "7 ونص د الليل", start: 58, end: 71, normalized: "19:30" }
@@ -106,7 +109,7 @@ dataset:
       intent: reservation.status
       entities:
         - { type: "booking_date", value: "البارح", start: 10, end: 16, normalized: "2026-11-29" }
-        - { type: "reservation_status", value: "confirmation_missing", annotation_kind: "label" }
+        - { type: "reservation_status", value: "confirmation_missing", annotation_kind: "label", normalized: "confirmation_missing" }
 
     - id: AREVAL010
       text: "غير بغيت نتأكد واش باقي عندي الحجز ديال 4 الناس مع 8 د الليل اليوم؟ راه باسم صوفي."
@@ -144,14 +147,14 @@ dataset:
       text: "واش كاين شي حد أدنى خاصنا نخلصوه لكل واحد؟ حنا مجموعة ديال 12 شخص."
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "minimum_spend", annotation_kind: "label" }
+        - { type: "policy_topic", value: "minimum_spend", annotation_kind: "label", normalized: "minimum_spend" }
         - { type: "party_size", value: "12 شخص", start: 59, end: 65, normalized: 12 }
 
     - id: AREVAL014
       text: "واش نقدر نجيب معايا الكلب ديالي ولا ممنوع دخول الحيوانات عندكم؟"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "pet_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "pet_policy", annotation_kind: "label", normalized: "pet_policy" }
 
     # ==========================================
     # سياسة الإلغاء
@@ -161,16 +164,16 @@ dataset:
       text: "إلا لغيت الحجز قبل العشا بشي ساعات، واش غادي تضيع ليا العربون؟"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "deposit_refund", annotation_kind: "label" }
-        - { type: "policy_topic", value: "late_cancellation", annotation_kind: "label" }
+        - { type: "policy_topic", value: "deposit_refund", annotation_kind: "label", normalized: "deposit_refund" }
+        - { type: "policy_topic", value: "late_cancellation", annotation_kind: "label", normalized: "late_cancellation" }
 
     - id: AREVAL016
       text: "ممكن نضطر نلغي الحجز ديال غدا. شحال خاصني نخبركم قبل باش ما نخلص حتى شي مصاريف؟"
       intent: policy.cancellation
       entities:
         - { type: "booking_date", value: "غدا", start: 26, end: 29, normalized: "2026-12-01" }
-        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label" }
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label", normalized: "cancellation_deadline" }
+        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
 
     # ==========================================
     # إرسال التقييمات والملاحظات
@@ -357,7 +360,7 @@ dataset:
       entities:
         - { type: "booking_reference", value: "REF-88321", start: 26, end: 35 }
         - { type: "customer_name", value: "إيما ويلسون", start: 109, end: 120 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label" }
+        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
         - { type: "previous_value", value: "5 ديسمبر", start: 39, end: 47, normalized: "2026-12-05" }
         - { type: "new_value", value: "6 ديسمبر", start: 73, end: 81, normalized: "2026-12-06" }
         - { type: "previous_value", value: "الساعة السابعة مساءً", start: 48, end: 68, normalized: "19:00" }
@@ -368,7 +371,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-55201", start: 37, end: 46 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "booking_date", value: "12 ديسمبر", start: 52, end: 61, normalized: "2026-12-12" }
         - { type: "previous_value", value: "6 أفراد", start: 65, end: 72, normalized: 6 }
         - { type: "new_value", value: "4 أفراد", start: 77, end: 84, normalized: 4 }
@@ -378,7 +381,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-99412", start: 16, end: 25 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "new_value", value: "6 أشخاص", start: 62, end: 69, normalized: 6 }
     - id: AREVAL040
       source_id: AR063
@@ -386,7 +389,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-30041", start: 38, end: 47 }
-        - { type: "modification_field", value: "phone", annotation_kind: "label" }
+        - { type: "modification_field", value: "phone", annotation_kind: "label", normalized: "phone" }
         - { type: "new_value", value: "0661998877", start: 52, end: 62 }
     - id: AREVAL041
       source_id: AR066
@@ -394,7 +397,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "BK-2026-8842", start: 18, end: 30 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label" }
+        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
         - { type: "previous_value", value: "15 ديسمبر", start: 34, end: 43, normalized: "2026-12-15" }
         - { type: "new_value", value: "17 ديسمبر", start: 48, end: 57, normalized: "2026-12-17" }
     - id: AREVAL042
@@ -403,7 +406,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-77182", start: 36, end: 45 }
-        - { type: "modification_field", value: "special_request", annotation_kind: "label" }
+        - { type: "modification_field", value: "special_request", annotation_kind: "label", normalized: "special_request" }
         - { type: "new_value", value: "كرسي أطفال", start: 15, end: 25 }
     - id: AREVAL043
       source_id: AR072
@@ -411,7 +414,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "BK-2026-1189", start: 36, end: 48 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "previous_value", value: "8", start: 46, end: 47, normalized: 8 }
         - { type: "new_value", value: "5", start: 58, end: 59, normalized: 5 }
     - id: AREVAL044
@@ -420,7 +423,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-33109", start: 37, end: 46 }
-        - { type: "modification_field", value: "special_request", annotation_kind: "label" }
+        - { type: "modification_field", value: "special_request", annotation_kind: "label", normalized: "special_request" }
         - { type: "new_value", value: "جلسة أريكة", start: 51, end: 61 }
     - id: AREVAL045
       source_id: AR080
@@ -496,16 +499,16 @@ dataset:
       intent: reservation.status
       entities:
         - { type: "booking_reference", value: "BK-2026-8804", start: 13, end: 25 }
-        - { type: "reservation_status", value: "مؤكد", annotation_kind: "label" }
-        - { type: "reservation_status", value: "معلقاً", annotation_kind: "label" }
+        - { type: "reservation_status", value: "مؤكد", annotation_kind: "label", normalized: "confirmed" }
+        - { type: "reservation_status", value: "معلقاً", annotation_kind: "label", normalized: "pending" }
     - id: AREVAL055
       source_id: AR112
       text: "هل الحجز REF-90182 نشط ومسجل أم تم إلغاؤه؟"
       intent: reservation.status
       entities:
         - { type: "booking_reference", value: "REF-90182", start: 9, end: 18 }
-        - { type: "reservation_status", value: "نشط", annotation_kind: "label" }
-        - { type: "reservation_status", value: "إلغاؤه", annotation_kind: "label" }
+        - { type: "reservation_status", value: "نشط", annotation_kind: "label", normalized: "confirmed" }
+        - { type: "reservation_status", value: "إلغاؤه", annotation_kind: "label", normalized: "cancelled" }
     - id: AREVAL056
       source_id: AR115
       text: "ما هو وضع حجزي BK-2026-6620 لهذه الليلة؟"
@@ -541,8 +544,8 @@ dataset:
       intent: reservation.status
       entities:
         - { type: "booking_reference", value: "BK-2026-5582", start: 19, end: 31 }
-        - { type: "reservation_status", value: "جالسون", annotation_kind: "label" }
-        - { type: "reservation_status", value: "الانتظار", annotation_kind: "label" }
+        - { type: "reservation_status", value: "جالسون", annotation_kind: "label", normalized: "seated" }
+        - { type: "reservation_status", value: "الانتظار", annotation_kind: "label", normalized: "pending" }
     - id: AREVAL061
       source_id: AR132
       text: "أريد معرفة ما إذا كانت لديكم طاولة لشخصين غداً في المساء."
@@ -612,107 +615,107 @@ dataset:
       text: "هل تسمحون للزبائن بإحضار كعكة عيد الميلاد الخاصة بهم؟"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "outside_food", annotation_kind: "label" }
+        - { type: "policy_topic", value: "outside_food", annotation_kind: "label", normalized: "outside_food" }
         - { type: "special_request", value: "كعكة عيد الميلاد", start: 25, end: 41 }
     - id: AREVAL070
       source_id: AR161
       text: "هل يوفر المطعم مرافق وتسهيلات ملائمة لمستخدمي الكراسي المتحركة وذوي الاحتياجات الخاصة؟"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "accessibility", annotation_kind: "label" }
+        - { type: "policy_topic", value: "accessibility", annotation_kind: "label", normalized: "accessibility" }
     - id: AREVAL071
       source_id: AR164
       text: "هل تراعون الحالات الشديدة لحساسية الغلوتين والمكسرات في إعداد الوجبات؟"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "allergies", annotation_kind: "label" }
-        - { type: "policy_topic", value: "dietary_restrictions", annotation_kind: "label" }
+        - { type: "policy_topic", value: "allergies", annotation_kind: "label", normalized: "allergies" }
+        - { type: "policy_topic", value: "dietary_restrictions", annotation_kind: "label", normalized: "dietary_restrictions" }
     - id: AREVAL072
       source_id: AR167
       text: "هل يمكننا تقسيم الفاتورة والدفع بأكثر من بطاقة بنكية للمجموعات؟"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "split_bill", annotation_kind: "label" }
-        - { type: "policy_topic", value: "payment_methods", annotation_kind: "label" }
+        - { type: "policy_topic", value: "split_bill", annotation_kind: "label", normalized: "split_bill" }
+        - { type: "policy_topic", value: "payment_methods", annotation_kind: "label", normalized: "payment_methods" }
     - id: AREVAL073
       source_id: AR170
       text: "هل يُسمح بإحضار بالونات أو ديكورات خاصة للاحتفال بمناسبة شخصية؟"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "decorations_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "decorations_policy", annotation_kind: "label", normalized: "decorations_policy" }
         - { type: "special_request", value: "بالونات", start: 16, end: 23 }
     - id: AREVAL074
       source_id: AR173
       text: "هل الزي الرسمي إلزامي تماماً لرواد المطعم خلال فترة المساء؟"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "dress_code", annotation_kind: "label" }
+        - { type: "policy_topic", value: "dress_code", annotation_kind: "label", normalized: "dress_code" }
     - id: AREVAL075
       source_id: AR176
       text: "كم هي فترة الانتظار التي تحتفظون فيها بالطاولة قبل إلغاء الحجز عند التأخر؟"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "late_arrival_grace_period", annotation_kind: "label" }
+        - { type: "policy_topic", value: "late_arrival_grace_period", annotation_kind: "label", normalized: "late_arrival_grace_period" }
     - id: AREVAL076
       source_id: AR179
       text: "هل الحجز مسبقاً إلزامي في عطلة نهاية الأسبوع أم يمكن الحضور مباشرة؟"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "reservation_requirement", annotation_kind: "label" }
-        - { type: "policy_topic", value: "walk_in_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "reservation_requirement", annotation_kind: "label", normalized: "reservation_requirement" }
+        - { type: "policy_topic", value: "walk_in_policy", annotation_kind: "label", normalized: "walk_in_policy" }
     - id: AREVAL077
       source_id: AR184
       text: "هل تفرضون رسوم إلغاء على الحجوزات التي تضم أكثر من ثمانية أشخاص؟"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
         - { type: "party_size", value: "أكثر من ثمانية أشخاص", start: 43, end: 63, normalized: ">8" }
     - id: AREVAL078
       source_id: AR187
       text: "إذا قمت بإلغاء حجز المأدبة اليوم، فهل يتم استرداد مبلغ الوديعة المدفوعة إلى بطاقتي المصرفية؟"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label" }
-        - { type: "policy_topic", value: "deposit", annotation_kind: "label" }
+        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label", normalized: "refund_policy" }
+        - { type: "policy_topic", value: "deposit", annotation_kind: "label", normalized: "deposit" }
     - id: AREVAL079
       source_id: AR190
       text: "كم ساعة مسبقاً ينبغي الإلغاء لاسترداد 100% من مبلغ العربون كاملاً؟"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label" }
-        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label", normalized: "cancellation_deadline" }
+        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label", normalized: "refund_policy" }
     - id: AREVAL080
       source_id: AR193
       text: "كم تبلغ غرامة عدم الحضور للحجوزات مساء الجمعة والسبت؟"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label", normalized: "no_show_fee" }
     - id: AREVAL081
       source_id: AR196
       text: "ماذا يحدث في حال اضطررنا لإلغاء الجلسة الخارجية بسبب سوء الطقس والأمطار؟"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "weather_cancellation", annotation_kind: "label" }
+        - { type: "policy_topic", value: "weather_cancellation", annotation_kind: "label", normalized: "weather_cancellation" }
     - id: AREVAL082
       source_id: AR199
       text: "كم يوماً يستغرق وصول مبلغ العربون المسترد إلى حسابي البنكي؟"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "refund_processing_time", annotation_kind: "label" }
+        - { type: "policy_topic", value: "refund_processing_time", annotation_kind: "label", normalized: "refund_processing_time" }
     - id: AREVAL083
       source_id: AR202
       text: "هل سأتحمل أي تكلفة إذا قمت بتغيير الموعد بدلاً من الإلغاء الكامل للحجز؟"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "rescheduling_policy", annotation_kind: "label" }
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "rescheduling_policy", annotation_kind: "label", normalized: "rescheduling_policy" }
+        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
     - id: AREVAL084
       source_id: AR205
       text: "كيف يتم اقتطاع غرامة عدم الحضور عند تسجيل البطاقة الائتمانية مسبقاً؟"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label" }
-        - { type: "policy_topic", value: "credit_card_hold", annotation_kind: "label" }
+        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label", normalized: "no_show_fee" }
+        - { type: "policy_topic", value: "credit_card_hold", annotation_kind: "label", normalized: "credit_card_hold" }
     - id: AREVAL085
       source_id: AR210
       text: "بصراحة، لم تكن التجربة جيدة. انتظرنا طويلاً ولم تكن طاولتنا جاهزة عند وصولنا. تقييمي 2 من 5."

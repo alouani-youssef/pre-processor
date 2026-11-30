@@ -1,13 +1,14 @@
-# Reservation management use case: ontology (spec §7.2).
+# Reservation management use case: versioned entity and intent schema (spec §7.2).
 # Draft intent→slot mapping, pending owner review.
 # Span entities are copied from the message with offsets; labels have no position.
 # previous_value / new_value slots take a span entity carrying the matching role.
 
 name: reservation_management
-version: 1
+version: 2
 languages:
 - en
 - fr
+- ar
 intents:
 - name: reservation.create
   description: Request a new booking
@@ -32,36 +33,161 @@ intents:
 entities:
 - name: customer_name
   type: person
+  description: Person's name associated with the reservation.
+  value_type: string
+  validation:
+    required: non_empty
+  normalization:
+    strategy: trim_whitespace_preserve_spelling
   extractor_hint: ner
 - name: phone
   type: phone
+  description: Contact telephone number supplied by the customer.
+  value_type: string
+  validation:
+    pattern: '^\+?[0-9][0-9() .-]{5,24}$'
+  normalization:
+    strategy: trim_whitespace_preserve_leading_plus_and_digits
   extractor_hint: pattern
 - name: email
   type: email
+  description: Contact email address supplied by the customer.
+  value_type: string
+  validation:
+    format: email
+  normalization:
+    strategy: trim_whitespace_lowercase_domain_preserve_local_part
   extractor_hint: pattern
 - name: party_size
   type: number
+  description: Number of people requested for the reservation.
+  value_type: integer_or_enum
+  normalized_type: integer_or_enum
+  validation:
+    integer_minimum: 1
+    enum_values: [">6", ">8", ">=10"]
+  normalization:
+    strategy: map_count_to_integer_or_open_ended_enum
+    enum_values: [">6", ">8", ">=10"]
   extractor_hint: duckling
 - name: booking_date
   type: date
+  description: Calendar date requested for the reservation.
+  value_type: string
+  normalized_type: date
+  validation:
+    format: YYYY-MM-DD
+  normalization:
+    strategy: resolve_using_dataset_reference_time_and_timezone
   extractor_hint: duckling
 - name: booking_time
   type: time
+  description: Time or time-of-day requested for the reservation.
+  value_type: string
+  normalized_type: string
+  validation:
+    exact_time_format: HH:MM
+  normalization:
+    strategy: normalize_exact_times_to_24_hour_local_time
+    timezone_field: reference_timezone
+    omit_normalized_when_ambiguous: true
   extractor_hint: duckling
 - name: booking_reference
   type: reference
+  description: Identifier used to locate an existing reservation.
+  value_type: string
+  validation:
+    pattern: '^[A-Za-z0-9-]+$'
+  normalization:
+    strategy: trim_whitespace_uppercase
   extractor_hint: pattern
 - name: special_request
   type: text
+  description: Seating, accessibility, timing, or other customer preference tied to the reservation.
+  value_type: string
+  validation:
+    required: non_empty
+  normalization:
+    strategy: preserve_source_text
 - name: cancellation_reason
   type: text
+  description: Customer's stated reason for cancelling a reservation; annotations may be concise semantic labels.
+  value_type: string
+  validation:
+    required: non_empty
+  normalization:
+    strategy: preserve_annotation_language_and_meaning
 - name: feedback_text
   type: text
+  description: Customer feedback or a concise annotation of the feedback content.
+  value_type: string
+  validation:
+    required: non_empty
+  normalization:
+    strategy: preserve_annotation_language_and_meaning
 - name: feedback_rating
   type: number
+  description: Numeric rating supplied with customer feedback.
+  value_type: number
+  validation:
+    minimum: 1
+    maximum: 10
+  normalization:
+    strategy: parse_numeric_rating_preserve_fraction
   extractor_hint: duckling
 - name: reservation_status
   type: status
+  description: Canonical status of an existing reservation.
+  value_type: enum
+  normalized_type: enum
+  validation:
+    strategy: require_allowed_value_after_normalization
+    reject_unknown: true
+  normalization:
+    strategy: locale_alias_lookup
+    output_field: normalized
+    aliases:
+      en:
+        accepted: confirmed
+        active: confirmed
+        approved: confirmed
+        cancelled: cancelled
+        confirmation_missing: confirmation_missing
+        confirmed: confirmed
+        pending: pending
+        seated: seated
+        valid: confirmed
+        verified: confirmed
+        waiting: pending
+        waitlist: waitlisted
+      fr:
+        accepté: confirmed
+        acceptée: confirmed
+        actif: confirmed
+        annulé: cancelled
+        approuvée: confirmed
+        confirmation_missing: confirmation_missing
+        confirmé: confirmed
+        confirmée: confirmed
+        en attente: pending
+        installé à table: seated
+        liste d'attente: waitlisted
+        valide: confirmed
+        validée: confirmed
+      ar:
+        إلغاؤه: cancelled
+        الانتظار: pending
+        الموافقة عليه: confirmed
+        تأكد: confirmed
+        تثبيت: confirmed
+        جالسون: seated
+        ساري المفعول: confirmed
+        قائمة الانتظار: waitlisted
+        مؤكد: confirmed
+        مؤكداً: confirmed
+        معلقاً: pending
+        نشط: confirmed
+        وافقت: confirmed
   extractor_hint: dictionary
   allowed_values:
   - confirmed
@@ -70,8 +196,33 @@ entities:
   - cancelled
   - seated
   - unconfirmed
+  - confirmation_missing
+- name: previous_value
+  type: typed_union
+  description: Previous reservation value in a change request, linked to its source span.
+  value_type: union
+  allowed_entity_types: [party_size, booking_date, booking_time, customer_name, email, phone, special_request]
+  role: previous
+  normalization:
+    strategy: inherit_normalization_from_accepted_entity
+- name: new_value
+  type: typed_union
+  description: Requested replacement reservation value in a change request, linked to its source span.
+  value_type: union
+  allowed_entity_types: [party_size, booking_date, booking_time, customer_name, email, phone, special_request]
+  role: new
+  normalization:
+    strategy: inherit_normalization_from_accepted_entity
 labels:
 - name: modification_field
+  description: Reservation attribute that the customer wants to change.
+  value_type: enum
+  validation:
+    strategy: require_allowed_value_after_normalization
+    reject_unknown: true
+  normalization:
+    strategy: lowercase_snake_case_identity
+    output_field: normalized
   allowed_values: &id001
   - party_size
   - booking_date
@@ -81,6 +232,14 @@ labels:
   - phone
   - special_request
 - name: policy_topic
+  description: Restaurant policy subject the customer is asking about.
+  value_type: enum
+  validation:
+    strategy: require_allowed_value_after_normalization
+    reject_unknown: true
+  normalization:
+    strategy: lowercase_snake_case_identity
+    output_field: normalized
   allowed_values:
   - accessibility
   - age_restriction

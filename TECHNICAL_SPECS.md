@@ -585,6 +585,11 @@ The configuration is illustrative. In the actual implementation, distinguish dat
 
 Requirements:
 
+- Each dataset references a versioned entity schema.
+- Every entity and label definition includes a description and value type.
+- Enum definitions declare canonical allowed values, validate membership after
+  normalization, reject unknown values, and record the canonical value in
+  `normalized`.
 - Immutable dataset versions.
 - Annotation validation.
 - Duplicate detection.

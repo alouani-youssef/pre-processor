@@ -1,9 +1,12 @@
  
 dataset:
   name: reservation_management_eval
-  version: '1.2'
+  version: '1.4'
   language: en
   domain: reservation_management
+  entity_schema:
+    name: reservation_management
+    version: 2
   reference_date: "2026-11-30"
   reference_timezone: "Africa/Casablanca"
   reference_time: "2026-11-30T08:00:00Z"
@@ -64,7 +67,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "RS-99812", start: 62, end: 70 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "previous_value", value: "4", start: 47, end: 48, normalized: 4 }
         - { type: "new_value", value: "6", start: 34, end: 35, normalized: 6 }
 
@@ -73,7 +76,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "883921", start: 87, end: 93 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label" }
+        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
         - { type: "previous_value", value: "Saturday", start: 31, end: 39 }
         - { type: "new_value", value: "Sunday", start: 50, end: 56 }
         - { type: "booking_time", value: "7:30 PM", start: 68, end: 75, normalized: "19:30" }
@@ -106,7 +109,7 @@ dataset:
       intent: reservation.status
       entities:
         - { type: "booking_date", value: "yesterday", start: 47, end: 56, normalized: "2026-11-29" }
-        - { type: "reservation_status", value: "confirmation_missing", annotation_kind: "label" }
+        - { type: "reservation_status", value: "confirmation_missing", annotation_kind: "label", normalized: "confirmation_missing" }
 
     - id: EVAL010
       text: "Just checking, do you still have my table reserved for 4 at 8 PM tonight? Name: Sophie."
@@ -144,14 +147,14 @@ dataset:
       text: "Is there a minimum spend per person? We're a group of 12."
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "minimum_spend", annotation_kind: "label" }
+        - { type: "policy_topic", value: "minimum_spend", annotation_kind: "label", normalized: "minimum_spend" }
         - { type: "party_size", value: "12", start: 54, end: 56, normalized: 12 }
 
     - id: EVAL014
       text: "Can I bring my dog with me or is the restaurant pet-free?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "pet_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "pet_policy", annotation_kind: "label", normalized: "pet_policy" }
 
     # ==========================================
     # CANCELLATION POLICIES
@@ -161,16 +164,16 @@ dataset:
       text: "If I cancel a few hours before dinner, will you keep the deposit?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "deposit_refund", annotation_kind: "label" }
-        - { type: "policy_topic", value: "late_cancellation", annotation_kind: "label" }
+        - { type: "policy_topic", value: "deposit_refund", annotation_kind: "label", normalized: "deposit_refund" }
+        - { type: "policy_topic", value: "late_cancellation", annotation_kind: "label", normalized: "late_cancellation" }
 
     - id: EVAL016
       text: "I might have to cancel tomorrow. How long before the reservation do I need to let you know to avoid paying anything?"
       intent: policy.cancellation
       entities:
         - { type: "booking_date", value: "tomorrow", start: 23, end: 31, normalized: "2026-12-01" }
-        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label" }
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label", normalized: "cancellation_deadline" }
+        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
 
     # ==========================================
     # FEEDBACK SUBMISSION
@@ -358,7 +361,7 @@ dataset:
       entities:
         - { type: "booking_reference", value: "REF-88321", start: 24, end: 33 }
         - { type: "customer_name", value: "Emma Wilson", start: 96, end: 107 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label" }
+        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
         - { type: "previous_value", value: "December 5th", start: 39, end: 51, normalized: "2026-12-05" }
         - { type: "new_value", value: "December 6th", start: 63, end: 75, normalized: "2026-12-06" }
         - { type: "previous_value", value: "7 PM", start: 55, end: 59, normalized: "19:00" }
@@ -369,7 +372,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-55201", start: 32, end: 41 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "booking_date", value: "December 12th", start: 76, end: 89, normalized: "2026-12-12" }
         - { type: "previous_value", value: "6 guests", start: 47, end: 55, normalized: 6 }
         - { type: "new_value", value: "4 guests", start: 64, end: 72, normalized: 4 }
@@ -379,7 +382,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-99412", start: 28, end: 37 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "new_value", value: "6", start: 81, end: 82, normalized: 6 }
     - id: EVAL040
       source_id: RES063
@@ -387,7 +390,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-30041", start: 51, end: 60 }
-        - { type: "modification_field", value: "phone", annotation_kind: "label" }
+        - { type: "modification_field", value: "phone", annotation_kind: "label", normalized: "phone" }
         - { type: "new_value", value: "+1-555-9876", start: 64, end: 75 }
     - id: EVAL041
       source_id: RES066
@@ -395,7 +398,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "BK-2026-8842", start: 23, end: 35 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label" }
+        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
         - { type: "previous_value", value: "December 15th", start: 41, end: 54, normalized: "2026-12-15" }
         - { type: "new_value", value: "December 17th", start: 58, end: 71, normalized: "2026-12-17" }
     - id: EVAL042
@@ -404,7 +407,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-77182", start: 29, end: 38 }
-        - { type: "modification_field", value: "special_request", annotation_kind: "label" }
+        - { type: "modification_field", value: "special_request", annotation_kind: "label", normalized: "special_request" }
         - { type: "new_value", value: "high chair", start: 52, end: 62 }
     - id: EVAL043
       source_id: RES072
@@ -412,7 +415,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "BK-2026-1189", start: 35, end: 47 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label" }
+        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
         - { type: "previous_value", value: "8", start: 45, end: 46, normalized: 8 }
         - { type: "new_value", value: "5", start: 58, end: 59, normalized: 5 }
     - id: EVAL044
@@ -421,7 +424,7 @@ dataset:
       intent: reservation.modify
       entities:
         - { type: "booking_reference", value: "REF-33109", start: 38, end: 47 }
-        - { type: "modification_field", value: "special_request", annotation_kind: "label" }
+        - { type: "modification_field", value: "special_request", annotation_kind: "label", normalized: "special_request" }
         - { type: "new_value", value: "booth seating", start: 51, end: 64 }
     - id: EVAL045
       source_id: RES080
@@ -497,16 +500,16 @@ dataset:
       intent: reservation.status
       entities:
         - { type: "booking_reference", value: "BK-2026-8804", start: 11, end: 23 }
-        - { type: "reservation_status", value: "confirmed", annotation_kind: "label" }
-        - { type: "reservation_status", value: "pending", annotation_kind: "label" }
+        - { type: "reservation_status", value: "confirmed", annotation_kind: "label", normalized: "confirmed" }
+        - { type: "reservation_status", value: "pending", annotation_kind: "label", normalized: "pending" }
     - id: EVAL055
       source_id: RES112
       text: "Is reservation REF-90182 active or was it cancelled?"
       intent: reservation.status
       entities:
         - { type: "booking_reference", value: "REF-90182", start: 15, end: 24 }
-        - { type: "reservation_status", value: "active", annotation_kind: "label" }
-        - { type: "reservation_status", value: "cancelled", annotation_kind: "label" }
+        - { type: "reservation_status", value: "active", annotation_kind: "label", normalized: "confirmed" }
+        - { type: "reservation_status", value: "cancelled", annotation_kind: "label", normalized: "cancelled" }
     - id: EVAL056
       source_id: RES115
       text: "What is happening with my booking BK-2026-6620 for tonight?"
@@ -542,8 +545,8 @@ dataset:
       intent: reservation.status
       entities:
         - { type: "booking_reference", value: "BK-2026-5582", start: 11, end: 23 }
-        - { type: "reservation_status", value: "seated", annotation_kind: "label" }
-        - { type: "reservation_status", value: "waiting", annotation_kind: "label" }
+        - { type: "reservation_status", value: "seated", annotation_kind: "label", normalized: "seated" }
+        - { type: "reservation_status", value: "waiting", annotation_kind: "label", normalized: "pending" }
     - id: EVAL061
       source_id: RES132
       text: "I'd like to know if there's availability for two guests tomorrow evening."
@@ -613,107 +616,107 @@ dataset:
       text: "Do you allow customers to bring their own birthday cake?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "outside_food", annotation_kind: "label" }
+        - { type: "policy_topic", value: "outside_food", annotation_kind: "label", normalized: "outside_food" }
         - { type: "special_request", value: "birthday cake", start: 42, end: 55 }
     - id: EVAL070
       source_id: RES161
       text: "Do you have wheelchair accessibility and handicap parking spots available?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "accessibility", annotation_kind: "label" }
+        - { type: "policy_topic", value: "accessibility", annotation_kind: "label", normalized: "accessibility" }
     - id: EVAL071
       source_id: RES164
       text: "Do you accommodate severe nut and gluten food allergies?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "allergies", annotation_kind: "label" }
-        - { type: "policy_topic", value: "dietary_restrictions", annotation_kind: "label" }
+        - { type: "policy_topic", value: "allergies", annotation_kind: "label", normalized: "allergies" }
+        - { type: "policy_topic", value: "dietary_restrictions", annotation_kind: "label", normalized: "dietary_restrictions" }
     - id: EVAL072
       source_id: RES167
       text: "Can we split the bill across multiple credit cards for large groups?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "split_bill", annotation_kind: "label" }
-        - { type: "policy_topic", value: "payment_methods", annotation_kind: "label" }
+        - { type: "policy_topic", value: "split_bill", annotation_kind: "label", normalized: "split_bill" }
+        - { type: "policy_topic", value: "payment_methods", annotation_kind: "label", normalized: "payment_methods" }
     - id: EVAL073
       source_id: RES170
       text: "Can we bring our own decorations or balloons for a private party?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "decorations_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "decorations_policy", annotation_kind: "label", normalized: "decorations_policy" }
         - { type: "special_request", value: "balloons", start: 36, end: 44 }
     - id: EVAL074
       source_id: RES173
       text: "Is formal attire strictly required for evening dinner service?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "dress_code", annotation_kind: "label" }
+        - { type: "policy_topic", value: "dress_code", annotation_kind: "label", normalized: "dress_code" }
     - id: EVAL075
       source_id: RES176
       text: "What is your policy on holding a table if our party is running late?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "late_arrival_grace_period", annotation_kind: "label" }
+        - { type: "policy_topic", value: "late_arrival_grace_period", annotation_kind: "label", normalized: "late_arrival_grace_period" }
     - id: EVAL076
       source_id: RES179
       text: "Are reservations required or do you accept walk-ins on weekends?"
       intent: policy.inquiry
       entities:
-        - { type: "policy_topic", value: "reservation_requirement", annotation_kind: "label" }
-        - { type: "policy_topic", value: "walk_in_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "reservation_requirement", annotation_kind: "label", normalized: "reservation_requirement" }
+        - { type: "policy_topic", value: "walk_in_policy", annotation_kind: "label", normalized: "walk_in_policy" }
     - id: EVAL077
       source_id: RES184
       text: "Do you charge a cancellation fee for reservations of more than 8 people?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
         - { type: "party_size", value: "more than 8", start: 53, end: 64, normalized: ">8" }
     - id: EVAL078
       source_id: RES187
       text: "If I cancel my party booking today, will the advance deposit be refunded to my credit card?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label" }
-        - { type: "policy_topic", value: "deposit", annotation_kind: "label" }
+        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label", normalized: "refund_policy" }
+        - { type: "policy_topic", value: "deposit", annotation_kind: "label", normalized: "deposit" }
     - id: EVAL079
       source_id: RES190
       text: "How many hours in advance must I cancel to receive a 100% full refund on my deposit?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label" }
-        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label" }
+        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label", normalized: "cancellation_deadline" }
+        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label", normalized: "refund_policy" }
     - id: EVAL080
       source_id: RES193
       text: "What is the no-show penalty for reservations on Friday and Saturday evenings?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label", normalized: "no_show_fee" }
     - id: EVAL081
       source_id: RES196
       text: "What happens if severe weather forces us to cancel our outdoor table booking?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "weather_cancellation", annotation_kind: "label" }
+        - { type: "policy_topic", value: "weather_cancellation", annotation_kind: "label", normalized: "weather_cancellation" }
     - id: EVAL082
       source_id: RES199
       text: "How long does it take for a refunded deposit to appear back on my bank account?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "refund_processing_time", annotation_kind: "label" }
+        - { type: "policy_topic", value: "refund_processing_time", annotation_kind: "label", normalized: "refund_processing_time" }
     - id: EVAL083
       source_id: RES202
       text: "Will I be charged if I reschedule instead of outright cancelling my booking?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "rescheduling_policy", annotation_kind: "label" }
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label" }
+        - { type: "policy_topic", value: "rescheduling_policy", annotation_kind: "label", normalized: "rescheduling_policy" }
+        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
     - id: EVAL084
       source_id: RES205
       text: "How does the restaurant handle no-show charges when a credit card was taken at booking?"
       intent: policy.cancellation
       entities:
-        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label" }
-        - { type: "policy_topic", value: "credit_card_hold", annotation_kind: "label" }
+        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label", normalized: "no_show_fee" }
+        - { type: "policy_topic", value: "credit_card_hold", annotation_kind: "label", normalized: "credit_card_hold" }
     - id: EVAL085
       source_id: RES210
       text: "I was disappointed with the waiting time yesterday. Our table wasn't ready when we arrived. Rating: 2/5."
