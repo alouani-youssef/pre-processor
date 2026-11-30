@@ -3,14 +3,14 @@ FROM python:3.12-slim AS builder
 
 WORKDIR /app
 
-# Install uv
-RUN pip install --no-cache-dir uv
+# Install uv (pinned)
+COPY --from=ghcr.io/astral-sh/uv:0.12.19 /uv /uvx /bin/
 
 # Copy dependency manifests first (layer-cache friendly)
 COPY pyproject.toml uv.lock ./
 
-# Install dependencies into a virtual-env inside the image
-RUN uv sync --frozen --no-dev
+# Install dependencies only (src/ is not copied yet, so skip installing the project itself)
+RUN uv sync --frozen --no-dev --no-install-project
 
 # ── runtime stage ───────────────────────────────────────────────────────────────
 FROM python:3.12-slim
