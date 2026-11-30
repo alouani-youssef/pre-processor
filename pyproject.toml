@@ -11,6 +11,8 @@ dependencies = [
     "fastapi>=0.165.0",
     "sqlalchemy>=2.1.9",
     "uvicorn>=0.55.0",
+    "psycopg2-binary>=2.9.10",
+    "python-dotenv>=1.1.0",
 ]
 
 [project.scripts]
