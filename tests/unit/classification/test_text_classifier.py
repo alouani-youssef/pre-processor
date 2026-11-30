@@ -81,3 +81,12 @@ def test_top_k(model: TextClassifier) -> None:
 def test_regularization_is_fixed_at_ten() -> None:
     """C=10: probabilities sharp enough for a threshold; C was not tuned on the eval set."""
     assert TextClassifier()._pipeline.get_params()["model__C"] == 10
+
+
+def test_rating_classifier_keeps_digits() -> None:
+    """A rating model must see "4/5"; masking digits left it with sentiment words only."""
+    assert prepare("Great dinner, 4/5", mask_digits=False) == "great dinner, 4/5"
+    texts = ["lovely 5/5", "great 5/5", "fine 3/5", "ok 3/5", "awful 1/5", "bad 1/5"]
+    model = TextClassifier(mask_digits=False).fit(texts, ["5", "5", "3", "3", "1", "1"])
+    assert model.predict_proba("superb 5/5")[0][0] == "5"
+    assert model.predict_proba("poor 1/5")[0][0] == "1"

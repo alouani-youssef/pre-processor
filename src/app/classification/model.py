@@ -15,10 +15,12 @@ from app.language.processing import normalize
 _DIGITS = re.compile(r"\d+")
 
 
-def prepare(text: str) -> str:
-    """The classifier's input: normalized, lowercased, every digit run replaced by `0`, so
-    "REF-33291" and "REF-55912" (or "4 people" and "6 people") look alike."""
-    return _DIGITS.sub("0", normalize(text).lowered)
+def prepare(text: str, mask_digits: bool = True) -> str:
+    """The classifier's input: normalized and lowercased; by default every digit run becomes
+    `0`, so "REF-33291" and "REF-55912" (or "4 people" and "6 people") look alike. A rating
+    classifier keeps the digits: the rating *is* the digits ("4/5")."""
+    lowered = normalize(text).lowered
+    return _DIGITS.sub("0", lowered) if mask_digits else lowered
 
 
 def _pipeline() -> Pipeline:
@@ -37,8 +39,9 @@ def _pipeline() -> Pipeline:
 
 
 class TextClassifier:
-    def __init__(self, pipeline: Pipeline | None = None) -> None:
+    def __init__(self, pipeline: Pipeline | None = None, mask_digits: bool = True) -> None:
         self._pipeline = pipeline or _pipeline()
+        self.mask_digits = mask_digits
 
     @property
     def labels(self) -> list[str]:
@@ -47,12 +50,12 @@ class TextClassifier:
     def fit(self, texts: Sequence[str], labels: Sequence[str]) -> "TextClassifier":
         if len(set(labels)) < 2:
             raise ValueError("a classifier needs at least two distinct labels")
-        self._pipeline.fit([prepare(t) for t in texts], list(labels))
+        self._pipeline.fit([prepare(t, self.mask_digits) for t in texts], list(labels))
         return self
 
     def predict_proba(self, text: str) -> list[tuple[str, float]]:
         """Every label with its probability, best first."""
-        probs: Any = self._pipeline.predict_proba([prepare(text)])[0]
+        probs: Any = self._pipeline.predict_proba([prepare(text, self.mask_digits)])[0]
         ranked = sorted(
             zip(self.labels, (float(p) for p in probs), strict=True), key=lambda x: -x[1]
         )
@@ -60,9 +63,9 @@ class TextClassifier:
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump(self._pipeline, path)
+        joblib.dump({"pipeline": self._pipeline, "mask_digits": self.mask_digits}, path)
 
     @classmethod
     def load(cls, path: Path) -> "TextClassifier":
-        pipeline: Pipeline = joblib.load(path)
-        return cls(pipeline)
+        saved: dict[str, Any] = joblib.load(path)
+        return cls(saved["pipeline"], mask_digits=saved["mask_digits"])

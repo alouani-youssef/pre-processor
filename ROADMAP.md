@@ -77,7 +77,7 @@ Delivered as `python -m app.datasets validate | report | register`. Design: `doc
 - label classifiers for `policy_topic`, `modification_field` and `feedback_rating` (1–5)
 - evaluation: macro F1 per language, plus per-intent precision and recall
 
-Delivered as `python -m app.classification` (design: `docs/superpowers/specs/2026-11-30-intent-classification-design.md`). Intent macro F1 0.920 (EN) / 0.920 (FR) by best guess. The `none` threshold of 0.50 wrongly rejects 28% / 34% of in-scope messages: see the sweep, and calibrate in Phase 7. `modification_field` is derived from role slots in Phase 6 (decision #4). `policy_topic` (11 groups) and `feedback_rating` are weak (31–45%, 40%) with this little data.
+Delivered as `python -m app.classification` (design: `docs/superpowers/specs/2026-11-30-intent-classification-design.md`). Intent accuracy is 91.9% (EN) / 92.3% (FR) overall, and **87.6% / 88.4% on base sentences**, the honest figure (45% of the eval messages are wrapped copies of others). The `none` threshold of 0.50 wrongly rejects 28% / 34% of in-scope messages: see the sweep, and calibrate in Phase 7. Feedback rating: 100% with the written rating winning (the classifier alone is a fallback). `policy_topic` (11 groups, scored per message): 52.5% / 35.0%; three groups have fewer than 10 examples. `modification_field` is derived from role slots in Phase 6 (decision #4).
 
 ## 🔜 Phase 6: Slot tagging & resolution (layers 4–5)
 
