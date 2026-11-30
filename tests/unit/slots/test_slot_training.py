@@ -94,3 +94,22 @@ def test_evaluate_per_slot() -> None:
     assert m["per_slot"]["party_size"] == {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 1}
     assert m["per_slot"]["booking_date"]["recall"] == 0.0
     assert m["micro"]["f1"] == pytest.approx(0.5)
+
+
+def test_groups_terminate_on_texts_identical_after_masking() -> None:
+    """ "table for 4" and "table for 6" both prepare to "table for 0": they must not point at
+    each other (this used to loop forever)."""
+    import signal
+
+    from app.slots.training import _groups
+
+    def timeout(*_: object) -> None:
+        raise TimeoutError("_groups did not terminate")
+
+    signal.signal(signal.SIGALRM, timeout)
+    signal.alarm(5)
+    try:
+        groups = _groups(["please: table for 4", "table for 4", "table for 6"])
+    finally:
+        signal.alarm(0)
+    assert len(set(groups)) == 1  # one sentence, three variants: one group

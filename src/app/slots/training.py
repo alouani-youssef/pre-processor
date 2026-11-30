@@ -60,20 +60,25 @@ def examples_from(raw: Any, extract: Extract) -> list[tuple[SlotExample, str, st
 
 
 def _groups(texts: Sequence[str]) -> list[int]:
-    """Group id per text: a wrapped variant joins the group of the base sentence it contains."""
+    """Group id per text: a message joins every message it contains (after `prepare`), so a
+    wrapped variant and its base sentence share a group. Union-find: texts that are identical
+    once digits are masked ("table for 4" / "table for 6") cannot form a cycle."""
     prepared = [prepare(t) for t in texts]
-    base = is_base(texts)
-    group = list(range(len(texts)))
+    parent = list(range(len(texts)))
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
     for i, mine in enumerate(prepared):
-        if base[i]:
-            continue
-        contained = [j for j, other in enumerate(prepared) if j != i and other and other in mine]
-        group[i] = min(contained, key=lambda j: (-len(prepared[j]), j))
-    # follow chains (a wrapper of a wrapper) to the root
-    for i in range(len(group)):
-        while group[group[i]] != group[i]:
-            group[i] = group[group[i]]
-    return group
+        for j, other in enumerate(prepared):
+            if j != i and other and other in mine:
+                a, b = root(i), root(j)
+                if a != b:
+                    parent[max(a, b)] = min(a, b)
+    return [root(i) for i in range(len(texts))]
 
 
 def split_dev(
