@@ -65,7 +65,7 @@ The full architecture is in [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md).
 Full roadmap with deliverables and open decisions: [`ROADMAP.md`](ROADMAP.md). The MVP is done when the checklist in `TECHNICAL_SPECS.md` §16 passes end to end.
 
 - [x] **Phase 1: Foundation.** Python 3.12 toolchain, settings, typed contracts, use-case ontology + loader, Postgres + Alembic, `/health` and `/ready`, test conventions.
-- [ ] **Phase 2: Language Server.** FastText detection, normalization with offset mapping, spaCy tokenization, capability registry.
+- [x] **Phase 2: Language Server.** FastText detection, normalization with offset mapping, spaCy tokenization, capability registry, `/v1` endpoints.
 - [ ] **Phase 3: Entity extraction.** Duckling adapter, dictionary and pattern extractors, aggregation and overlap resolution.
 - [ ] **Phase 4: Dataset and annotation management.** Dataset loading, validation, versioning, splits.
 - [ ] **Phase 5: Intent classification.** TF-IDF + Logistic Regression, ranking, unknown-intent threshold.
@@ -81,7 +81,7 @@ Full roadmap with deliverables and open decisions: [`ROADMAP.md`](ROADMAP.md). T
 cp .env.example .env
 docker compose up --build
 curl localhost:3000/health   # {"status":"ok"}
-curl localhost:3000/ready    # 200 when Postgres and Duckling respond, 503 otherwise
+curl localhost:3000/ready    # 200 when Postgres, Duckling and the language models are OK, 503 otherwise
 ```
 
 This starts three services: `app` (FastAPI on port 3000, with `src/` mounted and auto-reload), `postgres` (17) and `duckling` (`rasa/duckling:0.2.0.2-r4`).
@@ -104,6 +104,27 @@ The language models are pinned: the spaCy models in `uv.lock` (version 3.8.0), a
 
 > **Apple Silicon:** `fasttext-numpy2-wheel` has no prebuilt macOS arm64 wheel, so `uv sync` compiles it from source. You need the Xcode Command Line Tools (`xcode-select --install`). The Docker image is unaffected.
 
+## API
+
+Layer 0 (language) is served under `/v1`. Every `POST` takes `{"text": "..."}` (1 to 10,000 characters). Interactive docs: `localhost:3000/docs`.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /health` | `{"status": "ok"}` when the process is up |
+| `GET /ready` | Postgres, Duckling, FastText and spaCy status; 503 if any failed |
+| `POST /v1/detect` | `status` (`detected` / `unsupported` / `uncertain`), `language`, `confidence`, FastText `candidates` |
+| `POST /v1/normalize` | `original`, normalized `text`, `lowered`, and `spans` mapping each normalized character back to the original |
+| `POST /v1/tokenize` | `detection` plus `tokens` (original and normalized offsets, word features) |
+| `POST /v1/process` | `detection`, `normalized` and `tokens` in one call |
+| `GET /v1/languages` | supported languages and their capabilities |
+
+The engine detects the language itself and never guesses: `unsupported` and `uncertain` are 200 answers with `tokens: null`. A model that failed to load gives 503 on the endpoints that need it.
+
+```bash
+curl -s localhost:3000/v1/process -H 'content-type: application/json' \
+  -d '{"text": "Je voudrais réserver une table pour 4 personnes"}'
+```
+
 ## Configuration
 
 All settings are read from environment variables, then from `.env` (see `src/settings/envs.py`).
@@ -124,6 +145,8 @@ All settings are read from environment variables, then from `.env` (see `src/set
 | `ARTIFACTS_DIR` | `artifacts` | Where model packages will be written (later phases) |
 | `FASTTEXT_MODEL_PATH` | `models/lid.176.ftz` | FastText language identification model |
 | `SPACY_MODELS` | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy model package per language (JSON) |
+| `LANGUAGE_THRESHOLD` | `0.80` | Minimum relative EN/FR confidence for `detected` |
+| `LANGUAGE_FLOOR` | `0.30` | Minimum raw FastText score of the top language |
 
 ## Project layout
 
@@ -133,11 +156,15 @@ src/
     app.py              entry point (`uv run start`)
     server.py           FastAPI app factory + lifespan
     routes.py           /health, /ready
-    readiness.py        dependency checks (Postgres, Duckling)
+    readiness.py        dependency checks (Postgres, Duckling, model loading)
+    language_services.py  loads the FastText detector and spaCy processor at startup
+    api/                /v1 router and its HTTP schemas
+    language/           layer 0: detection, processing (normalize + tokenize), capabilities
     core/
       contracts/        typed Pydantic contracts (entities, intents, slots, labels,
                         inference request/response, use-case ontology, dataset examples)
-      interfaces.py     engine Protocols (LanguageDetector, EntityExtractor, IntentClassifier)
+      interfaces.py     engine Protocols (LanguageDetector, LanguageProcessor, EntityExtractor,
+                        IntentClassifier)
       exceptions.py
     persistence/db.py   SQLAlchemy base, engine and session factories
     use_cases/loader.py load + validate a use-case YAML

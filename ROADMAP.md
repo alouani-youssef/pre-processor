@@ -35,16 +35,18 @@ Delivered:
 
 Design: `docs/superpowers/specs/2026-11-30-architecture-v02-alignment-design.md`
 
-## 🔜 Phase 2: Language identification & preprocessing (layer 0)
+## ✅ Phase 2: Language identification & preprocessing (layer 0)
 
-- the language policy: the caller's language → FastText `lid.176.ftz` → reject if unsupported or uncertain
-- a capability registry: which language supports detection, tokenization, models
+- the language policy: FastText `lid.176.ftz` with masking → reject if unsupported or uncertain. The engine detects the language itself; there is no caller override (owner).
+- a capability registry: which language supports detection, normalization, tokenization
 - normalization with an **offset map** back to the original text
 - spaCy tokenization for EN and FR, with original offsets
 - word features: shape, lowercase form, prefix/suffix, flags (word-vector clusters moved to Phase 6)
-- endpoints `/v1/detect`, `/v1/normalize`, `/v1/tokenize`, `/v1/process`, `/v1/languages`
+- endpoints `/v1/detect`, `/v1/normalize`, `/v1/tokenize`, `/v1/process`, `/v1/languages`; model loading reported by `/ready`
 - golden tests per language
 - the FastText model and spaCy models downloaded into the Docker image at build time
+
+Designs: `docs/superpowers/specs/2026-11-30-language-detection-design.md` (2a), `…-text-processing-design.md` (2b), `…-api-endpoints-design.md` (2c)
 
 ## ⏳ Phase 3: Entity recognition & normalization (layers 1–2)
 

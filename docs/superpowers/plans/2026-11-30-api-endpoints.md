@@ -23,24 +23,24 @@
 ---
 
 ### Task 1: Settings
-- [ ] `language_threshold`, `language_floor` (`Field(gt=0, le=1)`); tests for defaults and rejection of 0 and 1.5. Add to `.env.example`.
+- [x] `language_threshold`, `language_floor` (`Field(gt=0, le=1)`); tests for defaults and rejection of 0 and 1.5. Add to `.env.example`.
 
 ### Task 2: Capability registry
-- [ ] `app/language/capabilities.py`: `Capability` literal, `LANGUAGE_CAPABILITIES` mapping each `SUPPORTED_LANGUAGES` entry to its capabilities. Independence test covers it.
+- [x] `app/language/capabilities.py`: `Capability` literal, `LANGUAGE_CAPABILITIES` mapping each `SUPPORTED_LANGUAGES` entry to its capabilities. Independence test covers it.
 
 ### Task 3: Readiness
-- [ ] `ReadinessService(..., static: Mapping[str, DependencyStatus])` merges static entries into the report. Test: a failing static entry → `not_ready`.
+- [x] `ReadinessService(..., static: Mapping[str, DependencyStatus])` merges static entries into the report. Test: a failing static entry → `not_ready`.
 
 ### Task 4: Component loading
-- [ ] `app/language_services.py`: `LanguageServices(detector, processor, statuses)` and `load_language_services(settings)`. Missing FastText file → detector `None`, `fasttext_model` failed with `FileNotFoundError`; unknown spaCy model → processor `None`, `spacy_models` failed with `OSError`.
+- [x] `app/language_services.py`: `LanguageServices(detector, processor, statuses)` and `load_language_services(settings)`. Missing FastText file → detector `None`, `fasttext_model` failed with `FileNotFoundError`; unknown spaCy model → processor `None`, `spacy_models` failed with `OSError`.
 
 ### Task 5: `/v1` router
-- [ ] `app/api/schemas.py` and `app/api/v1.py` with the five routes and the `get_detector` / `get_processor` dependencies (503 when `None`).
-- [ ] Unit tests with fakes for every route and outcome.
+- [x] `app/api/schemas.py` and `app/api/v1.py` with the five routes and the `get_detector` / `get_processor` dependencies (503 when `None`).
+- [x] Unit tests with fakes for every route and outcome.
 
 ### Task 6: Lifespan wiring
-- [ ] Lifespan calls `load_language_services`, stores components on `app.state`, passes statuses to `ReadinessService`; app includes the v1 router.
-- [ ] Real-model test through `TestClient(create_app())`.
+- [x] Lifespan calls `load_language_services`, stores components on `app.state`, passes statuses to `ReadinessService`; app includes the v1 router.
+- [x] Real-model test through `TestClient(create_app())`.
 
 ### Task 7: Docs
-- [ ] README endpoint list; ROADMAP Phase 2 progress.
+- [x] README endpoint list; ROADMAP Phase 2 progress.
