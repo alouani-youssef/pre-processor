@@ -70,3 +70,32 @@ def test_metadata(en: ProcessingContext) -> None:
         "dictionary.status",
         "approved",
     )
+
+
+FULL_FR: Mapping[LanguageCode, Mapping[str, str]] = {
+    "fr": {
+        "annulé": "cancelled",
+        "confirmée": "confirmed",
+        "acceptée": "confirmed",
+        "validée": "confirmed",
+        "valide": "confirmed",
+        "approuvée": "confirmed",
+    },
+    "en": {"approved": "confirmed", "seated": "seated"},
+}
+
+
+def test_french_verbs_are_not_statuses(fr: ProcessingContext) -> None:
+    for text in [
+        "Je voudrais annuler ma réservation",
+        "Pouvez-vous confirmer ma réservation ?",
+        "Acceptez-vous les animaux ?",
+        "merci de valider",
+        "si on annule, on paie ?",
+    ]:
+        assert StatusDictionary(FULL_FR, ALLOWED).extract(text, fr) == [], text
+
+
+def test_english_inflections_are_not_fuzzy_statuses(en: ProcessingContext) -> None:
+    for text in ["please approve it", "we sweated a lot"]:
+        assert StatusDictionary(FULL_FR, ALLOWED).extract(text, en) == [], text

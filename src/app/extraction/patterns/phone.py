@@ -8,7 +8,9 @@ from app.core.contracts import Entity, ProcessingContext
 
 from ._base import make_entity
 
-_CANDIDATE = re.compile(r"(?<![\w+\-/.:])(?:\+|\()?\d[\d\s().\-]{5,}\d(?![\w\-/])")
+# Letters may touch the number ("tel:0612…", "WhatsApp+212…"); digits, dashes and a
+# digit followed by "." or ":" may not, which keeps references, times and dates out.
+_CANDIDATE = re.compile(r"(?<![\d+\-_])(?<!\d[.:])(?:\+|\()?\d[\d\s().\-]{5,}\d(?![\w\-])")
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _MIN_DIGITS, _MAX_DIGITS = 7, 15
 

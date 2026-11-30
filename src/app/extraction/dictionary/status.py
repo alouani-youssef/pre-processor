@@ -9,6 +9,8 @@ from rapidfuzz import fuzz
 from app.core.contracts import Entity, LanguageCode, ProcessingContext
 
 _WORD = re.compile(r"\w+(?:['’]\w+)*")
+# French verb forms ("annuler", "confirmer", "acceptez") are requests, not statuses.
+_FR_VERB_ENDINGS = ("er", "ez", "ons", "ent")
 
 
 def _fold(text: str) -> str:
@@ -28,7 +30,7 @@ class StatusDictionary:
         self,
         aliases: Mapping[LanguageCode, Mapping[str, str]],
         allowed_values: Sequence[str],
-        fuzzy_threshold: float = 90,
+        fuzzy_threshold: float = 93,
         min_fuzzy_length: int = 5,
     ) -> None:
         self._threshold = fuzzy_threshold
@@ -56,7 +58,7 @@ class StatusDictionary:
             hit = None
             for n in range(min(self._max_words, len(words) - i), 0, -1):
                 start, end = words[i].start(), words[i + n - 1].end()
-                hit = self._match(text[start:end], forms, plain)
+                hit = self._match(text[start:end], forms, plain, ctx.language)
                 if hit:
                     surface, canonical, how, score = hit
                     out.append(
@@ -81,19 +83,28 @@ class StatusDictionary:
         span: str,
         forms: Mapping[str, tuple[str, str]],
         plain: Mapping[str, tuple[str, str]],
+        language: str,
     ) -> tuple[str, str, str, float] | None:
         folded = _fold(span)
         if folded in forms:
             return (*forms[folded], "exact", 100.0)
         stripped = _strip_accents(folded)
         if stripped in plain:
-            return (*plain[stripped], "normalized", 100.0)
+            surface, canonical = plain[stripped]
+            # "annule" (verb) vs "annulé" (status): a dropped final accent is not a status.
+            if not (_fold(surface).endswith("é") and folded.endswith("e")):
+                return (surface, canonical, "normalized", 100.0)
+            return None
         if len(stripped) < self._min_fuzzy:
+            return None
+        if language == "fr" and stripped.endswith(_FR_VERB_ENDINGS):
             return None
         best: tuple[str, str, str, float] | None = None
         for key, (surface, canonical) in plain.items():
             if key[:1] != stripped[:1] or len(key.split()) != len(stripped.split()):
                 continue
+            if key.startswith(stripped) or stripped.startswith(key):
+                continue  # an inflection ("approve" / "approved"), not a typo
             score = fuzz.ratio(stripped, key)
             if score >= self._threshold and (best is None or score > best[3]):
                 best = (surface, canonical, "fuzzy", score)

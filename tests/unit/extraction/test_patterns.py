@@ -135,3 +135,61 @@ def test_stars_before_scale(en: ProcessingContext, fr: ProcessingContext) -> Non
     assert found(RatingExtractor().extract(text_en, en), text_en) == [
         ("4 stars out of 5", {"value": 4, "scale": 5})
     ]
+
+
+# --- review fixes: false positives and glued labels ---
+
+
+def test_dates_and_fractions_are_not_ratings(en: ProcessingContext, fr: ProcessingContext) -> None:
+    for text in [
+        "need a table for four on 15/12 at 7 pm",
+        "open 24/7",
+        "in 1/2 hour",
+        "50/50 split",
+        "at 7/8 pm",
+        "table 4/6",
+        "2/3 people",
+        "3/52",
+    ]:
+        assert RatingExtractor().extract(text, en) == [], text
+    assert RatingExtractor().extract("pour 2/3 personnes", fr) == []
+
+
+def test_years_times_and_phones_are_not_cued_references(
+    en: ProcessingContext, fr: ProcessingContext
+) -> None:
+    for text, ctx in [
+        ("réservation 2026", fr),
+        ("réservation pour décembre 2026", fr),
+        ("my booking for 2026 dinner", en),
+        ("booking at 1930", en),
+        ("booking for 1200 guests", en),
+        ("numéro de téléphone 0612345678", fr),
+        ("Ma réservation: 0612345678", fr),
+    ]:
+        assert ReferenceExtractor().extract(text, ctx) == [], text
+
+
+def test_cued_reference_with_fillers_still_found(
+    en: ProcessingContext, fr: ProcessingContext
+) -> None:
+    for text, ctx in [
+        ("confirmation number: 482913", en),
+        ("booking #48291", en),
+        ("réservation n° 55123", fr),
+        ("dossier numéro 77120", fr),
+    ]:
+        (e,) = ReferenceExtractor().extract(text, ctx)
+        assert e.metadata["form"] == "cued", text
+
+
+def test_phones_glued_to_labels(en: ProcessingContext, fr: ProcessingContext) -> None:
+    assert [e.value for e in PhoneExtractor().extract("tel:0612345678", en)] == ["+212612345678"]
+    text = "Tél.06 12 34 56 78"
+    (e,) = PhoneExtractor().extract(text, fr)
+    assert text[e.start : e.end] == "06 12 34 56 78" and e.value == "+212612345678"
+    assert [e.value for e in PhoneExtractor().extract("WhatsApp+212612345678", en)] == [
+        "+212612345678"
+    ]
+    two = PhoneExtractor().extract("0612345678/0698765432", fr)
+    assert [e.value for e in two] == ["+212612345678", "+212698765432"]

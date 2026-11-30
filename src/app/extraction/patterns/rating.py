@@ -16,6 +16,12 @@ _RATING = re.compile(
     re.IGNORECASE,
 )
 _DEFAULT_STAR_SCALE = 5
+# Explicit N/M forms only count on rating scales; this rejects dates (15/12), 24/7, 1/2, 50/50.
+_SCALES = {5, 10, 20, 100}
+_NOT_A_RATING_AFTER = re.compile(
+    r"\s*(?:hours?|h\b|heures?|pm\b|am\b|people|persons?|personnes?|guests?|couverts?)",
+    re.IGNORECASE,
+)
 
 
 def _number(raw: str) -> int | float:
@@ -35,6 +41,13 @@ class RatingExtractor:
                 value, scale = m.group(3), m.group(4) or m.group(5)
             else:  # "5 stars"
                 value, scale = m.group(6), str(_DEFAULT_STAR_SCALE)
-            rating = {"value": _number(value), "scale": int(scale)}
+            number, scale_n = _number(value), int(scale)
+            if m.group(6) is None and (
+                scale_n not in _SCALES
+                or number > scale_n
+                or _NOT_A_RATING_AFTER.match(text, m.end())
+            ):
+                continue
+            rating = {"value": number, "scale": scale_n}
             out.append(make_entity(self.name, "rating", text, m.start(), m.end(), rating))
         return out
