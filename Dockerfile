@@ -30,4 +30,4 @@ ENV PATH="/app/.venv/bin:$PATH" \
 
 EXPOSE ${PORT:-3000}
 
-CMD ["uvicorn", "app.app:app", "--host", "0.0.0.0", "--port", "3000"]
+CMD ["uvicorn", "app.server:app", "--host", "0.0.0.0", "--port", "3000"]
