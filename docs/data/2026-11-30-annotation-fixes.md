@@ -75,3 +75,11 @@ Every manual choice is listed below (annotated paraphrase → verbatim span(s)):
 - *Cadre charmant mais cuisson décevante* → `Cadre charmant mais la cuisson du canard laissait à désirer`
 - *Repas convenable et service correct* → `Repas convenable sans être marquant. Service correct néanmoins`
 - *Œufs bénédictine délicieux lors du brunch* → `Les œufs bénédictine étaient un vrai régal`
+
+## v1.5 → v1.6: missing `modification_field` labels
+
+The stricter validator (role values must fit the type their `modification_field` names) found 22
+`reservation.modify` messages that change **both** the date and the time ("from tomorrow to
+December 4th at 8 PM") but carried only `modification_field: booking_date`. Guidelines §5 say one
+label per changed field, so each got `modification_field: booking_time` (EN 9 train + 2 eval,
+FR 9 train + 2 eval). Each was checked to have a time-valued before/after span.

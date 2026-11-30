@@ -15,6 +15,7 @@ from typing import Any
 import yaml
 
 from app.core.contracts import UseCase
+from app.core.exceptions import UseCaseValidationError
 from app.use_cases.loader import load_use_case
 
 from .report import coverage
@@ -23,15 +24,26 @@ from .validation import Issue, validate, validate_split
 DEFAULT_USE_CASE = Path("use_cases/reservation_management.yaml")
 
 
-def _files(
+def _expected(
     root: Path, use_case: UseCase, languages: list[str], splits: list[str]
 ) -> list[tuple[str, str, Path]]:
     return [
         (lang, split, root / lang / f"{use_case.name}_{split}.yaml")
         for lang in languages
         for split in splits
-        if (root / lang / f"{use_case.name}_{split}.yaml").exists()
     ]
+
+
+def _read(path: Path) -> tuple[bytes | None, Any, Issue | None]:
+    """The file's bytes and parsed YAML, or the issue that prevents reading it."""
+    if not path.exists():
+        return None, None, Issue("error", "missing_file", None, f"{path} is missing")
+    content = path.read_bytes()
+    try:
+        return content, yaml.safe_load(content.decode("utf-8")), None
+    except (yaml.YAMLError, UnicodeDecodeError) as exc:
+        reason = str(exc).splitlines()[0]
+        return content, None, Issue("error", "structure", None, f"invalid YAML: {reason}")
 
 
 def _print_issues(label: str, issues: list[Issue]) -> None:
@@ -57,22 +69,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, help="dataset folder (default: next to the use case)")
     args = parser.parse_args(argv)
 
-    use_case = load_use_case(args.use_case)
+    try:
+        use_case = load_use_case(args.use_case)
+    except UseCaseValidationError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     root = args.root or args.use_case.parent
     languages = list(use_case.languages) if args.language == "all" else [args.language]
     splits = ["train", "eval"] if args.split == "all" else [args.split]
-    files = _files(root, use_case, languages, splits)
-    if not files:
-        print(f"No dataset files found under {root}", file=sys.stderr)
-        return 1
-    loaded: dict[tuple[str, str], dict[str, Any]] = {
-        (lang, split): yaml.safe_load(path.read_text(encoding="utf-8"))
-        for lang, split, path in files
-    }
 
-    issues: dict[tuple[str, str], list[Issue]] = {
-        key: validate(raw, use_case) for key, raw in loaded.items()
-    }
+    files = _expected(root, use_case, languages, splits)
+    contents: dict[tuple[str, str], bytes] = {}
+    loaded: dict[tuple[str, str], Any] = {}
+    issues: dict[tuple[str, str], list[Issue]] = {}
+    for lang, split, path in files:
+        content, raw, problem = _read(path)
+        key = (lang, split)
+        if problem is not None:
+            issues[key] = [problem]
+            continue
+        assert content is not None
+        contents[key], loaded[key] = content, raw
+        issues[key] = validate(raw, use_case)
     for lang in languages:
         if (lang, "train") in loaded and (lang, "eval") in loaded:
             issues[(lang, "eval")] += validate_split(
@@ -84,6 +102,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         for (lang, split), found in issues.items():
             _print_issues(f"{lang} {split}", found)
     if args.command == "report":
+        for (lang, split), found in issues.items():
+            if (lang, split) not in loaded:
+                _print_issues(f"{lang} {split}", found)
         for (lang, split), raw in loaded.items():
             cov = coverage(raw, use_case, split="train" if split == "train" else "eval")
             print(f"\n{lang} {split}: {sum(cov.intents.values())} examples")
@@ -92,19 +113,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"  shortfalls ({len(cov.shortfalls)}):")
             for s in cov.shortfalls:
                 print(f"    {s.target}: {s.message}")
-        return 0
+        return 1 if len(loaded) < len(files) else 0
     if args.command == "validate":
         return 1 if has_errors else 0
 
     if has_errors:
         print("Not registered: fix the errors above first.", file=sys.stderr)
         return 1
-    return _register(files, loaded, issues, use_case)
+    return _register(files, contents, loaded, issues, use_case)
 
 
 def _register(
     files: list[tuple[str, str, Path]],
-    loaded: dict[tuple[str, str], dict[str, Any]],
+    contents: dict[tuple[str, str], bytes],
+    loaded: dict[tuple[str, str], Any],
     issues: dict[tuple[str, str], list[Issue]],
     use_case: UseCase,
 ) -> int:
@@ -114,11 +136,11 @@ def _register(
     from app.persistence.db import create_db_engine
     from settings import get_settings
 
-    from .registry import DatasetVersionConflict, file_checksum, register
+    from .registry import DatasetVersionConflict, bytes_checksum, register
 
     try:
         with Session(create_db_engine(get_settings())) as session:
-            for lang, split, path in files:
+            for lang, split, _path in files:
                 dataset = loaded[(lang, split)]["dataset"]
                 counts = Counter(i.severity for i in issues[(lang, split)])
                 record = register(
@@ -127,10 +149,16 @@ def _register(
                     language=lang,
                     split=split,
                     version=str(dataset["version"]),
-                    checksum=file_checksum(path),
+                    checksum=bytes_checksum(contents[(lang, split)]),
                     example_count=len(dataset["examples"]),
                     entity_schema_version=(dataset.get("entity_schema") or {}).get("version"),
-                    report={"errors": counts["error"], "warnings": counts["warning"]},
+                    report={
+                        "errors": counts["error"],
+                        "warnings": counts["warning"],
+                        "coverage": coverage(
+                            loaded[(lang, split)], use_case, "train" if split == "train" else "eval"
+                        ).as_json(),
+                    },
                 )
                 print(f"{lang} {split}: version {record.version} recorded ({record.checksum[:12]})")
     except DatasetVersionConflict as exc:

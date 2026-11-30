@@ -73,3 +73,22 @@ def test_slot_counts_annotations_of_any_accepted_entity() -> None:
     cov = coverage(dataset([ex]), USE_CASE, split="train")
     # the slot accepts the stated_rating entity and the feedback_rating label: one example
     assert cov.slots[("feedback.submit", "feedback_rating")] == 1
+
+
+def test_coverage_survives_malformed_input() -> None:
+    malformed = {"dataset": {"examples": ["x", {"intent": ["a"]}]}}
+    assert coverage(malformed, USE_CASE, "train").intents == {}
+
+
+def test_shortfall_message_counts_examples() -> None:
+    cov = coverage(dataset([booking(1, True)]), USE_CASE, split="train")
+    short = {s.target: s for s in cov.shortfalls}
+    assert short["slot reservation.create.booking_time"].message == "0 examples, target 15"
+
+
+def test_coverage_as_json() -> None:
+    cov = coverage(dataset([booking(1, True)]), USE_CASE, split="train")
+    js = cov.as_json()
+    assert js["intents"]["reservation.create"] == 1
+    assert js["slots"]["reservation.create.party_size"] == 1
+    assert {"target", "have", "want", "message"} <= set(js["shortfalls"][0])

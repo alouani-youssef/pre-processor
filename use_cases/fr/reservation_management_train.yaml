@@ -1,6 +1,6 @@
 dataset:
   name: reservation_management_train_fr
-  version: '1.5'
+  version: '1.6'
   language: fr
   domain: reservation_management
   entity_schema:
@@ -907,6 +907,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: demain
       start: 59
@@ -1003,6 +1006,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: ce soir
       start: 49
@@ -1112,6 +1118,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: 8 décembre
       start: 37
@@ -4522,6 +4531,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: demain
       start: 88
@@ -4620,6 +4632,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: ce soir
       start: 72
@@ -4730,6 +4745,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: 8 décembre
       start: 56
@@ -4946,6 +4964,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: demain
       start: 77
@@ -5043,6 +5064,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: ce soir
       start: 70
@@ -5153,6 +5177,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: 8 décembre
       start: 59

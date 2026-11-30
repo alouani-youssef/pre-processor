@@ -1,6 +1,6 @@
 dataset:
   name: reservation_management_eval_fr
-  version: '1.5'
+  version: '1.6'
   language: fr
   domain: reservation_management
   entity_schema:
@@ -742,6 +742,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: 5 décembre
       start: 60
@@ -2227,6 +2230,9 @@ dataset:
       value: booking_date
       annotation_kind: label
       normalized: booking_date
+    - type: modification_field
+      value: booking_time
+      normalized: booking_time
     - type: previous_value
       value: 5 décembre
       start: 83

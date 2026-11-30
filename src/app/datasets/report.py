@@ -1,10 +1,12 @@
 """Coverage of a dataset against the targets in ROADMAP "Data work". Informational only."""
 
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 from app.core.contracts import NONE_INTENT, UseCase
+
+from .validation import examples_of
 
 Split = Literal["train", "eval"]
 
@@ -32,16 +34,32 @@ class Coverage:
     labels: Counter[tuple[str, str]] = field(default_factory=Counter)
     shortfalls: list[Shortfall] = field(default_factory=list)
 
+    def as_json(self) -> dict[str, Any]:
+        """A JSON-ready summary, stored with each registered dataset version."""
+        return {
+            "split": self.split,
+            "intents": dict(sorted(self.intents.items())),
+            "slots": {f"{i}.{s}": n for (i, s), n in sorted(self.slots.items())},
+            "labels": {f"{i}.{lb}": n for (i, lb), n in sorted(self.labels.items())},
+            "shortfalls": [asdict(sf) for sf in self.shortfalls],
+        }
+
 
 def coverage(raw: dict[str, Any], use_case: UseCase, split: Split) -> Coverage:
     cov = Coverage(split=split)
     label_names = {lb.name for lb in use_case.labels}
-    for e in (raw.get("dataset") or {}).get("examples") or []:
+    for e in examples_of(raw):
         intent = e.get("intent")
+        entities = e.get("entities") or []
+        if not isinstance(intent, str) or not isinstance(entities, list):
+            continue  # malformed: `validate` reports it
         cov.intents[intent] += 1
-        types = {a.get("type") for a in e.get("entities") or []}
+        annotations = [
+            a for a in entities if isinstance(a, dict) and isinstance(a.get("type"), str)
+        ]
+        types = {a["type"] for a in annotations}
         for t in types & label_names:
-            cov.labels[(intent, t)] += sum(a.get("type") == t for a in e.get("entities") or [])
+            cov.labels[(intent, t)] += sum(a["type"] == t for a in annotations)
         # A slot counts once per example when any entity or label it accepts is annotated.
         for slot in use_case.slots_for(intent):
             accepted = {slot.name, *slot.accepted_entities, *slot.accepted_labels}
@@ -76,10 +94,5 @@ def coverage(raw: dict[str, Any], use_case: UseCase, split: Split) -> Coverage:
             for slot in use_case.slots_for(intent):
                 count = cov.slots[(intent, slot.name)]
                 if count < TRAIN_PER_SLOT:
-                    short(
-                        f"slot {intent}.{slot.name}",
-                        count,
-                        TRAIN_PER_SLOT,
-                        f"{count} annotations, target {TRAIN_PER_SLOT}",
-                    )
+                    short(f"slot {intent}.{slot.name}", count, TRAIN_PER_SLOT)
     return cov

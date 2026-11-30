@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from sqlalchemy import create_engine, select
@@ -80,3 +81,25 @@ def test_file_checksum(tmp_path: Path) -> None:
     p = tmp_path / "d.yaml"
     p.write_bytes(b"abc")
     assert file_checksum(p) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+
+
+def test_concurrent_duplicate_returns_existing(tmp_path: Path, monkeypatch: Any) -> None:
+    """Another process inserts the same content between our check and our insert."""
+    import app.datasets.registry as registry
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'r.db'}")
+    Base.metadata.create_all(engine)
+    with Session(engine) as a, Session(engine) as b:
+        first = reg(a)
+        real = registry._find
+        stale = {"left": 1}  # b's first check misses the row a just inserted
+
+        def find(session: Session, model: Any, **by: Any) -> Any:
+            if session is b and stale["left"]:
+                stale["left"] -= 1
+                return None
+            return real(session, model, **by)
+
+        monkeypatch.setattr(registry, "_find", find)
+        again = reg(b)
+        assert again.id == first.id

@@ -216,3 +216,103 @@ def test_real_datasets_are_clean() -> None:
             errors = [i for i in validate(data, USE_CASE) if i.severity == "error"]
             assert errors == [], (lang, split, errors[:5])
         assert validate_split(files["train"], files["eval"]) == []
+
+
+# --- review fixes: never crash on malformed input; strict offsets and formats ---
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        None,
+        [],
+        {"dataset": []},
+        {"dataset": {"examples": {"a": 1}}},
+        {"dataset": {"examples": ["text"]}},
+        {"dataset": {"entity_schema": "reservation_management", "examples": []}},
+    ],
+)
+def test_malformed_structure_is_reported_not_raised(bad: Any) -> None:
+    issues = validate(bad, USE_CASE)
+    assert issues and all(i.severity == "error" for i in issues if i.code == "structure")
+    assert any(i.code in ("structure", "header") for i in issues)
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda e: e.update(entities={"a": 1}),
+        lambda e: e.update(entities=["x"]),
+        lambda e: e.update(id=["A"]),
+        lambda e: e["entities"][0].update(type=["x"]),
+        lambda e: e.update(text=None),
+        lambda e: e.update(intent=None),
+        lambda e: e.pop("id"),
+        lambda e: e["entities"][0].update(value=4),
+    ],
+)
+def test_malformed_examples_are_reported_not_raised(mutate: Any) -> None:
+    data = raw()
+    mutate(ex(data))
+    assert any(i.severity == "error" for i in validate(data, USE_CASE))
+
+
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [(-2, 21), (100, 200), (10, 5), (10, 10), ("10", 11), (10.0, 11), (False, True)],
+)
+def test_offsets_must_be_in_range(start: Any, end: Any) -> None:
+    data = raw()
+    ex(data)["entities"][0].update(start=start, end=end)
+    assert ("bad_offsets", "error") in codes(validate(data, USE_CASE))
+
+
+@pytest.mark.parametrize("version", [None, 1.5, ""])
+def test_header_version_must_be_a_string(version: Any) -> None:
+    data = raw()
+    if version is None:
+        del data["dataset"]["version"]
+    else:
+        data["dataset"]["version"] = version
+    assert ("header", "error") in codes(validate(data, USE_CASE))
+
+
+@pytest.mark.parametrize(
+    ("type_", "value", "normalized"),
+    [
+        ("stated_rating", "4/5", {"value": 4, "scale": 0}),
+        ("stated_rating", "4/5", {"value": True, "scale": 5}),
+        ("stated_rating", "9/5", {"value": 9, "scale": 5}),
+        ("booking_date", "Friday", "2026-13-45"),
+        ("booking_date", "Friday", {"from": "2026-12-20", "to": "2026-12-15"}),
+    ],
+)
+def test_stricter_formats(type_: str, value: str, normalized: Any) -> None:
+    data = raw()
+    ex(data).update({"text": f"x {value} y", "entities": [
+        {"type": type_, "value": value, "start": 2, "end": 2 + len(value), "normalized": normalized}
+    ]})
+    assert ("normalized", "error") in codes(validate(data, USE_CASE))
+
+
+def test_role_normalized_must_fit_an_accepted_type() -> None:
+    data = raw()
+    ex(data).update({"text": "from 7 PM to banana", "entities": [
+        {"type": "new_value", "value": "banana", "start": 13, "end": 19, "normalized": "banana"},
+    ]})
+    assert ("normalized", "error") in codes(validate(data, USE_CASE))
+
+
+def test_role_normalized_follows_modification_field() -> None:
+    data = raw()
+    ex(data).update({"text": "move to 9 PM", "intent": "reservation.modify", "entities": [
+        {"type": "new_value", "value": "9 PM", "start": 8, "end": 12, "normalized": 21},
+        {"type": "modification_field", "value": "booking_time"},
+    ]})
+    assert ("normalized", "error") in codes(validate(data, USE_CASE))
+    ex(data)["entities"][0]["normalized"] = "21:00"
+    assert validate(data, USE_CASE) == []
+
+
+def test_split_check_survives_malformed_input() -> None:
+    assert validate_split(None, {"dataset": {"examples": ["x"]}}) == []
