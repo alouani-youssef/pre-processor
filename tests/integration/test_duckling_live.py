@@ -71,3 +71,22 @@ def test_review_interval_cases(extractor: DucklingExtractor) -> None:
     assert ("time", "{'from': None, 'to': '19:00'}") in found(extractor, "before 7pm", "en")
     weekend = found(extractor, "this weekend", "en")
     assert ("date", "{'from': '2026-12-04', 'to': '2026-12-06'}") in weekend
+
+
+def test_dates_next_to_references_survive(extractor: DucklingExtractor) -> None:
+    from app.extraction.aggregation import resolve
+    from app.extraction.candidates import extract_candidates
+    from app.extraction.patterns import ReferenceExtractor
+
+    def kept(text: str) -> set[tuple[str, str]]:
+        found = extract_candidates(text, ctx("en"), first=[ReferenceExtractor()], then=[extractor])
+        return {(e.type, str(e.value)) for e in resolve(found).entities}
+
+    got = kept("Please cancel reservation BK-2026-5544 for December 22nd.")
+    assert {("reference", "BK-2026-5544"), ("date", "2026-12-22")} <= got
+    moved = kept(
+        "Could I push back my reservation time for ref BK-2026-4491 "
+        "from 6:30 PM to 7:30 PM tonight?"
+    )
+    assert ("time", "{'from': '18:30', 'to': '19:30'}") in moved
+    assert {("time", "18:30"), ("time", "19:30")} <= moved

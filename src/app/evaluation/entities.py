@@ -19,11 +19,15 @@ import yaml
 from app.core.contracts import EntityDefinition, LanguageCode, ProcessingContext
 from app.core.interfaces import EntityExtractor
 from app.extraction.aggregation import resolve
+from app.extraction.candidates import extract_candidates
 from app.extraction.constraints import check
 
 # Datasets still use the pre-v3 name for explicit ratings (data work: rename to stated_rating).
 _ANNOTATION_ALIASES = {"feedback_rating": "stated_rating"}
 _SKIPPED_TYPES = {"person", "text"}
+# The datasets carry no `normalized` for these; the annotated text is the value to compare.
+# (Phones are annotated as written, "0612345678", not in E.164, so they stay n/a.)
+_VALUE_IS_TEXT = {"email", "reference"}
 Example = tuple[ProcessingContext, dict[str, Any]]
 
 
@@ -57,17 +61,25 @@ def _same_value(type_: str, annotated: Any, extracted: Any) -> bool | None:
     return str(extracted) == str(annotated)
 
 
+def _annotated_value(type_: str, ann: dict[str, Any]) -> Any:
+    if ann.get("normalized") is not None:
+        return ann["normalized"]
+    return ann.get("value") if type_ in _VALUE_IS_TEXT else None
+
+
 def evaluate(
     examples: Sequence[Example],
     extractors: Sequence[EntityExtractor],
     definitions: Sequence[EntityDefinition],
+    then: Sequence[EntityExtractor] = (),
 ) -> EntityReport:
+    """`extractors` run on the text; `then` (Duckling) on the text with their spans blanked."""
     by_name = {d.name: d for d in definitions}
     report = EntityReport()
     for ctx, example in examples:
         report.examples += 1
         text = example["text"]
-        candidates = [e for x in extractors for e in x.extract(text, ctx)]
+        candidates = extract_candidates(text, ctx, first=extractors, then=then)
         resolved = resolve(candidates)
         found = check(resolved.entities, definitions, ctx)
         report.merged += sum(len(e.metadata.get("also_found_by", [])) for e in found)
@@ -90,7 +102,7 @@ def evaluate(
             # The value is judged on every entity touching the span: the slot tagger picks
             # the tokens later, and the overlapping entity supplies the value.
             verdicts = [
-                _same_value(definition.type, ann.get("normalized"), e.value)
+                _same_value(definition.type, _annotated_value(definition.type, ann), e.value)
                 for e in (exact or overlapping)
             ]
             if any(v is not None for v in verdicts):
@@ -171,14 +183,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     with httpx.Client(timeout=settings.duckling_timeout_seconds) as client:
         extractors: list[EntityExtractor] = [
-            DucklingExtractor(client, settings.duckling_url),
             ReferenceExtractor(),
             EmailExtractor(),
             PhoneExtractor(default_region=region or "MA"),
             RatingExtractor(),
             *status_extractors,
         ]
-        report = evaluate(examples, extractors, use_case.entities)
+        duckling = DucklingExtractor(client, settings.duckling_url)
+        report = evaluate(examples, extractors, use_case.entities, then=[duckling])
     print(format_report(report))
     return 0
 

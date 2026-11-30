@@ -96,3 +96,28 @@ def test_format_report_is_a_table(en: ProcessingContext) -> None:
     )
     out = format_report(report)
     assert "party_size" in out and "100.0%" in out
+
+
+def test_pattern_values_fall_back_to_the_annotated_text(en: ProcessingContext) -> None:
+    defs = [
+        EntityDefinition.model_validate({"name": "email", "type": "email"}),
+        EntityDefinition.model_validate({"name": "booking_reference", "type": "reference"}),
+    ]
+    text = "Ann@X.com ref-1"
+    annotations = [
+        {"type": "email", "value": "Ann@X.com", "start": 0, "end": 9},
+        {"type": "booking_reference", "value": "ref-1", "start": 10, "end": 15},
+    ]
+    fake = Fake({text: [ent("email", 0, 9, "ann@x.com"), ent("reference", 10, 15, "REF-1")]})
+    rows = evaluate([(en, {"text": text, "entities": annotations})], [fake], defs).rows
+    assert (rows["email"].value_checked, rows["email"].value_ok) == (1, 1)
+    assert (rows["booking_reference"].value_checked, rows["booking_reference"].value_ok) == (1, 1)
+
+
+def test_phone_value_is_not_compared_to_raw_text(en: ProcessingContext) -> None:
+    defs = [EntityDefinition.model_validate({"name": "phone", "type": "phone"})]
+    text = "0612345678"
+    annotations = [{"type": "phone", "value": "0612345678", "start": 0, "end": 10}]
+    fake = Fake({text: [ent("phone", 0, 10, "+212612345678")]})
+    row = evaluate([(en, {"text": text, "entities": annotations})], [fake], defs).rows["phone"]
+    assert (row.exact, row.value_checked) == (1, 0)
