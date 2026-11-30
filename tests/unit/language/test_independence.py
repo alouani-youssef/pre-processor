@@ -13,6 +13,8 @@ FORBIDDEN = ("settings", "fastapi", "app.use_cases", "app.app", "uvicorn")
         "app.language.processing",
         "app.language.capabilities",
         "app.extraction.duckling",
+        "app.extraction.patterns",
+        "app.extraction.dictionary",
     ],
 )
 def test_language_module_imports_nothing_app_level(module: str) -> None:
