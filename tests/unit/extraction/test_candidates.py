@@ -9,8 +9,16 @@ class Pattern:
         i = text.find("BK-2026-5544")
         if i < 0:
             return []
-        return [Entity(type="reference", raw=text[i : i + 12], value="BK-2026-5544",
-                       start=i, end=i + 12, extractor=self.name)]
+        return [
+            Entity(
+                type="reference",
+                raw=text[i : i + 12],
+                value="BK-2026-5544",
+                start=i,
+                end=i + 12,
+                extractor=self.name,
+            )
+        ]
 
 
 class RecordingDuckling:
@@ -25,8 +33,16 @@ class RecordingDuckling:
         if i < 0:
             return []
         start = i - 4  # "for December 22nd", like Duckling's span
-        return [Entity(type="date", raw=text[start : i + 13], value="2026-12-22",
-                       start=start, end=i + 13, extractor="duckling")]
+        return [
+            Entity(
+                type="date",
+                raw=text[start : i + 13],
+                value="2026-12-22",
+                start=start,
+                end=i + 13,
+                extractor="duckling",
+            )
+        ]
 
 
 TEXT = "Please cancel reservation BK-2026-5544 for December 22nd."
@@ -52,8 +68,16 @@ def test_status_spans_are_not_blanked(en: ProcessingContext) -> None:
         name = "dictionary.status"
 
         def extract(self, text: str, ctx: ProcessingContext) -> list[Entity]:
-            return [Entity(type="status", raw="confirmed", value="confirmed", start=0, end=9,
-                           extractor=self.name)]
+            return [
+                Entity(
+                    type="status",
+                    raw="confirmed",
+                    value="confirmed",
+                    start=0,
+                    end=9,
+                    extractor=self.name,
+                )
+            ]
 
     duckling = RecordingDuckling()
     extract_candidates("confirmed for December 22nd", en, first=[Status()], then=[duckling])

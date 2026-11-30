@@ -51,8 +51,9 @@ def test_date_range_checks_both_ends(en: ProcessingContext) -> None:
 
 
 def test_time_window_and_step(en: ProcessingContext) -> None:
-    t = definition("booking_time", "time", constraints={"between": ["12:00", "23:00"],
-                                                        "step_minutes": 15})
+    t = definition(
+        "booking_time", "time", constraints={"between": ["12:00", "23:00"], "step_minutes": 15}
+    )
     assert fits(ent("time", "19:30"), [t], en) == {"booking_time": []}
     assert fits(ent("time", "04:00"), [t], en) == {"booking_time": ["between 12:00-23:00"]}
     assert fits(ent("time", "19:10"), [t], en) == {"booking_time": ["step_minutes 15"]}

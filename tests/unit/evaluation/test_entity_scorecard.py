@@ -146,3 +146,35 @@ def test_cli_duckling_url_option(capsys: Any) -> None:
 
     code = main(["--duckling-url", "http://duckling.invalid:8000", "--language", "en"])
     assert code == 1 and "http://duckling.invalid:8000" in capsys.readouterr().err
+
+
+def test_rating_compares_value_and_scale(en: ProcessingContext) -> None:
+    text = "10/10 and 4/5"
+    annotations = [
+        {
+            "type": "stated_rating",
+            "value": "10/10",
+            "start": 0,
+            "end": 5,
+            "normalized": {"value": 10, "scale": 10},
+        },
+        {
+            "type": "stated_rating",
+            "value": "4/5",
+            "start": 10,
+            "end": 13,
+            "normalized": {"value": 4, "scale": 5},
+        },
+    ]
+    fake = Fake(
+        {
+            text: [
+                ent("rating", 0, 5, {"value": 10, "scale": 5}),  # wrong scale
+                ent("rating", 10, 13, {"value": 4, "scale": 5}),
+            ]
+        }
+    )
+    row = evaluate([(en, {"text": text, "entities": annotations})], [fake], DEFS).rows[
+        "stated_rating"
+    ]
+    assert (row.value_checked, row.value_ok) == (2, 1)

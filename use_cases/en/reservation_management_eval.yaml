@@ -1,11 +1,11 @@
 dataset:
   name: reservation_management_eval
-  version: '1.4'
+  version: '1.5'
   language: en
   domain: reservation_management
   entity_schema:
     name: reservation_management
-    version: 2
+    version: 3
   reference_date: '2026-11-30'
   reference_timezone: Africa/Casablanca
   reference_time: '2026-11-30T08:00:00Z'
@@ -163,8 +163,9 @@ dataset:
       end: 61
       normalized: '2026-11-30'
     - type: cancellation_reason
-      value: Something came up
-      annotation_kind: label
+      value: something came up
+      start: 7
+      end: 24
   - id: EVAL008
     text: Cancel ref 99281 please. We found another place.
     intent: reservation.cancel
@@ -174,8 +175,9 @@ dataset:
       start: 11
       end: 16
     - type: cancellation_reason
-      value: Found another restaurant
-      annotation_kind: label
+      value: We found another place
+      start: 25
+      end: 47
   - id: EVAL009
     text: I never got a confirmation email after booking yesterday. Is everything okay?
     intent: reservation.status
@@ -186,8 +188,9 @@ dataset:
       end: 56
       normalized: '2026-11-29'
     - type: reservation_status
-      value: confirmation_missing
-      annotation_kind: label
+      value: never got a confirmation email
+      start: 2
+      end: 32
       normalized: confirmation_missing
   - id: EVAL010
     text: 'Just checking, do you still have my table reserved for 4 at 8 PM tonight? Name: Sophie.'
@@ -298,26 +301,32 @@ dataset:
     text: Had an amazing night! The waiter was super helpful and the seafood was incredible. 10/10.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 10/10
       start: 83
       end: 88
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
-      value: Helpful waiter and excellent seafood
-      annotation_kind: label
+      value: The waiter was super helpful and the seafood was incredible
+      start: 22
+      end: 81
   - id: EVAL018
     text: Honestly, the experience wasn't great. Food took forever and the music was too loud. I'd give it 2 stars.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 2 stars
       start: 97
       end: 104
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Long food waiting time and loud music
-      annotation_kind: label
+      value: Food took forever and the music was too loud
+      start: 39
+      end: 83
   - id: EVAL019
     text: I visited last weekend and wanted to tell someone about the service. Where can I do that?
     intent: feedback.inquiry
@@ -327,8 +336,9 @@ dataset:
       start: 10
       end: 22
     - type: feedback_text
-      value: Feedback about the service
-      annotation_kind: label
+      value: tell someone about the service
+      start: 37
+      end: 67
   - id: EVAL020
     text: Can someone from management contact me? I have a complaint about my last visit. My name is James Wilson,
       james.w@example.com.
@@ -343,8 +353,9 @@ dataset:
       start: 105
       end: 124
     - type: feedback_text
-      value: Complaint about the last visit
-      annotation_kind: label
+      value: I have a complaint about my last visit
+      start: 40
+      end: 78
   - id: EVAL021
     source_id: RES002
     text: Can you reserve a table for two tomorrow at 8:30 PM? I'm Sarah Johnson, you can reach me at sarah.j@example.com.
@@ -858,8 +869,8 @@ dataset:
       normalized: party_size
     - type: previous_value
       value: '8'
-      start: 45
-      end: 46
+      start: 53
+      end: 54
       normalized: 8
     - type: new_value
       value: '5'
@@ -912,7 +923,8 @@ dataset:
       end: 32
     - type: cancellation_reason
       value: party caught the flu
-      annotation_kind: label
+      start: 38
+      end: 58
   - id: EVAL047
     source_id: RES086
     text: Please cancel reservation REF-33100 for tonight, something came up at work.
@@ -929,7 +941,8 @@ dataset:
       normalized: '2026-11-30'
     - type: cancellation_reason
       value: something came up at work
-      annotation_kind: label
+      start: 49
+      end: 74
   - id: EVAL048
     source_id: RES089
     text: Kindly cancel booking BK-2026-2219, we cannot make it due to bad weather.
@@ -941,7 +954,8 @@ dataset:
       end: 34
     - type: cancellation_reason
       value: bad weather
-      annotation_kind: label
+      start: 61
+      end: 72
   - id: EVAL049
     source_id: RES092
     text: Cancel reservation REF-11420 for George Clooney on December 18th.
@@ -971,7 +985,8 @@ dataset:
       end: 42
     - type: cancellation_reason
       value: meeting ran late
-      annotation_kind: label
+      start: 47
+      end: 63
   - id: EVAL051
     source_id: RES098
     text: Please cancel my reservation for 4 people tonight, ref REF-88301.
@@ -1034,11 +1049,13 @@ dataset:
       end: 23
     - type: reservation_status
       value: confirmed
-      annotation_kind: label
+      start: 24
+      end: 33
       normalized: confirmed
     - type: reservation_status
       value: pending
-      annotation_kind: label
+      start: 43
+      end: 50
       normalized: pending
   - id: EVAL055
     source_id: RES112
@@ -1051,11 +1068,13 @@ dataset:
       end: 24
     - type: reservation_status
       value: active
-      annotation_kind: label
+      start: 25
+      end: 31
       normalized: confirmed
     - type: reservation_status
       value: cancelled
-      annotation_kind: label
+      start: 42
+      end: 51
       normalized: cancelled
   - id: EVAL056
     source_id: RES115
@@ -1129,11 +1148,13 @@ dataset:
       end: 23
     - type: reservation_status
       value: seated
-      annotation_kind: label
+      start: 24
+      end: 30
       normalized: seated
     - type: reservation_status
       value: waiting
-      annotation_kind: label
+      start: 34
+      end: 41
       normalized: pending
   - id: EVAL061
     source_id: RES132
@@ -1397,7 +1418,8 @@ dataset:
       value: more than 8
       start: 53
       end: 64
-      normalized: '>8'
+      normalized: &id001
+        min: 9
   - id: EVAL078
     source_id: RES187
     text: If I cancel my party booking today, will the advance deposit be refunded to my credit card?
@@ -1488,92 +1510,117 @@ dataset:
       start: 41
       end: 50
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2/5
       start: 100
       end: 103
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Long waiting time and table not ready on arrival
-      annotation_kind: label
+      value: I was disappointed with the waiting time
+      start: 0
+      end: 40
+    - type: feedback_text
+      value: Our table wasn't ready when we arrived
+      start: 52
+      end: 90
   - id: EVAL086
     source_id: RES213
     text: The desserts were fabulous, but the main courses took over 45 minutes to arrive. Giving a 3 out of 5 stars.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3 out of 5 stars
       start: 90
       end: 106
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Desserts were fabulous but main courses took over 45 minutes
-      annotation_kind: label
+      value: The desserts were fabulous, but the main courses took over 45 minutes to arrive
+      start: 0
+      end: 79
   - id: EVAL087
     source_id: RES216
     text: Our server Mark was fantastic! Extremely courteous and made our anniversary unforgettable. 5 out of 5.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 out of 5
       start: 91
       end: 101
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Server Mark was fantastic and courteous
-      annotation_kind: label
+      value: Our server Mark was fantastic! Extremely courteous and made our anniversary unforgettable
+      start: 0
+      end: 89
   - id: EVAL088
     source_id: RES219
     text: 'The seafood risotto was phenomenal. Compliments to the chef! Score: 9/10.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 9/10
       start: 68
       end: 72
-      normalized: 9
+      normalized:
+        value: 9
+        scale: 10
     - type: feedback_text
-      value: Seafood risotto was phenomenal
-      annotation_kind: label
+      value: The seafood risotto was phenomenal
+      start: 0
+      end: 34
   - id: EVAL089
     source_id: RES222
     text: Everything was mediocre given the high price point. Expected much better. 3/5.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3/5
       start: 74
       end: 77
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Mediocre experience for the high price
-      annotation_kind: label
+      value: Everything was mediocre given the high price point. Expected much better
+      start: 0
+      end: 72
   - id: EVAL090
     source_id: RES225
     text: Nice cozy atmosphere but the duck breast was overcooked. Giving 3 stars.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3 stars
       start: 64
       end: 71
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Duck breast was overcooked
-      annotation_kind: label
+      value: Nice cozy atmosphere but the duck breast was overcooked
+      start: 0
+      end: 55
   - id: EVAL091
     source_id: RES228
     text: 'Average meal, nothing to write home about. Service was decent though. Rating: 3/5.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3/5
       start: 78
       end: 81
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Average meal but decent service
-      annotation_kind: label
+      value: Average meal, nothing to write home about. Service was decent though
+      start: 0
+      end: 68
   - id: EVAL092
     source_id: RES231
     text: Exceptional brunch today! The eggs benedict and fresh juices were top tier. 4.8/5.
@@ -1584,14 +1631,17 @@ dataset:
       start: 19
       end: 24
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 4.8/5
       start: 76
       end: 81
-      normalized: 4.8
+      normalized:
+        value: 4.8
+        scale: 5
     - type: feedback_text
-      value: Top tier eggs benedict and fresh juices
-      annotation_kind: label
+      value: The eggs benedict and fresh juices were top tier
+      start: 26
+      end: 74
   - id: EVAL093
     source_id: RES236
     text: Can I provide feedback about my reservation BK-2026-1042?
@@ -2295,8 +2345,8 @@ dataset:
       normalized: party_size
     - type: previous_value
       value: '8'
-      start: 65
-      end: 66
+      start: 73
+      end: 74
       normalized: 8
     - type: new_value
       value: '5'
@@ -2334,8 +2384,9 @@ dataset:
       end: 86
       normalized: '2026-11-30'
     - type: cancellation_reason
-      value: Something came up
-      annotation_kind: label
+      value: something came up
+      start: 32
+      end: 49
   - id: EVAL1132
     text: 'could you cancel: Cancel ref 99281 please. We found another place.'
     intent: reservation.cancel
@@ -2345,8 +2396,9 @@ dataset:
       start: 29
       end: 34
     - type: cancellation_reason
-      value: Found another restaurant
-      annotation_kind: label
+      value: We found another place
+      start: 43
+      end: 65
   - id: EVAL1133
     text: 'booking cancellation: I''d like to cancel my booking for December 10th. It was made under David Miller,
       david.m@example.com.'
@@ -2375,7 +2427,8 @@ dataset:
       end: 49
     - type: cancellation_reason
       value: party caught the flu
-      annotation_kind: label
+      start: 55
+      end: 75
   - id: EVAL1135
     text: we won’t be coming; Please cancel reservation REF-33100 for tonight, something came up at work.
     intent: reservation.cancel
@@ -2391,7 +2444,8 @@ dataset:
       normalized: '2026-11-30'
     - type: cancellation_reason
       value: something came up at work
-      annotation_kind: label
+      start: 69
+      end: 94
   - id: EVAL1136
     text: 'cancel the reservation under: Kindly cancel booking BK-2026-2219, we cannot make it due to bad weather.'
     intent: reservation.cancel
@@ -2402,7 +2456,8 @@ dataset:
       end: 64
     - type: cancellation_reason
       value: bad weather
-      annotation_kind: label
+      start: 91
+      end: 102
   - id: EVAL1137
     text: 'please take us off the list: Cancel reservation REF-11420 for George Clooney on December 18th. please'
     intent: reservation.cancel
@@ -2430,7 +2485,8 @@ dataset:
       end: 70
     - type: cancellation_reason
       value: meeting ran late
-      annotation_kind: label
+      start: 75
+      end: 91
   - id: EVAL1139
     text: 'cancel this for me: Please cancel my reservation for 4 people tonight, ref REF-88301.'
     intent: reservation.cancel
@@ -2472,8 +2528,9 @@ dataset:
       end: 70
       normalized: '2026-11-29'
     - type: reservation_status
-      value: confirmation_missing
-      annotation_kind: label
+      value: never got a confirmation email
+      start: 16
+      end: 46
       normalized: confirmation_missing
   - id: EVAL1142
     text: 'where does this booking stand: Just checking, do you still have my table reserved for 4 at 8 PM tonight?
@@ -2527,11 +2584,13 @@ dataset:
       end: 47
     - type: reservation_status
       value: confirmed
-      annotation_kind: label
+      start: 48
+      end: 57
       normalized: confirmed
     - type: reservation_status
       value: pending
-      annotation_kind: label
+      start: 67
+      end: 74
       normalized: pending
   - id: EVAL1145
     text: 'look up the status of: Is reservation REF-90182 active or was it cancelled?'
@@ -2543,11 +2602,13 @@ dataset:
       end: 47
     - type: reservation_status
       value: active
-      annotation_kind: label
+      start: 48
+      end: 54
       normalized: confirmed
     - type: reservation_status
       value: cancelled
-      annotation_kind: label
+      start: 65
+      end: 74
       normalized: cancelled
   - id: EVAL1146
     text: is my table still booked? What is happening with my booking BK-2026-6620 for tonight?
@@ -2616,11 +2677,13 @@ dataset:
       end: 45
     - type: reservation_status
       value: seated
-      annotation_kind: label
+      start: 46
+      end: 52
       normalized: seated
     - type: reservation_status
       value: waiting
-      annotation_kind: label
+      start: 56
+      end: 63
       normalized: pending
   - id: EVAL1151
     text: 'do you have a spot: Planning a family dinner next weekend, do you have space for around 10 people? please'
@@ -2949,7 +3012,7 @@ dataset:
       value: more than 8
       start: 80
       end: 91
-      normalized: '>8'
+      normalized: *id001
   - id: EVAL1174
     text: 'can you clarify refunds for: If I cancel my party booking today, will the advance deposit be refunded
       to my credit card? please'
@@ -3029,27 +3092,33 @@ dataset:
       please
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 10/10
       start: 97
       end: 102
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
-      value: Helpful waiter and excellent seafood
-      annotation_kind: label
+      value: The waiter was super helpful and the seafood was incredible
+      start: 36
+      end: 95
   - id: EVAL1182
     text: 'here’s our feedback: Honestly, the experience wasn''t great. Food took forever and the music was too
       loud. I''d give it 2 stars.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 2 stars
       start: 118
       end: 125
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Long food waiting time and loud music
-      annotation_kind: label
+      value: Food took forever and the music was too loud
+      start: 60
+      end: 104
   - id: EVAL1183
     text: 'wanted to share: I was disappointed with the waiting time yesterday. Our table wasn''t ready when we
       arrived. Rating: 2/5.'
@@ -3060,89 +3129,114 @@ dataset:
       start: 58
       end: 67
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2/5
       start: 117
       end: 120
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Long waiting time and table not ready on arrival
-      annotation_kind: label
+      value: I was disappointed with the waiting time
+      start: 17
+      end: 57
+    - type: feedback_text
+      value: Our table wasn't ready when we arrived
+      start: 69
+      end: 107
   - id: EVAL1184
     text: 'honest review: The desserts were fabulous, but the main courses took over 45 minutes to arrive. Giving
       a 3 out of 5 stars. please'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3 out of 5 stars
       start: 105
       end: 121
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Desserts were fabulous but main courses took over 45 minutes
-      annotation_kind: label
+      value: The desserts were fabulous, but the main courses took over 45 minutes to arrive
+      start: 15
+      end: 94
   - id: EVAL1185
     text: our meal was Our server Mark was fantastic! Extremely courteous and made our anniversary unforgettable.
       5 out of 5.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 out of 5
       start: 104
       end: 114
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Server Mark was fantastic and courteous
-      annotation_kind: label
+      value: Our server Mark was fantastic! Extremely courteous and made our anniversary unforgettable
+      start: 13
+      end: 102
   - id: EVAL1186
     text: 'service feedback: The seafood risotto was phenomenal. Compliments to the chef! Score: 9/10.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 9/10
       start: 86
       end: 90
-      normalized: 9
+      normalized:
+        value: 9
+        scale: 10
     - type: feedback_text
-      value: Seafood risotto was phenomenal
-      annotation_kind: label
+      value: The seafood risotto was phenomenal
+      start: 18
+      end: 52
   - id: EVAL1187
     text: 'quick note about dinner: Everything was mediocre given the high price point. Expected much better. 3/5.
       please'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3/5
       start: 99
       end: 102
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Mediocre experience for the high price
-      annotation_kind: label
+      value: Everything was mediocre given the high price point. Expected much better
+      start: 25
+      end: 97
   - id: EVAL1188
     text: we visited and Nice cozy atmosphere but the duck breast was overcooked. Giving 3 stars.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3 stars
       start: 79
       end: 86
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Duck breast was overcooked
-      annotation_kind: label
+      value: Nice cozy atmosphere but the duck breast was overcooked
+      start: 15
+      end: 70
   - id: EVAL1189
     text: 'stars and a comment: Average meal, nothing to write home about. Service was decent though. Rating: 3/5.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3/5
       start: 99
       end: 102
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Average meal but decent service
-      annotation_kind: label
+      value: Average meal, nothing to write home about. Service was decent though
+      start: 21
+      end: 89
   - id: EVAL1190
     text: 'please record this feedback: Exceptional brunch today! The eggs benedict and fresh juices were top tier.
       4.8/5. please'
@@ -3153,14 +3247,17 @@ dataset:
       start: 48
       end: 53
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 4.8/5
       start: 105
       end: 110
-      normalized: 4.8
+      normalized:
+        value: 4.8
+        scale: 5
     - type: feedback_text
-      value: Top tier eggs benedict and fresh juices
-      annotation_kind: label
+      value: The eggs benedict and fresh juices were top tier
+      start: 55
+      end: 103
   - id: EVAL1191
     text: 'how can i rate: I visited last weekend and wanted to tell someone about the service. Where can I do that?
       please'
@@ -3171,8 +3268,9 @@ dataset:
       start: 26
       end: 38
     - type: feedback_text
-      value: Feedback about the service
-      annotation_kind: label
+      value: tell someone about the service
+      start: 53
+      end: 83
   - id: EVAL1192
     text: 'feedback channel: Can someone from management contact me? I have a complaint about my last visit. My
       name is James Wilson, james.w@example.com.'
@@ -3187,8 +3285,9 @@ dataset:
       start: 123
       end: 142
     - type: feedback_text
-      value: Complaint about the last visit
-      annotation_kind: label
+      value: I have a complaint about my last visit
+      start: 58
+      end: 96
   - id: EVAL1193
     text: 'can you point me to: Can I provide feedback about my reservation BK-2026-1042?'
     intent: feedback.inquiry

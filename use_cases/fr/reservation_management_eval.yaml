@@ -1,11 +1,11 @@
 dataset:
   name: reservation_management_eval_fr
-  version: '1.4'
+  version: '1.5'
   language: fr
   domain: reservation_management
   entity_schema:
     name: reservation_management
-    version: 2
+    version: 3
   reference_date: '2026-11-30'
   reference_timezone: Africa/Casablanca
   reference_time: '2026-11-30T08:00:00Z'
@@ -165,8 +165,9 @@ dataset:
       end: 49
       normalized: '2026-11-30'
     - type: cancellation_reason
-      value: Impossible de venir
-      annotation_kind: label
+      value: on ne pourra finalement pas venir
+      start: 8
+      end: 41
   - id: FREVAL008
     text: Annulez la réservation numéro 99281 svp, on a trouvé un autre restaurant.
     intent: reservation.cancel
@@ -176,8 +177,9 @@ dataset:
       start: 30
       end: 35
     - type: cancellation_reason
-      value: Autre restaurant trouvé
-      annotation_kind: label
+      value: on a trouvé un autre restaurant
+      start: 41
+      end: 72
   - id: FREVAL009
     text: Je n'ai toujours pas reçu de mail de confirmation après ma réservation d'hier. Tout est bon de votre côté
       ?
@@ -189,8 +191,9 @@ dataset:
       end: 77
       normalized: '2026-11-29'
     - type: reservation_status
-      value: confirmation_missing
-      annotation_kind: label
+      value: pas reçu de mail de confirmation
+      start: 17
+      end: 49
       normalized: confirmation_missing
   - id: FREVAL010
     text: Juste pour vérifier, ma table pour 4 à 20h ce soir est toujours réservée ? C'est au nom de Sophie.
@@ -303,27 +306,33 @@ dataset:
       10/10.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 10/10
       start: 103
       end: 108
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
-      value: Serveur sympathique et excellents fruits de mer
-      annotation_kind: label
+      value: Le serveur était vraiment sympa et les fruits de mer étaient excellents
+      start: 30
+      end: 101
   - id: FREVAL018
     text: Franchement, l'expérience n'était pas terrible. Le service était trop lent et la musique beaucoup trop
       forte. Je mettrais 2 étoiles.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 2 étoiles
       start: 122
       end: 131
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Service trop lent et musique trop forte
-      annotation_kind: label
+      value: Le service était trop lent et la musique beaucoup trop forte
+      start: 48
+      end: 108
   - id: FREVAL019
     text: Je suis venu le week-end dernier et j'aimerais faire remonter quelque chose concernant le service. À qui
       je peux m'adresser ?
@@ -334,8 +343,9 @@ dataset:
       start: 13
       end: 32
     - type: feedback_text
-      value: Commentaire concernant le service
-      annotation_kind: label
+      value: faire remonter quelque chose concernant le service
+      start: 47
+      end: 97
   - id: FREVAL020
     text: Est-ce que quelqu'un de la direction pourrait me rappeler ? J'ai une réclamation concernant ma dernière
       visite. Je m'appelle James Wilson, james.w@example.com.
@@ -350,8 +360,9 @@ dataset:
       start: 139
       end: 158
     - type: feedback_text
-      value: Réclamation concernant la dernière visite
-      annotation_kind: label
+      value: J'ai une réclamation concernant ma dernière visite
+      start: 60
+      end: 110
   - id: FREVAL021
     source_id: FR002
     text: Est-ce possible de réserver une table pour deux demain à 20h30 ? Je suis Sophie Bernard, mon email est
@@ -869,8 +880,8 @@ dataset:
       normalized: party_size
     - type: previous_value
       value: '8'
-      start: 62
-      end: 63
+      start: 68
+      end: 69
       normalized: 8
     - type: new_value
       value: '5'
@@ -923,7 +934,8 @@ dataset:
       end: 40
     - type: cancellation_reason
       value: toute la famille a attrapé la grippe
-      annotation_kind: label
+      start: 45
+      end: 81
   - id: FREVAL047
     source_id: FR086
     text: Veuillez annuler la réservation REF-33100 pour ce soir suite à un imprévu au travail.
@@ -940,7 +952,8 @@ dataset:
       normalized: '2026-11-30'
     - type: cancellation_reason
       value: imprévu au travail
-      annotation_kind: label
+      start: 66
+      end: 84
   - id: FREVAL048
     source_id: FR089
     text: Merci d'annuler la réservation BK-2026-2219 en raison des intempéries.
@@ -952,7 +965,8 @@ dataset:
       end: 43
     - type: cancellation_reason
       value: intempéries
-      annotation_kind: label
+      start: 58
+      end: 69
   - id: FREVAL049
     source_id: FR092
     text: Annuler la réservation REF-11420 pour Georges Clooney le 18 décembre.
@@ -982,7 +996,8 @@ dataset:
       end: 41
     - type: cancellation_reason
       value: réunion s'éternise
-      annotation_kind: label
+      start: 47
+      end: 65
   - id: FREVAL051
     source_id: FR098
     text: Merci d'annuler ma table pour 4 personnes de ce soir, réf REF-88301.
@@ -1046,11 +1061,13 @@ dataset:
       end: 38
     - type: reservation_status
       value: validée
-      annotation_kind: label
+      start: 43
+      end: 50
       normalized: confirmed
     - type: reservation_status
       value: en attente
-      annotation_kind: label
+      start: 63
+      end: 73
       normalized: pending
   - id: FREVAL055
     source_id: FR112
@@ -1063,11 +1080,13 @@ dataset:
       end: 31
     - type: reservation_status
       value: actif
-      annotation_kind: label
+      start: 36
+      end: 41
       normalized: confirmed
     - type: reservation_status
       value: annulé
-      annotation_kind: label
+      start: 56
+      end: 62
       normalized: cancelled
   - id: FREVAL056
     source_id: FR115
@@ -1141,11 +1160,13 @@ dataset:
       end: 23
     - type: reservation_status
       value: installé à table
-      annotation_kind: label
+      start: 36
+      end: 52
       normalized: seated
     - type: reservation_status
       value: en attente
-      annotation_kind: label
+      start: 56
+      end: 66
       normalized: pending
   - id: FREVAL061
     source_id: FR132
@@ -1406,10 +1427,11 @@ dataset:
       annotation_kind: label
       normalized: cancellation_fee
     - type: party_size
-      value: plus de 8 personnes
+      value: plus de 8
       start: 73
-      end: 92
-      normalized: '>8'
+      end: 82
+      normalized: &id001
+        min: 9
   - id: FREVAL078
     source_id: FR187
     text: Si j'annule la réservation de mon groupe aujourd'hui, l'acompte versé sera-t-il remboursé sur ma carte
@@ -1501,93 +1523,118 @@ dataset:
       start: 36
       end: 40
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2/5
       start: 101
       end: 104
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Temps d'attente trop long et table non prête à l'arrivée
-      annotation_kind: label
+      value: Je suis déçu par le temps d'attente
+      start: 0
+      end: 35
+    - type: feedback_text
+      value: Notre table n'était même pas prête à notre arrivée
+      start: 42
+      end: 92
   - id: FREVAL086
     source_id: FR213
     text: Les pâtisseries étaient succulentes mais nous avons attendu les plats principaux 50 minutes. Je mets 3
       étoiles sur 5.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3 étoiles sur 5
       start: 101
       end: 116
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Pâtisseries succulentes mais attente de 50 minutes pour les plats
-      annotation_kind: label
+      value: Les pâtisseries étaient succulentes mais nous avons attendu les plats principaux 50 minutes
+      start: 0
+      end: 91
   - id: FREVAL087
     source_id: FR216
     text: Notre serveur Marc a été sensationnel ! Très attentionné, il a rendu notre dîner parfait. 5 sur 5.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 sur 5
       start: 90
       end: 97
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Serveur Marc attentionné et dîner parfait
-      annotation_kind: label
+      value: Notre serveur Marc a été sensationnel ! Très attentionné, il a rendu notre dîner parfait
+      start: 0
+      end: 88
   - id: FREVAL088
     source_id: FR219
     text: Le risotto aux fruits de mer était extraordinaire. Félicitations au chef ! 9/10.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 9/10
       start: 75
       end: 79
-      normalized: 9
+      normalized:
+        value: 9
+        scale: 10
     - type: feedback_text
-      value: Risotto aux fruits de mer extraordinaire
-      annotation_kind: label
+      value: Le risotto aux fruits de mer était extraordinaire
+      start: 0
+      end: 49
   - id: FREVAL089
     source_id: FR222
     text: Expérience très moyenne au vu des prix pratiqués. Nous espérions bien mieux. 3/5.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3/5
       start: 77
       end: 80
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Expérience moyenne au vu des prix élevés
-      annotation_kind: label
+      value: Expérience très moyenne au vu des prix pratiqués. Nous espérions bien mieux
+      start: 0
+      end: 75
   - id: FREVAL090
     source_id: FR225
     text: Cadre charmant mais la cuisson du canard laissait à désirer. Note de 3 étoiles.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3 étoiles
       start: 69
       end: 78
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Cadre charmant mais cuisson décevante
-      annotation_kind: label
+      value: Cadre charmant mais la cuisson du canard laissait à désirer
+      start: 0
+      end: 59
   - id: FREVAL091
     source_id: FR228
     text: 'Repas convenable sans être marquant. Service correct néanmoins. Note : 3/5.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3/5
       start: 71
       end: 74
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Repas convenable et service correct
-      annotation_kind: label
+      value: Repas convenable sans être marquant. Service correct néanmoins
+      start: 0
+      end: 62
   - id: FREVAL092
     source_id: FR231
     text: Brunch gourmand remarquable ce midi ! Les œufs bénédictine étaient un vrai régal. 4.8/5.
@@ -1598,14 +1645,17 @@ dataset:
       start: 28
       end: 35
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 4.8/5
       start: 82
       end: 87
-      normalized: 4.8
+      normalized:
+        value: 4.8
+        scale: 5
     - type: feedback_text
-      value: Œufs bénédictine délicieux lors du brunch
-      annotation_kind: label
+      value: Les œufs bénédictine étaient un vrai régal
+      start: 38
+      end: 80
   - id: FREVAL093
     source_id: FR236
     text: Est-ce que je peux transmettre un commentaire concernant ma réservation BK-2026-1042 ?
@@ -2313,8 +2363,8 @@ dataset:
       normalized: party_size
     - type: previous_value
       value: '8'
-      start: 91
-      end: 92
+      start: 97
+      end: 98
       normalized: 8
     - type: new_value
       value: '5'
@@ -2352,8 +2402,9 @@ dataset:
       end: 73
       normalized: '2026-11-30'
     - type: cancellation_reason
-      value: Impossible de venir
-      annotation_kind: label
+      value: on ne pourra finalement pas venir
+      start: 32
+      end: 65
   - id: EVAL1132
     text: 'merci de libérer : Annulez la réservation numéro 99281 svp, on a trouvé un autre restaurant.'
     intent: reservation.cancel
@@ -2363,8 +2414,9 @@ dataset:
       start: 49
       end: 54
     - type: cancellation_reason
-      value: Autre restaurant trouvé
-      annotation_kind: label
+      value: on a trouvé un autre restaurant
+      start: 60
+      end: 91
   - id: EVAL1133
     text: 'annule notre réservation : Je souhaite annuler ma réservation du 10 décembre. Elle a été faite au nom
       de David Miller, david.m@example.com.'
@@ -2393,7 +2445,8 @@ dataset:
       end: 58
     - type: cancellation_reason
       value: toute la famille a attrapé la grippe
-      annotation_kind: label
+      start: 63
+      end: 99
   - id: EVAL1135
     text: 'on ne viendra pas : Veuillez annuler la réservation REF-33100 pour ce soir suite à un imprévu au travail.'
     intent: reservation.cancel
@@ -2409,7 +2462,8 @@ dataset:
       normalized: '2026-11-30'
     - type: cancellation_reason
       value: imprévu au travail
-      annotation_kind: label
+      start: 86
+      end: 104
   - id: EVAL1136
     text: 'demande d’annulation : Merci d''annuler la réservation BK-2026-2219 en raison des intempéries.'
     intent: reservation.cancel
@@ -2420,7 +2474,8 @@ dataset:
       end: 66
     - type: cancellation_reason
       value: intempéries
-      annotation_kind: label
+      start: 81
+      end: 92
   - id: EVAL1137
     text: 'peux-tu retirer : Annuler la réservation REF-11420 pour Georges Clooney le 18 décembre.'
     intent: reservation.cancel
@@ -2448,7 +2503,8 @@ dataset:
       end: 59
     - type: cancellation_reason
       value: réunion s'éternise
-      annotation_kind: label
+      start: 65
+      end: 83
   - id: EVAL1139
     text: 'je souhaite annuler : Merci d''annuler ma table pour 4 personnes de ce soir, réf REF-88301.'
     intent: reservation.cancel
@@ -2491,8 +2547,9 @@ dataset:
       end: 101
       normalized: '2026-11-29'
     - type: reservation_status
-      value: confirmation_missing
-      annotation_kind: label
+      value: pas reçu de mail de confirmation
+      start: 41
+      end: 73
       normalized: confirmation_missing
   - id: EVAL1142
     text: 'suivi de : Juste pour vérifier, ma table pour 4 à 20h ce soir est toujours réservée ? C''est au nom de
@@ -2546,11 +2603,13 @@ dataset:
       end: 64
     - type: reservation_status
       value: validée
-      annotation_kind: label
+      start: 69
+      end: 76
       normalized: confirmed
     - type: reservation_status
       value: en attente
-      annotation_kind: label
+      start: 89
+      end: 99
       normalized: pending
   - id: EVAL1145
     text: 'des infos sur : Est-ce que le dossier REF-90182 est actif ou a-t-il été annulé ?'
@@ -2562,11 +2621,13 @@ dataset:
       end: 47
     - type: reservation_status
       value: actif
-      annotation_kind: label
+      start: 52
+      end: 57
       normalized: confirmed
     - type: reservation_status
       value: annulé
-      annotation_kind: label
+      start: 72
+      end: 78
       normalized: cancelled
   - id: EVAL1146
     text: 'tu peux regarder : Où en est ma réservation BK-2026-6620 pour ce soir ?'
@@ -2636,11 +2697,13 @@ dataset:
       end: 43
     - type: reservation_status
       value: installé à table
-      annotation_kind: label
+      start: 56
+      end: 72
       normalized: seated
     - type: reservation_status
       value: en attente
-      annotation_kind: label
+      start: 76
+      end: 86
       normalized: pending
   - id: EVAL1151
     text: 'y a-t-il une table : On prévoit un dîner en famille le week-end prochain. Vous auriez de la place pour
@@ -2973,10 +3036,10 @@ dataset:
       annotation_kind: label
       normalized: cancellation_fee
     - type: party_size
-      value: plus de 8 personnes
+      value: plus de 8
       start: 96
-      end: 115
-      normalized: '>8'
+      end: 105
+      normalized: *id001
   - id: EVAL1174
     text: 'des frais pour annuler : Si j''annule la réservation de mon groupe aujourd''hui, l''acompte versé sera-t-il
       remboursé sur ma carte ?'
@@ -3061,27 +3124,33 @@ dataset:
       de mer étaient excellents. 10/10.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 10/10
       start: 129
       end: 134
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
-      value: Serveur sympathique et excellents fruits de mer
-      annotation_kind: label
+      value: Le serveur était vraiment sympa et les fruits de mer étaient excellents
+      start: 56
+      end: 127
   - id: EVAL1182
     text: on a passé un moment Franchement, l'expérience n'était pas terrible. Le service était trop lent et la
       musique beaucoup trop forte. Je mettrais 2 étoiles.
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 2 étoiles
       start: 143
       end: 152
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Service trop lent et musique trop forte
-      annotation_kind: label
+      value: Le service était trop lent et la musique beaucoup trop forte
+      start: 69
+      end: 129
   - id: EVAL1183
     text: 'note et commentaire : Je suis déçu par le temps d''attente hier. Notre table n''était même pas prête
       à notre arrivée. Note : 2/5.'
@@ -3092,88 +3161,113 @@ dataset:
       start: 58
       end: 62
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2/5
       start: 123
       end: 126
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Temps d'attente trop long et table non prête à l'arrivée
-      annotation_kind: label
+      value: Je suis déçu par le temps d'attente
+      start: 22
+      end: 57
+    - type: feedback_text
+      value: Notre table n'était même pas prête à notre arrivée
+      start: 64
+      end: 114
   - id: EVAL1184
     text: 'je souhaite laisser un avis : Les pâtisseries étaient succulentes mais nous avons attendu les plats principaux
       50 minutes. Je mets 3 étoiles sur 5.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3 étoiles sur 5
       start: 131
       end: 146
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Pâtisseries succulentes mais attente de 50 minutes pour les plats
-      annotation_kind: label
+      value: Les pâtisseries étaient succulentes mais nous avons attendu les plats principaux 50 minutes
+      start: 30
+      end: 121
   - id: EVAL1185
     text: 'notre expérience : Notre serveur Marc a été sensationnel ! Très attentionné, il a rendu notre dîner parfait.
       5 sur 5.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 sur 5
       start: 109
       end: 116
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Serveur Marc attentionné et dîner parfait
-      annotation_kind: label
+      value: Notre serveur Marc a été sensationnel ! Très attentionné, il a rendu notre dîner parfait
+      start: 19
+      end: 107
   - id: EVAL1186
     text: 'un mot sur le service : Le risotto aux fruits de mer était extraordinaire. Félicitations au chef ! 9/10.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 9/10
       start: 99
       end: 103
-      normalized: 9
+      normalized:
+        value: 9
+        scale: 10
     - type: feedback_text
-      value: Risotto aux fruits de mer extraordinaire
-      annotation_kind: label
+      value: Le risotto aux fruits de mer était extraordinaire
+      start: 24
+      end: 73
   - id: EVAL1187
     text: 'après notre repas : Expérience très moyenne au vu des prix pratiqués. Nous espérions bien mieux. 3/5.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3/5
       start: 97
       end: 100
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Expérience moyenne au vu des prix élevés
-      annotation_kind: label
+      value: Expérience très moyenne au vu des prix pratiqués. Nous espérions bien mieux
+      start: 20
+      end: 95
   - id: EVAL1188
     text: 'j’aimerais partager : Cadre charmant mais la cuisson du canard laissait à désirer. Note de 3 étoiles.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3 étoiles
       start: 91
       end: 100
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Cadre charmant mais cuisson décevante
-      annotation_kind: label
+      value: Cadre charmant mais la cuisson du canard laissait à désirer
+      start: 22
+      end: 81
   - id: EVAL1189
     text: 'avis rapide : Repas convenable sans être marquant. Service correct néanmoins. Note : 3/5.'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 3/5
       start: 85
       end: 88
-      normalized: 3
+      normalized:
+        value: 3
+        scale: 5
     - type: feedback_text
-      value: Repas convenable et service correct
-      annotation_kind: label
+      value: Repas convenable sans être marquant. Service correct néanmoins
+      start: 14
+      end: 76
   - id: EVAL1190
     text: 'pour notre visite : Brunch gourmand remarquable ce midi ! Les œufs bénédictine étaient un vrai régal.
       4.8/5.'
@@ -3184,14 +3278,17 @@ dataset:
       start: 48
       end: 55
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 4.8/5
       start: 102
       end: 107
-      normalized: 4.8
+      normalized:
+        value: 4.8
+        scale: 5
     - type: feedback_text
-      value: Œufs bénédictine délicieux lors du brunch
-      annotation_kind: label
+      value: Les œufs bénédictine étaient un vrai régal
+      start: 58
+      end: 100
   - id: EVAL1191
     text: 'je cherche le formulaire : Je suis venu le week-end dernier et j''aimerais faire remonter quelque chose
       concernant le service. À qui je peux m''adresser ?'
@@ -3202,8 +3299,9 @@ dataset:
       start: 40
       end: 59
     - type: feedback_text
-      value: Commentaire concernant le service
-      annotation_kind: label
+      value: faire remonter quelque chose concernant le service
+      start: 74
+      end: 124
   - id: EVAL1192
     text: 'à qui envoyer : Est-ce que quelqu''un de la direction pourrait me rappeler ? J''ai une réclamation concernant
       ma dernière visite. Je m''appelle James Wilson, james.w@example.com.'
@@ -3218,8 +3316,9 @@ dataset:
       start: 155
       end: 174
     - type: feedback_text
-      value: Réclamation concernant la dernière visite
-      annotation_kind: label
+      value: J'ai une réclamation concernant ma dernière visite
+      start: 76
+      end: 126
   - id: EVAL1193
     text: 'comment partager mon avis : Est-ce que je peux transmettre un commentaire concernant ma réservation BK-2026-1042
       ?'

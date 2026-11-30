@@ -1,11 +1,11 @@
 dataset:
   name: reservation_management_train_fr
-  version: '1.4'
+  version: '1.5'
   language: fr
   domain: reservation_management
   entity_schema:
     name: reservation_management
-    version: 2
+    version: 3
   reference_date: '2026-11-30'
   reference_timezone: Africa/Casablanca
   reference_time: '2026-11-30T08:00:00Z'
@@ -1032,8 +1032,8 @@ dataset:
       normalized: party_size
     - type: previous_value
       value: '2'
-      start: 55
-      end: 56
+      start: 61
+      end: 62
       normalized: 2
     - type: new_value
       value: '3'
@@ -1097,8 +1097,8 @@ dataset:
       normalized: 4
     - type: new_value
       value: '6'
-      start: 42
-      end: 43
+      start: 66
+      end: 67
       normalized: 6
     id: FR070
   - intent: reservation.modify
@@ -1250,8 +1250,9 @@ dataset:
       start: 31
       end: 43
     - type: cancellation_reason
-      value: Impossible de venir
-      annotation_kind: label
+      value: Je ne pourrai finalement pas venir
+      start: 45
+      end: 79
     id: FR079
   - intent: reservation.cancel
     text: Je dois annuler notre réservation REF-66219 de demain en raison d'un empêchement professionnel imprévu.
@@ -1267,7 +1268,8 @@ dataset:
       normalized: '2026-12-01'
     - type: cancellation_reason
       value: empêchement professionnel imprévu
-      annotation_kind: label
+      start: 69
+      end: 102
     id: FR081
   - intent: reservation.cancel
     text: Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir à 20h ? Référence BK-2026-5541.
@@ -1317,7 +1319,8 @@ dataset:
       end: 45
     - type: cancellation_reason
       value: vol a du retard
-      annotation_kind: label
+      start: 56
+      end: 71
     id: FR085
   - intent: reservation.cancel
     text: Je souhaite supprimer ma réservation BK-2026-4412 pour demain soir.
@@ -1443,7 +1446,8 @@ dataset:
       end: 42
     - type: cancellation_reason
       value: voiture est en panne
-      annotation_kind: label
+      start: 53
+      end: 73
     id: FR099
   - intent: reservation.cancel
     text: Annulez la réservation sous Brad Pitt pour demain à 19h, référence REF-22180.
@@ -1492,7 +1496,8 @@ dataset:
       end: 39
     - type: cancellation_reason
       value: urgence familiale
-      annotation_kind: label
+      start: 52
+      end: 69
     id: FR103
   - intent: reservation.cancel
     text: Merci d'annuler notre table pour deux REF-99120 prévue ce soir.
@@ -1521,7 +1526,8 @@ dataset:
       end: 56
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 66
+      end: 75
       normalized: confirmed
     id: FR105
   - intent: reservation.status
@@ -1533,7 +1539,8 @@ dataset:
       end: 58
     - type: reservation_status
       value: acceptée
-      annotation_kind: label
+      start: 70
+      end: 78
       normalized: confirmed
     id: FR107
   - intent: reservation.status
@@ -1568,7 +1575,8 @@ dataset:
       end: 94
     - type: reservation_status
       value: confirmé
-      annotation_kind: label
+      start: 103
+      end: 111
       normalized: confirmed
     id: FR110
   - intent: reservation.status
@@ -1593,7 +1601,8 @@ dataset:
       end: 66
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 76
+      end: 85
       normalized: confirmed
     id: FR113
   - intent: reservation.status
@@ -1605,7 +1614,8 @@ dataset:
       end: 50
     - type: reservation_status
       value: approuvée
-      annotation_kind: label
+      start: 57
+      end: 66
       normalized: confirmed
     id: FR114
   - intent: reservation.status
@@ -1629,7 +1639,8 @@ dataset:
       end: 27
     - type: reservation_status
       value: validée
-      annotation_kind: label
+      start: 37
+      end: 44
       normalized: confirmed
     id: FR117
   - intent: reservation.status
@@ -1641,11 +1652,13 @@ dataset:
       end: 30
     - type: reservation_status
       value: liste d'attente
-      annotation_kind: label
+      start: 44
+      end: 59
       normalized: waitlisted
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 68
+      end: 77
       normalized: confirmed
     id: FR119
   - intent: reservation.status
@@ -1657,8 +1670,8 @@ dataset:
       end: 52
     - type: party_size
       value: '4'
-      start: 51
-      end: 52
+      start: 58
+      end: 59
       normalized: 4
     id: FR120
   - intent: reservation.status
@@ -1670,7 +1683,8 @@ dataset:
       end: 37
     - type: reservation_status
       value: valide
-      annotation_kind: label
+      start: 54
+      end: 60
       normalized: confirmed
     id: FR122
   - intent: reservation.status
@@ -1699,7 +1713,8 @@ dataset:
       end: 36
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 46
+      end: 55
       normalized: confirmed
     id: FR125
   - intent: reservation.status
@@ -1736,7 +1751,8 @@ dataset:
       end: 35
     - type: reservation_status
       value: accepté
-      annotation_kind: label
+      start: 42
+      end: 49
       normalized: confirmed
     id: FR129
   - intent: reservation.status
@@ -1748,7 +1764,8 @@ dataset:
       end: 51
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 71
+      end: 80
       normalized: confirmed
     id: FR130
   - intent: reservation.availability
@@ -2153,10 +2170,11 @@ dataset:
       annotation_kind: label
       normalized: gratuity_policy
     - type: party_size
-      value: plus de 6 personnes
+      value: plus de 6
       start: 66
-      end: 85
-      normalized: '>6'
+      end: 75
+      normalized: &id001
+        min: 7
     id: FR169
   - intent: policy.inquiry
     text: Proposez-vous des viandes certifiées halal ou casher ?
@@ -2386,7 +2404,8 @@ dataset:
       value: 10 personnes ou plus
       start: 56
       end: 76
-      normalized: '>=10'
+      normalized: &id002
+        min: 10
     id: FR200
   - intent: policy.cancellation
     text: Si je réduis ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ?
@@ -2471,14 +2490,17 @@ dataset:
       start: 39
       end: 43
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 124
       end: 133
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Nourriture délicieuse et personnel très accueillant
-      annotation_kind: label
+      value: La nourriture était délicieuse et le personnel très accueillant
+      start: 45
+      end: 108
     id: FR209
   - intent: feedback.submit
     text: Dîner exceptionnel ce soir ! Le magret de canard était cuit à la perfection et le service impeccable.
@@ -2489,14 +2511,17 @@ dataset:
       start: 19
       end: 26
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 10/10
       start: 107
       end: 112
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
-      value: Magret de canard cuit à la perfection et service impeccable
-      annotation_kind: label
+      value: Le magret de canard était cuit à la perfection et le service impeccable
+      start: 29
+      end: 100
     id: FR211
   - intent: feedback.submit
     text: 'Très mauvaise expérience vendredi soir : la musique était assourdissante et les plats sont arrivés tièdes.
@@ -2507,14 +2532,17 @@ dataset:
       start: 25
       end: 38
       normalized: '2026-11-27'
-    - type: feedback_rating
+    - type: stated_rating
       value: 1 étoile
       start: 107
       end: 115
-      normalized: 1
+      normalized:
+        value: 1
+        scale: 5
     - type: feedback_text
-      value: Musique assourdissante et plats arrivés tièdes
-      annotation_kind: label
+      value: la musique était assourdissante et les plats sont arrivés tièdes
+      start: 41
+      end: 105
     id: FR212
   - intent: feedback.submit
     text: Superbe repas d'anniversaire hier pour le dossier BK-2026-8812. Ambiance chaleureuse et serveurs aux petits
@@ -2529,14 +2557,17 @@ dataset:
       value: BK-2026-8812
       start: 50
       end: 62
-    - type: feedback_rating
+    - type: stated_rating
       value: 4.5/5
       start: 115
       end: 120
-      normalized: 4.5
+      normalized:
+        value: 4.5
+        scale: 5
     - type: feedback_text
       value: Ambiance chaleureuse et serveurs aux petits soins
-      annotation_kind: label
+      start: 64
+      end: 113
     id: FR214
   - intent: feedback.submit
     text: Belle ambiance et cocktails réussis ce soir, mais les pâtes manquaient d'assaisonnement. Dans l'ensemble
@@ -2547,14 +2578,17 @@ dataset:
       start: 36
       end: 43
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 4/5
       start: 105
       end: 108
-      normalized: 4
+      normalized:
+        value: 4
+        scale: 5
     - type: feedback_text
       value: Belle ambiance et cocktails réussis
-      annotation_kind: label
+      start: 0
+      end: 35
     id: FR215
   - intent: feedback.submit
     text: Service d'une lenteur incroyable dimanche midi. Plus d'une heure pour recevoir les entrées. 2 étoiles.
@@ -2564,14 +2598,21 @@ dataset:
       start: 33
       end: 46
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2 étoiles
       start: 92
       end: 101
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Service d'une lenteur incroyable pour les entrées
-      annotation_kind: label
+      value: Service d'une lenteur incroyable
+      start: 0
+      end: 32
+    - type: feedback_text
+      value: Plus d'une heure pour recevoir les entrées
+      start: 48
+      end: 90
     id: FR217
   - intent: feedback.submit
     text: Mets raffinés et accords mets-vins magnifiques pour le dossier REF-99014. Nous reviendrons ! 5/5 étoiles.
@@ -2580,14 +2621,17 @@ dataset:
       value: REF-99014
       start: 63
       end: 72
-    - type: feedback_rating
+    - type: stated_rating
       value: 5/5 étoiles
       start: 93
       end: 104
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Mets raffinés et accords mets-vins magnifiques
-      annotation_kind: label
+      start: 0
+      end: 46
     id: FR218
   - intent: feedback.submit
     text: Passage décevant samedi dernier. Table trop étroite et bruyante près des cuisines. 2.5/5.
@@ -2597,26 +2641,32 @@ dataset:
       start: 17
       end: 31
       normalized: '2026-11-28'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2.5/5
       start: 83
       end: 88
-      normalized: 2.5
+      normalized:
+        value: 2.5
+        scale: 5
     - type: feedback_text
       value: Table trop étroite et bruyante près des cuisines
-      annotation_kind: label
+      start: 33
+      end: 81
     id: FR220
   - intent: feedback.submit
     text: J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage. 5 étoiles méritées.
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 79
       end: 88
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Menu végan avec saveurs originales et superbe dressage
-      annotation_kind: label
+      value: J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage
+      start: 0
+      end: 77
     id: FR221
   - intent: feedback.submit
     text: Accueil déplorable à notre arrivée pour le dossier BK-2026-1188. Personnel froid et distant. 1/5 étoile.
@@ -2625,26 +2675,36 @@ dataset:
       value: BK-2026-1188
       start: 51
       end: 63
-    - type: feedback_rating
+    - type: stated_rating
       value: 1/5 étoile
       start: 93
       end: 103
-      normalized: 1
+      normalized:
+        value: 1
+        scale: 5
     - type: feedback_text
-      value: Accueil déplorable, personnel froid et distant
-      annotation_kind: label
+      value: Accueil déplorable à notre arrivée
+      start: 0
+      end: 34
+    - type: feedback_text
+      value: Personnel froid et distant
+      start: 65
+      end: 91
     id: FR223
   - intent: feedback.submit
     text: Le plus beau dîner de l'année ! Carte des vins prestigieuse et chariot de desserts fabuleux. 10 sur 10.
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 10 sur 10
       start: 93
       end: 102
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
       value: Carte des vins prestigieuse et chariot de desserts fabuleux
-      annotation_kind: label
+      start: 32
+      end: 91
     id: FR224
   - intent: feedback.submit
     text: Fête de remise de diplôme célébrée hier soir chez vous. Accueil irréprochable et assiettes généreuses
@@ -2655,14 +2715,17 @@ dataset:
       start: 35
       end: 44
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 104
       end: 113
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Accueil irréprochable et assiettes généreuses
-      annotation_kind: label
+      start: 56
+      end: 101
     id: FR226
   - intent: feedback.submit
     text: Une erreur de facturation sur une bouteille sur REF-77120, bien que corrigée rapidement avec courtoisie.
@@ -2672,14 +2735,21 @@ dataset:
       value: REF-77120
       start: 48
       end: 57
-    - type: feedback_rating
+    - type: stated_rating
       value: 3.5/5
       start: 105
       end: 110
-      normalized: 3.5
+      normalized:
+        value: 3.5
+        scale: 5
     - type: feedback_text
-      value: Erreur de facturation corrigée avec courtoisie
-      annotation_kind: label
+      value: Une erreur de facturation sur une bouteille
+      start: 0
+      end: 43
+    - type: feedback_text
+      value: bien que corrigée rapidement avec courtoisie
+      start: 59
+      end: 103
     id: FR227
   - intent: feedback.submit
     text: Soirée mémorable hier ! Sommelier passionnant et entrecôte fondante. 5/5.
@@ -2689,38 +2759,47 @@ dataset:
       start: 17
       end: 21
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 5/5
       start: 69
       end: 72
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Sommelier passionnant et entrecôte fondante
-      annotation_kind: label
+      start: 24
+      end: 67
     id: FR229
   - intent: feedback.submit
     text: Table placée près de l'entrée avec des courants d'air désagréables toute la soirée. 2 sur 5 étoiles.
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 2 sur 5 étoiles
       start: 84
       end: 99
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Courants d'air froids près de l'entrée
-      annotation_kind: label
+      value: Table placée près de l'entrée avec des courants d'air désagréables toute la soirée
+      start: 0
+      end: 82
     id: FR230
   - intent: feedback.submit
     text: La soupe est arrivée tiède et les boissons après 30 minutes. Nous ne reviendrons plus. 1 étoile.
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 1 étoile
       start: 87
       end: 95
-      normalized: 1
+      normalized:
+        value: 1
+        scale: 5
     - type: feedback_text
-      value: Soupe tiède et attente de 30 minutes pour les boissons
-      annotation_kind: label
+      value: La soupe est arrivée tiède et les boissons après 30 minutes
+      start: 0
+      end: 59
     id: FR232
   - intent: feedback.submit
     text: Déjeuner de famille très réussi vendredi pour la réservation BK-2026-9921. Les enfants ont adoré. 5 étoiles.
@@ -2734,26 +2813,32 @@ dataset:
       value: BK-2026-9921
       start: 61
       end: 73
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 98
       end: 107
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Déjeuner de famille très réussi
-      annotation_kind: label
+      start: 0
+      end: 31
     id: FR233
   - intent: feedback.submit
     text: Dîner agréable dans l'ensemble, serveurs polis et propreté impeccable. 4 étoiles.
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 4 étoiles
       start: 71
       end: 80
-      normalized: 4
+      normalized:
+        value: 4
+        scale: 5
     - type: feedback_text
-      value: Dîner agréable, serveurs polis et propreté impeccable
-      annotation_kind: label
+      value: Dîner agréable dans l'ensemble, serveurs polis et propreté impeccable
+      start: 0
+      end: 69
     id: FR234
   - intent: feedback.inquiry
     text: Comment puis-je laisser un avis sur mon expérience dans votre restaurant ?
@@ -4564,8 +4649,8 @@ dataset:
       normalized: party_size
     - type: previous_value
       value: '2'
-      start: 76
-      end: 77
+      start: 82
+      end: 83
       normalized: 2
     - type: new_value
       value: '3'
@@ -4630,8 +4715,8 @@ dataset:
       normalized: 4
     - type: new_value
       value: '6'
-      start: 61
-      end: 62
+      start: 85
+      end: 86
       normalized: 6
   - id: RES1256
     text: 'on doit corriger : Modifier la réservation REF-88002 du 8 décembre à 12h au 9 décembre à 13h. :)'
@@ -4987,8 +5072,8 @@ dataset:
       normalized: party_size
     - type: previous_value
       value: '2'
-      start: 75
-      end: 76
+      start: 81
+      end: 82
       normalized: 2
     - type: new_value
       value: '3'
@@ -5053,8 +5138,8 @@ dataset:
       normalized: 4
     - type: new_value
       value: '6'
-      start: 60
-      end: 61
+      start: 84
+      end: 85
       normalized: 6
   - id: RES1274
     text: 'je voudrais changer : Modifier la réservation REF-88002 du 8 décembre à 12h au 9 décembre à 13h. merci'
@@ -5124,8 +5209,9 @@ dataset:
       start: 49
       end: 61
     - type: cancellation_reason
-      value: Impossible de venir
-      annotation_kind: label
+      value: Je ne pourrai finalement pas venir
+      start: 63
+      end: 97
   - id: RES1277
     text: 'on doit annuler : Je dois annuler notre réservation REF-66219 de demain en raison d''un empêchement professionnel
       imprévu. svp'
@@ -5142,7 +5228,8 @@ dataset:
       normalized: '2026-12-01'
     - type: cancellation_reason
       value: empêchement professionnel imprévu
-      annotation_kind: label
+      start: 87
+      end: 120
   - id: RES1278
     text: 'annulation svp : Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir à 20h ? Référence
       BK-2026-5541. :)'
@@ -5194,7 +5281,8 @@ dataset:
       end: 65
     - type: cancellation_reason
       value: vol a du retard
-      annotation_kind: label
+      start: 76
+      end: 91
   - id: RES1281
     text: 'je ne peux plus venir : Je souhaite supprimer ma réservation BK-2026-4412 pour demain soir. merci'
     intent: reservation.cancel
@@ -5322,7 +5410,8 @@ dataset:
       end: 64
     - type: cancellation_reason
       value: voiture est en panne
-      annotation_kind: label
+      start: 75
+      end: 95
   - id: RES1290
     text: 'merci de supprimer : Annulez la réservation sous Brad Pitt pour demain à 19h, référence REF-22180.!'
     intent: reservation.cancel
@@ -5372,7 +5461,8 @@ dataset:
       end: 67
     - type: cancellation_reason
       value: urgence familiale
-      annotation_kind: label
+      start: 80
+      end: 97
   - id: RES1293
     text: 'on doit se désister : Merci d''annuler notre table pour deux REF-99120 prévue ce soir. :)'
     intent: reservation.cancel
@@ -5400,8 +5490,9 @@ dataset:
       start: 49
       end: 61
     - type: cancellation_reason
-      value: Impossible de venir
-      annotation_kind: label
+      value: Je ne pourrai finalement pas venir
+      start: 63
+      end: 97
   - id: RES1295
     text: 'finalement, annule : Je dois annuler notre réservation REF-66219 de demain en raison d''un empêchement
       professionnel imprévu.!'
@@ -5418,7 +5509,8 @@ dataset:
       normalized: '2026-12-01'
     - type: cancellation_reason
       value: empêchement professionnel imprévu
-      annotation_kind: label
+      start: 90
+      end: 123
   - id: RES1296
     text: 'merci d’annuler : Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir à 20h ? Référence
       BK-2026-5541. merci'
@@ -5470,7 +5562,8 @@ dataset:
       end: 62
     - type: cancellation_reason
       value: vol a du retard
-      annotation_kind: label
+      start: 73
+      end: 88
   - id: RES1299
     text: 'nos plans ont changé : Je souhaite supprimer ma réservation BK-2026-4412 pour demain soir. stp'
     intent: reservation.cancel
@@ -5598,7 +5691,8 @@ dataset:
       end: 60
     - type: cancellation_reason
       value: voiture est en panne
-      annotation_kind: label
+      start: 71
+      end: 91
   - id: RES1308
     text: 'où en est : Pouvez-vous me confirmer que ma réservation BK-2026-1042 est bien confirmée ? merci'
     intent: reservation.status
@@ -5609,7 +5703,8 @@ dataset:
       end: 68
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 78
+      end: 87
       normalized: confirmed
   - id: RES1309
     text: 'je vérifie : Quel est le statut de mon dossier de réservation REF-77291 ? Est-elle acceptée ? svp'
@@ -5621,7 +5716,8 @@ dataset:
       end: 71
     - type: reservation_status
       value: acceptée
-      annotation_kind: label
+      start: 83
+      end: 91
       normalized: confirmed
   - id: RES1310
     text: 'une nouvelle sur : Pourriez-vous vérifier si la réservation de demain au nom d''Henri Adam est toujours
@@ -5657,7 +5753,8 @@ dataset:
       end: 118
     - type: reservation_status
       value: confirmé
-      annotation_kind: label
+      start: 127
+      end: 135
       normalized: confirmed
   - id: RES1312
     text: 'peux-tu confirmer : Pouvez-vous vérifier l''état actuel de ma réservation BK-2026-3312 ?!'
@@ -5683,7 +5780,8 @@ dataset:
       end: 90
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 100
+      end: 109
       normalized: confirmed
   - id: RES1314
     text: 'suivi de : Pourriez-vous vérifier si la réservation REF-55410 a été approuvée par le responsable ? svp'
@@ -5695,7 +5793,8 @@ dataset:
       end: 61
     - type: reservation_status
       value: approuvée
-      annotation_kind: label
+      start: 68
+      end: 77
       normalized: confirmed
   - id: RES1315
     text: 'merci de vérifier : Vérifier le statut de la réservation au nom d''Émilie Brun, email emilie@example.com.
@@ -5720,7 +5819,8 @@ dataset:
       end: 53
     - type: reservation_status
       value: validée
-      annotation_kind: label
+      start: 63
+      end: 70
       normalized: confirmed
   - id: RES1317
     text: 'des infos sur : Notre réservation BK-2026-9911 est-elle sur liste d''attente ou bien confirmée ?!'
@@ -5732,11 +5832,13 @@ dataset:
       end: 46
     - type: reservation_status
       value: liste d'attente
-      annotation_kind: label
+      start: 60
+      end: 75
       normalized: waitlisted
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 84
+      end: 93
       normalized: confirmed
   - id: RES1318
     text: 'tu peux regarder : Vérification du statut pour la réservation REF-33214 pour 4 personnes. merci'
@@ -5748,8 +5850,8 @@ dataset:
       end: 71
     - type: party_size
       value: '4'
-      start: 70
-      end: 71
+      start: 77
+      end: 78
       normalized: 4
   - id: RES1319
     text: 'on fait le point sur : Le numéro de réservation BK-2026-4402 est-il toujours valide ? svp'
@@ -5761,7 +5863,8 @@ dataset:
       end: 60
     - type: reservation_status
       value: valide
-      annotation_kind: label
+      start: 77
+      end: 83
       normalized: confirmed
   - id: RES1320
     text: 'confirmation pour : Vérifiez l''état de ma réservation REF-88901 au nom de Marc Ruffalo. :)'
@@ -5790,7 +5893,8 @@ dataset:
       end: 62
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 72
+      end: 81
       normalized: confirmed
   - id: RES1322
     text: 'peux-tu retrouver : Pouvez-vous contrôler le statut de Scarlett Johansson, scarlett@example.com ?!'
@@ -5827,7 +5931,8 @@ dataset:
       end: 57
     - type: reservation_status
       value: accepté
-      annotation_kind: label
+      start: 64
+      end: 71
       normalized: confirmed
   - id: RES1325
     text: 'c’est confirmé pour : Je souhaite vérifier si notre réservation REF-66380 est officiellement confirmée.
@@ -5840,7 +5945,8 @@ dataset:
       end: 73
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 93
+      end: 102
       normalized: confirmed
   - id: RES1326
     text: 'vérification de : Pouvez-vous me confirmer que ma réservation BK-2026-1042 est bien confirmée ? stp'
@@ -5852,7 +5958,8 @@ dataset:
       end: 74
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 84
+      end: 93
       normalized: confirmed
   - id: RES1327
     text: 'où en est notre table : Quel est le statut de mon dossier de réservation REF-77291 ? Est-elle acceptée
@@ -5865,7 +5972,8 @@ dataset:
       end: 82
     - type: reservation_status
       value: acceptée
-      annotation_kind: label
+      start: 94
+      end: 102
       normalized: confirmed
   - id: RES1328
     text: 'où en est : Pourriez-vous vérifier si la réservation de demain au nom d''Henri Adam est toujours bien
@@ -5901,7 +6009,8 @@ dataset:
       end: 107
     - type: reservation_status
       value: confirmé
-      annotation_kind: label
+      start: 116
+      end: 124
       normalized: confirmed
   - id: RES1330
     text: 'une nouvelle sur : Pouvez-vous vérifier l''état actuel de ma réservation BK-2026-3312 ? :)'
@@ -5927,7 +6036,8 @@ dataset:
       end: 90
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 100
+      end: 109
       normalized: confirmed
   - id: RES1332
     text: 'peux-tu confirmer : Pourriez-vous vérifier si la réservation REF-55410 a été approuvée par le responsable
@@ -5940,7 +6050,8 @@ dataset:
       end: 70
     - type: reservation_status
       value: approuvée
-      annotation_kind: label
+      start: 77
+      end: 86
       normalized: confirmed
   - id: RES1333
     text: 'est-ce toujours prévu : Vérifier le statut de la réservation au nom d''Émilie Brun, email emilie@example.com.
@@ -5965,7 +6076,8 @@ dataset:
       end: 38
     - type: reservation_status
       value: validée
-      annotation_kind: label
+      start: 48
+      end: 55
       normalized: confirmed
   - id: RES1335
     text: 'merci de vérifier : Notre réservation BK-2026-9911 est-elle sur liste d''attente ou bien confirmée ?
@@ -5978,11 +6090,13 @@ dataset:
       end: 50
     - type: reservation_status
       value: liste d'attente
-      annotation_kind: label
+      start: 64
+      end: 79
       normalized: waitlisted
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 88
+      end: 97
       normalized: confirmed
   - id: RES1336
     text: 'je cherche le statut de : Vérification du statut pour la réservation REF-33214 pour 4 personnes. stp'
@@ -5994,8 +6108,8 @@ dataset:
       end: 78
     - type: party_size
       value: '4'
-      start: 77
-      end: 78
+      start: 84
+      end: 85
       normalized: 4
   - id: RES1337
     text: 'des infos sur : Le numéro de réservation BK-2026-4402 est-il toujours valide ?!'
@@ -6007,7 +6121,8 @@ dataset:
       end: 53
     - type: reservation_status
       value: valide
-      annotation_kind: label
+      start: 70
+      end: 76
       normalized: confirmed
   - id: RES1338
     text: 'tu peux regarder : Vérifiez l''état de ma réservation REF-88901 au nom de Marc Ruffalo. merci'
@@ -6036,7 +6151,8 @@ dataset:
       end: 59
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 69
+      end: 78
       normalized: confirmed
   - id: RES1340
     text: 'une table serait libre : Avez-vous encore des tables disponibles pour 6 personnes le 20 décembre vers
@@ -6695,10 +6811,10 @@ dataset:
       annotation_kind: label
       normalized: gratuity_policy
     - type: party_size
-      value: plus de 6 personnes
+      value: plus de 6
       start: 103
-      end: 122
-      normalized: '>6'
+      end: 112
+      normalized: *id001
   - id: RES1381
     text: 'pouvez-vous préciser : Proposez-vous des viandes certifiées halal ou casher ?!'
     intent: policy.inquiry
@@ -6891,10 +7007,10 @@ dataset:
       annotation_kind: label
       normalized: gratuity_policy
     - type: party_size
-      value: plus de 6 personnes
+      value: plus de 6
       start: 90
-      end: 109
-      normalized: '>6'
+      end: 99
+      normalized: *id001
   - id: RES1399
     text: 'vous acceptez : Proposez-vous des viandes certifiées halal ou casher ? :)'
     intent: policy.inquiry
@@ -7093,7 +7209,7 @@ dataset:
       value: 10 personnes ou plus
       start: 76
       end: 96
-      normalized: '>=10'
+      normalized: *id002
   - id: RES1416
     text: 'peux-tu préciser les remboursements : Si je réduis ma table de 6 à 2 personnes à mon arrivée, y a-t-il
       des frais ? :)'
@@ -7315,7 +7431,7 @@ dataset:
       value: 10 personnes ou plus
       start: 77
       end: 97
-      normalized: '>=10'
+      normalized: *id002
   - id: RES1434
     text: 'je voudrais connaître les conditions : Si je réduis ma table de 6 à 2 personnes à mon arrivée, y a-t-il
       des frais ? merci'
@@ -7357,14 +7473,17 @@ dataset:
       start: 54
       end: 58
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 139
       end: 148
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Nourriture délicieuse et personnel très accueillant
-      annotation_kind: label
+      value: La nourriture était délicieuse et le personnel très accueillant
+      start: 60
+      end: 123
   - id: RES1437
     text: 'à propos de notre visite : Dîner exceptionnel ce soir ! Le magret de canard était cuit à la perfection
       et le service impeccable. Note 10/10 ! svp'
@@ -7375,14 +7494,17 @@ dataset:
       start: 46
       end: 53
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 10/10
       start: 134
       end: 139
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
-      value: Magret de canard cuit à la perfection et service impeccable
-      annotation_kind: label
+      value: Le magret de canard était cuit à la perfection et le service impeccable
+      start: 56
+      end: 127
   - id: RES1438
     text: 'je voulais dire que Très mauvaise expérience vendredi soir : la musique était assourdissante et les plats
       sont arrivés tièdes. 1 étoile. :)'
@@ -7393,14 +7515,17 @@ dataset:
       start: 45
       end: 58
       normalized: '2026-11-27'
-    - type: feedback_rating
+    - type: stated_rating
       value: 1 étoile
       start: 127
       end: 135
-      normalized: 1
+      normalized:
+        value: 1
+        scale: 5
     - type: feedback_text
-      value: Musique assourdissante et plats arrivés tièdes
-      annotation_kind: label
+      value: la musique était assourdissante et les plats sont arrivés tièdes
+      start: 61
+      end: 125
   - id: RES1439
     text: 'mon avis : Superbe repas d''anniversaire hier pour le dossier BK-2026-8812. Ambiance chaleureuse et serveurs
       aux petits soins, 4.5/5 ! stp'
@@ -7415,14 +7540,17 @@ dataset:
       value: BK-2026-8812
       start: 61
       end: 73
-    - type: feedback_rating
+    - type: stated_rating
       value: 4.5/5
       start: 126
       end: 131
-      normalized: 4.5
+      normalized:
+        value: 4.5
+        scale: 5
     - type: feedback_text
       value: Ambiance chaleureuse et serveurs aux petits soins
-      annotation_kind: label
+      start: 75
+      end: 124
   - id: RES1440
     text: 'retour après le dîner : Belle ambiance et cocktails réussis ce soir, mais les pâtes manquaient d''assaisonnement.
       Dans l''ensemble 4/5.!'
@@ -7433,14 +7561,17 @@ dataset:
       start: 60
       end: 67
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 4/5
       start: 129
       end: 132
-      normalized: 4
+      normalized:
+        value: 4
+        scale: 5
     - type: feedback_text
       value: Belle ambiance et cocktails réussis
-      annotation_kind: label
+      start: 24
+      end: 59
   - id: RES1441
     text: 'voici notre commentaire : Service d''une lenteur incroyable dimanche midi. Plus d''une heure pour recevoir
       les entrées. 2 étoiles. merci'
@@ -7451,14 +7582,21 @@ dataset:
       start: 59
       end: 72
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2 étoiles
       start: 118
       end: 127
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Service d'une lenteur incroyable pour les entrées
-      annotation_kind: label
+      value: Service d'une lenteur incroyable
+      start: 26
+      end: 58
+    - type: feedback_text
+      value: Plus d'une heure pour recevoir les entrées
+      start: 74
+      end: 116
   - id: RES1442
     text: on a passé un moment Mets raffinés et accords mets-vins magnifiques pour le dossier REF-99014. Nous reviendrons
       ! 5/5 étoiles. svp
@@ -7468,14 +7606,17 @@ dataset:
       value: REF-99014
       start: 84
       end: 93
-    - type: feedback_rating
+    - type: stated_rating
       value: 5/5 étoiles
       start: 114
       end: 125
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Mets raffinés et accords mets-vins magnifiques
-      annotation_kind: label
+      start: 21
+      end: 67
   - id: RES1443
     text: 'note et commentaire : Passage décevant samedi dernier. Table trop étroite et bruyante près des cuisines.
       2.5/5. :)'
@@ -7486,27 +7627,33 @@ dataset:
       start: 39
       end: 53
       normalized: '2026-11-28'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2.5/5
       start: 105
       end: 110
-      normalized: 2.5
+      normalized:
+        value: 2.5
+        scale: 5
     - type: feedback_text
       value: Table trop étroite et bruyante près des cuisines
-      annotation_kind: label
+      start: 55
+      end: 103
   - id: RES1444
     text: 'je souhaite laisser un avis : J''ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage.
       5 étoiles méritées. stp'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 109
       end: 118
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Menu végan avec saveurs originales et superbe dressage
-      annotation_kind: label
+      value: J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage
+      start: 30
+      end: 107
   - id: RES1445
     text: 'notre expérience : Accueil déplorable à notre arrivée pour le dossier BK-2026-1188. Personnel froid et
       distant. 1/5 étoile.!'
@@ -7516,27 +7663,37 @@ dataset:
       value: BK-2026-1188
       start: 70
       end: 82
-    - type: feedback_rating
+    - type: stated_rating
       value: 1/5 étoile
       start: 112
       end: 122
-      normalized: 1
+      normalized:
+        value: 1
+        scale: 5
     - type: feedback_text
-      value: Accueil déplorable, personnel froid et distant
-      annotation_kind: label
+      value: Accueil déplorable à notre arrivée
+      start: 19
+      end: 53
+    - type: feedback_text
+      value: Personnel froid et distant
+      start: 84
+      end: 110
   - id: RES1446
     text: 'un mot sur le service : Le plus beau dîner de l''année ! Carte des vins prestigieuse et chariot de desserts
       fabuleux. 10 sur 10. merci'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 10 sur 10
       start: 117
       end: 126
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
       value: Carte des vins prestigieuse et chariot de desserts fabuleux
-      annotation_kind: label
+      start: 56
+      end: 115
   - id: RES1447
     text: 'après notre repas : Fête de remise de diplôme célébrée hier soir chez vous. Accueil irréprochable et
       assiettes généreuses ! 5 étoiles. svp'
@@ -7547,14 +7704,17 @@ dataset:
       start: 55
       end: 64
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 124
       end: 133
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Accueil irréprochable et assiettes généreuses
-      annotation_kind: label
+      start: 76
+      end: 121
   - id: RES1448
     text: 'j’aimerais partager : Une erreur de facturation sur une bouteille sur REF-77120, bien que corrigée rapidement
       avec courtoisie. 3.5/5. :)'
@@ -7564,14 +7724,21 @@ dataset:
       value: REF-77120
       start: 70
       end: 79
-    - type: feedback_rating
+    - type: stated_rating
       value: 3.5/5
       start: 127
       end: 132
-      normalized: 3.5
+      normalized:
+        value: 3.5
+        scale: 5
     - type: feedback_text
-      value: Erreur de facturation corrigée avec courtoisie
-      annotation_kind: label
+      value: Une erreur de facturation sur une bouteille
+      start: 22
+      end: 65
+    - type: feedback_text
+      value: bien que corrigée rapidement avec courtoisie
+      start: 81
+      end: 125
   - id: RES1449
     text: 'avis rapide : Soirée mémorable hier ! Sommelier passionnant et entrecôte fondante. 5/5. stp'
     intent: feedback.submit
@@ -7581,40 +7748,49 @@ dataset:
       start: 31
       end: 35
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 5/5
       start: 83
       end: 86
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Sommelier passionnant et entrecôte fondante
-      annotation_kind: label
+      start: 38
+      end: 81
   - id: RES1450
     text: 'pour notre visite : Table placée près de l''entrée avec des courants d''air désagréables toute la soirée.
       2 sur 5 étoiles.!'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 2 sur 5 étoiles
       start: 104
       end: 119
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Courants d'air froids près de l'entrée
-      annotation_kind: label
+      value: Table placée près de l'entrée avec des courants d'air désagréables toute la soirée
+      start: 20
+      end: 102
   - id: RES1451
     text: 'commentaire client : La soupe est arrivée tiède et les boissons après 30 minutes. Nous ne reviendrons
       plus. 1 étoile. merci'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 1 étoile
       start: 108
       end: 116
-      normalized: 1
+      normalized:
+        value: 1
+        scale: 5
     - type: feedback_text
-      value: Soupe tiède et attente de 30 minutes pour les boissons
-      annotation_kind: label
+      value: La soupe est arrivée tiède et les boissons après 30 minutes
+      start: 21
+      end: 80
   - id: RES1452
     text: 'on a adoré : Déjeuner de famille très réussi vendredi pour la réservation BK-2026-9921. Les enfants ont
       adoré. 5 étoiles. svp'
@@ -7629,27 +7805,33 @@ dataset:
       value: BK-2026-9921
       start: 74
       end: 86
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 111
       end: 120
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Déjeuner de famille très réussi
-      annotation_kind: label
+      start: 13
+      end: 44
   - id: RES1453
     text: 'retour sur le repas : Dîner agréable dans l''ensemble, serveurs polis et propreté impeccable. 4 étoiles.
       :)'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 4 étoiles
       start: 93
       end: 102
-      normalized: 4
+      normalized:
+        value: 4
+        scale: 5
     - type: feedback_text
-      value: Dîner agréable, serveurs polis et propreté impeccable
-      annotation_kind: label
+      value: Dîner agréable dans l'ensemble, serveurs polis et propreté impeccable
+      start: 22
+      end: 91
   - id: RES1454
     text: 'voici mon retour : Nous avons passé une excellente soirée hier. La nourriture était délicieuse et le
       personnel très accueillant. Je vous donne 5 étoiles. stp'
@@ -7660,14 +7842,17 @@ dataset:
       start: 58
       end: 62
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 143
       end: 152
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Nourriture délicieuse et personnel très accueillant
-      annotation_kind: label
+      value: La nourriture était délicieuse et le personnel très accueillant
+      start: 64
+      end: 127
   - id: RES1455
     text: 'je donne cette note : Dîner exceptionnel ce soir ! Le magret de canard était cuit à la perfection et
       le service impeccable. Note 10/10 !!'
@@ -7678,14 +7863,17 @@ dataset:
       start: 41
       end: 48
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 10/10
       start: 129
       end: 134
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
-      value: Magret de canard cuit à la perfection et service impeccable
-      annotation_kind: label
+      value: Le magret de canard était cuit à la perfection et le service impeccable
+      start: 51
+      end: 122
   - id: RES1456
     text: 'petit retour : Très mauvaise expérience vendredi soir : la musique était assourdissante et les plats
       sont arrivés tièdes. 1 étoile. merci'
@@ -7696,14 +7884,17 @@ dataset:
       start: 40
       end: 53
       normalized: '2026-11-27'
-    - type: feedback_rating
+    - type: stated_rating
       value: 1 étoile
       start: 122
       end: 130
-      normalized: 1
+      normalized:
+        value: 1
+        scale: 5
     - type: feedback_text
-      value: Musique assourdissante et plats arrivés tièdes
-      annotation_kind: label
+      value: la musique était assourdissante et les plats sont arrivés tièdes
+      start: 56
+      end: 120
   - id: RES1457
     text: 'à propos de notre visite : Superbe repas d''anniversaire hier pour le dossier BK-2026-8812. Ambiance
       chaleureuse et serveurs aux petits soins, 4.5/5 ! svp'
@@ -7718,14 +7909,17 @@ dataset:
       value: BK-2026-8812
       start: 77
       end: 89
-    - type: feedback_rating
+    - type: stated_rating
       value: 4.5/5
       start: 142
       end: 147
-      normalized: 4.5
+      normalized:
+        value: 4.5
+        scale: 5
     - type: feedback_text
       value: Ambiance chaleureuse et serveurs aux petits soins
-      annotation_kind: label
+      start: 91
+      end: 140
   - id: RES1458
     text: je voulais dire que Belle ambiance et cocktails réussis ce soir, mais les pâtes manquaient d'assaisonnement.
       Dans l'ensemble 4/5. :)
@@ -7736,14 +7930,17 @@ dataset:
       start: 56
       end: 63
       normalized: '2026-11-30'
-    - type: feedback_rating
+    - type: stated_rating
       value: 4/5
       start: 125
       end: 128
-      normalized: 4
+      normalized:
+        value: 4
+        scale: 5
     - type: feedback_text
       value: Belle ambiance et cocktails réussis
-      annotation_kind: label
+      start: 20
+      end: 55
   - id: RES1459
     text: 'mon avis : Service d''une lenteur incroyable dimanche midi. Plus d''une heure pour recevoir les entrées.
       2 étoiles. stp'
@@ -7754,14 +7951,21 @@ dataset:
       start: 44
       end: 57
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2 étoiles
       start: 103
       end: 112
-      normalized: 2
+      normalized:
+        value: 2
+        scale: 5
     - type: feedback_text
-      value: Service d'une lenteur incroyable pour les entrées
-      annotation_kind: label
+      value: Service d'une lenteur incroyable
+      start: 11
+      end: 43
+    - type: feedback_text
+      value: Plus d'une heure pour recevoir les entrées
+      start: 59
+      end: 101
   - id: RES1460
     text: 'retour après le dîner : Mets raffinés et accords mets-vins magnifiques pour le dossier REF-99014. Nous
       reviendrons ! 5/5 étoiles.!'
@@ -7771,14 +7975,17 @@ dataset:
       value: REF-99014
       start: 87
       end: 96
-    - type: feedback_rating
+    - type: stated_rating
       value: 5/5 étoiles
       start: 117
       end: 128
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Mets raffinés et accords mets-vins magnifiques
-      annotation_kind: label
+      start: 24
+      end: 70
   - id: RES1461
     text: 'voici notre commentaire : Passage décevant samedi dernier. Table trop étroite et bruyante près des cuisines.
       2.5/5. merci'
@@ -7789,27 +7996,33 @@ dataset:
       start: 43
       end: 57
       normalized: '2026-11-28'
-    - type: feedback_rating
+    - type: stated_rating
       value: 2.5/5
       start: 109
       end: 114
-      normalized: 2.5
+      normalized:
+        value: 2.5
+        scale: 5
     - type: feedback_text
       value: Table trop étroite et bruyante près des cuisines
-      annotation_kind: label
+      start: 59
+      end: 107
   - id: RES1462
     text: on a passé un moment J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage. 5
       étoiles méritées. svp
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 100
       end: 109
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
-      value: Menu végan avec saveurs originales et superbe dressage
-      annotation_kind: label
+      value: J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage
+      start: 21
+      end: 98
   - id: RES1463
     text: 'note et commentaire : Accueil déplorable à notre arrivée pour le dossier BK-2026-1188. Personnel froid
       et distant. 1/5 étoile. :)'
@@ -7819,27 +8032,37 @@ dataset:
       value: BK-2026-1188
       start: 73
       end: 85
-    - type: feedback_rating
+    - type: stated_rating
       value: 1/5 étoile
       start: 115
       end: 125
-      normalized: 1
+      normalized:
+        value: 1
+        scale: 5
     - type: feedback_text
-      value: Accueil déplorable, personnel froid et distant
-      annotation_kind: label
+      value: Accueil déplorable à notre arrivée
+      start: 22
+      end: 56
+    - type: feedback_text
+      value: Personnel froid et distant
+      start: 87
+      end: 113
   - id: RES1464
     text: 'je souhaite laisser un avis : Le plus beau dîner de l''année ! Carte des vins prestigieuse et chariot
       de desserts fabuleux. 10 sur 10. stp'
     intent: feedback.submit
     entities:
-    - type: feedback_rating
+    - type: stated_rating
       value: 10 sur 10
       start: 123
       end: 132
-      normalized: 10
+      normalized:
+        value: 10
+        scale: 10
     - type: feedback_text
       value: Carte des vins prestigieuse et chariot de desserts fabuleux
-      annotation_kind: label
+      start: 62
+      end: 121
   - id: RES1465
     text: 'notre expérience : Fête de remise de diplôme célébrée hier soir chez vous. Accueil irréprochable et assiettes
       généreuses ! 5 étoiles.!'
@@ -7850,14 +8073,17 @@ dataset:
       start: 54
       end: 63
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 5 étoiles
       start: 123
       end: 132
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Accueil irréprochable et assiettes généreuses
-      annotation_kind: label
+      start: 75
+      end: 120
   - id: RES1466
     text: 'un mot sur le service : Une erreur de facturation sur une bouteille sur REF-77120, bien que corrigée
       rapidement avec courtoisie. 3.5/5. merci'
@@ -7867,14 +8093,21 @@ dataset:
       value: REF-77120
       start: 72
       end: 81
-    - type: feedback_rating
+    - type: stated_rating
       value: 3.5/5
       start: 129
       end: 134
-      normalized: 3.5
+      normalized:
+        value: 3.5
+        scale: 5
     - type: feedback_text
-      value: Erreur de facturation corrigée avec courtoisie
-      annotation_kind: label
+      value: Une erreur de facturation sur une bouteille
+      start: 24
+      end: 67
+    - type: feedback_text
+      value: bien que corrigée rapidement avec courtoisie
+      start: 83
+      end: 127
   - id: RES1467
     text: 'après notre repas : Soirée mémorable hier ! Sommelier passionnant et entrecôte fondante. 5/5. svp'
     intent: feedback.submit
@@ -7884,14 +8117,17 @@ dataset:
       start: 37
       end: 41
       normalized: '2026-11-29'
-    - type: feedback_rating
+    - type: stated_rating
       value: 5/5
       start: 89
       end: 92
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Sommelier passionnant et entrecôte fondante
-      annotation_kind: label
+      start: 44
+      end: 87
   - id: RES1468
     text: 'où envoyer un avis : Comment puis-je laisser un avis sur mon expérience dans votre restaurant ? merci'
     intent: feedback.inquiry
@@ -8433,14 +8669,17 @@ dataset:
       value: BK-2026-8812
       start: 59
       end: 71
-    - type: feedback_rating
+    - type: stated_rating
       value: 4.5/5
       start: 124
       end: 129
-      normalized: 4.5
+      normalized:
+        value: 4.5
+        scale: 5
     - type: feedback_text
       value: Ambiance chaleureuse et serveurs aux petits soins
-      annotation_kind: label
+      start: 73
+      end: 122
   - id: RES8018
     text: Au fait, Mets raffinés et accords mets-vins magnifiques pour le dossier REF-99014. Nous reviendrons !
       5/5 étoiles.
@@ -8450,14 +8689,17 @@ dataset:
       value: REF-99014
       start: 72
       end: 81
-    - type: feedback_rating
+    - type: stated_rating
       value: 5/5 étoiles
       start: 102
       end: 113
-      normalized: 5
+      normalized:
+        value: 5
+        scale: 5
     - type: feedback_text
       value: Mets raffinés et accords mets-vins magnifiques
-      annotation_kind: label
+      start: 9
+      end: 55
   - id: RES8019
     text: Au fait, Accueil déplorable à notre arrivée pour le dossier BK-2026-1188. Personnel froid et distant.
       1/5 étoile.
@@ -8467,14 +8709,21 @@ dataset:
       value: BK-2026-1188
       start: 60
       end: 72
-    - type: feedback_rating
+    - type: stated_rating
       value: 1/5 étoile
       start: 102
       end: 112
-      normalized: 1
+      normalized:
+        value: 1
+        scale: 5
     - type: feedback_text
-      value: Accueil déplorable, personnel froid et distant
-      annotation_kind: label
+      value: Accueil déplorable à notre arrivée
+      start: 9
+      end: 43
+    - type: feedback_text
+      value: Personnel froid et distant
+      start: 74
+      end: 100
   - id: RES8020
     text: Au fait, Une erreur de facturation sur une bouteille sur REF-77120, bien que corrigée rapidement avec
       courtoisie. 3.5/5.
@@ -8484,14 +8733,21 @@ dataset:
       value: REF-77120
       start: 57
       end: 66
-    - type: feedback_rating
+    - type: stated_rating
       value: 3.5/5
       start: 114
       end: 119
-      normalized: 3.5
+      normalized:
+        value: 3.5
+        scale: 5
     - type: feedback_text
-      value: Erreur de facturation corrigée avec courtoisie
-      annotation_kind: label
+      value: Une erreur de facturation sur une bouteille
+      start: 9
+      end: 52
+    - type: feedback_text
+      value: bien que corrigée rapidement avec courtoisie
+      start: 68
+      end: 112
   - id: RES8021
     text: Au fait, Quelle est votre règle d'annulation pour les groupes de 10 personnes ou plus ?
     intent: policy.cancellation
@@ -8504,7 +8760,7 @@ dataset:
       value: 10 personnes ou plus
       start: 65
       end: 85
-      normalized: '>=10'
+      normalized: *id002
   - id: RES8022
     text: 'Au fait, question de dépôt : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
       plus ? svp'
@@ -8518,7 +8774,7 @@ dataset:
       value: 10 personnes ou plus
       start: 85
       end: 105
-      normalized: '>=10'
+      normalized: *id002
   - id: RES8023
     text: 'Au fait, délai pour annuler : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
       plus ?!'
@@ -8532,171 +8788,7 @@ dataset:
       value: 10 personnes ou plus
       start: 86
       end: 106
-      normalized: '>=10'
-  - id: RES8024
-    text: Au fait, Quelle est votre règle d'annulation pour les groupes de 10 personnes ou plus ?
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 65
-      end: 85
-      normalized: '>=10'
-  - id: RES8025
-    text: 'Au fait, question de dépôt : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
-      plus ? svp'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 85
-      end: 105
-      normalized: '>=10'
-  - id: RES8026
-    text: 'Au fait, délai pour annuler : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
-      plus ?!'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 86
-      end: 106
-      normalized: '>=10'
-  - id: RES8027
-    text: Au fait, Quelle est votre règle d'annulation pour les groupes de 10 personnes ou plus ?
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 65
-      end: 85
-      normalized: '>=10'
-  - id: RES8028
-    text: 'Au fait, question de dépôt : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
-      plus ? svp'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 85
-      end: 105
-      normalized: '>=10'
-  - id: RES8029
-    text: 'Au fait, délai pour annuler : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
-      plus ?!'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 86
-      end: 106
-      normalized: '>=10'
-  - id: RES8030
-    text: Au fait, Quelle est votre règle d'annulation pour les groupes de 10 personnes ou plus ?
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 65
-      end: 85
-      normalized: '>=10'
-  - id: RES8031
-    text: 'Au fait, question de dépôt : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
-      plus ? svp'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 85
-      end: 105
-      normalized: '>=10'
-  - id: RES8032
-    text: 'Au fait, délai pour annuler : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
-      plus ?!'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 86
-      end: 106
-      normalized: '>=10'
-  - id: RES8033
-    text: Au fait, Quelle est votre règle d'annulation pour les groupes de 10 personnes ou plus ?
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 65
-      end: 85
-      normalized: '>=10'
-  - id: RES8034
-    text: 'Au fait, question de dépôt : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
-      plus ? svp'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 85
-      end: 105
-      normalized: '>=10'
-  - id: RES8035
-    text: 'Au fait, délai pour annuler : Quelle est votre règle d''annulation pour les groupes de 10 personnes ou
-      plus ?!'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: large_group_cancellation
-      annotation_kind: label
-      normalized: large_group_cancellation
-    - type: party_size
-      value: 10 personnes ou plus
-      start: 86
-      end: 106
-      normalized: '>=10'
+      normalized: *id002
   - id: RES8036
     text: Au fait, Si je réduis ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ?
     intent: policy.cancellation
@@ -8735,286 +8827,6 @@ dataset:
       end: 77
       normalized: 2
   - id: RES8038
-    text: 'Au fait, je voudrais connaître les conditions : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? merci'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 73
-      end: 74
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 77
-      end: 78
-      normalized: 2
-  - id: RES8039
-    text: Au fait, Si je réduis ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ?
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 34
-      end: 35
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 38
-      end: 39
-      normalized: 2
-  - id: RES8040
-    text: 'Au fait, peux-tu préciser les remboursements : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? :)'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 72
-      end: 73
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 76
-      end: 77
-      normalized: 2
-  - id: RES8041
-    text: 'Au fait, je voudrais connaître les conditions : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? merci'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 73
-      end: 74
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 77
-      end: 78
-      normalized: 2
-  - id: RES8042
-    text: Au fait, Si je réduis ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ?
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 34
-      end: 35
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 38
-      end: 39
-      normalized: 2
-  - id: RES8043
-    text: 'Au fait, peux-tu préciser les remboursements : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? :)'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 72
-      end: 73
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 76
-      end: 77
-      normalized: 2
-  - id: RES8044
-    text: 'Au fait, je voudrais connaître les conditions : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? merci'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 73
-      end: 74
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 77
-      end: 78
-      normalized: 2
-  - id: RES8045
-    text: Au fait, Si je réduis ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ?
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 34
-      end: 35
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 38
-      end: 39
-      normalized: 2
-  - id: RES8046
-    text: 'Au fait, peux-tu préciser les remboursements : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? :)'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 72
-      end: 73
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 76
-      end: 77
-      normalized: 2
-  - id: RES8047
-    text: 'Au fait, je voudrais connaître les conditions : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? merci'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 73
-      end: 74
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 77
-      end: 78
-      normalized: 2
-  - id: RES8048
-    text: Au fait, Si je réduis ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ?
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 34
-      end: 35
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 38
-      end: 39
-      normalized: 2
-  - id: RES8049
-    text: 'Au fait, peux-tu préciser les remboursements : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? :)'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 72
-      end: 73
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 76
-      end: 77
-      normalized: 2
-  - id: RES8050
-    text: 'Au fait, je voudrais connaître les conditions : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? merci'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 73
-      end: 74
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 77
-      end: 78
-      normalized: 2
-  - id: RES8051
-    text: Au fait, Si je réduis ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ?
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 34
-      end: 35
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 38
-      end: 39
-      normalized: 2
-  - id: RES8052
-    text: 'Au fait, peux-tu préciser les remboursements : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ? :)'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 72
-      end: 73
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 76
-      end: 77
-      normalized: 2
-  - id: RES8053
     text: 'Au fait, je voudrais connaître les conditions : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
       y a-t-il des frais ? merci'
     intent: policy.cancellation
@@ -9072,177 +8884,6 @@ dataset:
       end: 117
       normalized: 2
   - id: RES8056
-    text: 'Au fait, exemple supplémentaire previous value : je voudrais connaître les conditions : Si je réduis
-      ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ? merci'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 113
-      end: 114
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 117
-      end: 118
-      normalized: 2
-  - id: RES8057
-    text: 'Au fait, exemple supplémentaire previous value : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ?'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 74
-      end: 75
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 78
-      end: 79
-      normalized: 2
-  - id: RES8058
-    text: 'Au fait, exemple supplémentaire previous value : peux-tu préciser les remboursements : Si je réduis ma
-      table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ? :)'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 112
-      end: 113
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 116
-      end: 117
-      normalized: 2
-  - id: RES8059
-    text: 'Au fait, exemple supplémentaire previous value : je voudrais connaître les conditions : Si je réduis
-      ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ? merci'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 113
-      end: 114
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 117
-      end: 118
-      normalized: 2
-  - id: RES8060
-    text: 'Au fait, exemple supplémentaire previous value : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ?'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 74
-      end: 75
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 78
-      end: 79
-      normalized: 2
-  - id: RES8061
-    text: 'Au fait, exemple supplémentaire previous value : peux-tu préciser les remboursements : Si je réduis ma
-      table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ? :)'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 112
-      end: 113
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 116
-      end: 117
-      normalized: 2
-  - id: RES8062
-    text: 'Au fait, exemple supplémentaire previous value : je voudrais connaître les conditions : Si je réduis
-      ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ? merci'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 113
-      end: 114
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 117
-      end: 118
-      normalized: 2
-  - id: RES8063
-    text: 'Au fait, exemple supplémentaire previous value : Si je réduis ma table de 6 à 2 personnes à mon arrivée,
-      y a-t-il des frais ?'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 74
-      end: 75
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 78
-      end: 79
-      normalized: 2
-  - id: RES8064
-    text: 'Au fait, exemple supplémentaire previous value : peux-tu préciser les remboursements : Si je réduis ma
-      table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ? :)'
-    intent: policy.cancellation
-    entities:
-    - type: policy_topic
-      value: party_size_reduction_fee
-      annotation_kind: label
-      normalized: party_size_reduction_fee
-    - type: previous_value
-      value: '6'
-      start: 112
-      end: 113
-      normalized: 6
-    - type: new_value
-      value: '2'
-      start: 116
-      end: 117
-      normalized: 2
-  - id: RES8065
     text: 'Au fait, exemple supplémentaire previous value : je voudrais connaître les conditions : Si je réduis
       ma table de 6 à 2 personnes à mon arrivée, y a-t-il des frais ? merci'
     intent: policy.cancellation
@@ -9337,82 +8978,6 @@ dataset:
       value: children_policy
       annotation_kind: label
       normalized: children_policy
-  - id: RES8072
-    text: Au fait, Acceptez-vous les animaux de compagnie ? Les chiens sont-ils admis en terrasse ?
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: pet_policy
-      annotation_kind: label
-      normalized: pet_policy
-    - type: special_request
-      value: admis en terrasse
-      start: 70
-      end: 87
-  - id: RES8073
-    text: Au fait, Avez-vous des chaises hautes et des rehausseurs pour les tout-petits ?
-    intent: policy.inquiry
-    entities:
-    - type: special_request
-      value: chaises hautes
-      start: 23
-      end: 37
-    - type: policy_topic
-      value: children_policy
-      annotation_kind: label
-      normalized: children_policy
-  - id: RES8074
-    text: 'Au fait, quelle est votre règle pour : Acceptez-vous les animaux de compagnie ? Les chiens sont-ils admis
-      en terrasse ? svp'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: pet_policy
-      annotation_kind: label
-      normalized: pet_policy
-    - type: special_request
-      value: admis en terrasse
-      start: 100
-      end: 117
-  - id: RES8075
-    text: 'Au fait, comment ça marche pour : Avez-vous des chaises hautes et des rehausseurs pour les tout-petits
-      ? :)'
-    intent: policy.inquiry
-    entities:
-    - type: special_request
-      value: chaises hautes
-      start: 48
-      end: 62
-    - type: policy_topic
-      value: children_policy
-      annotation_kind: label
-      normalized: children_policy
-  - id: RES8076
-    text: 'Au fait, question rapide : Acceptez-vous les animaux de compagnie ? Les chiens sont-ils admis en terrasse
-      ?!'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: pet_policy
-      annotation_kind: label
-      normalized: pet_policy
-    - type: special_request
-      value: admis en terrasse
-      start: 88
-      end: 105
-  - id: RES8077
-    text: 'Au fait, une question concernant : Avez-vous des chaises hautes et des rehausseurs pour les tout-petits
-      ? merci'
-    intent: policy.inquiry
-    entities:
-    - type: special_request
-      value: chaises hautes
-      start: 49
-      end: 63
-    - type: policy_topic
-      value: children_policy
-      annotation_kind: label
-      normalized: children_policy
   - id: RES8078
     text: Au fait, Ajoutez-vous des frais de service automatiques pour les tables de plus de 6 personnes ?
     intent: policy.inquiry
@@ -9422,10 +8987,10 @@ dataset:
       annotation_kind: label
       normalized: gratuity_policy
     - type: party_size
-      value: plus de 6 personnes
+      value: plus de 6
       start: 75
-      end: 94
-      normalized: '>6'
+      end: 84
+      normalized: *id001
   - id: RES8079
     text: 'Au fait, quelles sont les règles concernant : Ajoutez-vous des frais de service automatiques pour les
       tables de plus de 6 personnes ? stp'
@@ -9436,10 +9001,10 @@ dataset:
       annotation_kind: label
       normalized: gratuity_policy
     - type: party_size
-      value: plus de 6 personnes
+      value: plus de 6
       start: 112
-      end: 131
-      normalized: '>6'
+      end: 121
+      normalized: *id001
   - id: RES8080
     text: 'Au fait, je voudrais savoir si : Ajoutez-vous des frais de service automatiques pour les tables de plus
       de 6 personnes ? svp'
@@ -9450,174 +9015,10 @@ dataset:
       annotation_kind: label
       normalized: gratuity_policy
     - type: party_size
-      value: plus de 6 personnes
+      value: plus de 6
       start: 99
-      end: 118
-      normalized: '>6'
-  - id: RES8081
-    text: Au fait, Ajoutez-vous des frais de service automatiques pour les tables de plus de 6 personnes ?
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 75
-      end: 94
-      normalized: '>6'
-  - id: RES8082
-    text: 'Au fait, quelles sont les règles concernant : Ajoutez-vous des frais de service automatiques pour les
-      tables de plus de 6 personnes ? stp'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 112
-      end: 131
-      normalized: '>6'
-  - id: RES8083
-    text: 'Au fait, je voudrais savoir si : Ajoutez-vous des frais de service automatiques pour les tables de plus
-      de 6 personnes ? svp'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 99
-      end: 118
-      normalized: '>6'
-  - id: RES8084
-    text: Au fait, Ajoutez-vous des frais de service automatiques pour les tables de plus de 6 personnes ?
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 75
-      end: 94
-      normalized: '>6'
-  - id: RES8085
-    text: 'Au fait, quelles sont les règles concernant : Ajoutez-vous des frais de service automatiques pour les
-      tables de plus de 6 personnes ? stp'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 112
-      end: 131
-      normalized: '>6'
-  - id: RES8086
-    text: 'Au fait, je voudrais savoir si : Ajoutez-vous des frais de service automatiques pour les tables de plus
-      de 6 personnes ? svp'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 99
-      end: 118
-      normalized: '>6'
-  - id: RES8087
-    text: Au fait, Ajoutez-vous des frais de service automatiques pour les tables de plus de 6 personnes ?
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 75
-      end: 94
-      normalized: '>6'
-  - id: RES8088
-    text: 'Au fait, quelles sont les règles concernant : Ajoutez-vous des frais de service automatiques pour les
-      tables de plus de 6 personnes ? stp'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 112
-      end: 131
-      normalized: '>6'
-  - id: RES8089
-    text: 'Au fait, je voudrais savoir si : Ajoutez-vous des frais de service automatiques pour les tables de plus
-      de 6 personnes ? svp'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 99
-      end: 118
-      normalized: '>6'
-  - id: RES8090
-    text: Au fait, Ajoutez-vous des frais de service automatiques pour les tables de plus de 6 personnes ?
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 75
-      end: 94
-      normalized: '>6'
-  - id: RES8091
-    text: 'Au fait, quelles sont les règles concernant : Ajoutez-vous des frais de service automatiques pour les
-      tables de plus de 6 personnes ? stp'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 112
-      end: 131
-      normalized: '>6'
-  - id: RES8092
-    text: 'Au fait, je voudrais savoir si : Ajoutez-vous des frais de service automatiques pour les tables de plus
-      de 6 personnes ? svp'
-    intent: policy.inquiry
-    entities:
-    - type: policy_topic
-      value: gratuity_policy
-      annotation_kind: label
-      normalized: gratuity_policy
-    - type: party_size
-      value: plus de 6 personnes
-      start: 99
-      end: 118
-      normalized: '>6'
+      end: 108
+      normalized: *id001
   - id: RES8093
     text: Au fait, Merci d'annuler ma réservation BK-2026-1042. Je ne pourrai finalement pas venir.
     intent: reservation.cancel
@@ -9627,8 +9028,9 @@ dataset:
       start: 40
       end: 52
     - type: cancellation_reason
-      value: Impossible de venir
-      annotation_kind: label
+      value: Je ne pourrai finalement pas venir
+      start: 54
+      end: 88
   - id: RES8094
     text: Au fait, Je dois annuler notre réservation REF-66219 de demain en raison d'un empêchement professionnel
       imprévu.
@@ -9645,7 +9047,8 @@ dataset:
       normalized: '2026-12-01'
     - type: cancellation_reason
       value: empêchement professionnel imprévu
-      annotation_kind: label
+      start: 78
+      end: 111
   - id: RES8095
     text: Au fait, Annulez immédiatement le dossier BK-2026-8801 car notre vol a du retard.
     intent: reservation.cancel
@@ -9656,7 +9059,8 @@ dataset:
       end: 54
     - type: cancellation_reason
       value: vol a du retard
-      annotation_kind: label
+      start: 65
+      end: 80
   - id: RES8096
     text: Au fait, J'aimerais annuler le dossier BK-2026-1299 car notre voiture est en panne.
     intent: reservation.cancel
@@ -9667,7 +9071,8 @@ dataset:
       end: 51
     - type: cancellation_reason
       value: voiture est en panne
-      annotation_kind: label
+      start: 62
+      end: 82
   - id: RES8097
     text: Au fait, Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir à 20h ? Référence BK-2026-5541.
     intent: reservation.cancel
@@ -9707,28 +9112,6 @@ dataset:
       value: patrick.s@example.com
       start: 82
       end: 103
-  - id: RES8099
-    text: Au fait, Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir à 20h ? Référence BK-2026-5541.
-    intent: reservation.cancel
-    entities:
-    - type: customer_name
-      value: Laure Chen
-      start: 57
-      end: 67
-    - type: booking_date
-      value: ce soir
-      start: 73
-      end: 80
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 20h
-      start: 83
-      end: 86
-      normalized: '20:00'
-    - type: booking_reference
-      value: BK-2026-5541
-      start: 99
-      end: 111
   - id: RES8100
     text: Au fait, Annulez la réservation sous Brad Pitt pour demain à 19h, référence REF-22180.
     intent: reservation.cancel
@@ -9842,180 +9225,6 @@ dataset:
       value: BK-2026-5541
       start: 138
       end: 150
-  - id: RES8105
-    text: Au fait, Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir à 20h ? Référence BK-2026-5541.
-    intent: reservation.cancel
-    entities:
-    - type: customer_name
-      value: Laure Chen
-      start: 57
-      end: 67
-    - type: booking_date
-      value: ce soir
-      start: 73
-      end: 80
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 20h
-      start: 83
-      end: 86
-      normalized: '20:00'
-    - type: booking_reference
-      value: BK-2026-5541
-      start: 99
-      end: 111
-  - id: RES8106
-    text: Au fait, Annulez la réservation sous Brad Pitt pour demain à 19h, référence REF-22180.
-    intent: reservation.cancel
-    entities:
-    - type: customer_name
-      value: Brad Pitt
-      start: 37
-      end: 46
-    - type: booking_date
-      value: demain
-      start: 52
-      end: 58
-      normalized: '2026-12-01'
-    - type: booking_time
-      value: 19h
-      start: 61
-      end: 64
-      normalized: '19:00'
-    - type: booking_reference
-      value: REF-22180
-      start: 76
-      end: 85
-  - id: RES8107
-    text: 'Au fait, annulation svp : Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir à 20h
-      ? Référence BK-2026-5541. :)'
-    intent: reservation.cancel
-    entities:
-    - type: customer_name
-      value: Laure Chen
-      start: 74
-      end: 84
-    - type: booking_date
-      value: ce soir
-      start: 90
-      end: 97
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 20h
-      start: 100
-      end: 103
-      normalized: '20:00'
-    - type: booking_reference
-      value: BK-2026-5541
-      start: 116
-      end: 128
-  - id: RES8108
-    text: 'Au fait, merci de supprimer : Annulez la réservation sous Brad Pitt pour demain à 19h, référence REF-22180.!'
-    intent: reservation.cancel
-    entities:
-    - type: customer_name
-      value: Brad Pitt
-      start: 58
-      end: 67
-    - type: booking_date
-      value: demain
-      start: 73
-      end: 79
-      normalized: '2026-12-01'
-    - type: booking_time
-      value: 19h
-      start: 82
-      end: 85
-      normalized: '19:00'
-    - type: booking_reference
-      value: REF-22180
-      start: 97
-      end: 106
-  - id: RES8109
-    text: 'Au fait, merci d’annuler : Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir à
-      20h ? Référence BK-2026-5541. merci'
-    intent: reservation.cancel
-    entities:
-    - type: customer_name
-      value: Laure Chen
-      start: 75
-      end: 85
-    - type: booking_date
-      value: ce soir
-      start: 91
-      end: 98
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 20h
-      start: 101
-      end: 104
-      normalized: '20:00'
-    - type: booking_reference
-      value: BK-2026-5541
-      start: 117
-      end: 129
-  - id: RES8110
-    text: 'Au fait, exemple supplémentaire customer name : Pouvez-vous annuler la table réservée au nom de Laure
-      Chen pour ce soir à 20h ? Référence BK-2026-5541.'
-    intent: reservation.cancel
-    entities:
-    - type: customer_name
-      value: Laure Chen
-      start: 96
-      end: 106
-    - type: booking_date
-      value: ce soir
-      start: 112
-      end: 119
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 20h
-      start: 122
-      end: 125
-      normalized: '20:00'
-    - type: booking_reference
-      value: BK-2026-5541
-      start: 138
-      end: 150
-  - id: RES8111
-    text: Au fait, Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir à 20h ? Référence BK-2026-5541.
-    intent: reservation.cancel
-    entities:
-    - type: customer_name
-      value: Laure Chen
-      start: 57
-      end: 67
-    - type: booking_date
-      value: ce soir
-      start: 73
-      end: 80
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 20h
-      start: 83
-      end: 86
-      normalized: '20:00'
-    - type: booking_reference
-      value: BK-2026-5541
-      start: 99
-      end: 111
-  - id: RES8112
-    text: Au fait, Je désire annuler ma réservation du 14 décembre au nom de Patrick Simon, patrick.s@example.com.
-    intent: reservation.cancel
-    entities:
-    - type: customer_name
-      value: Patrick Simon
-      start: 67
-      end: 80
-    - type: booking_date
-      value: 14 décembre
-      start: 45
-      end: 56
-      normalized: '2026-12-14'
-    - type: email
-      value: patrick.s@example.com
-      start: 82
-      end: 103
   - id: RES8113
     text: Au fait, Je dois annuler la table REF-77102 au nom de Sandra Bullock, sandra@example.com.
     intent: reservation.cancel
@@ -10206,150 +9415,6 @@ dataset:
       start: 86
       end: 97
       normalized: '2026-12-15'
-  - id: RES8124
-    text: Au fait, Annulez notre table pour 6 personnes REF-90124 prévue le 15 décembre.
-    intent: reservation.cancel
-    entities:
-    - type: party_size
-      value: 6 personnes
-      start: 34
-      end: 45
-      normalized: 6
-    - type: booking_reference
-      value: REF-90124
-      start: 46
-      end: 55
-    - type: booking_date
-      value: 15 décembre
-      start: 66
-      end: 77
-      normalized: '2026-12-15'
-  - id: RES8125
-    text: Au fait, Merci d'annuler notre table pour deux REF-99120 prévue ce soir.
-    intent: reservation.cancel
-    entities:
-    - type: party_size
-      value: deux
-      start: 42
-      end: 46
-      normalized: 2
-    - type: booking_reference
-      value: REF-99120
-      start: 47
-      end: 56
-    - type: booking_date
-      value: ce soir
-      start: 64
-      end: 71
-      normalized: '2026-11-30'
-  - id: RES8126
-    text: 'Au fait, merci de libérer : Annulez notre table pour 6 personnes REF-90124 prévue le 15 décembre. svp'
-    intent: reservation.cancel
-    entities:
-    - type: party_size
-      value: 6 personnes
-      start: 53
-      end: 64
-      normalized: 6
-    - type: booking_reference
-      value: REF-90124
-      start: 65
-      end: 74
-    - type: booking_date
-      value: 15 décembre
-      start: 85
-      end: 96
-      normalized: '2026-12-15'
-  - id: RES8127
-    text: 'Au fait, on doit se désister : Merci d''annuler notre table pour deux REF-99120 prévue ce soir. :)'
-    intent: reservation.cancel
-    entities:
-    - type: party_size
-      value: deux
-      start: 64
-      end: 68
-      normalized: 2
-    - type: booking_reference
-      value: REF-99120
-      start: 69
-      end: 78
-    - type: booking_date
-      value: ce soir
-      start: 86
-      end: 93
-      normalized: '2026-11-30'
-  - id: RES8128
-    text: 'Au fait, peux-tu supprimer : Annulez notre table pour 6 personnes REF-90124 prévue le 15 décembre.!'
-    intent: reservation.cancel
-    entities:
-    - type: party_size
-      value: 6 personnes
-      start: 54
-      end: 65
-      normalized: 6
-    - type: booking_reference
-      value: REF-90124
-      start: 66
-      end: 75
-    - type: booking_date
-      value: 15 décembre
-      start: 86
-      end: 97
-      normalized: '2026-12-15'
-  - id: RES8129
-    text: Au fait, Annulez notre table pour 6 personnes REF-90124 prévue le 15 décembre.
-    intent: reservation.cancel
-    entities:
-    - type: party_size
-      value: 6 personnes
-      start: 34
-      end: 45
-      normalized: 6
-    - type: booking_reference
-      value: REF-90124
-      start: 46
-      end: 55
-    - type: booking_date
-      value: 15 décembre
-      start: 66
-      end: 77
-      normalized: '2026-12-15'
-  - id: RES8130
-    text: Au fait, Merci d'annuler notre table pour deux REF-99120 prévue ce soir.
-    intent: reservation.cancel
-    entities:
-    - type: party_size
-      value: deux
-      start: 42
-      end: 46
-      normalized: 2
-    - type: booking_reference
-      value: REF-99120
-      start: 47
-      end: 56
-    - type: booking_date
-      value: ce soir
-      start: 64
-      end: 71
-      normalized: '2026-11-30'
-  - id: RES8131
-    text: 'Au fait, merci de libérer : Annulez notre table pour 6 personnes REF-90124 prévue le 15 décembre. svp'
-    intent: reservation.cancel
-    entities:
-    - type: party_size
-      value: 6 personnes
-      start: 53
-      end: 64
-      normalized: 6
-    - type: booking_reference
-      value: REF-90124
-      start: 65
-      end: 74
-    - type: booking_date
-      value: 15 décembre
-      start: 85
-      end: 96
-      normalized: '2026-12-15'
   - id: RES8132
     text: Au fait, Bonsoir, je suis Michel Dupont. J'ai une réservation pour ce soir sous la référence BK-2026-1042.
       Nous sommes trois personnes.
@@ -10465,143 +9530,6 @@ dataset:
       end: 159
       normalized: 3
   - id: RES8137
-    text: 'Au fait, présents pour : Nous voici pour notre table de ce soir à 20h, réservation REF-33291 au nom de
-      Zoé Saldana. stp'
-    intent: reservation.check_in
-    entities:
-    - type: booking_date
-      value: ce soir
-      start: 56
-      end: 63
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 20h
-      start: 66
-      end: 69
-      normalized: '20:00'
-    - type: booking_reference
-      value: REF-33291
-      start: 83
-      end: 92
-    - type: customer_name
-      value: Zoé Saldana
-      start: 103
-      end: 114
-  - id: RES8138
-    text: Au fait, Bonsoir, je suis Michel Dupont. J'ai une réservation pour ce soir sous la référence BK-2026-1042.
-      Nous sommes trois personnes.
-    intent: reservation.check_in
-    entities:
-    - type: customer_name
-      value: Michel Dupont
-      start: 26
-      end: 39
-    - type: booking_reference
-      value: BK-2026-1042
-      start: 93
-      end: 105
-    - type: booking_date
-      value: ce soir
-      start: 67
-      end: 74
-      normalized: '2026-11-30'
-    - type: party_size
-      value: trois
-      start: 119
-      end: 124
-      normalized: 3
-  - id: RES8139
-    text: Au fait, Nous voici pour notre table de ce soir à 20h, réservation REF-33291 au nom de Zoé Saldana.
-    intent: reservation.check_in
-    entities:
-    - type: booking_date
-      value: ce soir
-      start: 40
-      end: 47
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 20h
-      start: 50
-      end: 53
-      normalized: '20:00'
-    - type: booking_reference
-      value: REF-33291
-      start: 67
-      end: 76
-    - type: customer_name
-      value: Zoé Saldana
-      start: 87
-      end: 98
-  - id: RES8140
-    text: 'Au fait, bonjour, nous sommes arrivés : Bonsoir, je suis Michel Dupont. J''ai une réservation pour ce
-      soir sous la référence BK-2026-1042. Nous sommes trois personnes. merci'
-    intent: reservation.check_in
-    entities:
-    - type: customer_name
-      value: Michel Dupont
-      start: 57
-      end: 70
-    - type: booking_reference
-      value: BK-2026-1042
-      start: 124
-      end: 136
-    - type: booking_date
-      value: ce soir
-      start: 98
-      end: 105
-      normalized: '2026-11-30'
-    - type: party_size
-      value: trois
-      start: 150
-      end: 155
-      normalized: 3
-  - id: RES8141
-    text: 'Au fait, on est là : Nous voici pour notre table de ce soir à 20h, réservation REF-33291 au nom de Zoé
-      Saldana. merci'
-    intent: reservation.check_in
-    entities:
-    - type: booking_date
-      value: ce soir
-      start: 52
-      end: 59
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 20h
-      start: 62
-      end: 65
-      normalized: '20:00'
-    - type: booking_reference
-      value: REF-33291
-      start: 79
-      end: 88
-    - type: customer_name
-      value: Zoé Saldana
-      start: 99
-      end: 110
-  - id: RES8142
-    text: 'Au fait, on vient d’arriver au restaurant : Bonsoir, je suis Michel Dupont. J''ai une réservation pour
-      ce soir sous la référence BK-2026-1042. Nous sommes trois personnes. stp'
-    intent: reservation.check_in
-    entities:
-    - type: customer_name
-      value: Michel Dupont
-      start: 61
-      end: 74
-    - type: booking_reference
-      value: BK-2026-1042
-      start: 128
-      end: 140
-    - type: booking_date
-      value: ce soir
-      start: 102
-      end: 109
-      normalized: '2026-11-30'
-    - type: party_size
-      value: trois
-      start: 154
-      end: 159
-      normalized: 3
-  - id: RES8143
     text: 'Au fait, présents pour : Nous voici pour notre table de ce soir à 20h, réservation REF-33291 au nom de
       Zoé Saldana. stp'
     intent: reservation.check_in
@@ -10797,38 +9725,6 @@ dataset:
       value: 0612345678
       start: 110
       end: 120
-  - id: RES8150
-    text: 'Au fait, Pouvez-vous nous réserver une table calme pour 2 demain à 14h ? Nom : Anna Perrin, téléphone
-      0698765432.'
-    intent: reservation.create
-    entities:
-    - type: special_request
-      value: table calme
-      start: 39
-      end: 50
-    - type: party_size
-      value: '2'
-      start: 56
-      end: 57
-      normalized: 2
-    - type: booking_date
-      value: demain
-      start: 58
-      end: 64
-      normalized: '2026-12-01'
-    - type: booking_time
-      value: 14h
-      start: 67
-      end: 70
-      normalized: '14:00'
-    - type: customer_name
-      value: Anna Perrin
-      start: 79
-      end: 90
-    - type: phone
-      value: 0698765432
-      start: 102
-      end: 112
   - id: RES8151
     text: Au fait, Réservez pour deux le vendredi 11 décembre à 21h au nom de Diane Prince, téléphone 0655443322.
     intent: reservation.create
@@ -11254,7 +10150,8 @@ dataset:
       end: 103
     - type: reservation_status
       value: confirmé
-      annotation_kind: label
+      start: 112
+      end: 120
       normalized: confirmed
   - id: RES8167
     text: Au fait, Je voudrais savoir si ma réservation de vendredi sous Thomas Hardy est bien confirmée.
@@ -11271,7 +10168,8 @@ dataset:
       end: 75
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
+      start: 85
+      end: 94
       normalized: confirmed
   - id: RES8168
     text: Au fait, La réservation du dimanche REF-77601 est-elle confirmée ?
@@ -11288,43 +10186,8 @@ dataset:
       end: 45
     - type: reservation_status
       value: confirmée
-      annotation_kind: label
-      normalized: confirmed
-  - id: RES8169
-    text: Au fait, Pourriez-vous vérifier si la réservation de demain au nom d'Henri Adam est toujours bien enregistrée
-      ?
-    intent: reservation.status
-    entities:
-    - type: booking_date
-      value: demain
-      start: 53
-      end: 59
-      normalized: '2026-12-01'
-    - type: customer_name
-      value: Henri Adam
-      start: 69
-      end: 79
-  - id: RES8170
-    text: Au fait, J'ai fait une demande de table pour le 18 décembre au nom de Chloé Bennet, chloe.b@example.com.
-      Est-ce confirmé ?
-    intent: reservation.status
-    entities:
-    - type: customer_name
-      value: Chloé Bennet
-      start: 70
-      end: 82
-    - type: booking_date
-      value: 18 décembre
-      start: 48
-      end: 59
-      normalized: '2026-12-18'
-    - type: email
-      value: chloe.b@example.com
-      start: 84
-      end: 103
-    - type: reservation_status
-      value: confirmé
-      annotation_kind: label
+      start: 55
+      end: 64
       normalized: confirmed
   - id: RES8171
     text: Au fait, Vérifier le statut de la réservation au nom d'Émilie Brun, email emilie@example.com.
@@ -11370,7 +10233,8 @@ dataset:
       end: 127
     - type: reservation_status
       value: confirmé
-      annotation_kind: label
+      start: 136
+      end: 144
       normalized: confirmed
   - id: RES8174
     text: 'Au fait, merci de vérifier : Vérifier le statut de la réservation au nom d''Émilie Brun, email emilie@example.com.
@@ -11418,7 +10282,8 @@ dataset:
       end: 116
     - type: reservation_status
       value: confirmé
-      annotation_kind: label
+      start: 125
+      end: 133
       normalized: confirmed
   - id: RES8177
     text: 'Au fait, est-ce toujours prévu : Vérifier le statut de la réservation au nom d''Émilie Brun, email emilie@example.com.
@@ -11453,29 +10318,8 @@ dataset:
       end: 141
     - type: reservation_status
       value: confirmé
-      annotation_kind: label
-      normalized: confirmed
-  - id: RES8179
-    text: Au fait, J'ai fait une demande de table pour le 18 décembre au nom de Chloé Bennet, chloe.b@example.com.
-      Est-ce confirmé ?
-    intent: reservation.status
-    entities:
-    - type: customer_name
-      value: Chloé Bennet
-      start: 70
-      end: 82
-    - type: booking_date
-      value: 18 décembre
-      start: 48
-      end: 59
-      normalized: '2026-12-18'
-    - type: email
-      value: chloe.b@example.com
-      start: 84
-      end: 103
-    - type: reservation_status
-      value: confirmé
-      annotation_kind: label
+      start: 150
+      end: 158
       normalized: confirmed
   - id: RES8180
     text: Au fait, Vérification du statut pour la réservation REF-33214 pour 4 personnes.
@@ -11487,8 +10331,8 @@ dataset:
       end: 61
     - type: party_size
       value: '4'
-      start: 60
-      end: 61
+      start: 67
+      end: 68
       normalized: 4
   - id: RES8181
     text: 'Au fait, tu peux regarder : Vérification du statut pour la réservation REF-33214 pour 4 personnes. merci'
@@ -11500,8 +10344,8 @@ dataset:
       end: 80
     - type: party_size
       value: '4'
-      start: 79
-      end: 80
+      start: 86
+      end: 87
       normalized: 4
   - id: RES8182
     text: 'Au fait, je cherche le statut de : Vérification du statut pour la réservation REF-33214 pour 4 personnes.
@@ -11514,166 +10358,6 @@ dataset:
       end: 87
     - type: party_size
       value: '4'
-      start: 86
-      end: 87
-      normalized: 4
-  - id: RES8183
-    text: Au fait, Vérification du statut pour la réservation REF-33214 pour 4 personnes.
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 52
-      end: 61
-    - type: party_size
-      value: '4'
-      start: 60
-      end: 61
-      normalized: 4
-  - id: RES8184
-    text: 'Au fait, tu peux regarder : Vérification du statut pour la réservation REF-33214 pour 4 personnes. merci'
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 71
-      end: 80
-    - type: party_size
-      value: '4'
-      start: 79
-      end: 80
-      normalized: 4
-  - id: RES8185
-    text: 'Au fait, je cherche le statut de : Vérification du statut pour la réservation REF-33214 pour 4 personnes.
-      stp'
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 78
-      end: 87
-    - type: party_size
-      value: '4'
-      start: 86
-      end: 87
-      normalized: 4
-  - id: RES8186
-    text: Au fait, Vérification du statut pour la réservation REF-33214 pour 4 personnes.
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 52
-      end: 61
-    - type: party_size
-      value: '4'
-      start: 60
-      end: 61
-      normalized: 4
-  - id: RES8187
-    text: 'Au fait, tu peux regarder : Vérification du statut pour la réservation REF-33214 pour 4 personnes. merci'
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 71
-      end: 80
-    - type: party_size
-      value: '4'
-      start: 79
-      end: 80
-      normalized: 4
-  - id: RES8188
-    text: 'Au fait, je cherche le statut de : Vérification du statut pour la réservation REF-33214 pour 4 personnes.
-      stp'
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 78
-      end: 87
-    - type: party_size
-      value: '4'
-      start: 86
-      end: 87
-      normalized: 4
-  - id: RES8189
-    text: Au fait, Vérification du statut pour la réservation REF-33214 pour 4 personnes.
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 52
-      end: 61
-    - type: party_size
-      value: '4'
-      start: 60
-      end: 61
-      normalized: 4
-  - id: RES8190
-    text: 'Au fait, tu peux regarder : Vérification du statut pour la réservation REF-33214 pour 4 personnes. merci'
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 71
-      end: 80
-    - type: party_size
-      value: '4'
-      start: 79
-      end: 80
-      normalized: 4
-  - id: RES8191
-    text: 'Au fait, je cherche le statut de : Vérification du statut pour la réservation REF-33214 pour 4 personnes.
-      stp'
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 78
-      end: 87
-    - type: party_size
-      value: '4'
-      start: 86
-      end: 87
-      normalized: 4
-  - id: RES8192
-    text: Au fait, Vérification du statut pour la réservation REF-33214 pour 4 personnes.
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 52
-      end: 61
-    - type: party_size
-      value: '4'
-      start: 60
-      end: 61
-      normalized: 4
-  - id: RES8193
-    text: 'Au fait, tu peux regarder : Vérification du statut pour la réservation REF-33214 pour 4 personnes. merci'
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 71
-      end: 80
-    - type: party_size
-      value: '4'
-      start: 79
-      end: 80
-      normalized: 4
-  - id: RES8194
-    text: 'Au fait, je cherche le statut de : Vérification du statut pour la réservation REF-33214 pour 4 personnes.
-      stp'
-    intent: reservation.status
-    entities:
-    - type: booking_reference
-      value: REF-33214
-      start: 78
-      end: 87
-    - type: party_size
-      value: '4'
-      start: 86
-      end: 87
+      start: 93
+      end: 94
       normalized: 4

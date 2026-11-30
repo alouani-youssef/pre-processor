@@ -54,7 +54,13 @@ def _same_value(type_: str, annotated: Any, extracted: Any) -> bool | None:
     if annotated is None:
         return None
     if type_ == "rating":
-        return isinstance(extracted, dict) and str(extracted.get("value")) == str(annotated)
+        if not isinstance(extracted, dict):
+            return False
+        if isinstance(annotated, dict):  # {value, scale}: both must match
+            return float(extracted.get("value", -1)) == float(annotated.get("value", -2)) and (
+                extracted.get("scale") == annotated.get("scale")
+            )
+        return str(extracted.get("value")) == str(annotated)
     if type_ == "email":
         return str(extracted).lower() == str(annotated).lower()
     if type_ == "reference":

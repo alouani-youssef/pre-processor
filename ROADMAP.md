@@ -105,16 +105,17 @@ Designs: `docs/superpowers/specs/2026-11-30-language-detection-design.md` (2a), 
 
 ## Data work (owner, in parallel)
 
-Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md). Targets per language:
+Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md). The 2026-11-30 clean-up (v1.5) is recorded in [`docs/data/2026-11-30-annotation-fixes.md`](docs/data/2026-11-30-annotation-fixes.md). Targets per language:
 
 - **training:** 40–50 examples per intent, every slot of an intent at least 15–20 times, in at least 3 phrasings and positions
 - **eval:** at least 20 examples per intent, never a rewrite of a training example
 - **`none` intent:** 30–50 out-of-scope messages
 - **`policy_topic`:** merge the 52 topics into about 8–12 groups of at least 10 examples each
-- **spans:** every span-type value has exact offsets (no paraphrased `feedback_text`, `cancellation_reason` or `reservation_status`)
-- **feedback rating:** rename explicit rating spans to `stated_rating`, normalized as `{value, scale}` (now `feedback_rating` with a bare number); add a `feedback_rating` label (`1`–`5`) on every `feedback.submit` example
-- **open-ended party sizes:** normalize as `{min: N}` (now the strings `'>6'` / `'>=10'`)
-- **phones:** fix the spans `"7"` and `555-9021`; give US numbers their `+1` (they will not parse under the `MA` default)
+- ✅ **spans:** every span-type value has exact offsets (done in v1.5: 324 positions added or paraphrases replaced)
+- ✅ **explicit ratings** renamed `stated_rating`, normalized `{value, scale}` (v1.5)
+- **feedback rating label:** add a `feedback_rating` label (`1`–`5`) on every `feedback.submit` example, including those with no written rating (still to do)
+- ✅ **open-ended party sizes** normalized as `{min: N}` (v1.5)
+- **phones:** give US numbers their `+1` (`555-9021`, `415.555.0182` will not parse under the `MA` default)
 - **hard cases on purpose:** two numbers, from→to changes, names that are also ordinary words, French "une table", several values in one message
 
 ## Open decisions

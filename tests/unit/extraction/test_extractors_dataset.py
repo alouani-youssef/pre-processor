@@ -1,9 +1,8 @@
 """Acceptance (design 3b).
 
-Recall: annotated spans are found at their exact offsets in >= 95% per type (status, which
-is annotated as a label, by value and surface word). Precision: extracted entities that no
-annotation covers stay under a ceiling per type (status words also occur in other senses,
-"my flight is cancelled"; context resolves those later).
+Recall: annotated spans are found at their exact offsets in >= 95% per type. Precision:
+extracted entities that no annotation covers stay under a ceiling per type (status words
+also occur in other senses, "my flight is cancelled"; context resolves those later).
 """
 
 from collections import Counter
@@ -60,26 +59,12 @@ def test_annotated_spans_are_found() -> None:
                     continue
                 entities = [e for x in extractors for e in x.extract(example["text"], ctx)]
                 found = {(e.type, e.start, e.end) for e in entities}
-                statuses = {(e.value, e.raw.casefold()) for e in entities if e.type == "status"}
                 # Any annotated span counts: a changed email is annotated as `new_value`.
                 spans = [(s["start"], s["end"]) for s in example["entities"] if "start" in s]
-                labels = {s.get("normalized") for s in annotations if "start" not in s}
                 for e in entities:
                     extracted[e.type] += 1
-                    if e.type == "status":
-                        unannotated[e.type] += e.value not in labels
-                    else:
-                        unannotated[e.type] += not any(a < e.end and e.start < b for a, b in spans)
+                    unannotated[e.type] += not any(a < e.end and e.start < b for a, b in spans)
                 for s in annotations:
-                    if "start" not in s:  # status is annotated as a label: check the value
-                        total["status"] += 1
-                        if (s.get("normalized"), s["value"].casefold()) in statuses:
-                            hit["status"] += 1
-                        else:
-                            misses.append(f"{lang} {example['id']} status {s['value']!r}")
-                        continue
-                    if s["type"] == "phone" and sum(c.isdigit() for c in s["value"]) < 7:
-                        continue  # known annotation errors, e.g. phone "7"
                     kind = SPAN_TYPE[s["type"]]
                     total[kind] += 1
                     if (kind, s["start"], s["end"]) in found:
