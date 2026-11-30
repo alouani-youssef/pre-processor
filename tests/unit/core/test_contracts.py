@@ -12,6 +12,8 @@ from app.core.contracts import (
     IntentCandidate,
     IntentPrediction,
     MessageLabel,
+    OpenBound,
+    RejectedCandidate,
     ResponseMetadata,
     SlotStatus,
     SlotValue,
@@ -132,3 +134,43 @@ def test_contracts_are_frozen() -> None:
     e = Entity(type="number", raw="3", value=3, start=0, end=1, extractor="duckling")
     with pytest.raises(ValidationError):
         e.start = 2  # type: ignore[misc]
+
+
+def test_slot_value_carries_diagnostics() -> None:
+    slot = SlotValue(
+        value=None,
+        type="number",
+        required=True,
+        status=SlotStatus.INVALID,
+        confidence=0.4,
+        reason="every candidate breaks an entity constraint",
+        rejected=[RejectedCandidate(value=80, start=17, end=19, confidence=0.9, reason="max 50")],
+    )
+    dumped = slot.model_dump(mode="json")
+    assert dumped["rejected"][0]["reason"] == "max 50" and dumped["confidence"] == 0.4
+
+
+def test_non_filled_slot_needs_reason() -> None:
+    with pytest.raises(ValidationError, match="slot status 'missing' needs a reason"):
+        SlotValue(type="number", required=True, status=SlotStatus.MISSING)
+
+
+def test_filled_slot_defaults() -> None:
+    slot = SlotValue(value=3, type="number", required=True, status=SlotStatus.FILLED)
+    assert (slot.confidence, slot.reason, slot.rejected) == (None, None, [])
+
+
+def test_rejected_candidate_span() -> None:
+    with pytest.raises(ValidationError):
+        RejectedCandidate(value=1, start=5, end=5, confidence=None, reason="x")
+
+
+def test_slot_confidence_bounds() -> None:
+    with pytest.raises(ValidationError):
+        SlotValue(value=3, type="number", required=True, status=SlotStatus.FILLED, confidence=1.2)
+
+
+def test_open_bound_number() -> None:
+    assert OpenBound(min=7).model_dump() == {"min": 7}
+    with pytest.raises(ValidationError):
+        OpenBound(min=-1)

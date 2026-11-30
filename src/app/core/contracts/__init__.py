@@ -24,7 +24,7 @@ from .inference import InferenceOptions, InferenceRequest, InferenceResponse, Re
 from .intents import IntentCandidate, IntentPrediction
 from .labels import MessageLabel
 from .language import SUPPORTED_LANGUAGES, DetectedLanguage, LanguageCode
-from .slots import SlotSource, SlotStatus, SlotValue
+from .slots import RejectedCandidate, SlotSource, SlotStatus, SlotValue
 from .use_case import (
     NONE_INTENT,
     EntityDefinition,
@@ -35,6 +35,7 @@ from .use_case import (
     Thresholds,
     UseCase,
 )
+from .values import NumberValue, OpenBound
 
 __all__ = [
     "CONSTRAINT_MODELS",
@@ -79,5 +80,8 @@ __all__ = [
     "SlotSource",
     "SlotStatus",
     "SlotValue",
+    "RejectedCandidate",
+    "OpenBound",
+    "NumberValue",
     "validate_timezone",
 ]
