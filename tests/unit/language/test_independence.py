@@ -7,7 +7,13 @@ FORBIDDEN = ("settings", "fastapi", "app.use_cases", "app.app", "uvicorn")
 
 
 @pytest.mark.parametrize(
-    "module", ["app.language.detection", "app.language.processing", "app.language.capabilities"]
+    "module",
+    [
+        "app.language.detection",
+        "app.language.processing",
+        "app.language.capabilities",
+        "app.extraction.duckling",
+    ],
 )
 def test_language_module_imports_nothing_app_level(module: str) -> None:
     """The language layer is independent: importing it must not load settings or HTTP."""
