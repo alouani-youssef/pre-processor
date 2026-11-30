@@ -1,8 +1,3 @@
-# Reservation management use case: versioned entity and intent schema (spec §7.2).
-# Draft intent→slot mapping, pending owner review.
-# Span entities are copied from the message with offsets; labels have no position.
-# previous_value / new_value slots take a span entity carrying the matching role.
-
 name: reservation_management
 version: 2
 languages:
@@ -30,6 +25,8 @@ intents:
   description: Give feedback about a visit
 - name: feedback.inquiry
   description: Follow up on previously submitted feedback
+- name: none
+  description: Out-of-scope message unrelated to reservation management
 entities:
 - name: customer_name
   type: person
@@ -45,7 +42,7 @@ entities:
   description: Contact telephone number supplied by the customer.
   value_type: string
   validation:
-    pattern: '^\+?[0-9][0-9() .-]{5,24}$'
+    pattern: ^\+?[0-9][0-9() .-]{5,24}$
   normalization:
     strategy: trim_whitespace_preserve_leading_plus_and_digits
   extractor_hint: pattern
@@ -65,10 +62,16 @@ entities:
   normalized_type: integer_or_enum
   validation:
     integer_minimum: 1
-    enum_values: [">6", ">8", ">=10"]
+    enum_values:
+    - '>6'
+    - '>8'
+    - '>=10'
   normalization:
     strategy: map_count_to_integer_or_open_ended_enum
-    enum_values: [">6", ">8", ">=10"]
+    enum_values:
+    - '>6'
+    - '>8'
+    - '>=10'
   extractor_hint: duckling
 - name: booking_date
   type: date
@@ -97,7 +100,7 @@ entities:
   description: Identifier used to locate an existing reservation.
   value_type: string
   validation:
-    pattern: '^[A-Za-z0-9-]+$'
+    pattern: ^[A-Za-z0-9-]+$
   normalization:
     strategy: trim_whitespace_uppercase
   extractor_hint: pattern
@@ -201,7 +204,14 @@ entities:
   type: typed_union
   description: Previous reservation value in a change request, linked to its source span.
   value_type: union
-  allowed_entity_types: [party_size, booking_date, booking_time, customer_name, email, phone, special_request]
+  allowed_entity_types:
+  - party_size
+  - booking_date
+  - booking_time
+  - customer_name
+  - email
+  - phone
+  - special_request
   role: previous
   normalization:
     strategy: inherit_normalization_from_accepted_entity
@@ -209,7 +219,14 @@ entities:
   type: typed_union
   description: Requested replacement reservation value in a change request, linked to its source span.
   value_type: union
-  allowed_entity_types: [party_size, booking_date, booking_time, customer_name, email, phone, special_request]
+  allowed_entity_types:
+  - party_size
+  - booking_date
+  - booking_time
+  - customer_name
+  - email
+  - phone
+  - special_request
   role: new
   normalization:
     strategy: inherit_normalization_from_accepted_entity

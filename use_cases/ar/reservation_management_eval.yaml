@@ -1,4 +1,3 @@
-
 dataset:
   name: reservation_management_eval_ar
   version: '1.4'
@@ -7,817 +6,3203 @@ dataset:
   entity_schema:
     name: reservation_management
     version: 2
-  reference_date: "2026-11-30"
-  reference_timezone: "Africa/Casablanca"
-  reference_time: "2026-11-30T08:00:00Z"
-
+  reference_date: '2026-11-30'
+  reference_timezone: Africa/Casablanca
+  reference_time: '2026-11-30T08:00:00Z'
   examples:
-
-    # ==========================================
-    # إنشاء حجز جديد
-    # ==========================================
-
-    - id: AREVAL001
-      text: "السلام عليكم، بغيت نحجز طابلة لـ 5 ديال الناس نهار الجمعة مع 9 د الليل. الحجز يكون باسم كريم، الإيميل karim@example.com."
-      intent: reservation.create
-      entities:
-        - { type: "customer_name", value: "كريم", start: 88, end: 92 }
-        - { type: "email", value: "karim@example.com", start: 102, end: 119 }
-        - { type: "party_size", value: "5 ديال الناس", start: 33, end: 45, normalized: 5 }
-        - { type: "booking_date", value: "نهار الجمعة", start: 46, end: 57, normalized: "2026-12-04" }
-        - { type: "booking_time", value: "9 د الليل", start: 61, end: 70, normalized: "21:00" }
-
-    - id: AREVAL002
-      text: "واش ممكن تحجزو لينا بلاصة لسبعة ديال الناس غدا بالليل؟ إلى أمكن تكون حدا الشرجم. تليفوني +212600123456، أنا ياسين."
-      intent: reservation.create
-      entities:
-        - { type: "customer_name", value: "ياسين", start: 108, end: 113 }
-        - { type: "phone", value: "+212600123456", start: 89, end: 102 }
-        - { type: "party_size", value: "سبعة ديال الناس", start: 27, end: 42, normalized: 7 }
-        - { type: "booking_date", value: "غدا", start: 43, end: 46, normalized: "2026-12-01" }
-        - { type: "booking_time", value: "بالليل", start: 47, end: 53 }
-        - { type: "special_request", value: "حدا الشرجم", start: 69, end: 79 }
-
-    # ==========================================
-    # تسجيل الوصول
-    # ==========================================
-
-    - id: AREVAL003
-      text: "السلام، رانا وصلنا دابا. الحجز باسم دانيال كارتر، حنا جوج، والرقم ديالو BK-778921."
-      intent: reservation.check_in
-      entities:
-        - { type: "customer_name", value: "دانيال كارتر", start: 36, end: 48 }
-        - { type: "party_size", value: "جوج", start: 54, end: 57, normalized: 2 }
-        - { type: "booking_reference", value: "BK-778921", start: 72, end: 81 }
-
-    - id: AREVAL004
-      text: "عندي حجز مع 8 ونص باسم ماريا، غير بغيت نخبركم أننا غادي نتأخرو شي 10 دقايق."
-      intent: reservation.check_in
-      entities:
-        - { type: "customer_name", value: "ماريا", start: 23, end: 28 }
-        - { type: "booking_time", value: "8 ونص", start: 12, end: 17, normalized: "20:30" }
-        - { type: "special_request", value: "غادي نتأخرو شي 10 دقايق", start: 51, end: 74 }
-
-    # ==========================================
-    # تعديل الحجز
-    # ==========================================
-
-    - id: AREVAL005
-      text: "تبدلات لينا الخطة، غادي نكونو 6 بلاصة 4. ممكن تبدلو لينا الحجز RS-99812؟"
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "RS-99812", start: 63, end: 71 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
-        - { type: "previous_value", value: "4", start: 38, end: 39, normalized: 4 }
-        - { type: "new_value", value: "6", start: 30, end: 31, normalized: 6 }
-
-    - id: AREVAL006
-      text: "غلطت فنهار الحجز، درتو السبت ولكن بغيتو الأحد، نفس الساعة 7 ونص د الليل. الرقم 883921."
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "883921", start: 79, end: 85 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
-        - { type: "previous_value", value: "السبت", start: 23, end: 28 }
-        - { type: "new_value", value: "الأحد", start: 40, end: 45 }
-        - { type: "booking_time", value: "7 ونص د الليل", start: 58, end: 71, normalized: "19:30" }
-
-    # ==========================================
-    # إلغاء الحجز
-    # ==========================================
-
-    - id: AREVAL007
-      text: "سمحو ليا، ما غاديش نقدر نجي اليوم بالليل. عافاكم لغيو ليا الحجز اللي باسم بيتر."
-      intent: reservation.cancel
-      entities:
-        - { type: "customer_name", value: "بيتر", start: 74, end: 78 }
-        - { type: "booking_date", value: "اليوم بالليل", start: 28, end: 40, normalized: "2026-11-30" }
-        - { type: "cancellation_reason", value: "عدم القدرة على الحضور", annotation_kind: "label" }
-
-    - id: AREVAL008
-      text: "لغيو ليا الحجز رقم 99281 عافاكم، لقينا بلاصة أخرى."
-      intent: reservation.cancel
-      entities:
-        - { type: "booking_reference", value: "99281", start: 19, end: 24 }
-        - { type: "cancellation_reason", value: "العثور على مطعم آخر", annotation_kind: "label" }
-
-    # ==========================================
-    # حالة الحجز
-    # ==========================================
-
-    - id: AREVAL009
-      text: "درت الحجز البارح ولكن باقي ما توصلني حتى شي رسالة ديال التأكيد. واش كلشي مزيان؟"
-      intent: reservation.status
-      entities:
-        - { type: "booking_date", value: "البارح", start: 10, end: 16, normalized: "2026-11-29" }
-        - { type: "reservation_status", value: "confirmation_missing", annotation_kind: "label", normalized: "confirmation_missing" }
-
-    - id: AREVAL010
-      text: "غير بغيت نتأكد واش باقي عندي الحجز ديال 4 الناس مع 8 د الليل اليوم؟ راه باسم صوفي."
-      intent: reservation.status
-      entities:
-        - { type: "customer_name", value: "صوفي", start: 77, end: 81 }
-        - { type: "party_size", value: "4 الناس", start: 40, end: 47, normalized: 4 }
-        - { type: "booking_time", value: "8 د الليل", start: 51, end: 60, normalized: "20:00" }
-        - { type: "booking_date", value: "اليوم", start: 61, end: 66, normalized: "2026-11-30" }
-
-    # ==========================================
-    # الاستفسار عن التوفر
-    # ==========================================
-
-    - id: AREVAL011
-      text: "بغينا نديرو عشا عائلي الويكاند الجاي، واش عندكم بلاصة تقريباً لعشرة ديال الناس؟"
-      intent: reservation.availability
-      entities:
-        - { type: "party_size", value: "عشرة ديال الناس", start: 63, end: 78, normalized: 10 }
-        - { type: "booking_date", value: "الويكاند الجاي", start: 22, end: 36 }
-
-    - id: AREVAL012
-      text: "واش كاينة شي طابلة خاوية اليوم بالليل لجوج؟ الوقت ما مهمش، حنا مرنين."
-      intent: reservation.availability
-      entities:
-        - { type: "party_size", value: "جوج", start: 39, end: 42, normalized: 2 }
-        - { type: "booking_date", value: "اليوم بالليل", start: 25, end: 37, normalized: "2026-11-30" }
-        - { type: "booking_time", value: "الوقت ما مهمش", start: 44, end: 57 }
-
-    # ==========================================
-    # السياسات العامة
-    # ==========================================
-
-    - id: AREVAL013
-      text: "واش كاين شي حد أدنى خاصنا نخلصوه لكل واحد؟ حنا مجموعة ديال 12 شخص."
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "minimum_spend", annotation_kind: "label", normalized: "minimum_spend" }
-        - { type: "party_size", value: "12 شخص", start: 59, end: 65, normalized: 12 }
-
-    - id: AREVAL014
-      text: "واش نقدر نجيب معايا الكلب ديالي ولا ممنوع دخول الحيوانات عندكم؟"
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "pet_policy", annotation_kind: "label", normalized: "pet_policy" }
-
-    # ==========================================
-    # سياسة الإلغاء
-    # ==========================================
-
-    - id: AREVAL015
-      text: "إلا لغيت الحجز قبل العشا بشي ساعات، واش غادي تضيع ليا العربون؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "policy_topic", value: "deposit_refund", annotation_kind: "label", normalized: "deposit_refund" }
-        - { type: "policy_topic", value: "late_cancellation", annotation_kind: "label", normalized: "late_cancellation" }
-
-    - id: AREVAL016
-      text: "ممكن نضطر نلغي الحجز ديال غدا. شحال خاصني نخبركم قبل باش ما نخلص حتى شي مصاريف؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "booking_date", value: "غدا", start: 26, end: 29, normalized: "2026-12-01" }
-        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label", normalized: "cancellation_deadline" }
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
-
-    # ==========================================
-    # إرسال التقييمات والملاحظات
-    # ==========================================
-
-    - id: AREVAL017
-      text: "دوزنا ليلة زوينة بزاف! السيرفور كان متعاون والماكلة كانت بنينة بزاف. نعطيكم 10 على 10."
-      intent: feedback.submit
-      entities:
-        - { type: "feedback_rating", value: "10 على 10", start: 76, end: 85, normalized: 10 }
-        - { type: "feedback_text", value: "الخدمة متعاونة والطعام لذيذ جداً", annotation_kind: "label" }
-
-    - id: AREVAL018
-      text: "بصراحة التجربة ما عجباتنيش. تسنينا بزاف والماكلة تأخرات والموسيقى كانت طالعة بزاف. نعطيكم جوج نجوم."
-      intent: feedback.submit
-      entities:
-        - { type: "feedback_rating", value: "جوج نجوم", start: 90, end: 98, normalized: 2 }
-        - { type: "feedback_text", value: "الانتظار الطويل وتأخر الطعام وارتفاع صوت الموسيقى", annotation_kind: "label" }
-
-    # ==========================================
-    # الاستفسار عن تقديم الملاحظات
-    # ==========================================
-
-    - id: AREVAL019
-      text: "كنت عندكم الويكاند اللي فات وبغيت نوصل ليكم واحد الملاحظة على الخدمة. مع من نقدر نهضر؟"
-      intent: feedback.inquiry
-      entities:
-        - { type: "booking_date", value: "الويكاند اللي فات", start: 10, end: 27 }
-        - { type: "feedback_text", value: "ملاحظة بخصوص الخدمة", annotation_kind: "label" }
-
-    - id: AREVAL020
-      text: "ممكن شي واحد من الإدارة يتاصل بيا؟ عندي شكاية بخصوص آخر زيارة ديالي. سميتي جيمس ويلسون، والإيميل james.w@example.com."
-      intent: feedback.inquiry
-      entities:
-        - { type: "customer_name", value: "جيمس ويلسون", start: 75, end: 86 }
-        - { type: "email", value: "james.w@example.com", start: 97, end: 116 }
-        - { type: "feedback_text", value: "شكوى بخصوص الزيارة الأخيرة", annotation_kind: "label" }
-
-    - id: AREVAL021
-      source_id: AR002
-      text: "هل يمكنني حجز طاولة لشخصين غداً على الساعة الثامنة والنصف مساءً؟ أنا سارة بنعلي، بريدي sarah.b@example.com."
-      intent: reservation.create
-      entities:
-        - { type: "customer_name", value: "سارة بنعلي", start: 69, end: 79 }
-        - { type: "party_size", value: "شخصين", start: 21, end: 26, normalized: 2 }
-        - { type: "booking_date", value: "غداً", start: 27, end: 31, normalized: "2026-12-01" }
-        - { type: "booking_time", value: "الثامنة والنصف مساءً", start: 43, end: 63, normalized: "20:30" }
-        - { type: "email", value: "sarah.b@example.com", start: 87, end: 106 }
-    - id: AREVAL022
-      source_id: AR005
-      text: "هل من الممكن حجز طاولة تتسع لخمسة أشخاص مساء السبت القادم في الساعة 7:30 باسم طارق بنجلون؟ نفضل الجلوس في الشرفة الخارجية."
-      intent: reservation.create
-      entities:
-        - { type: "customer_name", value: "طارق بنجلون", start: 78, end: 89 }
-        - { type: "party_size", value: "خمسة أشخاص", start: 29, end: 39, normalized: 5 }
-        - { type: "booking_date", value: "مساء السبت القادم", start: 40, end: 57, normalized: "2026-12-05" }
-        - { type: "booking_time", value: "الساعة 7:30", start: 61, end: 72, normalized: "19:30" }
-        - { type: "special_request", value: "الجلوس في الشرفة الخارجية", start: 96, end: 121 }
-    - id: AREVAL023
-      source_id: AR008
-      text: "أرغب في حجز غداء لأربعة أشخاص يوم الإثنين القادم عند الساعة الواحدة ظهراً باسم رشيد بوزيد، هاتف 0655223344."
-      intent: reservation.create
-      entities:
-        - { type: "party_size", value: "أربعة أشخاص", start: 18, end: 29, normalized: 4 }
-        - { type: "booking_date", value: "يوم الإثنين القادم", start: 30, end: 48, normalized: "2026-12-07" }
-        - { type: "booking_time", value: "الساعة الواحدة ظهراً", start: 53, end: 73, normalized: "13:00" }
-        - { type: "customer_name", value: "رشيد بوزيد", start: 79, end: 89 }
-        - { type: "phone", value: "0655223344", start: 96, end: 106 }
-    - id: AREVAL024
-      source_id: AR011
-      text: "نحتاج طاولة لعشرة أشخاص لعشاء عمل يوم 18 ديسمبر الساعة 8:00 مساءً باسم بدر الناصري، contact badr@corp.ma."
-      intent: reservation.create
-      entities:
-        - { type: "party_size", value: "عشرة أشخاص", start: 13, end: 23, normalized: 10 }
-        - { type: "booking_date", value: "18 ديسمبر", start: 38, end: 47, normalized: "2026-12-18" }
-        - { type: "booking_time", value: "8:00 مساءً", start: 55, end: 65, normalized: "20:00" }
-        - { type: "customer_name", value: "بدر الناصري", start: 71, end: 82 }
-        - { type: "email", value: "badr@corp.ma", start: 92, end: 104 }
-    - id: AREVAL025
-      source_id: AR014
-      text: "احجز طاولة لأربعة غداً مساءً في 8:15 باسم سمية الصقلي، soum@example.com."
-      intent: reservation.create
-      entities:
-        - { type: "party_size", value: "أربعة", start: 12, end: 17, normalized: 4 }
-        - { type: "booking_date", value: "غداً مساءً", start: 18, end: 28, normalized: "2026-12-01" }
-        - { type: "booking_time", value: "8:15", start: 32, end: 36, normalized: "20:15" }
-        - { type: "customer_name", value: "سمية الصقلي", start: 42, end: 53 }
-        - { type: "email", value: "soum@example.com", start: 55, end: 71 }
-    - id: AREVAL026
-      source_id: AR017
-      text: "طاولة لخمسة يوم السبت الساعة 12:00 ظهراً باسم أمين الصالحي، amine@example.com، نفضل أريكة إن أمكن."
-      intent: reservation.create
-      entities:
-        - { type: "party_size", value: "خمسة", start: 7, end: 11, normalized: 5 }
-        - { type: "booking_date", value: "السبت", start: 16, end: 21, normalized: "2026-12-05" }
-        - { type: "booking_time", value: "12:00 ظهراً", start: 29, end: 40, normalized: "12:00" }
-        - { type: "customer_name", value: "أمين الصالحي", start: 46, end: 58 }
-        - { type: "email", value: "amine@example.com", start: 60, end: 77 }
-        - { type: "special_request", value: "أريكة", start: 84, end: 89 }
-    - id: AREVAL027
-      source_id: AR020
-      text: "حجز مكان لشخصين يوم الأربعاء 9 ديسمبر عند 6:45 مساءً باسم حمزة القاسمي، hamza@example.com."
-      intent: reservation.create
-      entities:
-        - { type: "party_size", value: "شخصين", start: 10, end: 15, normalized: 2 }
-        - { type: "booking_date", value: "الأربعاء 9 ديسمبر", start: 20, end: 37, normalized: "2026-12-09" }
-        - { type: "booking_time", value: "6:45 مساءً", start: 42, end: 52, normalized: "18:45" }
-        - { type: "customer_name", value: "حمزة القاسمي", start: 58, end: 70 }
-        - { type: "email", value: "hamza@example.com", start: 72, end: 89 }
-    - id: AREVAL028
-      source_id: AR023
-      text: "أريد حجز طاولة لأربعة أشخاص يوم الأحد 13 ديسمبر عند الساعة السادسة مساءً باسم طه المحجوبي، taha@example.com."
-      intent: reservation.create
-      entities:
-        - { type: "party_size", value: "أربعة أشخاص", start: 16, end: 27, normalized: 4 }
-        - { type: "booking_date", value: "الأحد 13 ديسمبر", start: 32, end: 47, normalized: "2026-12-13" }
-        - { type: "booking_time", value: "الساعة السادسة مساءً", start: 52, end: 72, normalized: "18:00" }
-        - { type: "customer_name", value: "طه المحجوبي", start: 78, end: 89 }
-        - { type: "email", value: "taha@example.com", start: 91, end: 107 }
-    - id: AREVAL029
-      source_id: AR028
-      text: "مرحباً، وصلنا الآن ولدينا حجز باسم إيما ويلسون، رقم الحجز REF-88321."
-      intent: reservation.check_in
-      entities:
-        - { type: "customer_name", value: "إيما ويلسون", start: 35, end: 46 }
-        - { type: "booking_reference", value: "REF-88321", start: 58, end: 67 }
-    - id: AREVAL030
-      source_id: AR031
-      text: "لقد وصلنا إلى المطعم! رمز الحجز الخاص بنا هو REF-44102 باسم حمزة الإدريسي."
-      intent: reservation.check_in
-      entities:
-        - { type: "booking_reference", value: "REF-44102", start: 45, end: 54 }
-        - { type: "customer_name", value: "حمزة الإدريسي", start: 60, end: 73 }
-    - id: AREVAL031
-      source_id: AR034
-      text: "مرحباً، لدينا حجز لستة أشخاص باسم لمياء التازي، الرمز REF-55490."
-      intent: reservation.check_in
-      entities:
-        - { type: "party_size", value: "ستة أشخاص", start: 19, end: 28, normalized: 6 }
-        - { type: "customer_name", value: "لمياء التازي", start: 34, end: 46 }
-        - { type: "booking_reference", value: "REF-55490", start: 54, end: 63 }
-    - id: AREVAL032
-      source_id: AR037
-      text: "مرحباً، جئت لموعد حجزي الفردي في الساعة الواحدة ظهراً، رقم BK-2026-4432."
-      intent: reservation.check_in
-      entities:
-        - { type: "booking_time", value: "الساعة الواحدة ظهراً", start: 33, end: 53, normalized: "13:00" }
-        - { type: "booking_reference", value: "BK-2026-4432", start: 59, end: 71 }
-    - id: AREVAL033
-      source_id: AR040
-      text: "تسجيل وصول لطاولة أنور الخطيب، رمز الحجز REF-42421."
-      intent: reservation.check_in
-      entities:
-        - { type: "customer_name", value: "أنور الخطيب", start: 18, end: 29 }
-        - { type: "booking_reference", value: "REF-42421", start: 41, end: 50 }
-    - id: AREVAL034
-      source_id: AR043
-      text: "مرحباً، لدينا حجز لشخصين باسم طارق الصنهاجي، رقم BK-2026-1502."
-      intent: reservation.check_in
-      entities:
-        - { type: "party_size", value: "شخصين", start: 19, end: 24, normalized: 2 }
-        - { type: "customer_name", value: "طارق الصنهاجي", start: 30, end: 43 }
-        - { type: "booking_reference", value: "BK-2026-1502", start: 49, end: 61 }
-    - id: AREVAL035
-      source_id: AR046
-      text: "تسجيل وصول: حجز لأربعة أشخاص باسم بوشعيب الباهي، مرجع REF-66120."
-      intent: reservation.check_in
-      entities:
-        - { type: "party_size", value: "أربعة أشخاص", start: 17, end: 28, normalized: 4 }
-        - { type: "customer_name", value: "بوشعيب الباهي", start: 34, end: 47 }
-        - { type: "booking_reference", value: "REF-66120", start: 54, end: 63 }
-    - id: AREVAL036
-      source_id: AR049
-      text: "مساء الخير، نحن هنا لموعد الغداء الساعة 1:15 باسم خليل العمراني، BK-2026-5501."
-      intent: reservation.check_in
-      entities:
-        - { type: "booking_time", value: "1:15", start: 40, end: 44, normalized: "13:15" }
-        - { type: "customer_name", value: "خليل العمراني", start: 50, end: 63 }
-        - { type: "booking_reference", value: "BK-2026-5501", start: 65, end: 77 }
-    - id: AREVAL037
-      source_id: AR054
-      text: "هل يمكنكم تغيير موعد حجزي REF-88321 من 5 ديسمبر الساعة السابعة مساءً إلى 6 ديسمبر الساعة الثامنة مساءً؟ اسمي إيما ويلسون."
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "REF-88321", start: 26, end: 35 }
-        - { type: "customer_name", value: "إيما ويلسون", start: 109, end: 120 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
-        - { type: "previous_value", value: "5 ديسمبر", start: 39, end: 47, normalized: "2026-12-05" }
-        - { type: "new_value", value: "6 ديسمبر", start: 73, end: 81, normalized: "2026-12-06" }
-        - { type: "previous_value", value: "الساعة السابعة مساءً", start: 48, end: 68, normalized: "19:00" }
-        - { type: "new_value", value: "الساعة الثامنة مساءً", start: 82, end: 102, normalized: "20:00" }
-    - id: AREVAL038
-      source_id: AR057
-      text: "أحتاج إلى إنقاص عدد الأفراد في الحجز REF-55201 ليوم 12 ديسمبر من 6 أفراد إلى 4 أفراد فقط."
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "REF-55201", start: 37, end: 46 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
-        - { type: "booking_date", value: "12 ديسمبر", start: 52, end: 61, normalized: "2026-12-12" }
-        - { type: "previous_value", value: "6 أفراد", start: 65, end: 72, normalized: 6 }
-        - { type: "new_value", value: "4 أفراد", start: 77, end: 84, normalized: 4 }
-    - id: AREVAL039
-      source_id: AR060
-      text: "يرجى تعديل حجزي REF-99412 لإضافة شخصين إضافيين ليصبح الإجمالي 6 أشخاص."
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "REF-99412", start: 16, end: 25 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
-        - { type: "new_value", value: "6 أشخاص", start: 62, end: 69, normalized: 6 }
-    - id: AREVAL040
-      source_id: AR063
-      text: "أريد تحديث رقم الهاتف المسجل في الحجز REF-30041 إلى 0661998877."
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "REF-30041", start: 38, end: 47 }
-        - { type: "modification_field", value: "phone", annotation_kind: "label", normalized: "phone" }
-        - { type: "new_value", value: "0661998877", start: 52, end: 62 }
-    - id: AREVAL041
-      source_id: AR066
-      text: "تغيير تاريخ الحجز BK-2026-8842 من 15 ديسمبر إلى 17 ديسمبر."
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "BK-2026-8842", start: 18, end: 30 }
-        - { type: "modification_field", value: "booking_date", annotation_kind: "label", normalized: "booking_date" }
-        - { type: "previous_value", value: "15 ديسمبر", start: 34, end: 43, normalized: "2026-12-15" }
-        - { type: "new_value", value: "17 ديسمبر", start: 48, end: 57, normalized: "2026-12-17" }
-    - id: AREVAL042
-      source_id: AR069
-      text: "يرجى إضافة طلب كرسي أطفال على الحجز REF-77182."
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "REF-77182", start: 36, end: 45 }
-        - { type: "modification_field", value: "special_request", annotation_kind: "label", normalized: "special_request" }
-        - { type: "new_value", value: "كرسي أطفال", start: 15, end: 25 }
-    - id: AREVAL043
-      source_id: AR072
-      text: "هل أستطيع خفض عدد المدعوين في الحجز BK-2026-1189 من 8 إلى 5؟"
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "BK-2026-1189", start: 36, end: 48 }
-        - { type: "modification_field", value: "party_size", annotation_kind: "label", normalized: "party_size" }
-        - { type: "previous_value", value: "8", start: 46, end: 47, normalized: 8 }
-        - { type: "new_value", value: "5", start: 58, end: 59, normalized: 5 }
-    - id: AREVAL044
-      source_id: AR075
-      text: "هل نستطيع تغيير رغبة الجلوس في الحجز REF-33109 إلى جلسة أريكة؟"
-      intent: reservation.modify
-      entities:
-        - { type: "booking_reference", value: "REF-33109", start: 37, end: 46 }
-        - { type: "modification_field", value: "special_request", annotation_kind: "label", normalized: "special_request" }
-        - { type: "new_value", value: "جلسة أريكة", start: 51, end: 61 }
-    - id: AREVAL045
-      source_id: AR080
-      text: "أرغب في إلغاء حجزي ليوم 10 ديسمبر. الحجز باسم ديفيد ميلر وبريدي david.m@example.com."
-      intent: reservation.cancel
-      entities:
-        - { type: "customer_name", value: "ديفيد ميلر", start: 46, end: 56 }
-        - { type: "email", value: "david.m@example.com", start: 64, end: 83 }
-        - { type: "booking_date", value: "10 ديسمبر", start: 24, end: 33, normalized: "2026-12-10" }
-    - id: AREVAL046
-      source_id: AR083
-      text: "نرجو إلغاء حجزنا رقم REF-88102 بسبب وعكة صحية ألمّت بالعائلة بأكملها."
-      intent: reservation.cancel
-      entities:
-        - { type: "booking_reference", value: "REF-88102", start: 21, end: 30 }
-        - { type: "cancellation_reason", value: "وعكة صحية ألمّت بالعائلة", annotation_kind: "label" }
-    - id: AREVAL047
-      source_id: AR086
-      text: "يرجى إلغاء الحجز REF-33100 لليلة بسبب التزام طارئ في العمل."
-      intent: reservation.cancel
-      entities:
-        - { type: "booking_reference", value: "REF-33100", start: 17, end: 26 }
-        - { type: "booking_date", value: "لليلة", start: 27, end: 32, normalized: "2026-11-30" }
-        - { type: "cancellation_reason", value: "التزام طارئ في العمل", annotation_kind: "label" }
-    - id: AREVAL048
-      source_id: AR089
-      text: "نرجو التفضل بإلغاء الحجز BK-2026-2219 بسبب سوء الأحوال الجوية."
-      intent: reservation.cancel
-      entities:
-        - { type: "booking_reference", value: "BK-2026-2219", start: 25, end: 37 }
-        - { type: "cancellation_reason", value: "سوء الأحوال الجوية", annotation_kind: "label" }
-    - id: AREVAL049
-      source_id: AR092
-      text: "إلغاء حجز الطاولة REF-11420 باسم جورج كلوني في 18 ديسمبر."
-      intent: reservation.cancel
-      entities:
-        - { type: "booking_reference", value: "REF-11420", start: 18, end: 27 }
-        - { type: "customer_name", value: "جورج كلوني", start: 33, end: 43 }
-        - { type: "booking_date", value: "18 ديسمبر", start: 47, end: 56, normalized: "2026-12-18" }
-    - id: AREVAL050
-      source_id: AR095
-      text: "هل يمكن إلغاء حجزي BK-2026-7780؟ امتد اجتماع العمل لأكثر مما توقعت."
-      intent: reservation.cancel
-      entities:
-        - { type: "booking_reference", value: "BK-2026-7780", start: 19, end: 31 }
-        - { type: "cancellation_reason", value: "امتد اجتماع العمل", annotation_kind: "label" }
-    - id: AREVAL051
-      source_id: AR098
-      text: "من فضلكم ألغوا حجزي لأربعة أشخاص الليلة، المرجع REF-88301."
-      intent: reservation.cancel
-      entities:
-        - { type: "party_size", value: "أربعة أشخاص", start: 21, end: 32, normalized: 4 }
-        - { type: "booking_date", value: "الليلة", start: 33, end: 39, normalized: "2026-11-30" }
-        - { type: "booking_reference", value: "REF-88301", start: 48, end: 57 }
-    - id: AREVAL052
-      source_id: AR101
-      text: "يرجى التفضل بإلغاء الحجز BK-2026-5544 ليوم 22 ديسمبر."
-      intent: reservation.cancel
-      entities:
-        - { type: "booking_reference", value: "BK-2026-5544", start: 25, end: 37 }
-        - { type: "booking_date", value: "22 ديسمبر", start: 43, end: 52, normalized: "2026-12-22" }
-    - id: AREVAL053
-      source_id: AR106
-      text: "قمت بالحجز أمس باسم أوليفيا مارتن. هل يمكنكم التحقق من حالة الحجز؟ بريدي olivia.m@example.com."
-      intent: reservation.status
-      entities:
-        - { type: "customer_name", value: "أوليفيا مارتن", start: 20, end: 33 }
-        - { type: "booking_date", value: "أمس", start: 11, end: 14, normalized: "2026-11-29" }
-        - { type: "email", value: "olivia.m@example.com", start: 73, end: 93 }
-    - id: AREVAL054
-      source_id: AR109
-      text: "هل الحجز رقم BK-2026-8804 مؤكد ونهائي أم ما زال معلقاً في انتظار الموافقة؟"
-      intent: reservation.status
-      entities:
-        - { type: "booking_reference", value: "BK-2026-8804", start: 13, end: 25 }
-        - { type: "reservation_status", value: "مؤكد", annotation_kind: "label", normalized: "confirmed" }
-        - { type: "reservation_status", value: "معلقاً", annotation_kind: "label", normalized: "pending" }
-    - id: AREVAL055
-      source_id: AR112
-      text: "هل الحجز REF-90182 نشط ومسجل أم تم إلغاؤه؟"
-      intent: reservation.status
-      entities:
-        - { type: "booking_reference", value: "REF-90182", start: 9, end: 18 }
-        - { type: "reservation_status", value: "نشط", annotation_kind: "label", normalized: "confirmed" }
-        - { type: "reservation_status", value: "إلغاؤه", annotation_kind: "label", normalized: "cancelled" }
-    - id: AREVAL056
-      source_id: AR115
-      text: "ما هو وضع حجزي BK-2026-6620 لهذه الليلة؟"
-      intent: reservation.status
-      entities:
-        - { type: "booking_reference", value: "BK-2026-6620", start: 15, end: 27 }
-        - { type: "booking_date", value: "هذه الليلة", start: 29, end: 39, normalized: "2026-11-30" }
-    - id: AREVAL057
-      source_id: AR118
-      text: "هل طاولتي ليوم 12 ديسمبر ما زالت محفوظة برقم REF-11829؟"
-      intent: reservation.status
-      entities:
-        - { type: "booking_date", value: "12 ديسمبر", start: 15, end: 24, normalized: "2026-12-12" }
-        - { type: "booking_reference", value: "REF-11829", start: 45, end: 54 }
-    - id: AREVAL058
-      source_id: AR121
-      text: "هل طاولتنا باسم غازي العمري لغد في الثامنة مساءً جاهزة؟"
-      intent: reservation.status
-      entities:
-        - { type: "customer_name", value: "غازي العمري", start: 16, end: 27 }
-        - { type: "booking_date", value: "غد", start: 29, end: 31, normalized: "2026-12-01" }
-        - { type: "booking_time", value: "الثامنة مساءً", start: 35, end: 48, normalized: "20:00" }
-    - id: AREVAL059
-      source_id: AR124
-      text: "هل تم قبول طلب الحجز BK-2026-1134 ليوم 25 ديسمبر؟"
-      intent: reservation.status
-      entities:
-        - { type: "booking_reference", value: "BK-2026-1134", start: 21, end: 33 }
-        - { type: "booking_date", value: "25 ديسمبر", start: 39, end: 48, normalized: "2026-12-25" }
-    - id: AREVAL060
-      source_id: AR127
-      text: "هل الضيوف في الحجز BK-2026-5582 جالسون بالفعل أم في الانتظار؟"
-      intent: reservation.status
-      entities:
-        - { type: "booking_reference", value: "BK-2026-5582", start: 19, end: 31 }
-        - { type: "reservation_status", value: "جالسون", annotation_kind: "label", normalized: "seated" }
-        - { type: "reservation_status", value: "الانتظار", annotation_kind: "label", normalized: "pending" }
-    - id: AREVAL061
-      source_id: AR132
-      text: "أريد معرفة ما إذا كانت لديكم طاولة لشخصين غداً في المساء."
-      intent: reservation.availability
-      entities:
-        - { type: "party_size", value: "شخصين", start: 36, end: 41, normalized: 2 }
-        - { type: "booking_date", value: "غداً", start: 42, end: 46, normalized: "2026-12-01" }
-        - { type: "booking_time", value: "المساء", start: 50, end: 56 }
-    - id: AREVAL062
-      source_id: AR135
-      text: "هل هناك إمكانية لحجز طاولة لفرد واحد الليلة بحدود الساعة 8:30 مساءً؟"
-      intent: reservation.availability
-      entities:
-        - { type: "party_size", value: "فرد واحد", start: 28, end: 36, normalized: 1 }
-        - { type: "booking_date", value: "الليلة", start: 37, end: 43, normalized: "2026-11-30" }
-        - { type: "booking_time", value: "الساعة 8:30 مساءً", start: 50, end: 67, normalized: "20:30" }
-    - id: AREVAL063
-      source_id: AR138
-      text: "هل لديكم طاولة متاحة لخمسة أفراد الليلة حوالي الساعة 9:00 مساءً؟"
-      intent: reservation.availability
-      entities:
-        - { type: "party_size", value: "خمسة أفراد", start: 22, end: 32, normalized: 5 }
-        - { type: "booking_date", value: "الليلة", start: 33, end: 39, normalized: "2026-11-30" }
-        - { type: "booking_time", value: "9:00 مساءً", start: 53, end: 63, normalized: "21:00" }
-    - id: AREVAL064
-      source_id: AR141
-      text: "هل توجد طاولات شاغرة لشخصين هذا الأربعاء في الساعة 6 مساءً؟"
-      intent: reservation.availability
-      entities:
-        - { type: "party_size", value: "شخصين", start: 22, end: 27, normalized: 2 }
-        - { type: "booking_date", value: "هذا الأربعاء", start: 28, end: 40, normalized: "2026-12-02" }
-        - { type: "booking_time", value: "الساعة 6 مساءً", start: 44, end: 58, normalized: "18:00" }
-    - id: AREVAL065
-      source_id: AR144
-      text: "هل الشرفة الخارجية متاحة لستة ضيوف يوم الجمعة 11 ديسمبر؟"
-      intent: reservation.availability
-      entities:
-        - { type: "special_request", value: "الشرفة الخارجية", start: 3, end: 18 }
-        - { type: "party_size", value: "ستة ضيوف", start: 26, end: 34, normalized: 6 }
-        - { type: "booking_date", value: "الجمعة 11 ديسمبر", start: 39, end: 55, normalized: "2026-12-11" }
-    - id: AREVAL066
-      source_id: AR147
-      text: "هل هناك إمكانية لحجز طاولة لسبعة أشخاص ليلة الأحد هذه؟"
-      intent: reservation.availability
-      entities:
-        - { type: "party_size", value: "سبعة أشخاص", start: 28, end: 38, normalized: 7 }
-        - { type: "booking_date", value: "ليلة الأحد هذه", start: 39, end: 53, normalized: "2026-12-06" }
-    - id: AREVAL067
-      source_id: AR150
-      text: "هل تتوفر جلسة أريكة لخمسة أفراد يوم الخميس في السابعة مساءً؟"
-      intent: reservation.availability
-      entities:
-        - { type: "special_request", value: "جلسة أريكة", start: 9, end: 19 }
-        - { type: "party_size", value: "خمسة أفراد", start: 21, end: 31, normalized: 5 }
-        - { type: "booking_date", value: "يوم الخميس", start: 32, end: 42, normalized: "2026-12-03" }
-        - { type: "booking_time", value: "السابعة مساءً", start: 46, end: 59, normalized: "19:00" }
-    - id: AREVAL068
-      source_id: AR153
-      text: "هل تتوفر طاولات لمجموعة من 6 أشخاص غداً عند الساعة 8:15 مساءً؟"
-      intent: reservation.availability
-      entities:
-        - { type: "party_size", value: "6 أشخاص", start: 27, end: 34, normalized: 6 }
-        - { type: "booking_date", value: "غداً", start: 35, end: 39, normalized: "2026-12-01" }
-        - { type: "booking_time", value: "الساعة 8:15 مساءً", start: 44, end: 61, normalized: "20:15" }
-    - id: AREVAL069
-      source_id: AR158
-      text: "هل تسمحون للزبائن بإحضار كعكة عيد الميلاد الخاصة بهم؟"
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "outside_food", annotation_kind: "label", normalized: "outside_food" }
-        - { type: "special_request", value: "كعكة عيد الميلاد", start: 25, end: 41 }
-    - id: AREVAL070
-      source_id: AR161
-      text: "هل يوفر المطعم مرافق وتسهيلات ملائمة لمستخدمي الكراسي المتحركة وذوي الاحتياجات الخاصة؟"
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "accessibility", annotation_kind: "label", normalized: "accessibility" }
-    - id: AREVAL071
-      source_id: AR164
-      text: "هل تراعون الحالات الشديدة لحساسية الغلوتين والمكسرات في إعداد الوجبات؟"
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "allergies", annotation_kind: "label", normalized: "allergies" }
-        - { type: "policy_topic", value: "dietary_restrictions", annotation_kind: "label", normalized: "dietary_restrictions" }
-    - id: AREVAL072
-      source_id: AR167
-      text: "هل يمكننا تقسيم الفاتورة والدفع بأكثر من بطاقة بنكية للمجموعات؟"
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "split_bill", annotation_kind: "label", normalized: "split_bill" }
-        - { type: "policy_topic", value: "payment_methods", annotation_kind: "label", normalized: "payment_methods" }
-    - id: AREVAL073
-      source_id: AR170
-      text: "هل يُسمح بإحضار بالونات أو ديكورات خاصة للاحتفال بمناسبة شخصية؟"
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "decorations_policy", annotation_kind: "label", normalized: "decorations_policy" }
-        - { type: "special_request", value: "بالونات", start: 16, end: 23 }
-    - id: AREVAL074
-      source_id: AR173
-      text: "هل الزي الرسمي إلزامي تماماً لرواد المطعم خلال فترة المساء؟"
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "dress_code", annotation_kind: "label", normalized: "dress_code" }
-    - id: AREVAL075
-      source_id: AR176
-      text: "كم هي فترة الانتظار التي تحتفظون فيها بالطاولة قبل إلغاء الحجز عند التأخر؟"
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "late_arrival_grace_period", annotation_kind: "label", normalized: "late_arrival_grace_period" }
-    - id: AREVAL076
-      source_id: AR179
-      text: "هل الحجز مسبقاً إلزامي في عطلة نهاية الأسبوع أم يمكن الحضور مباشرة؟"
-      intent: policy.inquiry
-      entities:
-        - { type: "policy_topic", value: "reservation_requirement", annotation_kind: "label", normalized: "reservation_requirement" }
-        - { type: "policy_topic", value: "walk_in_policy", annotation_kind: "label", normalized: "walk_in_policy" }
-    - id: AREVAL077
-      source_id: AR184
-      text: "هل تفرضون رسوم إلغاء على الحجوزات التي تضم أكثر من ثمانية أشخاص؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
-        - { type: "party_size", value: "أكثر من ثمانية أشخاص", start: 43, end: 63, normalized: ">8" }
-    - id: AREVAL078
-      source_id: AR187
-      text: "إذا قمت بإلغاء حجز المأدبة اليوم، فهل يتم استرداد مبلغ الوديعة المدفوعة إلى بطاقتي المصرفية؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label", normalized: "refund_policy" }
-        - { type: "policy_topic", value: "deposit", annotation_kind: "label", normalized: "deposit" }
-    - id: AREVAL079
-      source_id: AR190
-      text: "كم ساعة مسبقاً ينبغي الإلغاء لاسترداد 100% من مبلغ العربون كاملاً؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "policy_topic", value: "cancellation_deadline", annotation_kind: "label", normalized: "cancellation_deadline" }
-        - { type: "policy_topic", value: "refund_policy", annotation_kind: "label", normalized: "refund_policy" }
-    - id: AREVAL080
-      source_id: AR193
-      text: "كم تبلغ غرامة عدم الحضور للحجوزات مساء الجمعة والسبت؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label", normalized: "no_show_fee" }
-    - id: AREVAL081
-      source_id: AR196
-      text: "ماذا يحدث في حال اضطررنا لإلغاء الجلسة الخارجية بسبب سوء الطقس والأمطار؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "policy_topic", value: "weather_cancellation", annotation_kind: "label", normalized: "weather_cancellation" }
-    - id: AREVAL082
-      source_id: AR199
-      text: "كم يوماً يستغرق وصول مبلغ العربون المسترد إلى حسابي البنكي؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "policy_topic", value: "refund_processing_time", annotation_kind: "label", normalized: "refund_processing_time" }
-    - id: AREVAL083
-      source_id: AR202
-      text: "هل سأتحمل أي تكلفة إذا قمت بتغيير الموعد بدلاً من الإلغاء الكامل للحجز؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "policy_topic", value: "rescheduling_policy", annotation_kind: "label", normalized: "rescheduling_policy" }
-        - { type: "policy_topic", value: "cancellation_fee", annotation_kind: "label", normalized: "cancellation_fee" }
-    - id: AREVAL084
-      source_id: AR205
-      text: "كيف يتم اقتطاع غرامة عدم الحضور عند تسجيل البطاقة الائتمانية مسبقاً؟"
-      intent: policy.cancellation
-      entities:
-        - { type: "policy_topic", value: "no_show_fee", annotation_kind: "label", normalized: "no_show_fee" }
-        - { type: "policy_topic", value: "credit_card_hold", annotation_kind: "label", normalized: "credit_card_hold" }
-    - id: AREVAL085
-      source_id: AR210
-      text: "بصراحة، لم تكن التجربة جيدة. انتظرنا طويلاً ولم تكن طاولتنا جاهزة عند وصولنا. تقييمي 2 من 5."
-      intent: feedback.submit
-      entities:
-        - { type: "feedback_rating", value: "2 من 5", start: 85, end: 91, normalized: 2 }
-        - { type: "feedback_text", value: "طول مدة الانتظار وعدم جاهزية الطاولة عند الوصول", annotation_kind: "label" }
-    - id: AREVAL086
-      source_id: AR213
-      text: "الحلويات كانت ممتازة ولكن الأطباق الرئيسية تأخرت أكثر من 45 دقيقة كاملة. تقييمي هو 3 من أصل 5."
-      intent: feedback.submit
-      entities:
-        - { type: "feedback_rating", value: "3 من أصل 5", start: 83, end: 93, normalized: 3 }
-        - { type: "feedback_text", value: "الحلويات ممتازة ولكن الأطباق الرئيسية تأخرت 45 دقيقة", annotation_kind: "label" }
-    - id: AREVAL087
-      source_id: AR216
-      text: "كان النادل طارق في قمة اللباقة والاحترافية! جعل ذكرى زواجنا تجربة لا تُنسى. 5 من 5."
-      intent: feedback.submit
-      entities:
-        - { type: "feedback_rating", value: "5 من 5", start: 76, end: 82, normalized: 5 }
-        - { type: "feedback_text", value: "النادل طارق في قمة اللباقة والاحترافية", annotation_kind: "label" }
-    - id: AREVAL088
-      source_id: AR219
-      text: "طبق الأرز بالمأكولات البحرية كان استثنائياً ولذيذاً للغاية. كل الشكر للطاهي! 9/10."
-      intent: feedback.submit
-      entities:
-        - { type: "feedback_rating", value: "9/10", start: 77, end: 81, normalized: 9 }
-        - { type: "feedback_text", value: "طبق الأرز بالمأكولات البحرية كان استثنائياً", annotation_kind: "label" }
-    - id: AREVAL089
-      source_id: AR222
-      text: "المستوى كان عادياً جداً مقارنة بالأسعار الباهظة. كنا نتوقع جودة أفضل بكثير. 3/5."
-      intent: feedback.submit
-      entities:
-        - { type: "feedback_rating", value: "3/5", start: 76, end: 79, normalized: 3 }
-        - { type: "feedback_text", value: "المستوى عادي مقارنة بالأسعار الباهظة", annotation_kind: "label" }
-    - id: AREVAL090
-      source_id: AR225
-      text: "المكان دافئ وجميل ولكن درجة نضج اللحم لم تكن مضبوطة. أعطيكم 3 نجوم."
-      intent: feedback.submit
-      entities:
-        - { type: "feedback_rating", value: "3 نجوم", start: 60, end: 66, normalized: 3 }
-        - { type: "feedback_text", value: "المكان دافئ ولكن نضج اللحم غير مضبوط", annotation_kind: "label" }
-    - id: AREVAL091
-      source_id: AR228
-      text: "وجبة مقبولة ولكن لا شيء متميز يستحق الثناء الكبير. الخدمة لا بأس بها. 3/5."
-      intent: feedback.submit
-      entities:
-        - { type: "feedback_rating", value: "3/5", start: 70, end: 73, normalized: 3 }
-        - { type: "feedback_text", value: "وجبة مقبولة والخدمة لا بأس بها", annotation_kind: "label" }
-    - id: AREVAL092
-      source_id: AR231
-      text: "وجبة فطور متأخر رائعة اليوم! البيض والعصائر الطازجة كانت في منتهى اللذة. 4.8/5."
-      intent: feedback.submit
-      entities:
-        - { type: "booking_date", value: "اليوم", start: 22, end: 27, normalized: "2026-11-30" }
-        - { type: "feedback_rating", value: "4.8/5", start: 73, end: 78, normalized: 4.8 }
-        - { type: "feedback_text", value: "وجبة فطور متأخر رائعة وعصائر طازجة", annotation_kind: "label" }
-    - id: AREVAL093
-      source_id: AR236
-      text: "هل يمكنني إرسال ملاحظاتي بخصوص حجزي BK-2026-1042؟"
-      intent: feedback.inquiry
-      entities:
-        - { type: "booking_reference", value: "BK-2026-1042", start: 36, end: 48 }
-    - id: AREVAL094
-      source_id: AR239
-      text: "هل يوجد نموذج إلكتروني مخصص لتقييم جودة الوجبات والأطباق التي تناولناها؟"
-      intent: feedback.inquiry
-      entities: []
-    - id: AREVAL095
-      source_id: AR242
-      text: "كيف يمكنني إيصال كلمات الشكر والثناء مباشرة إلى كبير الطهاة؟"
-      intent: feedback.inquiry
-      entities: []
-    - id: AREVAL096
-      source_id: AR245
-      text: "كيف نبلغ عن تصرف غير لائق من أحد أفراد طاقم الخدمة أثناء عشاء البارحة؟"
-      intent: feedback.inquiry
-      entities:
-        - { type: "booking_date", value: "البارحة", start: 62, end: 69, normalized: "2026-11-29" }
-    - id: AREVAL097
-      source_id: AR248
-      text: "ما هو البريد الإلكتروني المخصص لإرسال الملاحظات حول جودة الأطعمة؟"
-      intent: feedback.inquiry
-      entities: []
-    - id: AREVAL098
-      source_id: AR251
-      text: "كيف يمكنني مشاركة انطباعاتنا حول حجز غداء العمل الجماعي REF-88123؟"
-      intent: feedback.inquiry
-      entities:
-        - { type: "booking_reference", value: "REF-88123", start: 56, end: 65 }
-    - id: AREVAL099
-      source_id: AR254
-      text: "أين أجد صفحتكم الرسمية على جوجل أو تريب أدفايزر لتقييم المطعم؟"
-      intent: feedback.inquiry
-      entities: []
-    - id: AREVAL100
-      source_id: AR257
-      text: "هل يمكنني إرسال تقييم مجهول الهوية بالكامل بخصوص زيارتي يوم الجمعة الماضي؟"
-      intent: feedback.inquiry
-      entities:
-        - { type: "booking_date", value: "الجمعة الماضي", start: 60, end: 73, normalized: "2026-11-27" }
-    - id: AREVAL101
-      text: "واش عندكم شي طابلة خاوية؟"
-      intent: reservation.availability
-      entities: []
+  - id: AREVAL001
+    text: السلام عليكم، بغيت نحجز طابلة لـ 5 ديال الناس نهار الجمعة مع 9 د الليل. الحجز يكون باسم كريم، الإيميل
+      karim@example.com.
+    intent: reservation.create
+    entities:
+    - type: customer_name
+      value: كريم
+      start: 88
+      end: 92
+    - type: email
+      value: karim@example.com
+      start: 102
+      end: 119
+    - type: party_size
+      value: 5 ديال الناس
+      start: 33
+      end: 45
+      normalized: 5
+    - type: booking_date
+      value: نهار الجمعة
+      start: 46
+      end: 57
+      normalized: '2026-12-04'
+    - type: booking_time
+      value: 9 د الليل
+      start: 61
+      end: 70
+      normalized: '21:00'
+  - id: AREVAL002
+    text: واش ممكن تحجزو لينا بلاصة لسبعة ديال الناس غدا بالليل؟ إلى أمكن تكون حدا الشرجم. تليفوني +212600123456،
+      أنا ياسين.
+    intent: reservation.create
+    entities:
+    - type: customer_name
+      value: ياسين
+      start: 108
+      end: 113
+    - type: phone
+      value: '+212600123456'
+      start: 89
+      end: 102
+    - type: party_size
+      value: سبعة ديال الناس
+      start: 27
+      end: 42
+      normalized: 7
+    - type: booking_date
+      value: غدا
+      start: 43
+      end: 46
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: بالليل
+      start: 47
+      end: 53
+    - type: special_request
+      value: حدا الشرجم
+      start: 69
+      end: 79
+  - id: AREVAL003
+    text: السلام، رانا وصلنا دابا. الحجز باسم دانيال كارتر، حنا جوج، والرقم ديالو BK-778921.
+    intent: reservation.check_in
+    entities:
+    - type: customer_name
+      value: دانيال كارتر
+      start: 36
+      end: 48
+    - type: party_size
+      value: جوج
+      start: 54
+      end: 57
+      normalized: 2
+    - type: booking_reference
+      value: BK-778921
+      start: 72
+      end: 81
+  - id: AREVAL004
+    text: عندي حجز مع 8 ونص باسم ماريا، غير بغيت نخبركم أننا غادي نتأخرو شي 10 دقايق.
+    intent: reservation.check_in
+    entities:
+    - type: customer_name
+      value: ماريا
+      start: 23
+      end: 28
+    - type: booking_time
+      value: 8 ونص
+      start: 12
+      end: 17
+      normalized: '20:30'
+    - type: special_request
+      value: غادي نتأخرو شي 10 دقايق
+      start: 51
+      end: 74
+  - id: AREVAL005
+    text: تبدلات لينا الخطة، غادي نكونو 6 بلاصة 4. ممكن تبدلو لينا الحجز RS-99812؟
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: RS-99812
+      start: 63
+      end: 71
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+    - type: previous_value
+      value: '4'
+      start: 38
+      end: 39
+      normalized: 4
+    - type: new_value
+      value: '6'
+      start: 30
+      end: 31
+      normalized: 6
+  - id: AREVAL006
+    text: غلطت فنهار الحجز، درتو السبت ولكن بغيتو الأحد، نفس الساعة 7 ونص د الليل. الرقم 883921.
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: '883921'
+      start: 79
+      end: 85
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+    - type: previous_value
+      value: السبت
+      start: 23
+      end: 28
+    - type: new_value
+      value: الأحد
+      start: 40
+      end: 45
+    - type: booking_time
+      value: 7 ونص د الليل
+      start: 58
+      end: 71
+      normalized: '19:30'
+  - id: AREVAL007
+    text: سمحو ليا، ما غاديش نقدر نجي اليوم بالليل. عافاكم لغيو ليا الحجز اللي باسم بيتر.
+    intent: reservation.cancel
+    entities:
+    - type: customer_name
+      value: بيتر
+      start: 74
+      end: 78
+    - type: booking_date
+      value: اليوم بالليل
+      start: 28
+      end: 40
+      normalized: '2026-11-30'
+    - type: cancellation_reason
+      value: عدم القدرة على الحضور
+      annotation_kind: label
+  - id: AREVAL008
+    text: لغيو ليا الحجز رقم 99281 عافاكم، لقينا بلاصة أخرى.
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: '99281'
+      start: 19
+      end: 24
+    - type: cancellation_reason
+      value: العثور على مطعم آخر
+      annotation_kind: label
+  - id: AREVAL009
+    text: درت الحجز البارح ولكن باقي ما توصلني حتى شي رسالة ديال التأكيد. واش كلشي مزيان؟
+    intent: reservation.status
+    entities:
+    - type: booking_date
+      value: البارح
+      start: 10
+      end: 16
+      normalized: '2026-11-29'
+    - type: reservation_status
+      value: confirmation_missing
+      annotation_kind: label
+      normalized: confirmation_missing
+  - id: AREVAL010
+    text: غير بغيت نتأكد واش باقي عندي الحجز ديال 4 الناس مع 8 د الليل اليوم؟ راه باسم صوفي.
+    intent: reservation.status
+    entities:
+    - type: customer_name
+      value: صوفي
+      start: 77
+      end: 81
+    - type: party_size
+      value: 4 الناس
+      start: 40
+      end: 47
+      normalized: 4
+    - type: booking_time
+      value: 8 د الليل
+      start: 51
+      end: 60
+      normalized: '20:00'
+    - type: booking_date
+      value: اليوم
+      start: 61
+      end: 66
+      normalized: '2026-11-30'
+  - id: AREVAL011
+    text: بغينا نديرو عشا عائلي الويكاند الجاي، واش عندكم بلاصة تقريباً لعشرة ديال الناس؟
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: عشرة ديال الناس
+      start: 63
+      end: 78
+      normalized: 10
+    - type: booking_date
+      value: الويكاند الجاي
+      start: 22
+      end: 36
+  - id: AREVAL012
+    text: واش كاينة شي طابلة خاوية اليوم بالليل لجوج؟ الوقت ما مهمش، حنا مرنين.
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: جوج
+      start: 39
+      end: 42
+      normalized: 2
+    - type: booking_date
+      value: اليوم بالليل
+      start: 25
+      end: 37
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: الوقت ما مهمش
+      start: 44
+      end: 57
+  - id: AREVAL013
+    text: واش كاين شي حد أدنى خاصنا نخلصوه لكل واحد؟ حنا مجموعة ديال 12 شخص.
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: minimum_spend
+      annotation_kind: label
+      normalized: minimum_spend
+    - type: party_size
+      value: 12 شخص
+      start: 59
+      end: 65
+      normalized: 12
+  - id: AREVAL014
+    text: واش نقدر نجيب معايا الكلب ديالي ولا ممنوع دخول الحيوانات عندكم؟
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: pet_policy
+      annotation_kind: label
+      normalized: pet_policy
+  - id: AREVAL015
+    text: إلا لغيت الحجز قبل العشا بشي ساعات، واش غادي تضيع ليا العربون؟
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: deposit_refund
+      annotation_kind: label
+      normalized: deposit_refund
+    - type: policy_topic
+      value: late_cancellation
+      annotation_kind: label
+      normalized: late_cancellation
+  - id: AREVAL016
+    text: ممكن نضطر نلغي الحجز ديال غدا. شحال خاصني نخبركم قبل باش ما نخلص حتى شي مصاريف؟
+    intent: policy.cancellation
+    entities:
+    - type: booking_date
+      value: غدا
+      start: 26
+      end: 29
+      normalized: '2026-12-01'
+    - type: policy_topic
+      value: cancellation_deadline
+      annotation_kind: label
+      normalized: cancellation_deadline
+    - type: policy_topic
+      value: cancellation_fee
+      annotation_kind: label
+      normalized: cancellation_fee
+  - id: AREVAL017
+    text: دوزنا ليلة زوينة بزاف! السيرفور كان متعاون والماكلة كانت بنينة بزاف. نعطيكم 10 على 10.
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 10 على 10
+      start: 76
+      end: 85
+      normalized: 10
+    - type: feedback_text
+      value: الخدمة متعاونة والطعام لذيذ جداً
+      annotation_kind: label
+  - id: AREVAL018
+    text: بصراحة التجربة ما عجباتنيش. تسنينا بزاف والماكلة تأخرات والموسيقى كانت طالعة بزاف. نعطيكم جوج نجوم.
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: جوج نجوم
+      start: 90
+      end: 98
+      normalized: 2
+    - type: feedback_text
+      value: الانتظار الطويل وتأخر الطعام وارتفاع صوت الموسيقى
+      annotation_kind: label
+  - id: AREVAL019
+    text: كنت عندكم الويكاند اللي فات وبغيت نوصل ليكم واحد الملاحظة على الخدمة. مع من نقدر نهضر؟
+    intent: feedback.inquiry
+    entities:
+    - type: booking_date
+      value: الويكاند اللي فات
+      start: 10
+      end: 27
+    - type: feedback_text
+      value: ملاحظة بخصوص الخدمة
+      annotation_kind: label
+  - id: AREVAL020
+    text: ممكن شي واحد من الإدارة يتاصل بيا؟ عندي شكاية بخصوص آخر زيارة ديالي. سميتي جيمس ويلسون، والإيميل james.w@example.com.
+    intent: feedback.inquiry
+    entities:
+    - type: customer_name
+      value: جيمس ويلسون
+      start: 75
+      end: 86
+    - type: email
+      value: james.w@example.com
+      start: 97
+      end: 116
+    - type: feedback_text
+      value: شكوى بخصوص الزيارة الأخيرة
+      annotation_kind: label
+  - id: AREVAL021
+    source_id: AR002
+    text: هل يمكنني حجز طاولة لشخصين غداً على الساعة الثامنة والنصف مساءً؟ أنا سارة بنعلي، بريدي sarah.b@example.com.
+    intent: reservation.create
+    entities:
+    - type: customer_name
+      value: سارة بنعلي
+      start: 69
+      end: 79
+    - type: party_size
+      value: شخصين
+      start: 21
+      end: 26
+      normalized: 2
+    - type: booking_date
+      value: غداً
+      start: 27
+      end: 31
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: الثامنة والنصف مساءً
+      start: 43
+      end: 63
+      normalized: '20:30'
+    - type: email
+      value: sarah.b@example.com
+      start: 87
+      end: 106
+  - id: AREVAL022
+    source_id: AR005
+    text: هل من الممكن حجز طاولة تتسع لخمسة أشخاص مساء السبت القادم في الساعة 7:30 باسم طارق بنجلون؟ نفضل الجلوس
+      في الشرفة الخارجية.
+    intent: reservation.create
+    entities:
+    - type: customer_name
+      value: طارق بنجلون
+      start: 78
+      end: 89
+    - type: party_size
+      value: خمسة أشخاص
+      start: 29
+      end: 39
+      normalized: 5
+    - type: booking_date
+      value: مساء السبت القادم
+      start: 40
+      end: 57
+      normalized: '2026-12-05'
+    - type: booking_time
+      value: الساعة 7:30
+      start: 61
+      end: 72
+      normalized: '19:30'
+    - type: special_request
+      value: الجلوس في الشرفة الخارجية
+      start: 96
+      end: 121
+  - id: AREVAL023
+    source_id: AR008
+    text: أرغب في حجز غداء لأربعة أشخاص يوم الإثنين القادم عند الساعة الواحدة ظهراً باسم رشيد بوزيد، هاتف 0655223344.
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: أربعة أشخاص
+      start: 18
+      end: 29
+      normalized: 4
+    - type: booking_date
+      value: يوم الإثنين القادم
+      start: 30
+      end: 48
+      normalized: '2026-12-07'
+    - type: booking_time
+      value: الساعة الواحدة ظهراً
+      start: 53
+      end: 73
+      normalized: '13:00'
+    - type: customer_name
+      value: رشيد بوزيد
+      start: 79
+      end: 89
+    - type: phone
+      value: '0655223344'
+      start: 96
+      end: 106
+  - id: AREVAL024
+    source_id: AR011
+    text: نحتاج طاولة لعشرة أشخاص لعشاء عمل يوم 18 ديسمبر الساعة 8:00 مساءً باسم بدر الناصري، contact badr@corp.ma.
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: عشرة أشخاص
+      start: 13
+      end: 23
+      normalized: 10
+    - type: booking_date
+      value: 18 ديسمبر
+      start: 38
+      end: 47
+      normalized: '2026-12-18'
+    - type: booking_time
+      value: 8:00 مساءً
+      start: 55
+      end: 65
+      normalized: '20:00'
+    - type: customer_name
+      value: بدر الناصري
+      start: 71
+      end: 82
+    - type: email
+      value: badr@corp.ma
+      start: 92
+      end: 104
+  - id: AREVAL025
+    source_id: AR014
+    text: احجز طاولة لأربعة غداً مساءً في 8:15 باسم سمية الصقلي، soum@example.com.
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: أربعة
+      start: 12
+      end: 17
+      normalized: 4
+    - type: booking_date
+      value: غداً مساءً
+      start: 18
+      end: 28
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: '8:15'
+      start: 32
+      end: 36
+      normalized: '20:15'
+    - type: customer_name
+      value: سمية الصقلي
+      start: 42
+      end: 53
+    - type: email
+      value: soum@example.com
+      start: 55
+      end: 71
+  - id: AREVAL026
+    source_id: AR017
+    text: طاولة لخمسة يوم السبت الساعة 12:00 ظهراً باسم أمين الصالحي، amine@example.com، نفضل أريكة إن أمكن.
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: خمسة
+      start: 7
+      end: 11
+      normalized: 5
+    - type: booking_date
+      value: السبت
+      start: 16
+      end: 21
+      normalized: '2026-12-05'
+    - type: booking_time
+      value: 12:00 ظهراً
+      start: 29
+      end: 40
+      normalized: '12:00'
+    - type: customer_name
+      value: أمين الصالحي
+      start: 46
+      end: 58
+    - type: email
+      value: amine@example.com
+      start: 60
+      end: 77
+    - type: special_request
+      value: أريكة
+      start: 84
+      end: 89
+  - id: AREVAL027
+    source_id: AR020
+    text: حجز مكان لشخصين يوم الأربعاء 9 ديسمبر عند 6:45 مساءً باسم حمزة القاسمي، hamza@example.com.
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: شخصين
+      start: 10
+      end: 15
+      normalized: 2
+    - type: booking_date
+      value: الأربعاء 9 ديسمبر
+      start: 20
+      end: 37
+      normalized: '2026-12-09'
+    - type: booking_time
+      value: 6:45 مساءً
+      start: 42
+      end: 52
+      normalized: '18:45'
+    - type: customer_name
+      value: حمزة القاسمي
+      start: 58
+      end: 70
+    - type: email
+      value: hamza@example.com
+      start: 72
+      end: 89
+  - id: AREVAL028
+    source_id: AR023
+    text: أريد حجز طاولة لأربعة أشخاص يوم الأحد 13 ديسمبر عند الساعة السادسة مساءً باسم طه المحجوبي، taha@example.com.
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: أربعة أشخاص
+      start: 16
+      end: 27
+      normalized: 4
+    - type: booking_date
+      value: الأحد 13 ديسمبر
+      start: 32
+      end: 47
+      normalized: '2026-12-13'
+    - type: booking_time
+      value: الساعة السادسة مساءً
+      start: 52
+      end: 72
+      normalized: '18:00'
+    - type: customer_name
+      value: طه المحجوبي
+      start: 78
+      end: 89
+    - type: email
+      value: taha@example.com
+      start: 91
+      end: 107
+  - id: AREVAL029
+    source_id: AR028
+    text: مرحباً، وصلنا الآن ولدينا حجز باسم إيما ويلسون، رقم الحجز REF-88321.
+    intent: reservation.check_in
+    entities:
+    - type: customer_name
+      value: إيما ويلسون
+      start: 35
+      end: 46
+    - type: booking_reference
+      value: REF-88321
+      start: 58
+      end: 67
+  - id: AREVAL030
+    source_id: AR031
+    text: لقد وصلنا إلى المطعم! رمز الحجز الخاص بنا هو REF-44102 باسم حمزة الإدريسي.
+    intent: reservation.check_in
+    entities:
+    - type: booking_reference
+      value: REF-44102
+      start: 45
+      end: 54
+    - type: customer_name
+      value: حمزة الإدريسي
+      start: 60
+      end: 73
+  - id: AREVAL031
+    source_id: AR034
+    text: مرحباً، لدينا حجز لستة أشخاص باسم لمياء التازي، الرمز REF-55490.
+    intent: reservation.check_in
+    entities:
+    - type: party_size
+      value: ستة أشخاص
+      start: 19
+      end: 28
+      normalized: 6
+    - type: customer_name
+      value: لمياء التازي
+      start: 34
+      end: 46
+    - type: booking_reference
+      value: REF-55490
+      start: 54
+      end: 63
+  - id: AREVAL032
+    source_id: AR037
+    text: مرحباً، جئت لموعد حجزي الفردي في الساعة الواحدة ظهراً، رقم BK-2026-4432.
+    intent: reservation.check_in
+    entities:
+    - type: booking_time
+      value: الساعة الواحدة ظهراً
+      start: 33
+      end: 53
+      normalized: '13:00'
+    - type: booking_reference
+      value: BK-2026-4432
+      start: 59
+      end: 71
+  - id: AREVAL033
+    source_id: AR040
+    text: تسجيل وصول لطاولة أنور الخطيب، رمز الحجز REF-42421.
+    intent: reservation.check_in
+    entities:
+    - type: customer_name
+      value: أنور الخطيب
+      start: 18
+      end: 29
+    - type: booking_reference
+      value: REF-42421
+      start: 41
+      end: 50
+  - id: AREVAL034
+    source_id: AR043
+    text: مرحباً، لدينا حجز لشخصين باسم طارق الصنهاجي، رقم BK-2026-1502.
+    intent: reservation.check_in
+    entities:
+    - type: party_size
+      value: شخصين
+      start: 19
+      end: 24
+      normalized: 2
+    - type: customer_name
+      value: طارق الصنهاجي
+      start: 30
+      end: 43
+    - type: booking_reference
+      value: BK-2026-1502
+      start: 49
+      end: 61
+  - id: AREVAL035
+    source_id: AR046
+    text: 'تسجيل وصول: حجز لأربعة أشخاص باسم بوشعيب الباهي، مرجع REF-66120.'
+    intent: reservation.check_in
+    entities:
+    - type: party_size
+      value: أربعة أشخاص
+      start: 17
+      end: 28
+      normalized: 4
+    - type: customer_name
+      value: بوشعيب الباهي
+      start: 34
+      end: 47
+    - type: booking_reference
+      value: REF-66120
+      start: 54
+      end: 63
+  - id: AREVAL036
+    source_id: AR049
+    text: مساء الخير، نحن هنا لموعد الغداء الساعة 1:15 باسم خليل العمراني، BK-2026-5501.
+    intent: reservation.check_in
+    entities:
+    - type: booking_time
+      value: '1:15'
+      start: 40
+      end: 44
+      normalized: '13:15'
+    - type: customer_name
+      value: خليل العمراني
+      start: 50
+      end: 63
+    - type: booking_reference
+      value: BK-2026-5501
+      start: 65
+      end: 77
+  - id: AREVAL037
+    source_id: AR054
+    text: هل يمكنكم تغيير موعد حجزي REF-88321 من 5 ديسمبر الساعة السابعة مساءً إلى 6 ديسمبر الساعة الثامنة مساءً؟
+      اسمي إيما ويلسون.
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-88321
+      start: 26
+      end: 35
+    - type: customer_name
+      value: إيما ويلسون
+      start: 109
+      end: 120
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+    - type: previous_value
+      value: 5 ديسمبر
+      start: 39
+      end: 47
+      normalized: '2026-12-05'
+    - type: new_value
+      value: 6 ديسمبر
+      start: 73
+      end: 81
+      normalized: '2026-12-06'
+    - type: previous_value
+      value: الساعة السابعة مساءً
+      start: 48
+      end: 68
+      normalized: '19:00'
+    - type: new_value
+      value: الساعة الثامنة مساءً
+      start: 82
+      end: 102
+      normalized: '20:00'
+  - id: AREVAL038
+    source_id: AR057
+    text: أحتاج إلى إنقاص عدد الأفراد في الحجز REF-55201 ليوم 12 ديسمبر من 6 أفراد إلى 4 أفراد فقط.
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-55201
+      start: 37
+      end: 46
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+    - type: booking_date
+      value: 12 ديسمبر
+      start: 52
+      end: 61
+      normalized: '2026-12-12'
+    - type: previous_value
+      value: 6 أفراد
+      start: 65
+      end: 72
+      normalized: 6
+    - type: new_value
+      value: 4 أفراد
+      start: 77
+      end: 84
+      normalized: 4
+  - id: AREVAL039
+    source_id: AR060
+    text: يرجى تعديل حجزي REF-99412 لإضافة شخصين إضافيين ليصبح الإجمالي 6 أشخاص.
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-99412
+      start: 16
+      end: 25
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+    - type: new_value
+      value: 6 أشخاص
+      start: 62
+      end: 69
+      normalized: 6
+  - id: AREVAL040
+    source_id: AR063
+    text: أريد تحديث رقم الهاتف المسجل في الحجز REF-30041 إلى 0661998877.
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-30041
+      start: 38
+      end: 47
+    - type: modification_field
+      value: phone
+      annotation_kind: label
+      normalized: phone
+    - type: new_value
+      value: 0661998877
+      start: 52
+      end: 62
+  - id: AREVAL041
+    source_id: AR066
+    text: تغيير تاريخ الحجز BK-2026-8842 من 15 ديسمبر إلى 17 ديسمبر.
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: BK-2026-8842
+      start: 18
+      end: 30
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+    - type: previous_value
+      value: 15 ديسمبر
+      start: 34
+      end: 43
+      normalized: '2026-12-15'
+    - type: new_value
+      value: 17 ديسمبر
+      start: 48
+      end: 57
+      normalized: '2026-12-17'
+  - id: AREVAL042
+    source_id: AR069
+    text: يرجى إضافة طلب كرسي أطفال على الحجز REF-77182.
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-77182
+      start: 36
+      end: 45
+    - type: modification_field
+      value: special_request
+      annotation_kind: label
+      normalized: special_request
+    - type: new_value
+      value: كرسي أطفال
+      start: 15
+      end: 25
+  - id: AREVAL043
+    source_id: AR072
+    text: هل أستطيع خفض عدد المدعوين في الحجز BK-2026-1189 من 8 إلى 5؟
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: BK-2026-1189
+      start: 36
+      end: 48
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+    - type: previous_value
+      value: '8'
+      start: 46
+      end: 47
+      normalized: 8
+    - type: new_value
+      value: '5'
+      start: 58
+      end: 59
+      normalized: 5
+  - id: AREVAL044
+    source_id: AR075
+    text: هل نستطيع تغيير رغبة الجلوس في الحجز REF-33109 إلى جلسة أريكة؟
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-33109
+      start: 37
+      end: 46
+    - type: modification_field
+      value: special_request
+      annotation_kind: label
+      normalized: special_request
+    - type: new_value
+      value: جلسة أريكة
+      start: 51
+      end: 61
+  - id: AREVAL045
+    source_id: AR080
+    text: أرغب في إلغاء حجزي ليوم 10 ديسمبر. الحجز باسم ديفيد ميلر وبريدي david.m@example.com.
+    intent: reservation.cancel
+    entities:
+    - type: customer_name
+      value: ديفيد ميلر
+      start: 46
+      end: 56
+    - type: email
+      value: david.m@example.com
+      start: 64
+      end: 83
+    - type: booking_date
+      value: 10 ديسمبر
+      start: 24
+      end: 33
+      normalized: '2026-12-10'
+  - id: AREVAL046
+    source_id: AR083
+    text: نرجو إلغاء حجزنا رقم REF-88102 بسبب وعكة صحية ألمّت بالعائلة بأكملها.
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: REF-88102
+      start: 21
+      end: 30
+    - type: cancellation_reason
+      value: وعكة صحية ألمّت بالعائلة
+      annotation_kind: label
+  - id: AREVAL047
+    source_id: AR086
+    text: يرجى إلغاء الحجز REF-33100 لليلة بسبب التزام طارئ في العمل.
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: REF-33100
+      start: 17
+      end: 26
+    - type: booking_date
+      value: لليلة
+      start: 27
+      end: 32
+      normalized: '2026-11-30'
+    - type: cancellation_reason
+      value: التزام طارئ في العمل
+      annotation_kind: label
+  - id: AREVAL048
+    source_id: AR089
+    text: نرجو التفضل بإلغاء الحجز BK-2026-2219 بسبب سوء الأحوال الجوية.
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: BK-2026-2219
+      start: 25
+      end: 37
+    - type: cancellation_reason
+      value: سوء الأحوال الجوية
+      annotation_kind: label
+  - id: AREVAL049
+    source_id: AR092
+    text: إلغاء حجز الطاولة REF-11420 باسم جورج كلوني في 18 ديسمبر.
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: REF-11420
+      start: 18
+      end: 27
+    - type: customer_name
+      value: جورج كلوني
+      start: 33
+      end: 43
+    - type: booking_date
+      value: 18 ديسمبر
+      start: 47
+      end: 56
+      normalized: '2026-12-18'
+  - id: AREVAL050
+    source_id: AR095
+    text: هل يمكن إلغاء حجزي BK-2026-7780؟ امتد اجتماع العمل لأكثر مما توقعت.
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: BK-2026-7780
+      start: 19
+      end: 31
+    - type: cancellation_reason
+      value: امتد اجتماع العمل
+      annotation_kind: label
+  - id: AREVAL051
+    source_id: AR098
+    text: من فضلكم ألغوا حجزي لأربعة أشخاص الليلة، المرجع REF-88301.
+    intent: reservation.cancel
+    entities:
+    - type: party_size
+      value: أربعة أشخاص
+      start: 21
+      end: 32
+      normalized: 4
+    - type: booking_date
+      value: الليلة
+      start: 33
+      end: 39
+      normalized: '2026-11-30'
+    - type: booking_reference
+      value: REF-88301
+      start: 48
+      end: 57
+  - id: AREVAL052
+    source_id: AR101
+    text: يرجى التفضل بإلغاء الحجز BK-2026-5544 ليوم 22 ديسمبر.
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: BK-2026-5544
+      start: 25
+      end: 37
+    - type: booking_date
+      value: 22 ديسمبر
+      start: 43
+      end: 52
+      normalized: '2026-12-22'
+  - id: AREVAL053
+    source_id: AR106
+    text: قمت بالحجز أمس باسم أوليفيا مارتن. هل يمكنكم التحقق من حالة الحجز؟ بريدي olivia.m@example.com.
+    intent: reservation.status
+    entities:
+    - type: customer_name
+      value: أوليفيا مارتن
+      start: 20
+      end: 33
+    - type: booking_date
+      value: أمس
+      start: 11
+      end: 14
+      normalized: '2026-11-29'
+    - type: email
+      value: olivia.m@example.com
+      start: 73
+      end: 93
+  - id: AREVAL054
+    source_id: AR109
+    text: هل الحجز رقم BK-2026-8804 مؤكد ونهائي أم ما زال معلقاً في انتظار الموافقة؟
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: BK-2026-8804
+      start: 13
+      end: 25
+    - type: reservation_status
+      value: مؤكد
+      annotation_kind: label
+      normalized: confirmed
+    - type: reservation_status
+      value: معلقاً
+      annotation_kind: label
+      normalized: pending
+  - id: AREVAL055
+    source_id: AR112
+    text: هل الحجز REF-90182 نشط ومسجل أم تم إلغاؤه؟
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: REF-90182
+      start: 9
+      end: 18
+    - type: reservation_status
+      value: نشط
+      annotation_kind: label
+      normalized: confirmed
+    - type: reservation_status
+      value: إلغاؤه
+      annotation_kind: label
+      normalized: cancelled
+  - id: AREVAL056
+    source_id: AR115
+    text: ما هو وضع حجزي BK-2026-6620 لهذه الليلة؟
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: BK-2026-6620
+      start: 15
+      end: 27
+    - type: booking_date
+      value: هذه الليلة
+      start: 29
+      end: 39
+      normalized: '2026-11-30'
+  - id: AREVAL057
+    source_id: AR118
+    text: هل طاولتي ليوم 12 ديسمبر ما زالت محفوظة برقم REF-11829؟
+    intent: reservation.status
+    entities:
+    - type: booking_date
+      value: 12 ديسمبر
+      start: 15
+      end: 24
+      normalized: '2026-12-12'
+    - type: booking_reference
+      value: REF-11829
+      start: 45
+      end: 54
+  - id: AREVAL058
+    source_id: AR121
+    text: هل طاولتنا باسم غازي العمري لغد في الثامنة مساءً جاهزة؟
+    intent: reservation.status
+    entities:
+    - type: customer_name
+      value: غازي العمري
+      start: 16
+      end: 27
+    - type: booking_date
+      value: غد
+      start: 29
+      end: 31
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: الثامنة مساءً
+      start: 35
+      end: 48
+      normalized: '20:00'
+  - id: AREVAL059
+    source_id: AR124
+    text: هل تم قبول طلب الحجز BK-2026-1134 ليوم 25 ديسمبر؟
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: BK-2026-1134
+      start: 21
+      end: 33
+    - type: booking_date
+      value: 25 ديسمبر
+      start: 39
+      end: 48
+      normalized: '2026-12-25'
+  - id: AREVAL060
+    source_id: AR127
+    text: هل الضيوف في الحجز BK-2026-5582 جالسون بالفعل أم في الانتظار؟
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: BK-2026-5582
+      start: 19
+      end: 31
+    - type: reservation_status
+      value: جالسون
+      annotation_kind: label
+      normalized: seated
+    - type: reservation_status
+      value: الانتظار
+      annotation_kind: label
+      normalized: pending
+  - id: AREVAL061
+    source_id: AR132
+    text: أريد معرفة ما إذا كانت لديكم طاولة لشخصين غداً في المساء.
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: شخصين
+      start: 36
+      end: 41
+      normalized: 2
+    - type: booking_date
+      value: غداً
+      start: 42
+      end: 46
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: المساء
+      start: 50
+      end: 56
+  - id: AREVAL062
+    source_id: AR135
+    text: هل هناك إمكانية لحجز طاولة لفرد واحد الليلة بحدود الساعة 8:30 مساءً؟
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: فرد واحد
+      start: 28
+      end: 36
+      normalized: 1
+    - type: booking_date
+      value: الليلة
+      start: 37
+      end: 43
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: الساعة 8:30 مساءً
+      start: 50
+      end: 67
+      normalized: '20:30'
+  - id: AREVAL063
+    source_id: AR138
+    text: هل لديكم طاولة متاحة لخمسة أفراد الليلة حوالي الساعة 9:00 مساءً؟
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: خمسة أفراد
+      start: 22
+      end: 32
+      normalized: 5
+    - type: booking_date
+      value: الليلة
+      start: 33
+      end: 39
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: 9:00 مساءً
+      start: 53
+      end: 63
+      normalized: '21:00'
+  - id: AREVAL064
+    source_id: AR141
+    text: هل توجد طاولات شاغرة لشخصين هذا الأربعاء في الساعة 6 مساءً؟
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: شخصين
+      start: 22
+      end: 27
+      normalized: 2
+    - type: booking_date
+      value: هذا الأربعاء
+      start: 28
+      end: 40
+      normalized: '2026-12-02'
+    - type: booking_time
+      value: الساعة 6 مساءً
+      start: 44
+      end: 58
+      normalized: '18:00'
+  - id: AREVAL065
+    source_id: AR144
+    text: هل الشرفة الخارجية متاحة لستة ضيوف يوم الجمعة 11 ديسمبر؟
+    intent: reservation.availability
+    entities:
+    - type: special_request
+      value: الشرفة الخارجية
+      start: 3
+      end: 18
+    - type: party_size
+      value: ستة ضيوف
+      start: 26
+      end: 34
+      normalized: 6
+    - type: booking_date
+      value: الجمعة 11 ديسمبر
+      start: 39
+      end: 55
+      normalized: '2026-12-11'
+  - id: AREVAL066
+    source_id: AR147
+    text: هل هناك إمكانية لحجز طاولة لسبعة أشخاص ليلة الأحد هذه؟
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: سبعة أشخاص
+      start: 28
+      end: 38
+      normalized: 7
+    - type: booking_date
+      value: ليلة الأحد هذه
+      start: 39
+      end: 53
+      normalized: '2026-12-06'
+  - id: AREVAL067
+    source_id: AR150
+    text: هل تتوفر جلسة أريكة لخمسة أفراد يوم الخميس في السابعة مساءً؟
+    intent: reservation.availability
+    entities:
+    - type: special_request
+      value: جلسة أريكة
+      start: 9
+      end: 19
+    - type: party_size
+      value: خمسة أفراد
+      start: 21
+      end: 31
+      normalized: 5
+    - type: booking_date
+      value: يوم الخميس
+      start: 32
+      end: 42
+      normalized: '2026-12-03'
+    - type: booking_time
+      value: السابعة مساءً
+      start: 46
+      end: 59
+      normalized: '19:00'
+  - id: AREVAL068
+    source_id: AR153
+    text: هل تتوفر طاولات لمجموعة من 6 أشخاص غداً عند الساعة 8:15 مساءً؟
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: 6 أشخاص
+      start: 27
+      end: 34
+      normalized: 6
+    - type: booking_date
+      value: غداً
+      start: 35
+      end: 39
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: الساعة 8:15 مساءً
+      start: 44
+      end: 61
+      normalized: '20:15'
+  - id: AREVAL069
+    source_id: AR158
+    text: هل تسمحون للزبائن بإحضار كعكة عيد الميلاد الخاصة بهم؟
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: outside_food
+      annotation_kind: label
+      normalized: outside_food
+    - type: special_request
+      value: كعكة عيد الميلاد
+      start: 25
+      end: 41
+  - id: AREVAL070
+    source_id: AR161
+    text: هل يوفر المطعم مرافق وتسهيلات ملائمة لمستخدمي الكراسي المتحركة وذوي الاحتياجات الخاصة؟
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: accessibility
+      annotation_kind: label
+      normalized: accessibility
+  - id: AREVAL071
+    source_id: AR164
+    text: هل تراعون الحالات الشديدة لحساسية الغلوتين والمكسرات في إعداد الوجبات؟
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: allergies
+      annotation_kind: label
+      normalized: allergies
+    - type: policy_topic
+      value: dietary_restrictions
+      annotation_kind: label
+      normalized: dietary_restrictions
+  - id: AREVAL072
+    source_id: AR167
+    text: هل يمكننا تقسيم الفاتورة والدفع بأكثر من بطاقة بنكية للمجموعات؟
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: split_bill
+      annotation_kind: label
+      normalized: split_bill
+    - type: policy_topic
+      value: payment_methods
+      annotation_kind: label
+      normalized: payment_methods
+  - id: AREVAL073
+    source_id: AR170
+    text: هل يُسمح بإحضار بالونات أو ديكورات خاصة للاحتفال بمناسبة شخصية؟
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: decorations_policy
+      annotation_kind: label
+      normalized: decorations_policy
+    - type: special_request
+      value: بالونات
+      start: 16
+      end: 23
+  - id: AREVAL074
+    source_id: AR173
+    text: هل الزي الرسمي إلزامي تماماً لرواد المطعم خلال فترة المساء؟
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: dress_code
+      annotation_kind: label
+      normalized: dress_code
+  - id: AREVAL075
+    source_id: AR176
+    text: كم هي فترة الانتظار التي تحتفظون فيها بالطاولة قبل إلغاء الحجز عند التأخر؟
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: late_arrival_grace_period
+      annotation_kind: label
+      normalized: late_arrival_grace_period
+  - id: AREVAL076
+    source_id: AR179
+    text: هل الحجز مسبقاً إلزامي في عطلة نهاية الأسبوع أم يمكن الحضور مباشرة؟
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: reservation_requirement
+      annotation_kind: label
+      normalized: reservation_requirement
+    - type: policy_topic
+      value: walk_in_policy
+      annotation_kind: label
+      normalized: walk_in_policy
+  - id: AREVAL077
+    source_id: AR184
+    text: هل تفرضون رسوم إلغاء على الحجوزات التي تضم أكثر من ثمانية أشخاص؟
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: cancellation_fee
+      annotation_kind: label
+      normalized: cancellation_fee
+    - type: party_size
+      value: أكثر من ثمانية أشخاص
+      start: 43
+      end: 63
+      normalized: '>8'
+  - id: AREVAL078
+    source_id: AR187
+    text: إذا قمت بإلغاء حجز المأدبة اليوم، فهل يتم استرداد مبلغ الوديعة المدفوعة إلى بطاقتي المصرفية؟
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: refund_policy
+      annotation_kind: label
+      normalized: refund_policy
+    - type: policy_topic
+      value: deposit
+      annotation_kind: label
+      normalized: deposit
+  - id: AREVAL079
+    source_id: AR190
+    text: كم ساعة مسبقاً ينبغي الإلغاء لاسترداد 100% من مبلغ العربون كاملاً؟
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: cancellation_deadline
+      annotation_kind: label
+      normalized: cancellation_deadline
+    - type: policy_topic
+      value: refund_policy
+      annotation_kind: label
+      normalized: refund_policy
+  - id: AREVAL080
+    source_id: AR193
+    text: كم تبلغ غرامة عدم الحضور للحجوزات مساء الجمعة والسبت؟
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: no_show_fee
+      annotation_kind: label
+      normalized: no_show_fee
+  - id: AREVAL081
+    source_id: AR196
+    text: ماذا يحدث في حال اضطررنا لإلغاء الجلسة الخارجية بسبب سوء الطقس والأمطار؟
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: weather_cancellation
+      annotation_kind: label
+      normalized: weather_cancellation
+  - id: AREVAL082
+    source_id: AR199
+    text: كم يوماً يستغرق وصول مبلغ العربون المسترد إلى حسابي البنكي؟
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: refund_processing_time
+      annotation_kind: label
+      normalized: refund_processing_time
+  - id: AREVAL083
+    source_id: AR202
+    text: هل سأتحمل أي تكلفة إذا قمت بتغيير الموعد بدلاً من الإلغاء الكامل للحجز؟
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: rescheduling_policy
+      annotation_kind: label
+      normalized: rescheduling_policy
+    - type: policy_topic
+      value: cancellation_fee
+      annotation_kind: label
+      normalized: cancellation_fee
+  - id: AREVAL084
+    source_id: AR205
+    text: كيف يتم اقتطاع غرامة عدم الحضور عند تسجيل البطاقة الائتمانية مسبقاً؟
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: no_show_fee
+      annotation_kind: label
+      normalized: no_show_fee
+    - type: policy_topic
+      value: credit_card_hold
+      annotation_kind: label
+      normalized: credit_card_hold
+  - id: AREVAL085
+    source_id: AR210
+    text: بصراحة، لم تكن التجربة جيدة. انتظرنا طويلاً ولم تكن طاولتنا جاهزة عند وصولنا. تقييمي 2 من 5.
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 2 من 5
+      start: 85
+      end: 91
+      normalized: 2
+    - type: feedback_text
+      value: طول مدة الانتظار وعدم جاهزية الطاولة عند الوصول
+      annotation_kind: label
+  - id: AREVAL086
+    source_id: AR213
+    text: الحلويات كانت ممتازة ولكن الأطباق الرئيسية تأخرت أكثر من 45 دقيقة كاملة. تقييمي هو 3 من أصل 5.
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 3 من أصل 5
+      start: 83
+      end: 93
+      normalized: 3
+    - type: feedback_text
+      value: الحلويات ممتازة ولكن الأطباق الرئيسية تأخرت 45 دقيقة
+      annotation_kind: label
+  - id: AREVAL087
+    source_id: AR216
+    text: كان النادل طارق في قمة اللباقة والاحترافية! جعل ذكرى زواجنا تجربة لا تُنسى. 5 من 5.
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 5 من 5
+      start: 76
+      end: 82
+      normalized: 5
+    - type: feedback_text
+      value: النادل طارق في قمة اللباقة والاحترافية
+      annotation_kind: label
+  - id: AREVAL088
+    source_id: AR219
+    text: طبق الأرز بالمأكولات البحرية كان استثنائياً ولذيذاً للغاية. كل الشكر للطاهي! 9/10.
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 9/10
+      start: 77
+      end: 81
+      normalized: 9
+    - type: feedback_text
+      value: طبق الأرز بالمأكولات البحرية كان استثنائياً
+      annotation_kind: label
+  - id: AREVAL089
+    source_id: AR222
+    text: المستوى كان عادياً جداً مقارنة بالأسعار الباهظة. كنا نتوقع جودة أفضل بكثير. 3/5.
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 3/5
+      start: 76
+      end: 79
+      normalized: 3
+    - type: feedback_text
+      value: المستوى عادي مقارنة بالأسعار الباهظة
+      annotation_kind: label
+  - id: AREVAL090
+    source_id: AR225
+    text: المكان دافئ وجميل ولكن درجة نضج اللحم لم تكن مضبوطة. أعطيكم 3 نجوم.
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 3 نجوم
+      start: 60
+      end: 66
+      normalized: 3
+    - type: feedback_text
+      value: المكان دافئ ولكن نضج اللحم غير مضبوط
+      annotation_kind: label
+  - id: AREVAL091
+    source_id: AR228
+    text: وجبة مقبولة ولكن لا شيء متميز يستحق الثناء الكبير. الخدمة لا بأس بها. 3/5.
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 3/5
+      start: 70
+      end: 73
+      normalized: 3
+    - type: feedback_text
+      value: وجبة مقبولة والخدمة لا بأس بها
+      annotation_kind: label
+  - id: AREVAL092
+    source_id: AR231
+    text: وجبة فطور متأخر رائعة اليوم! البيض والعصائر الطازجة كانت في منتهى اللذة. 4.8/5.
+    intent: feedback.submit
+    entities:
+    - type: booking_date
+      value: اليوم
+      start: 22
+      end: 27
+      normalized: '2026-11-30'
+    - type: feedback_rating
+      value: 4.8/5
+      start: 73
+      end: 78
+      normalized: 4.8
+    - type: feedback_text
+      value: وجبة فطور متأخر رائعة وعصائر طازجة
+      annotation_kind: label
+  - id: AREVAL093
+    source_id: AR236
+    text: هل يمكنني إرسال ملاحظاتي بخصوص حجزي BK-2026-1042؟
+    intent: feedback.inquiry
+    entities:
+    - type: booking_reference
+      value: BK-2026-1042
+      start: 36
+      end: 48
+  - id: AREVAL094
+    source_id: AR239
+    text: هل يوجد نموذج إلكتروني مخصص لتقييم جودة الوجبات والأطباق التي تناولناها؟
+    intent: feedback.inquiry
+    entities: []
+  - id: AREVAL095
+    source_id: AR242
+    text: كيف يمكنني إيصال كلمات الشكر والثناء مباشرة إلى كبير الطهاة؟
+    intent: feedback.inquiry
+    entities: []
+  - id: AREVAL096
+    source_id: AR245
+    text: كيف نبلغ عن تصرف غير لائق من أحد أفراد طاقم الخدمة أثناء عشاء البارحة؟
+    intent: feedback.inquiry
+    entities:
+    - type: booking_date
+      value: البارحة
+      start: 62
+      end: 69
+      normalized: '2026-11-29'
+  - id: AREVAL097
+    source_id: AR248
+    text: ما هو البريد الإلكتروني المخصص لإرسال الملاحظات حول جودة الأطعمة؟
+    intent: feedback.inquiry
+    entities: []
+  - id: AREVAL098
+    source_id: AR251
+    text: كيف يمكنني مشاركة انطباعاتنا حول حجز غداء العمل الجماعي REF-88123؟
+    intent: feedback.inquiry
+    entities:
+    - type: booking_reference
+      value: REF-88123
+      start: 56
+      end: 65
+  - id: AREVAL099
+    source_id: AR254
+    text: أين أجد صفحتكم الرسمية على جوجل أو تريب أدفايزر لتقييم المطعم؟
+    intent: feedback.inquiry
+    entities: []
+  - id: AREVAL100
+    source_id: AR257
+    text: هل يمكنني إرسال تقييم مجهول الهوية بالكامل بخصوص زيارتي يوم الجمعة الماضي؟
+    intent: feedback.inquiry
+    entities:
+    - type: booking_date
+      value: الجمعة الماضي
+      start: 60
+      end: 73
+      normalized: '2026-11-27'
+  - id: AREVAL101
+    text: واش عندكم شي طابلة خاوية؟
+    intent: reservation.availability
+    entities: []
+  - id: EVAL1101
+    text: 'أريد الحضور: السلام عليكم، بغيت نحجز طابلة لـ 5 ديال الناس نهار الجمعة مع 9 د الليل. الحجز يكون باسم
+      كريم، الإيميل karim@example.com.'
+    intent: reservation.create
+    entities:
+    - type: customer_name
+      value: كريم
+      start: 101
+      end: 105
+    - type: email
+      value: karim@example.com
+      start: 115
+      end: 132
+    - type: party_size
+      value: 5 ديال الناس
+      start: 46
+      end: 58
+      normalized: 5
+    - type: booking_date
+      value: نهار الجمعة
+      start: 59
+      end: 70
+      normalized: '2026-12-04'
+    - type: booking_time
+      value: 9 د الليل
+      start: 74
+      end: 83
+      normalized: '21:00'
+  - id: EVAL1102
+    text: 'تفاصيل الحجز: واش ممكن تحجزو لينا بلاصة لسبعة ديال الناس غدا بالليل؟ إلى أمكن تكون حدا الشرجم. تليفوني
+      +212600123456، أنا ياسين.'
+    intent: reservation.create
+    entities:
+    - type: customer_name
+      value: ياسين
+      start: 122
+      end: 127
+    - type: phone
+      value: '+212600123456'
+      start: 103
+      end: 116
+    - type: party_size
+      value: سبعة ديال الناس
+      start: 41
+      end: 56
+      normalized: 7
+    - type: booking_date
+      value: غدا
+      start: 57
+      end: 60
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: بالليل
+      start: 61
+      end: 67
+    - type: special_request
+      value: حدا الشرجم
+      start: 83
+      end: 93
+  - id: EVAL1103
+    text: 'نرغب بحجز طاولة: هل يمكنني حجز طاولة لشخصين غداً على الساعة الثامنة والنصف مساءً؟ أنا سارة بنعلي، بريدي
+      sarah.b@example.com.'
+    intent: reservation.create
+    entities:
+    - type: customer_name
+      value: سارة بنعلي
+      start: 86
+      end: 96
+    - type: party_size
+      value: شخصين
+      start: 38
+      end: 43
+      normalized: 2
+    - type: booking_date
+      value: غداً
+      start: 44
+      end: 48
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: الثامنة والنصف مساءً
+      start: 60
+      end: 80
+      normalized: '20:30'
+    - type: email
+      value: sarah.b@example.com
+      start: 104
+      end: 123
+  - id: EVAL1104
+    text: 'هل يتوفر حجز لـ: هل من الممكن حجز طاولة تتسع لخمسة أشخاص مساء السبت القادم في الساعة 7:30 باسم طارق بنجلون؟
+      نفضل الجلوس في الشرفة الخارجية.'
+    intent: reservation.create
+    entities:
+    - type: customer_name
+      value: طارق بنجلون
+      start: 95
+      end: 106
+    - type: party_size
+      value: خمسة أشخاص
+      start: 46
+      end: 56
+      normalized: 5
+    - type: booking_date
+      value: مساء السبت القادم
+      start: 57
+      end: 74
+      normalized: '2026-12-05'
+    - type: booking_time
+      value: الساعة 7:30
+      start: 78
+      end: 89
+      normalized: '19:30'
+    - type: special_request
+      value: الجلوس في الشرفة الخارجية
+      start: 113
+      end: 138
+  - id: EVAL1105
+    text: 'احجزوا لنا من فضلكم: أرغب في حجز غداء لأربعة أشخاص يوم الإثنين القادم عند الساعة الواحدة ظهراً باسم رشيد
+      بوزيد، هاتف 0655223344.'
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: أربعة أشخاص
+      start: 39
+      end: 50
+      normalized: 4
+    - type: booking_date
+      value: يوم الإثنين القادم
+      start: 51
+      end: 69
+      normalized: '2026-12-07'
+    - type: booking_time
+      value: الساعة الواحدة ظهراً
+      start: 74
+      end: 94
+      normalized: '13:00'
+    - type: customer_name
+      value: رشيد بوزيد
+      start: 100
+      end: 110
+    - type: phone
+      value: '0655223344'
+      start: 117
+      end: 127
+  - id: EVAL1106
+    text: 'أرغب في زيارة المطعم: نحتاج طاولة لعشرة أشخاص لعشاء عمل يوم 18 ديسمبر الساعة 8:00 مساءً باسم بدر الناصري،
+      contact badr@corp.ma.'
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: عشرة أشخاص
+      start: 35
+      end: 45
+      normalized: 10
+    - type: booking_date
+      value: 18 ديسمبر
+      start: 60
+      end: 69
+      normalized: '2026-12-18'
+    - type: booking_time
+      value: 8:00 مساءً
+      start: 77
+      end: 87
+      normalized: '20:00'
+    - type: customer_name
+      value: بدر الناصري
+      start: 93
+      end: 104
+    - type: email
+      value: badr@corp.ma
+      start: 114
+      end: 126
+  - id: EVAL1107
+    text: 'طلب طاولة: احجز طاولة لأربعة غداً مساءً في 8:15 باسم سمية الصقلي، soum@example.com.'
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: أربعة
+      start: 23
+      end: 28
+      normalized: 4
+    - type: booking_date
+      value: غداً مساءً
+      start: 29
+      end: 39
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: '8:15'
+      start: 43
+      end: 47
+      normalized: '20:15'
+    - type: customer_name
+      value: سمية الصقلي
+      start: 53
+      end: 64
+    - type: email
+      value: soum@example.com
+      start: 66
+      end: 82
+  - id: EVAL1108
+    text: 'أريد إجراء حجز: طاولة لخمسة يوم السبت الساعة 12:00 ظهراً باسم أمين الصالحي، amine@example.com، نفضل أريكة
+      إن أمكن.'
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: خمسة
+      start: 23
+      end: 27
+      normalized: 5
+    - type: booking_date
+      value: السبت
+      start: 32
+      end: 37
+      normalized: '2026-12-05'
+    - type: booking_time
+      value: 12:00 ظهراً
+      start: 45
+      end: 56
+      normalized: '12:00'
+    - type: customer_name
+      value: أمين الصالحي
+      start: 62
+      end: 74
+    - type: email
+      value: amine@example.com
+      start: 76
+      end: 93
+    - type: special_request
+      value: أريكة
+      start: 100
+      end: 105
+  - id: EVAL1109
+    text: 'هل يمكن تسجيلنا: حجز مكان لشخصين يوم الأربعاء 9 ديسمبر عند 6:45 مساءً باسم حمزة القاسمي، hamza@example.com.'
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: شخصين
+      start: 27
+      end: 32
+      normalized: 2
+    - type: booking_date
+      value: الأربعاء 9 ديسمبر
+      start: 37
+      end: 54
+      normalized: '2026-12-09'
+    - type: booking_time
+      value: 6:45 مساءً
+      start: 59
+      end: 69
+      normalized: '18:45'
+    - type: customer_name
+      value: حمزة القاسمي
+      start: 75
+      end: 87
+    - type: email
+      value: hamza@example.com
+      start: 89
+      end: 106
+  - id: EVAL1110
+    text: 'نود الحضور: أريد حجز طاولة لأربعة أشخاص يوم الأحد 13 ديسمبر عند الساعة السادسة مساءً باسم طه المحجوبي،
+      taha@example.com.'
+    intent: reservation.create
+    entities:
+    - type: party_size
+      value: أربعة أشخاص
+      start: 28
+      end: 39
+      normalized: 4
+    - type: booking_date
+      value: الأحد 13 ديسمبر
+      start: 44
+      end: 59
+      normalized: '2026-12-13'
+    - type: booking_time
+      value: الساعة السادسة مساءً
+      start: 64
+      end: 84
+      normalized: '18:00'
+    - type: customer_name
+      value: طه المحجوبي
+      start: 90
+      end: 101
+    - type: email
+      value: taha@example.com
+      start: 103
+      end: 119
+  - id: EVAL1111
+    text: 'حضرنا للطاولة: السلام، رانا وصلنا دابا. الحجز باسم دانيال كارتر، حنا جوج، والرقم ديالو BK-778921.'
+    intent: reservation.check_in
+    entities:
+    - type: customer_name
+      value: دانيال كارتر
+      start: 51
+      end: 63
+    - type: party_size
+      value: جوج
+      start: 69
+      end: 72
+      normalized: 2
+    - type: booking_reference
+      value: BK-778921
+      start: 87
+      end: 96
+  - id: EVAL1112
+    text: 'وصلنا إلى المكان: عندي حجز مع 8 ونص باسم ماريا، غير بغيت نخبركم أننا غادي نتأخرو شي 10 دقايق.'
+    intent: reservation.check_in
+    entities:
+    - type: customer_name
+      value: ماريا
+      start: 41
+      end: 46
+    - type: booking_time
+      value: 8 ونص
+      start: 30
+      end: 35
+      normalized: '20:30'
+    - type: special_request
+      value: غادي نتأخرو شي 10 دقايق
+      start: 69
+      end: 92
+  - id: EVAL1113
+    text: 'نحن جاهزون للجلوس: مرحباً، وصلنا الآن ولدينا حجز باسم إيما ويلسون، رقم الحجز REF-88321.'
+    intent: reservation.check_in
+    entities:
+    - type: customer_name
+      value: إيما ويلسون
+      start: 54
+      end: 65
+    - type: booking_reference
+      value: REF-88321
+      start: 77
+      end: 86
+  - id: EVAL1114
+    text: 'وصلت مجموعتنا: لقد وصلنا إلى المطعم! رمز الحجز الخاص بنا هو REF-44102 باسم حمزة الإدريسي.'
+    intent: reservation.check_in
+    entities:
+    - type: booking_reference
+      value: REF-44102
+      start: 60
+      end: 69
+    - type: customer_name
+      value: حمزة الإدريسي
+      start: 75
+      end: 88
+  - id: EVAL1115
+    text: 'إشعار وصول: مرحباً، لدينا حجز لستة أشخاص باسم لمياء التازي، الرمز REF-55490.'
+    intent: reservation.check_in
+    entities:
+    - type: party_size
+      value: ستة أشخاص
+      start: 31
+      end: 40
+      normalized: 6
+    - type: customer_name
+      value: لمياء التازي
+      start: 46
+      end: 58
+    - type: booking_reference
+      value: REF-55490
+      start: 66
+      end: 75
+  - id: EVAL1116
+    text: 'نحن عند المدخل: مرحباً، جئت لموعد حجزي الفردي في الساعة الواحدة ظهراً، رقم BK-2026-4432.'
+    intent: reservation.check_in
+    entities:
+    - type: booking_time
+      value: الساعة الواحدة ظهراً
+      start: 49
+      end: 69
+      normalized: '13:00'
+    - type: booking_reference
+      value: BK-2026-4432
+      start: 75
+      end: 87
+  - id: EVAL1117
+    text: 'وصلنا للحجز: تسجيل وصول لطاولة أنور الخطيب، رمز الحجز REF-42421.'
+    intent: reservation.check_in
+    entities:
+    - type: customer_name
+      value: أنور الخطيب
+      start: 31
+      end: 42
+    - type: booking_reference
+      value: REF-42421
+      start: 54
+      end: 63
+  - id: EVAL1118
+    text: 'حضورنا الآن: مرحباً، لدينا حجز لشخصين باسم طارق الصنهاجي، رقم BK-2026-1502.'
+    intent: reservation.check_in
+    entities:
+    - type: party_size
+      value: شخصين
+      start: 32
+      end: 37
+      normalized: 2
+    - type: customer_name
+      value: طارق الصنهاجي
+      start: 43
+      end: 56
+    - type: booking_reference
+      value: BK-2026-1502
+      start: 62
+      end: 74
+  - id: EVAL1119
+    text: 'أتينا من أجل: تسجيل وصول: حجز لأربعة أشخاص باسم بوشعيب الباهي، مرجع REF-66120.'
+    intent: reservation.check_in
+    entities:
+    - type: party_size
+      value: أربعة أشخاص
+      start: 31
+      end: 42
+      normalized: 4
+    - type: customer_name
+      value: بوشعيب الباهي
+      start: 48
+      end: 61
+    - type: booking_reference
+      value: REF-66120
+      start: 68
+      end: 77
+  - id: EVAL1120
+    text: 'نحن هنا: مساء الخير، نحن هنا لموعد الغداء الساعة 1:15 باسم خليل العمراني، BK-2026-5501.'
+    intent: reservation.check_in
+    entities:
+    - type: booking_time
+      value: '1:15'
+      start: 49
+      end: 53
+      normalized: '13:15'
+    - type: customer_name
+      value: خليل العمراني
+      start: 59
+      end: 72
+    - type: booking_reference
+      value: BK-2026-5501
+      start: 74
+      end: 86
+  - id: EVAL1121
+    text: 'تغيير في الحجز: تبدلات لينا الخطة، غادي نكونو 6 بلاصة 4. ممكن تبدلو لينا الحجز RS-99812؟'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: RS-99812
+      start: 79
+      end: 87
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+    - type: previous_value
+      value: '4'
+      start: 54
+      end: 55
+      normalized: 4
+    - type: new_value
+      value: '6'
+      start: 46
+      end: 47
+      normalized: 6
+  - id: EVAL1122
+    text: 'خططنا تغيرت: غلطت فنهار الحجز، درتو السبت ولكن بغيتو الأحد، نفس الساعة 7 ونص د الليل. الرقم 883921.'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: '883921'
+      start: 92
+      end: 98
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+    - type: previous_value
+      value: السبت
+      start: 36
+      end: 41
+    - type: new_value
+      value: الأحد
+      start: 53
+      end: 58
+    - type: booking_time
+      value: 7 ونص د الليل
+      start: 71
+      end: 84
+      normalized: '19:30'
+  - id: EVAL1123
+    text: 'يرجى تحديث الحجز: هل يمكنكم تغيير موعد حجزي REF-88321 من 5 ديسمبر الساعة السابعة مساءً إلى 6 ديسمبر الساعة
+      الثامنة مساءً؟ اسمي إيما ويلسون.'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-88321
+      start: 44
+      end: 53
+    - type: customer_name
+      value: إيما ويلسون
+      start: 127
+      end: 138
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+    - type: previous_value
+      value: 5 ديسمبر
+      start: 57
+      end: 65
+      normalized: '2026-12-05'
+    - type: new_value
+      value: 6 ديسمبر
+      start: 91
+      end: 99
+      normalized: '2026-12-06'
+    - type: previous_value
+      value: الساعة السابعة مساءً
+      start: 66
+      end: 86
+      normalized: '19:00'
+    - type: new_value
+      value: الساعة الثامنة مساءً
+      start: 100
+      end: 120
+      normalized: '20:00'
+  - id: EVAL1124
+    text: 'أود تغيير: أحتاج إلى إنقاص عدد الأفراد في الحجز REF-55201 ليوم 12 ديسمبر من 6 أفراد إلى 4 أفراد فقط.'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-55201
+      start: 48
+      end: 57
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+    - type: booking_date
+      value: 12 ديسمبر
+      start: 63
+      end: 72
+      normalized: '2026-12-12'
+    - type: previous_value
+      value: 6 أفراد
+      start: 76
+      end: 83
+      normalized: 6
+    - type: new_value
+      value: 4 أفراد
+      start: 88
+      end: 95
+      normalized: 4
+  - id: EVAL1125
+    text: 'طلب تعديل: يرجى تعديل حجزي REF-99412 لإضافة شخصين إضافيين ليصبح الإجمالي 6 أشخاص.'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-99412
+      start: 27
+      end: 36
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+    - type: new_value
+      value: 6 أشخاص
+      start: 73
+      end: 80
+      normalized: 6
+  - id: EVAL1126
+    text: 'نريد نقل: أريد تحديث رقم الهاتف المسجل في الحجز REF-30041 إلى 0661998877.'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-30041
+      start: 48
+      end: 57
+    - type: modification_field
+      value: phone
+      annotation_kind: label
+      normalized: phone
+    - type: new_value
+      value: 0661998877
+      start: 62
+      end: 72
+  - id: EVAL1127
+    text: 'معلومة جديدة للحجز: تغيير تاريخ الحجز BK-2026-8842 من 15 ديسمبر إلى 17 ديسمبر.'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: BK-2026-8842
+      start: 38
+      end: 50
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+    - type: previous_value
+      value: 15 ديسمبر
+      start: 54
+      end: 63
+      normalized: '2026-12-15'
+    - type: new_value
+      value: 17 ديسمبر
+      start: 68
+      end: 77
+      normalized: '2026-12-17'
+  - id: EVAL1128
+    text: 'هل يمكنكم تعديل: يرجى إضافة طلب كرسي أطفال على الحجز REF-77182.'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-77182
+      start: 53
+      end: 62
+    - type: modification_field
+      value: special_request
+      annotation_kind: label
+      normalized: special_request
+    - type: new_value
+      value: كرسي أطفال
+      start: 32
+      end: 42
+  - id: EVAL1129
+    text: 'يرجى تصحيح: هل أستطيع خفض عدد المدعوين في الحجز BK-2026-1189 من 8 إلى 5؟'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: BK-2026-1189
+      start: 48
+      end: 60
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+    - type: previous_value
+      value: '8'
+      start: 58
+      end: 59
+      normalized: 8
+    - type: new_value
+      value: '5'
+      start: 70
+      end: 71
+      normalized: 5
+  - id: EVAL1130
+    text: 'تعديل على الطاولة: هل نستطيع تغيير رغبة الجلوس في الحجز REF-33109 إلى جلسة أريكة؟'
+    intent: reservation.modify
+    entities:
+    - type: booking_reference
+      value: REF-33109
+      start: 56
+      end: 65
+    - type: modification_field
+      value: special_request
+      annotation_kind: label
+      normalized: special_request
+    - type: new_value
+      value: جلسة أريكة
+      start: 70
+      end: 80
+  - id: EVAL1131
+    text: 'لن نتمكن من الحضور: سمحو ليا، ما غاديش نقدر نجي اليوم بالليل. عافاكم لغيو ليا الحجز اللي باسم بيتر.'
+    intent: reservation.cancel
+    entities:
+    - type: customer_name
+      value: بيتر
+      start: 94
+      end: 98
+    - type: booking_date
+      value: اليوم بالليل
+      start: 48
+      end: 60
+      normalized: '2026-11-30'
+    - type: cancellation_reason
+      value: عدم القدرة على الحضور
+      annotation_kind: label
+  - id: EVAL1132
+    text: 'يرجى حذف: لغيو ليا الحجز رقم 99281 عافاكم، لقينا بلاصة أخرى.'
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: '99281'
+      start: 29
+      end: 34
+    - type: cancellation_reason
+      value: العثور على مطعم آخر
+      annotation_kind: label
+  - id: EVAL1133
+    text: 'أريد إلغاء الحجز: أرغب في إلغاء حجزي ليوم 10 ديسمبر. الحجز باسم ديفيد ميلر وبريدي david.m@example.com.'
+    intent: reservation.cancel
+    entities:
+    - type: customer_name
+      value: ديفيد ميلر
+      start: 64
+      end: 74
+    - type: email
+      value: david.m@example.com
+      start: 82
+      end: 101
+    - type: booking_date
+      value: 10 ديسمبر
+      start: 42
+      end: 51
+      normalized: '2026-12-10'
+  - id: EVAL1134
+    text: 'هل يمكن إلغاء: نرجو إلغاء حجزنا رقم REF-88102 بسبب وعكة صحية ألمّت بالعائلة بأكملها.'
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: REF-88102
+      start: 36
+      end: 45
+    - type: cancellation_reason
+      value: وعكة صحية ألمّت بالعائلة
+      annotation_kind: label
+  - id: EVAL1135
+    text: 'إلغاء الطاولة: يرجى إلغاء الحجز REF-33100 لليلة بسبب التزام طارئ في العمل.'
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: REF-33100
+      start: 32
+      end: 41
+    - type: booking_date
+      value: لليلة
+      start: 42
+      end: 47
+      normalized: '2026-11-30'
+    - type: cancellation_reason
+      value: التزام طارئ في العمل
+      annotation_kind: label
+  - id: EVAL1136
+    text: 'لن نأتي اليوم: نرجو التفضل بإلغاء الحجز BK-2026-2219 بسبب سوء الأحوال الجوية.'
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: BK-2026-2219
+      start: 40
+      end: 52
+    - type: cancellation_reason
+      value: سوء الأحوال الجوية
+      annotation_kind: label
+  - id: EVAL1137
+    text: 'نعتذر، ألغوا: إلغاء حجز الطاولة REF-11420 باسم جورج كلوني في 18 ديسمبر.'
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: REF-11420
+      start: 32
+      end: 41
+    - type: customer_name
+      value: جورج كلوني
+      start: 47
+      end: 57
+    - type: booking_date
+      value: 18 ديسمبر
+      start: 61
+      end: 70
+      normalized: '2026-12-18'
+  - id: EVAL1138
+    text: 'يجب إلغاء: هل يمكن إلغاء حجزي BK-2026-7780؟ امتد اجتماع العمل لأكثر مما توقعت.'
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: BK-2026-7780
+      start: 30
+      end: 42
+    - type: cancellation_reason
+      value: امتد اجتماع العمل
+      annotation_kind: label
+  - id: EVAL1139
+    text: 'يرجى تحرير الطاولة: من فضلكم ألغوا حجزي لأربعة أشخاص الليلة، المرجع REF-88301.'
+    intent: reservation.cancel
+    entities:
+    - type: party_size
+      value: أربعة أشخاص
+      start: 41
+      end: 52
+      normalized: 4
+    - type: booking_date
+      value: الليلة
+      start: 53
+      end: 59
+      normalized: '2026-11-30'
+    - type: booking_reference
+      value: REF-88301
+      start: 68
+      end: 77
+  - id: EVAL1140
+    text: 'طلب إلغاء الحجز: يرجى التفضل بإلغاء الحجز BK-2026-5544 ليوم 22 ديسمبر.'
+    intent: reservation.cancel
+    entities:
+    - type: booking_reference
+      value: BK-2026-5544
+      start: 42
+      end: 54
+    - type: booking_date
+      value: 22 ديسمبر
+      start: 60
+      end: 69
+      normalized: '2026-12-22'
+  - id: EVAL1141
+    text: 'أين وصل حجزنا: درت الحجز البارح ولكن باقي ما توصلني حتى شي رسالة ديال التأكيد. واش كلشي مزيان؟'
+    intent: reservation.status
+    entities:
+    - type: booking_date
+      value: البارح
+      start: 25
+      end: 31
+      normalized: '2026-11-29'
+    - type: reservation_status
+      value: confirmation_missing
+      annotation_kind: label
+      normalized: confirmation_missing
+  - id: EVAL1142
+    text: 'استفسار عن الحجز: غير بغيت نتأكد واش باقي عندي الحجز ديال 4 الناس مع 8 د الليل اليوم؟ راه باسم صوفي.'
+    intent: reservation.status
+    entities:
+    - type: customer_name
+      value: صوفي
+      start: 95
+      end: 99
+    - type: party_size
+      value: 4 الناس
+      start: 58
+      end: 65
+      normalized: 4
+    - type: booking_time
+      value: 8 د الليل
+      start: 69
+      end: 78
+      normalized: '20:00'
+    - type: booking_date
+      value: اليوم
+      start: 79
+      end: 84
+      normalized: '2026-11-30'
+  - id: EVAL1143
+    text: 'يرجى التحقق من: قمت بالحجز أمس باسم أوليفيا مارتن. هل يمكنكم التحقق من حالة الحجز؟ بريدي olivia.m@example.com.'
+    intent: reservation.status
+    entities:
+    - type: customer_name
+      value: أوليفيا مارتن
+      start: 36
+      end: 49
+    - type: booking_date
+      value: أمس
+      start: 27
+      end: 30
+      normalized: '2026-11-29'
+    - type: email
+      value: olivia.m@example.com
+      start: 89
+      end: 109
+  - id: EVAL1144
+    text: 'هل ما زال الحجز قائماً: هل الحجز رقم BK-2026-8804 مؤكد ونهائي أم ما زال معلقاً في انتظار الموافقة؟'
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: BK-2026-8804
+      start: 37
+      end: 49
+    - type: reservation_status
+      value: مؤكد
+      annotation_kind: label
+      normalized: confirmed
+    - type: reservation_status
+      value: معلقاً
+      annotation_kind: label
+      normalized: pending
+  - id: EVAL1145
+    text: 'أبحث عن حالة: هل الحجز REF-90182 نشط ومسجل أم تم إلغاؤه؟'
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: REF-90182
+      start: 23
+      end: 32
+    - type: reservation_status
+      value: نشط
+      annotation_kind: label
+      normalized: confirmed
+    - type: reservation_status
+      value: إلغاؤه
+      annotation_kind: label
+      normalized: cancelled
+  - id: EVAL1146
+    text: 'هل يمكنكم مراجعة: ما هو وضع حجزي BK-2026-6620 لهذه الليلة؟'
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: BK-2026-6620
+      start: 33
+      end: 45
+    - type: booking_date
+      value: هذه الليلة
+      start: 47
+      end: 57
+      normalized: '2026-11-30'
+  - id: EVAL1147
+    text: 'تأكيد الحجز: هل طاولتي ليوم 12 ديسمبر ما زالت محفوظة برقم REF-11829؟'
+    intent: reservation.status
+    entities:
+    - type: booking_date
+      value: 12 ديسمبر
+      start: 28
+      end: 37
+      normalized: '2026-12-12'
+    - type: booking_reference
+      value: REF-11829
+      start: 58
+      end: 67
+  - id: EVAL1148
+    text: 'ما آخر أخبار: هل طاولتنا باسم غازي العمري لغد في الثامنة مساءً جاهزة؟'
+    intent: reservation.status
+    entities:
+    - type: customer_name
+      value: غازي العمري
+      start: 30
+      end: 41
+    - type: booking_date
+      value: غد
+      start: 43
+      end: 45
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: الثامنة مساءً
+      start: 49
+      end: 62
+      normalized: '20:00'
+  - id: EVAL1149
+    text: 'أريد معرفة وضع: هل تم قبول طلب الحجز BK-2026-1134 ليوم 25 ديسمبر؟'
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: BK-2026-1134
+      start: 37
+      end: 49
+    - type: booking_date
+      value: 25 ديسمبر
+      start: 55
+      end: 64
+      normalized: '2026-12-25'
+  - id: EVAL1150
+    text: 'تحقق من حالة: هل الضيوف في الحجز BK-2026-5582 جالسون بالفعل أم في الانتظار؟'
+    intent: reservation.status
+    entities:
+    - type: booking_reference
+      value: BK-2026-5582
+      start: 33
+      end: 45
+    - type: reservation_status
+      value: جالسون
+      annotation_kind: label
+      normalized: seated
+    - type: reservation_status
+      value: الانتظار
+      annotation_kind: label
+      normalized: pending
+  - id: EVAL1151
+    text: 'طاولة متاحة لـ: بغينا نديرو عشا عائلي الويكاند الجاي، واش عندكم بلاصة تقريباً لعشرة ديال الناس؟'
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: عشرة ديال الناس
+      start: 79
+      end: 94
+      normalized: 10
+    - type: booking_date
+      value: الويكاند الجاي
+      start: 38
+      end: 52
+  - id: EVAL1152
+    text: 'هل توجد مساحة: واش كاينة شي طابلة خاوية اليوم بالليل لجوج؟ الوقت ما مهمش، حنا مرنين.'
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: جوج
+      start: 54
+      end: 57
+      normalized: 2
+    - type: booking_date
+      value: اليوم بالليل
+      start: 40
+      end: 52
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: الوقت ما مهمش
+      start: 59
+      end: 72
+  - id: EVAL1153
+    text: 'نرغب في القدوم: أريد معرفة ما إذا كانت لديكم طاولة لشخصين غداً في المساء.'
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: شخصين
+      start: 52
+      end: 57
+      normalized: 2
+    - type: booking_date
+      value: غداً
+      start: 58
+      end: 62
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: المساء
+      start: 66
+      end: 72
+  - id: EVAL1154
+    text: 'هل هناك مكان: هل هناك إمكانية لحجز طاولة لفرد واحد الليلة بحدود الساعة 8:30 مساءً؟'
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: فرد واحد
+      start: 42
+      end: 50
+      normalized: 1
+    - type: booking_date
+      value: الليلة
+      start: 51
+      end: 57
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: الساعة 8:30 مساءً
+      start: 64
+      end: 81
+      normalized: '20:30'
+  - id: EVAL1155
+    text: 'أيمكنكم توفير طاولة: هل لديكم طاولة متاحة لخمسة أفراد الليلة حوالي الساعة 9:00 مساءً؟'
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: خمسة أفراد
+      start: 43
+      end: 53
+      normalized: 5
+    - type: booking_date
+      value: الليلة
+      start: 54
+      end: 60
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: 9:00 مساءً
+      start: 74
+      end: 84
+      normalized: '21:00'
+  - id: EVAL1156
+    text: 'أبحث عن موعد متاح: هل توجد طاولات شاغرة لشخصين هذا الأربعاء في الساعة 6 مساءً؟'
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: شخصين
+      start: 41
+      end: 46
+      normalized: 2
+    - type: booking_date
+      value: هذا الأربعاء
+      start: 47
+      end: 59
+      normalized: '2026-12-02'
+    - type: booking_time
+      value: الساعة 6 مساءً
+      start: 63
+      end: 77
+      normalized: '18:00'
+  - id: EVAL1157
+    text: 'هل الطاولة متوفرة: هل الشرفة الخارجية متاحة لستة ضيوف يوم الجمعة 11 ديسمبر؟'
+    intent: reservation.availability
+    entities:
+    - type: special_request
+      value: الشرفة الخارجية
+      start: 22
+      end: 37
+    - type: party_size
+      value: ستة ضيوف
+      start: 45
+      end: 53
+      normalized: 6
+    - type: booking_date
+      value: الجمعة 11 ديسمبر
+      start: 58
+      end: 74
+      normalized: '2026-12-11'
+  - id: EVAL1158
+    text: 'هل يمكن الجلوس: هل هناك إمكانية لحجز طاولة لسبعة أشخاص ليلة الأحد هذه؟'
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: سبعة أشخاص
+      start: 44
+      end: 54
+      normalized: 7
+    - type: booking_date
+      value: ليلة الأحد هذه
+      start: 55
+      end: 69
+      normalized: '2026-12-06'
+  - id: EVAL1159
+    text: 'هل لديكم حجز متاح: هل تتوفر جلسة أريكة لخمسة أفراد يوم الخميس في السابعة مساءً؟'
+    intent: reservation.availability
+    entities:
+    - type: special_request
+      value: جلسة أريكة
+      start: 28
+      end: 38
+    - type: party_size
+      value: خمسة أفراد
+      start: 40
+      end: 50
+      normalized: 5
+    - type: booking_date
+      value: يوم الخميس
+      start: 51
+      end: 61
+      normalized: '2026-12-03'
+    - type: booking_time
+      value: السابعة مساءً
+      start: 65
+      end: 78
+      normalized: '19:00'
+  - id: EVAL1160
+    text: 'نريد طاولة لـ: هل تتوفر طاولات لمجموعة من 6 أشخاص غداً عند الساعة 8:15 مساءً؟'
+    intent: reservation.availability
+    entities:
+    - type: party_size
+      value: 6 أشخاص
+      start: 42
+      end: 49
+      normalized: 6
+    - type: booking_date
+      value: غداً
+      start: 50
+      end: 54
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: الساعة 8:15 مساءً
+      start: 59
+      end: 76
+      normalized: '20:15'
+  - id: EVAL1161
+    text: 'هل يُسمح بـ: واش كاين شي حد أدنى خاصنا نخلصوه لكل واحد؟ حنا مجموعة ديال 12 شخص.'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: minimum_spend
+      annotation_kind: label
+      normalized: minimum_spend
+    - type: party_size
+      value: 12 شخص
+      start: 72
+      end: 78
+      normalized: 12
+  - id: EVAL1162
+    text: 'أود معرفة قواعد: واش نقدر نجيب معايا الكلب ديالي ولا ممنوع دخول الحيوانات عندكم؟'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: pet_policy
+      annotation_kind: label
+      normalized: pet_policy
+  - id: EVAL1163
+    text: 'هل يمكن للزوار: هل تسمحون للزبائن بإحضار كعكة عيد الميلاد الخاصة بهم؟'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: outside_food
+      annotation_kind: label
+      normalized: outside_food
+    - type: special_request
+      value: كعكة عيد الميلاد
+      start: 41
+      end: 57
+  - id: EVAL1164
+    text: 'ما التعليمات الخاصة بـ: هل يوفر المطعم مرافق وتسهيلات ملائمة لمستخدمي الكراسي المتحركة وذوي الاحتياجات
+      الخاصة؟'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: accessibility
+      annotation_kind: label
+      normalized: accessibility
+  - id: EVAL1165
+    text: 'هل تقبلون: هل تراعون الحالات الشديدة لحساسية الغلوتين والمكسرات في إعداد الوجبات؟'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: allergies
+      annotation_kind: label
+      normalized: allergies
+    - type: policy_topic
+      value: dietary_restrictions
+      annotation_kind: label
+      normalized: dietary_restrictions
+  - id: EVAL1166
+    text: 'كيف تعمل سياسة: هل يمكننا تقسيم الفاتورة والدفع بأكثر من بطاقة بنكية للمجموعات؟'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: split_bill
+      annotation_kind: label
+      normalized: split_bill
+    - type: policy_topic
+      value: payment_methods
+      annotation_kind: label
+      normalized: payment_methods
+  - id: EVAL1167
+    text: 'هل من الممكن: هل يُسمح بإحضار بالونات أو ديكورات خاصة للاحتفال بمناسبة شخصية؟'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: decorations_policy
+      annotation_kind: label
+      normalized: decorations_policy
+    - type: special_request
+      value: بالونات
+      start: 30
+      end: 37
+  - id: EVAL1168
+    text: 'ما شروط: هل الزي الرسمي إلزامي تماماً لرواد المطعم خلال فترة المساء؟'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: dress_code
+      annotation_kind: label
+      normalized: dress_code
+  - id: EVAL1169
+    text: 'هل تسمح المطاعم لديكم بـ: كم هي فترة الانتظار التي تحتفظون فيها بالطاولة قبل إلغاء الحجز عند التأخر؟'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: late_arrival_grace_period
+      annotation_kind: label
+      normalized: late_arrival_grace_period
+  - id: EVAL1170
+    text: 'أحتاج إلى معلومة عن: هل الحجز مسبقاً إلزامي في عطلة نهاية الأسبوع أم يمكن الحضور مباشرة؟'
+    intent: policy.inquiry
+    entities:
+    - type: policy_topic
+      value: reservation_requirement
+      annotation_kind: label
+      normalized: reservation_requirement
+    - type: policy_topic
+      value: walk_in_policy
+      annotation_kind: label
+      normalized: walk_in_policy
+  - id: EVAL1171
+    text: 'ما غرامة: إلا لغيت الحجز قبل العشا بشي ساعات، واش غادي تضيع ليا العربون؟'
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: deposit_refund
+      annotation_kind: label
+      normalized: deposit_refund
+    - type: policy_topic
+      value: late_cancellation
+      annotation_kind: label
+      normalized: late_cancellation
+  - id: EVAL1172
+    text: 'شروط استرداد المبلغ: ممكن نضطر نلغي الحجز ديال غدا. شحال خاصني نخبركم قبل باش ما نخلص حتى شي مصاريف؟'
+    intent: policy.cancellation
+    entities:
+    - type: booking_date
+      value: غدا
+      start: 47
+      end: 50
+      normalized: '2026-12-01'
+    - type: policy_topic
+      value: cancellation_deadline
+      annotation_kind: label
+      normalized: cancellation_deadline
+    - type: policy_topic
+      value: cancellation_fee
+      annotation_kind: label
+      normalized: cancellation_fee
+  - id: EVAL1173
+    text: 'ماذا يحدث عند: هل تفرضون رسوم إلغاء على الحجوزات التي تضم أكثر من ثمانية أشخاص؟'
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: cancellation_fee
+      annotation_kind: label
+      normalized: cancellation_fee
+    - type: party_size
+      value: أكثر من ثمانية أشخاص
+      start: 58
+      end: 78
+      normalized: '>8'
+  - id: EVAL1174
+    text: 'هل توجد رسوم على: إذا قمت بإلغاء حجز المأدبة اليوم، فهل يتم استرداد مبلغ الوديعة المدفوعة إلى بطاقتي
+      المصرفية؟'
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: refund_policy
+      annotation_kind: label
+      normalized: refund_policy
+    - type: policy_topic
+      value: deposit
+      annotation_kind: label
+      normalized: deposit
+  - id: EVAL1175
+    text: 'ما مهلة الإلغاء: كم ساعة مسبقاً ينبغي الإلغاء لاسترداد 100% من مبلغ العربون كاملاً؟'
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: cancellation_deadline
+      annotation_kind: label
+      normalized: cancellation_deadline
+    - type: policy_topic
+      value: refund_policy
+      annotation_kind: label
+      normalized: refund_policy
+  - id: EVAL1176
+    text: 'أريد معرفة شروط: كم تبلغ غرامة عدم الحضور للحجوزات مساء الجمعة والسبت؟'
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: no_show_fee
+      annotation_kind: label
+      normalized: no_show_fee
+  - id: EVAL1177
+    text: 'استفسار عن العربون: ماذا يحدث في حال اضطررنا لإلغاء الجلسة الخارجية بسبب سوء الطقس والأمطار؟'
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: weather_cancellation
+      annotation_kind: label
+      normalized: weather_cancellation
+  - id: EVAL1178
+    text: 'يرجى توضيح الاسترداد: كم يوماً يستغرق وصول مبلغ العربون المسترد إلى حسابي البنكي؟'
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: refund_processing_time
+      annotation_kind: label
+      normalized: refund_processing_time
+  - id: EVAL1179
+    text: 'رسوم إلغاء الحجز: هل سأتحمل أي تكلفة إذا قمت بتغيير الموعد بدلاً من الإلغاء الكامل للحجز؟'
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: rescheduling_policy
+      annotation_kind: label
+      normalized: rescheduling_policy
+    - type: policy_topic
+      value: cancellation_fee
+      annotation_kind: label
+      normalized: cancellation_fee
+  - id: EVAL1180
+    text: 'هل يتم فرض رسوم إذا: كيف يتم اقتطاع غرامة عدم الحضور عند تسجيل البطاقة الائتمانية مسبقاً؟'
+    intent: policy.cancellation
+    entities:
+    - type: policy_topic
+      value: no_show_fee
+      annotation_kind: label
+      normalized: no_show_fee
+    - type: policy_topic
+      value: credit_card_hold
+      annotation_kind: label
+      normalized: credit_card_hold
+  - id: EVAL1181
+    text: 'هذا تعليقنا: دوزنا ليلة زوينة بزاف! السيرفور كان متعاون والماكلة كانت بنينة بزاف. نعطيكم 10 على 10.'
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 10 على 10
+      start: 89
+      end: 98
+      normalized: 10
+    - type: feedback_text
+      value: الخدمة متعاونة والطعام لذيذ جداً
+      annotation_kind: label
+  - id: EVAL1182
+    text: 'كانت تجربتنا: بصراحة التجربة ما عجباتنيش. تسنينا بزاف والماكلة تأخرات والموسيقى كانت طالعة بزاف. نعطيكم
+      جوج نجوم.'
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: جوج نجوم
+      start: 104
+      end: 112
+      normalized: 2
+    - type: feedback_text
+      value: الانتظار الطويل وتأخر الطعام وارتفاع صوت الموسيقى
+      annotation_kind: label
+  - id: EVAL1183
+    text: 'التقييم والتعليق: بصراحة، لم تكن التجربة جيدة. انتظرنا طويلاً ولم تكن طاولتنا جاهزة عند وصولنا. تقييمي
+      2 من 5.'
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 2 من 5
+      start: 103
+      end: 109
+      normalized: 2
+    - type: feedback_text
+      value: طول مدة الانتظار وعدم جاهزية الطاولة عند الوصول
+      annotation_kind: label
+  - id: EVAL1184
+    text: 'أود تقديم رأي: الحلويات كانت ممتازة ولكن الأطباق الرئيسية تأخرت أكثر من 45 دقيقة كاملة. تقييمي هو 3 من
+      أصل 5.'
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 3 من أصل 5
+      start: 98
+      end: 108
+      normalized: 3
+    - type: feedback_text
+      value: الحلويات ممتازة ولكن الأطباق الرئيسية تأخرت 45 دقيقة
+      annotation_kind: label
+  - id: EVAL1185
+    text: 'تجربتي: كان النادل طارق في قمة اللباقة والاحترافية! جعل ذكرى زواجنا تجربة لا تُنسى. 5 من 5.'
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 5 من 5
+      start: 84
+      end: 90
+      normalized: 5
+    - type: feedback_text
+      value: النادل طارق في قمة اللباقة والاحترافية
+      annotation_kind: label
+  - id: EVAL1186
+    text: 'ملاحظة عن الخدمة: طبق الأرز بالمأكولات البحرية كان استثنائياً ولذيذاً للغاية. كل الشكر للطاهي! 9/10.'
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 9/10
+      start: 95
+      end: 99
+      normalized: 9
+    - type: feedback_text
+      value: طبق الأرز بالمأكولات البحرية كان استثنائياً
+      annotation_kind: label
+  - id: EVAL1187
+    text: 'بعد الوجبة: المستوى كان عادياً جداً مقارنة بالأسعار الباهظة. كنا نتوقع جودة أفضل بكثير. 3/5.'
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 3/5
+      start: 88
+      end: 91
+      normalized: 3
+    - type: feedback_text
+      value: المستوى عادي مقارنة بالأسعار الباهظة
+      annotation_kind: label
+  - id: EVAL1188
+    text: 'أحب مشاركة: المكان دافئ وجميل ولكن درجة نضج اللحم لم تكن مضبوطة. أعطيكم 3 نجوم.'
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 3 نجوم
+      start: 72
+      end: 78
+      normalized: 3
+    - type: feedback_text
+      value: المكان دافئ ولكن نضج اللحم غير مضبوط
+      annotation_kind: label
+  - id: EVAL1189
+    text: 'رأي سريع: وجبة مقبولة ولكن لا شيء متميز يستحق الثناء الكبير. الخدمة لا بأس بها. 3/5.'
+    intent: feedback.submit
+    entities:
+    - type: feedback_rating
+      value: 3/5
+      start: 80
+      end: 83
+      normalized: 3
+    - type: feedback_text
+      value: وجبة مقبولة والخدمة لا بأس بها
+      annotation_kind: label
+  - id: EVAL1190
+    text: 'بخصوص زيارتنا: وجبة فطور متأخر رائعة اليوم! البيض والعصائر الطازجة كانت في منتهى اللذة. 4.8/5.'
+    intent: feedback.submit
+    entities:
+    - type: booking_date
+      value: اليوم
+      start: 37
+      end: 42
+      normalized: '2026-11-30'
+    - type: feedback_rating
+      value: 4.8/5
+      start: 88
+      end: 93
+      normalized: 4.8
+    - type: feedback_text
+      value: وجبة فطور متأخر رائعة وعصائر طازجة
+      annotation_kind: label
+  - id: EVAL1191
+    text: 'أبحث عن نموذج التعليقات: كنت عندكم الويكاند اللي فات وبغيت نوصل ليكم واحد الملاحظة على الخدمة. مع من
+      نقدر نهضر؟'
+    intent: feedback.inquiry
+    entities:
+    - type: booking_date
+      value: الويكاند اللي فات
+      start: 35
+      end: 52
+    - type: feedback_text
+      value: ملاحظة بخصوص الخدمة
+      annotation_kind: label
+  - id: EVAL1192
+    text: 'إلى من أرسل: ممكن شي واحد من الإدارة يتاصل بيا؟ عندي شكاية بخصوص آخر زيارة ديالي. سميتي جيمس ويلسون،
+      والإيميل james.w@example.com.'
+    intent: feedback.inquiry
+    entities:
+    - type: customer_name
+      value: جيمس ويلسون
+      start: 88
+      end: 99
+    - type: email
+      value: james.w@example.com
+      start: 110
+      end: 129
+    - type: feedback_text
+      value: شكوى بخصوص الزيارة الأخيرة
+      annotation_kind: label
+  - id: EVAL1193
+    text: 'كيف أشارك رأيي: هل يمكنني إرسال ملاحظاتي بخصوص حجزي BK-2026-1042؟'
+    intent: feedback.inquiry
+    entities:
+    - type: booking_reference
+      value: BK-2026-1042
+      start: 52
+      end: 64
+  - id: EVAL1194
+    text: 'متابعة لتعليقي: هل يوجد نموذج إلكتروني مخصص لتقييم جودة الوجبات والأطباق التي تناولناها؟'
+    intent: feedback.inquiry
+    entities: []
+  - id: EVAL1195
+    text: 'أين أكتب تقييماً: كيف يمكنني إيصال كلمات الشكر والثناء مباشرة إلى كبير الطهاة؟'
+    intent: feedback.inquiry
+    entities: []
+  - id: EVAL1196
+    text: 'هل يمكن مراسلتكم حول: كيف نبلغ عن تصرف غير لائق من أحد أفراد طاقم الخدمة أثناء عشاء البارحة؟'
+    intent: feedback.inquiry
+    entities:
+    - type: booking_date
+      value: البارحة
+      start: 84
+      end: 91
+      normalized: '2026-11-29'
+  - id: EVAL1197
+    text: 'كيف أبلغ عن: ما هو البريد الإلكتروني المخصص لإرسال الملاحظات حول جودة الأطعمة؟'
+    intent: feedback.inquiry
+    entities: []
+  - id: EVAL1198
+    text: 'أريد ترك ملاحظة: كيف يمكنني مشاركة انطباعاتنا حول حجز غداء العمل الجماعي REF-88123؟'
+    intent: feedback.inquiry
+    entities:
+    - type: booking_reference
+      value: REF-88123
+      start: 73
+      end: 82
+  - id: EVAL1199
+    text: 'هل يوجد نموذج: أين أجد صفحتكم الرسمية على جوجل أو تريب أدفايزر لتقييم المطعم؟'
+    intent: feedback.inquiry
+    entities: []
+  - id: EVAL1200
+    text: 'أين أقدم شكوى: هل يمكنني إرسال تقييم مجهول الهوية بالكامل بخصوص زيارتي يوم الجمعة الماضي؟'
+    intent: feedback.inquiry
+    entities:
+    - type: booking_date
+      value: الجمعة الماضي
+      start: 75
+      end: 88
+      normalized: '2026-11-27'
