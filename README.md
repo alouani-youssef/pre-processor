@@ -91,12 +91,16 @@ This starts three services: `app` (FastAPI on port 3000, with `src/` mounted and
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.12.
 
 ```bash
-uv sync
+uv sync    # also installs the spaCy models en_core_web_md and fr_core_news_md
+mkdir -p models && curl -fsSL -o models/lid.176.ftz \
+  https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz
 docker compose up -d postgres duckling
 DATABASE_HOST=localhost DUCKLING_URL=http://localhost:8000 uv run start
 ```
 
 `.env` points at the Docker service names (`postgres`, `duckling`). When you run on the host, override them with `localhost` as shown above.
+
+The language models are pinned: the spaCy models in `uv.lock` (version 3.8.0), and FastText `lid.176.ftz` by its SHA-256 in the `Dockerfile`. The Docker image includes all three. `models/` is git-ignored.
 
 > **Apple Silicon:** `fasttext-numpy2-wheel` has no prebuilt macOS arm64 wheel, so `uv sync` compiles it from source. You need the Xcode Command Line Tools (`xcode-select --install`). The Docker image is unaffected.
 
@@ -118,6 +122,8 @@ All settings are read from environment variables, then from `.env` (see `src/set
 | `DUCKLING_TIMEOUT_SECONDS` | `5` | HTTP timeout for Duckling calls |
 | `USE_CASE_PATH` | `use_cases/reservation_management.yaml` | Active use-case ontology |
 | `ARTIFACTS_DIR` | `artifacts` | Where model packages will be written (later phases) |
+| `FASTTEXT_MODEL_PATH` | `models/lid.176.ftz` | FastText language identification model |
+| `SPACY_MODELS` | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy model package per language (JSON) |
 
 ## Project layout
 

@@ -11,3 +11,9 @@ wheels/
 
 # Environment variables
 .env
+
+# Downloaded language models (see README / Dockerfile)
+models/
+
+# Superpowers scratch
+.superpowers/

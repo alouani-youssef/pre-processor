@@ -8,6 +8,7 @@ from settings import Settings, get_settings
 ENV_VARS = [
     "HOST", "PORT", "DATABASE_HOST", "DATABASE_PORT", "DATABASE_USERNAME", "DATABASE_PASSWORD",
     "DATABASE_DB", "DUCKLING_URL", "DUCKLING_TIMEOUT_SECONDS", "USE_CASE_PATH", "ARTIFACTS_DIR",
+    "FASTTEXT_MODEL_PATH", "SPACY_MODELS",
 ]
 
 
@@ -61,3 +62,19 @@ def test_rejects_non_positive_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_get_settings_is_cached() -> None:
     assert get_settings() is get_settings()
+
+
+def test_language_model_defaults() -> None:
+    s = make()
+    assert s.fasttext_model_path == Path("models/lid.176.ftz")
+    assert s.spacy_models == {"en": "en_core_web_md", "fr": "fr_core_news_md"}
+
+
+def test_language_models_installed() -> None:
+    """The pinned models are present: run `uv sync` and the download in the README if not."""
+    import importlib.util
+
+    s = make()
+    assert s.fasttext_model_path.is_file()
+    for package in s.spacy_models.values():
+        assert importlib.util.find_spec(package) is not None, package

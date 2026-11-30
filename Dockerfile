@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1.7
 # ── build stage ────────────────────────────────────────────────────────────────
 FROM python:3.12-slim AS builder
 
@@ -9,7 +10,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.19 /uv /uvx /bin/
 # Copy dependency manifests first (layer-cache friendly)
 COPY pyproject.toml uv.lock ./
 
-# Install dependencies only (src/ is not copied yet, so skip installing the project itself)
+# Install dependencies only (src/ is not copied yet, so skip installing the project itself).
+# This includes the spaCy models en_core_web_md / fr_core_news_md, pinned in uv.lock.
 RUN uv sync --frozen --no-dev --no-install-project
 
 # ── runtime stage ───────────────────────────────────────────────────────────────
@@ -22,11 +24,17 @@ COPY --from=builder /app/.venv /app/.venv
 COPY src/ ./src/
 COPY pyproject.toml ./
 
+# FastText language identification model, verified against its SHA-256
+ADD --checksum=sha256:8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83 \
+    https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz \
+    /app/models/lid.176.ftz
+
 # Make the venv the default Python
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONPATH="/app/src" \
     PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    FASTTEXT_MODEL_PATH=/app/models/lid.176.ftz
 
 EXPOSE ${PORT:-3000}
 

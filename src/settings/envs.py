@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     use_case_path: Path = Path("use_cases/reservation_management.yaml")
     artifacts_dir: Path = Path("artifacts")
 
+    fasttext_model_path: Path = Path("models/lid.176.ftz")
+    spacy_models: dict[str, str] = {"en": "en_core_web_md", "fr": "fr_core_news_md"}
+
     @property
     def database_url(self) -> URL:
         """SQLAlchemy URL for PostgreSQL via psycopg 3; credentials are escaped by URL.create."""
