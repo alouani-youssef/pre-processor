@@ -59,10 +59,15 @@ def examples_from(raw: Any, extract: Extract) -> list[tuple[SlotExample, str, st
     return out
 
 
+# A base sentence makes up at least this share of a wrapped variant's characters.
+BASE_SHARE = 0.5
+
+
 def _groups(texts: Sequence[str]) -> list[int]:
-    """Group id per text: a message joins every message it contains (after `prepare`), so a
-    wrapped variant and its base sentence share a group. Union-find: texts that are identical
-    once digits are masked ("table for 4" / "table for 6") cannot form a cycle."""
+    """Group id per text: a wrapped variant ("please: <sentence>") joins the base sentence it
+    contains (after `prepare`). The base must be most of the message (a wrapper adds a short
+    prefix or suffix), so a short generic message like "hello" links nothing. Union-find:
+    texts identical once digits are masked ("table for 4" / "table for 6") cannot cycle."""
     prepared = [prepare(t) for t in texts]
     parent = list(range(len(texts)))
 
@@ -74,7 +79,7 @@ def _groups(texts: Sequence[str]) -> list[int]:
 
     for i, mine in enumerate(prepared):
         for j, other in enumerate(prepared):
-            if j != i and other and other in mine:
+            if j != i and other and len(other) >= BASE_SHARE * len(mine) and other in mine:
                 a, b = root(i), root(j)
                 if a != b:
                     parent[max(a, b)] = min(a, b)

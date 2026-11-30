@@ -113,3 +113,18 @@ def test_groups_terminate_on_texts_identical_after_masking() -> None:
     finally:
         signal.alarm(0)
     assert len(set(groups)) == 1  # one sentence, three variants: one group
+
+
+def test_short_generic_messages_do_not_merge_unrelated_ones() -> None:
+    """ "hello" appears inside many unrelated messages; it must not chain them into one group."""
+    from app.slots.training import _groups
+
+    texts = [
+        "hello",
+        "hello, can I book a table for four on Friday evening",
+        "hello, I need to cancel my reservation for tonight please",
+        "please: hello, can I book a table for four on Friday evening",
+    ]
+    g = _groups(texts)
+    assert g[1] == g[3]  # a wrapper stays with its base sentence
+    assert len({g[0], g[1], g[2]}) == 3  # "hello" links neither unrelated message
