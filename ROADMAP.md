@@ -41,7 +41,7 @@ Design: `docs/superpowers/specs/2026-11-30-architecture-v02-alignment-design.md`
 - a capability registry: which language supports detection, tokenization, models
 - normalization with an **offset map** back to the original text
 - spaCy tokenization for EN and FR, with original offsets
-- word features: shape, lowercase form, word-vector clusters (spaCy `en_core_web_md` / `fr_core_news_md`)
+- word features: shape, lowercase form, prefix/suffix, flags (word-vector clusters moved to Phase 6)
 - endpoints `/v1/detect`, `/v1/normalize`, `/v1/tokenize`, `/v1/process`, `/v1/languages`
 - golden tests per language
 - the FastText model and spaCy models downloaded into the Docker image at build time
@@ -76,6 +76,7 @@ Design: `docs/superpowers/specs/2026-11-30-architecture-v02-alignment-design.md`
 ## ⏳ Phase 6: Slot tagging & resolution (layers 4–5)
 
 - a shared CRF per language (`python-crfsuite`) with Botpress-style inputs
+- word-vector clusters (k-means over spaCy `en_core_web_md` / `fr_core_news_md` vectors), kept only if they improve slot accuracy
 - BIO tags from span annotations, including role slots
 - the predicted intent as an input; slots filtered to those the intent defines
 - slot confidence from the tagger's probabilities
