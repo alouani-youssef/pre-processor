@@ -16,10 +16,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     engine = create_db_engine(settings)  # connects lazily: startup never needs Postgres up
     client = httpx.Client(timeout=settings.duckling_timeout_seconds)
-    app.state.readiness = ReadinessService(engine, client, settings.duckling_url)
+    readiness = ReadinessService(engine, client, settings.duckling_url)
+    app.state.readiness = readiness
     try:
         yield
     finally:
+        readiness.close()
         client.close()
         engine.dispose()
 

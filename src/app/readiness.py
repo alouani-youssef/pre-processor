@@ -1,5 +1,6 @@
 """Readiness checks for external dependencies (Postgres, Duckling)."""
 
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from typing import Literal, Protocol
 
 import httpx
@@ -49,18 +50,41 @@ class ReadinessChecker(Protocol):
 
 
 class ReadinessService:
-    def __init__(self, engine: Engine, client: httpx.Client, duckling_url: str) -> None:
+    """Runs all checks concurrently under one overall deadline.
+
+    Driver timeouts do not cover every hang (e.g. a pooled connection to a frozen
+    Postgres blocks on a socket read), so a check that misses the deadline is reported
+    as failed. Its worker thread is abandoned; the small fixed pool bounds that leak.
+    """
+
+    def __init__(
+        self,
+        engine: Engine,
+        client: httpx.Client,
+        duckling_url: str,
+        deadline_seconds: float = 3.0,
+    ) -> None:
         self._engine = engine
         self._client = client
         self._duckling_url = duckling_url
+        self._deadline_seconds = deadline_seconds
+        self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="readiness")
 
     def check(self) -> ReadinessReport:
+        futures: dict[str, Future[DependencyStatus]] = {
+            "database": self._executor.submit(check_database, self._engine),
+            "duckling": self._executor.submit(check_duckling, self._client, self._duckling_url),
+        }
+        wait(futures.values(), timeout=self._deadline_seconds)
         dependencies = {
-            "database": check_database(self._engine),
-            "duckling": check_duckling(self._client, self._duckling_url),
+            name: future.result() if future.done() else DependencyStatus(ok=False, detail="Timeout")
+            for name, future in futures.items()
         }
         ready = all(dep.ok for dep in dependencies.values())
         return ReadinessReport(status="ready" if ready else "not_ready", dependencies=dependencies)
+
+    def close(self) -> None:
+        self._executor.shutdown(wait=False, cancel_futures=True)
 
 
 def get_readiness_service(request: Request) -> ReadinessChecker:
