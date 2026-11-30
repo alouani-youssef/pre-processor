@@ -54,10 +54,12 @@ class FastTextDetector:
             for label, score in zip(labels, scores, strict=True)
         ]
         top = candidates[0]
-        if top.code not in self._supported:
-            return LanguageDetection(status="unsupported", candidates=candidates)
+        # A weak top guess is no evidence of any language ("salut" → Italian at 0.12), so the
+        # floor comes first: `unsupported` means "confidently another language".
         if (top.confidence or 0.0) < self._floor:
             return LanguageDetection(status="uncertain", candidates=candidates)
+        if top.code not in self._supported:
+            return LanguageDetection(status="unsupported", candidates=candidates)
 
         supported_mass = sum(c.confidence or 0.0 for c in candidates if c.code in self._supported)
         confidence = (top.confidence or 0.0) / supported_mass

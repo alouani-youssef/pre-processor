@@ -80,3 +80,17 @@ def test_text_is_not_mutated(detector: FastTextDetector) -> None:
     text = "Book REF-1 at 8:30\nplease"
     detector.detect(text)
     assert text == "Book REF-1 at 8:30\nplease"
+
+
+@pytest.mark.parametrize("text", ["salut"])
+def test_weak_guess_of_another_language_is_uncertain(detector: FastTextDetector, text: str) -> None:
+    """FastText guesses Italian/Portuguese at low confidence: that is not evidence of another
+    language, so the answer is `uncertain`, not `unsupported`."""
+    d = detector.detect(text)
+    assert d.status == "uncertain" and d.language is None
+    assert d.candidates and d.candidates[0].code not in ("en", "fr")
+
+
+def test_confident_other_language_is_still_unsupported(detector: FastTextDetector) -> None:
+    d = detector.detect("Ich möchte einen Tisch für zwei Personen reservieren")
+    assert d.status == "unsupported" and d.candidates[0].code == "de"
