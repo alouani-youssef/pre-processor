@@ -1,0 +1,118 @@
+# Roadmap
+
+The build order for Pre-Processor. Phases follow the layer dependencies in [`ARCHITECTURE.md`](ARCHITECTURE.md): a layer is built only once the layer it consumes exists. Each phase gets its own design doc (`docs/superpowers/specs/`) and plan (`docs/superpowers/plans/`) before any code is written.
+
+**Status:** ✅ done · 🔜 next · ⏳ planned
+
+---
+
+## ✅ Phase 1: Foundation
+
+Delivered on `main`:
+- Python 3.12 toolchain with the full dependency set
+- pydantic-settings configuration
+- typed contracts (`app.core.contracts`)
+- use-case ontology schema and loader
+- `use_cases/reservation_management.yaml`
+- Postgres with SQLAlchemy and an Alembic baseline
+- `/health` and `/ready` (bounded by a deadline)
+- tests, lint and type checks; the README
+
+Design: `docs/superpowers/specs/2026-11-30-readme-and-foundation-design.md`
+
+## 🔜 Phase 1.5: Architecture v0.2 alignment
+
+Bring the code and ontology in line with the architecture decided after Phase 1:
+- **Ontology:**
+  - add the `rating` type and switch `feedback_rating` to it
+  - add `constraints` at entity and slot level, each type with its own allowed keys
+  - add the `none` intent
+  - add thresholds (language, intent, slot confidence)
+- **Contracts:** `SlotValue` gains `confidence`, `reason` and `rejected`.
+- **Spec:** §6.4 (trained slots) is already updated in TECHNICAL_SPECS v0.2.
+
+## ⏳ Phase 2: Language identification & preprocessing (layer 0)
+
+- the language policy: the caller's language → FastText `lid.176.ftz` → reject if unsupported or uncertain
+- a capability registry: which language supports detection, tokenization, models
+- normalization with an **offset map** back to the original text
+- spaCy tokenization for EN and FR, with original offsets
+- word features: shape, lowercase form, word-vector clusters (spaCy `en_core_web_md` / `fr_core_news_md`)
+- endpoints `/v1/detect`, `/v1/normalize`, `/v1/tokenize`, `/v1/process`, `/v1/languages`
+- golden tests per language
+- the FastText model and spaCy models downloaded into the Docker image at build time
+
+## ⏳ Phase 3: Entity recognition & normalization (layers 1–2)
+
+- the Duckling adapter: dimensions per locale, reference time and timezone, timeouts, error handling
+- pattern extractors: `reference`, `email`, `phone` (with `phonenumbers`), `rating`
+- dictionary extractor: `status` (EN/FR forms), with exact, normalized and fuzzy matching
+- overlap resolution with configurable precedence; losing candidates kept
+- per-type normalizers, including splitting a datetime into date and time parts
+- entity-level constraint checks
+- golden tests, plus layer 1–2 evaluation on the eval sets
+
+## ⏳ Phase 4: Dataset tooling
+
+- loading and validating datasets against the ontology and [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md):
+  - spans match the text, with no overlaps
+  - `normalized` follows the formats
+  - each type and slot is declared
+  - `reference_time` is present
+- quality reports: examples per intent and per slot, duplicates, train/eval overlap
+- immutable dataset versions, recorded in Postgres
+
+## ⏳ Phase 5: Intent classification (layer 3)
+
+- TF-IDF (word and character n-grams) with Logistic Regression, one model per language
+- a `none` intent and a threshold
+- label classifiers for `policy_topic` and `modification_field`
+- evaluation: macro F1 per language, plus per-intent precision and recall
+
+## ⏳ Phase 6: Slot tagging & resolution (layers 4–5)
+
+- a shared CRF per language (`python-crfsuite`) with Botpress-style inputs
+- BIO tags from span annotations, including role slots
+- the predicted intent as an input; slots filtered to those the intent defines
+- slot confidence from the tagger's probabilities
+- resolution: the overlapping typed entity supplies the value, `text` / `person` slots keep the exact span
+- **selection rule:** the best candidate that passes the constraints and the threshold; otherwise `null`
+- slot states: `filled`, `needs_confirmation`, `invalid`, `missing`, `empty`, `ambiguous`; `reason` and `rejected` diagnostics
+- evaluation: exact span and normalized-value match per slot
+- benchmark: per-intent taggers (Botpress layout) against the shared tagger
+
+## ⏳ Phase 7: Evaluation, packaging & registry
+
+- an end-to-end evaluation report per language, per intent, per slot
+- threshold calibration: language, `none`, slot confidence
+- immutable model packages (models, ontology snapshot, configuration, evaluation, checksums)
+- a model registry with publish and rollback
+
+## ⏳ Phase 8: Inference API
+
+- `/v1/parse`: all layers, using the active model package
+- the unified response (see TECHNICAL_SPECS §8) with diagnostics and timing
+- choosing which model version to use
+
+---
+
+## Data work (owner, in parallel)
+
+Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md). Targets per language:
+
+- **training:** 40–50 examples per intent, every slot of an intent at least 15–20 times, in at least 3 phrasings and positions
+- **eval:** at least 20 examples per intent, never a rewrite of a training example
+- **`none` intent:** 30–50 out-of-scope messages
+- **`policy_topic`:** merge the 52 topics into about 8–12 groups of at least 10 examples each
+- **spans:** every span-type value has exact offsets (no paraphrased `feedback_text`, `cancellation_reason` or `reservation_status`)
+- **hard cases on purpose:** two numbers, from→to changes, names that are also ordinary words, French "une table", several values in one message
+
+## Open decisions
+
+| # | Decision | Current position | Needed by |
+|---|---|---|---|
+| 1 | Success bar on the eval sets (e.g. slot F1 ≥ X, intent macro F1 ≥ Y) | not set | Phase 5 |
+| 2 | Language and intent confidence thresholds | calibrated on eval data | Phase 7 |
+| 3 | Shared vs per-intent slot tagger | shared (benchmark per-intent in Phase 6) | Phase 6 |
+| 4 | `modification_field`: classifier or derived from role slots | derived first, classifier if needed | Phase 6 |
+| 5 | Phone `default_region` | `MA` | Phase 3 |

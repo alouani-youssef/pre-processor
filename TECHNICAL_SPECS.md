@@ -6,21 +6,38 @@ Architecture defined
 
 MVP specification
 
-Version 0.1.0
+Version 0.2.0
 
 | Property                  | Decision                                   |
 | ------------------------- | ------------------------------------------ |
 | Project                   | Pre-Processor                              |
-| Language                  | Python 3.12+                               |
+| Language                  | Python 3.12 (pinned `>=3.12,<3.13` for FastText) |
 | Database                  | PostgreSQL 17+                             |
 | Architecture              | Modular monolith                           |
 | API                       | FastAPI                                    |
-| NLP approach              | Hybrid deterministic + statistical         |
+| NLP approach              | Extractive: deterministic entity extraction + trained intent and slot models |
 | Training                  | Domain-specific supervised training        |
 | Language processing       | Dedicated Language Server module           |
 | System entity extraction  | Duckling                                   |
-| Initial intent classifier | TF-IDF + Logistic Regression               |
+| Initial intent classifier | TF-IDF + Logistic Regression (per language) + `none` intent |
+| Slot extraction           | Trained sequence tagger: shared CRF per language (`python-crfsuite`) |
+| Language detection        | FastText `lid.176.ftz` (`fasttext-numpy2-wheel`) |
+| Languages                 | English, French                            |
 | Deployment model          | One active use-case package per deployment |
+
+## Changes in v0.2.0
+
+This version records the architecture decided after Phase 1. [`ARCHITECTURE.md`](ARCHITECTURE.md) is the authoritative description of the layers, [`ROADMAP.md`](ROADMAP.md) replaces §12, and [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md) defines how data is annotated.
+
+- **Slots are learned** (§6): a trained sequence tagger decides which part of a message fills which slot. Entity extractors supply clues and typed values. This replaces the v0.1 "deterministic slot mapping in MVP" rule.
+- **Layered pipeline** (§2.3): language identification & preprocessing → entity recognition → entity normalization → intent classification → slot tagging → slot resolution & states.
+- **Typed entities with constraints** (§4.6): each entity has a type that drives its extraction, span boundaries and normalization, plus entity-level constraints. Slots add per-intent business constraints.
+- **New `rating` type** for values such as "4/5", "5 stars", "10/10".
+- **Slot confidence and selection rule** (§6.5): the best candidate that satisfies the constraints and the confidence threshold is chosen; otherwise the value is `null`. Rejected candidates are reported.
+- **`none` intent** for out-of-scope messages (§5).
+- **Language policy** (§3.4): the caller's language, else FastText detection, else rejection; no guessing.
+- **The engine stops at a structured result** (§1.3): no dialogue and no business execution.
+- **Python 3.12** and `fasttext-numpy2-wheel` (no FastText build exists for newer Pythons).
 
 # **1. Project vision and objectives**
 
@@ -72,6 +89,7 @@ Examples:
 - General-purpose semantic search.
 - Vector databases.
 - Automatic retraining from production predictions.
+- Dialogue management (asking the user for missing slots) and business execution (creating, changing or cancelling bookings). The engine returns slot states; the calling system acts on them.
 
 # **2. Global architecture**
 
@@ -131,48 +149,35 @@ Duckling is an external service integrated through HTTP. It is not part of the P
 ## **2.3 Inference pipeline**
 
 ```
-Incoming Text
+Incoming text + reference_time + timezone (+ optional language)
      |
      v
-Language Detection
+0. Language identification & preprocessing
+   language policy -> normalization (offset map) -> tokens -> word features
      |
      v
-Text Normalization
+1. Entity recognition
+   Duckling | patterns | dictionaries -> candidates -> overlap resolution
      |
      v
-Tokenization / Linguistic Processing
+2. Entity normalization
+   typed values per type, date/time parts, entity-level constraint checks
      |
-     +--------------------+
-     |                    |
-     v                    v
-Intent Classification   Entity Extraction
-     |                    |
-     |               +----+-----+
-     |               |    |     |
-     |               v    v     v
-     |            Duckling Dict Patterns
-     |               |    |     |
-     |               +----+-----+
-     |                    |
-     +---------+----------+
-               |
-               v
-       Intent Selection
-               |
-               v
-        Slot Mapping
-               |
-               v
-       Slot Validation
-               |
-               v
-       Result Aggregation
-               |
-               v
-       Structured Response
+     v
+3. Intent classification (trained)          -> intent + candidates, or `none`
+     |
+     v
+4. Slot tagging (trained sequence tagger)    -> slot spans with confidences
+     |
+     v
+5. Slot resolution & states
+   overlapping typed entity -> value; constraints; confidence rule; states
+     |
+     v
+Structured response
 ```
 
-The intent and entity engines operate independently. Slot mapping combines their results according to the active use-case ontology.
+Layers 0–2 are use-case independent and know nothing about intents or slots. Layers 3–5 use the active use-case ontology and trained models. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for each layer's responsibilities.
 
 # **3. Language Server specification**
 
@@ -230,11 +235,16 @@ language/
 
 ## **3.4 Initial implementation decisions**
 
-- FastText for language detection.
-- spaCy for language-specific tokenization and linguistic processing.
+- FastText `lid.176.ftz` for language detection, via `fasttext-numpy2-wheel` (Python 3.12).
+- spaCy for tokenization and linguistic processing (`en`, `fr`). The medium models (`en_core_web_md`, `fr_core_news_md`) provide the word vectors used for word-vector cluster features.
 - Scikit-learn for TF-IDF.
 - SentencePiece as a future extension.
 - NLTK is optional, not a required dependency.
+
+**Language policy:**
+1. If the request specifies `language`, use it.
+2. Otherwise detect it.
+3. If the language is unsupported, or detection confidence is below the configured threshold, return an explicit unsupported/uncertain-language result. Never fall back to a guessed language.
 
 Language support must be capability-based. Detecting Arabic does not mean that the engine automatically supports Arabic lemmatization, Darija tokenization or Arabic intent classification.
 
@@ -261,12 +271,14 @@ It must support multiple independent extractors and aggregate their results into
 
 ## **4.2 Extractor types**
 
-| Extractor           | Purpose                                 | Technology     |
-| ------------------- | --------------------------------------- | -------------- |
-| System entities     | Dates, numbers, currency, duration      | Duckling       |
-| Dictionary entities | Brands, products, categories, names     | Custom         |
-| Pattern entities    | IDs, references, codes, identifiers     | Regex          |
-| Statistical NER     | Context-dependent entity identification | Optional spaCy |
+| Extractor           | Entity types                                 | Technology              |
+| ------------------- | -------------------------------------------- | ----------------------- |
+| System entities     | `number`, `time` (split into `date` / `time`) | Duckling               |
+| Pattern entities    | `reference`, `email`, `phone`, `rating`      | Regex (+ `phonenumbers`) |
+| Dictionary entities | `status` and other closed lists              | Custom + RapidFuzz      |
+| Free spans          | `person`, `text`                             | None: found only by the trained slot tagger (§6) |
+
+Statistical NER is not a separate extractor. Names are learned as slots by the slot tagger.
 
 ## **4.3 Duckling integration**
 
@@ -326,6 +338,28 @@ The aggregator must:
 
 Never silently discard a candidate just because another extractor found an overlapping span.
 
+## **4.6 Entity types, normalization and constraints**
+
+Every ontology entity declares a **type**. The type decides which extractor supplies candidates, what an annotated span covers ([`docs/annotation-guidelines.md`](docs/annotation-guidelines.md)), how the value is normalized, and which constraint keys are allowed.
+
+| Type        | Normalized value                    | Constraint keys                                   |
+| ----------- | ----------------------------------- | ------------------------------------------------- |
+| `number`    | integer (decimal where allowed)     | `min`, `max`, `integer`                           |
+| `date`      | `YYYY-MM-DD`                        | `not_before`, `not_after`, `max_days_ahead`       |
+| `time`      | `HH:MM` 24h (range: `{from, to}`)   | `between`, `step_minutes`                         |
+| `phone`     | E.164                               | `default_region`, `allowed_regions`               |
+| `email`     | lowercase                           | none                                              |
+| `reference` | uppercase                           | `pattern`                                         |
+| `status`    | canonical value                     | values from `allowed_values`                      |
+| `rating`    | `{value, scale}`                    | `scales`                                          |
+| `person`    | exact text                          | `min_tokens`, `max_tokens`, `max_length`          |
+| `text`      | exact text                          | `min_length`, `max_length`                        |
+
+- **Entity-level constraints** state what an entity can ever be. A candidate that breaks one is never selected for a slot.
+- **Slot-level constraints** (per intent, §6.2) state business rules and may only tighten entity-level ones.
+- Relative date constraints refer to `reference_date`, never to the server clock.
+- Unknown constraint keys for a type are a configuration error.
+
 # **5. Intent engine specification**
 
 ## **5.1 Responsibility**
@@ -384,7 +418,8 @@ These scores are illustrative. They must not be treated as calibrated probabilit
 ## **5.4 Classification requirements**
 
 - Multiple intent candidates.
-- Unknown-intent handling.
+- Unknown-intent handling through a trained `none` intent (out-of-scope examples) plus a score threshold.
+- Message-level labels that are not spans (e.g. `policy_topic`) use separate text classifiers trained the same way.
 - Per-language training and evaluation.
 - Class imbalance checks.
 - Confidence threshold configuration.
@@ -397,46 +432,20 @@ FastText can be evaluated as an alternative against the same dataset and metrics
 
 ## **6.1 Responsibility**
 
-The Slot Engine maps extracted entities into domain-specific semantic fields.
+The Slot Engine decides which part of the message fills which slot of the predicted intent, and with what value, confidence and state.
 
-This is an important distinction:
-
-**Entity extraction identifies what appears in the text. Slot mapping determines what that information means for the selected intent.**
-
-Example:
-
-Input:
-
-> Book a table for 3 people for 2 hours.
-
-Entity output:
-
-| Entity   | Value   |
-| -------- | ------- |
-| numeral  | 3       |
-| duration | 2 hours |
-
-Slot output:
-
-| Slot         | Value   |
-| ------------ | ------- |
-| `party_size` | 3       |
-| `duration`   | 2 hours |
-
-Duckling does not know that the numeral `3` means `party_size`. The domain ontology and mapping rules establish that meaning.
+**Entity extraction identifies what appears in the text. Slot tagging decides what it means for the selected intent.** Slot tagging is **learned from annotated examples**, as in Botpress V12. Duckling does not know that `3` means `party_size`. The trained tagger learns it from the examples, using the extracted entities as clues.
 
 ## **6.2 Slot definition**
 
-Each slot must support:
+Each slot belongs to an intent and declares:
 
 - Name.
-- Data type.
+- Accepted entities (and therefore types).
 - Required/optional.
-- Compatible entity types.
+- Accepted roles (`previous`, `new`) for change requests.
+- Slot-level (business) constraints.
 - Default value, if explicitly configured.
-- Validation rules.
-- Mapping strategy.
-- Ambiguity handling.
 
 ## **6.3 Slot states**
 
@@ -449,17 +458,30 @@ INVALID
 NEEDS_CONFIRMATION
 ```
 
-## **6.4 Validation**
+## **6.4 Slot tagging (trained)**
 
-Examples:
+- One **shared sequence tagger per language** (CRF, `python-crfsuite`), trained on span annotations converted to BIO tags whose labels are slot names, including role slots such as `previous_value` / `new_value`.
+- Token inputs:
+  - token, lowercase, prefixes and suffixes, shape
+  - neighbouring tokens (±2)
+  - overlapping entity types and whether those entities satisfy the constraints
+  - word-vector cluster IDs
+  - the predicted intent
+- After tagging, only slots defined for the predicted intent are kept.
+- Slot candidate confidence = the tagger's marginal probability, averaged over the span's tokens.
+- A per-intent tagger layout is benchmarked against the shared tagger (§15).
 
-- `party_size` must be a positive integer.
-- `date` must resolve to a valid date.
-- `time` must have a valid time representation.
-- `price` must have a valid currency.
-- `work_mode` must match an allowed enumeration.
+## **6.5 Slot resolution, selection and states**
 
-Slot mapping is deterministic in MVP. Do not train an ML model to perform work that a typed schema and a few explicit rules can perform more reliably.
+1. A tagged span takes the normalized value of the overlapping entity of a compatible type. `text` and `person` slots take the exact span text.
+2. **Selection rule:** the value is the highest-confidence candidate that satisfies the entity constraints and is at or above the slot confidence threshold. If none qualifies, the value is `null`.
+3. States:
+   - `filled`: a candidate qualifies
+   - `needs_confirmation`: it qualifies but breaks a slot-level business constraint
+   - `invalid`: every candidate breaks an entity constraint
+   - `missing` (required) or `empty` (optional): no candidate at or above the threshold
+   - `ambiguous`: two qualifying candidates with near-equal confidence
+4. Every slot reports `confidence`, a `reason` when not `filled`, and its `rejected` candidates. Nothing is silently discarded.
 
 # **7. Training and model management**
 
@@ -601,16 +623,17 @@ Requirements:
 
 ## **7.4 Training responsibilities**
 
-| Component            | Training required? |
-| -------------------- | ------------------ |
-| Intent classifier    | Yes                |
-| Statistical NER      | Optional           |
-| Duckling             | No                 |
-| Dictionary extractor | No                 |
-| Regex extractor      | No                 |
-| Slot mapping         | No, initially      |
-| Slot validation      | No                 |
-| Language detection   | Pretrained model   |
+| Component                         | Training required?                 |
+| --------------------------------- | ---------------------------------- |
+| Intent classifier (+ `none`)      | Yes                                |
+| Label classifiers                 | Yes                                |
+| Slot tagger                       | Yes                                |
+| Word-vector clusters              | Yes (k-means, fixed seed)          |
+| Duckling                          | No                                 |
+| Dictionary extractor              | No                                 |
+| Pattern extractor                 | No                                 |
+| Slot resolution and constraints   | No (configuration)                 |
+| Language detection                | Pretrained model                   |
 
 ## **7.5 Model package**
 
@@ -677,7 +700,10 @@ Packages must be immutable after publication.
       "type": "number",
       "required": true,
       "status": "filled",
-      "source": "entity"
+      "source": "entity",
+      "confidence": 0.91,
+      "reason": null,
+      "rejected": []
     }
   },
   "missing_slots": [],
@@ -749,13 +775,16 @@ This is the agreed initial stack, separated by responsibility.
 | Driver            | psycopg 3         | PostgreSQL driver                         |
 | Migrations        | Alembic           | Schema migrations                         |
 | HTTP              | httpx             | Duckling communication                    |
-| Language          | FastText          | Language detection                        |
+| Language          | fasttext-numpy2-wheel | FastText language detection (Python 3.12) |
 | Language          | spaCy             | Linguistic processing                     |
 | ML                | scikit-learn      | TF-IDF and classifiers                    |
 | Numerical         | NumPy             | Numerical operations                      |
 | Numerical         | SciPy             | Sparse matrices and scientific operations |
 | Serialization     | joblib            | Model serialization                       |
 | Matching          | RapidFuzz         | Fuzzy dictionary matching                 |
+| ML                | python-crfsuite   | Slot sequence tagger (CRF)                |
+| Validation        | phonenumbers      | Phone parsing and E.164 normalization     |
+| Configuration     | PyYAML            | Use-case and dataset files                |
 | Testing           | pytest            | Test framework                            |
 | Testing           | pytest-cov        | Coverage                                  |
 | Quality           | Ruff              | Linting and formatting                    |
@@ -878,85 +907,7 @@ Important: directories should become modules when actual implementation exists. 
 
 # **12. Implementation roadmap**
 
-The roadmap follows architectural dependencies. Training should not start before the contracts and data formats are stable.
-
-1. **Phase 1: Project foundation**
-   - Initialize project and dependencies.
-   - Establish configuration management.
-   - Define core domain models.
-   - Define typed interfaces.
-   - Configure PostgreSQL and Alembic.
-   - Establish testing conventions.
-
-   Foundation
-
-2. **Phase 2: Language Server**
-   - Implement language detection.
-   - Implement normalization.
-   - Implement tokenization.
-   - Preserve original-text offsets.
-   - Implement language capability registry.
-   - Add golden tests for supported languages.
-3. **Phase 3: Entity extraction**
-   - Implement Duckling HTTP adapter.
-   - Implement dimension and locale configuration.
-   - Implement dictionary extractor.
-   - Implement regex extractor.
-   - Implement entity aggregation.
-   - Add overlap and precedence resolution.
-4. **Phase 4: Dataset and annotation management**
-   - Define dataset contracts.
-   - Implement dataset persistence.
-   - Implement annotation validation.
-   - Implement versioning.
-   - Implement train/validation/test splitting.
-   - Add duplicate and class imbalance checks.
-5. **Phase 5: Intent classification**
-   - Implement TF-IDF vectorization.
-   - Train Logistic Regression.
-   - Implement candidate ranking.
-   - Implement unknown-intent threshold.
-   - Serialize artifacts.
-   - Add evaluation metrics.
-6. **Phase 6: Slot engine**
-   - Define slot schemas.
-   - Implement entity-to-slot mapping.
-   - Implement type compatibility.
-   - Implement required-slot detection.
-   - Implement ambiguity handling.
-   - Implement validation rules.
-7. **Phase 7: Evaluation and packaging**
-   - Implement intent evaluation.
-   - Implement entity evaluation.
-   - Implement slot evaluation.
-   - Implement end-to-end evaluation.
-   - Implement threshold calibration.
-   - Create immutable model packages.
-   - Implement model registry.
-8. **Phase 8: Inference API**
-   - Implement prediction endpoint.
-   - Integrate all engines.
-   - Load published model packages.
-   - Implement version selection.
-   - Implement unified response.
-   - Add diagnostics and performance metrics.
-
-## **12.1 First sprint: concrete implementation tasks**
-
-I would start with the following tasks, in this order:
-
-| #   | Task                           | Acceptance criteria                              |
-| --- | ------------------------------ | ------------------------------------------------ |
-| 1   | Initialize repository          | Reproducible environment and lockfile            |
-| 2   | Define core contracts          | Typed request, entity, intent and slot models    |
-| 3   | Configure use case             | Load and validate one domain configuration       |
-| 4   | Implement Duckling client      | HTTP integration with timeout and error handling |
-| 5   | Implement dictionary extractor | Exact and normalized matching                    |
-| 6   | Implement pattern extractor    | Regex matching with source offsets               |
-| 7   | Implement entity aggregator    | Deduplication and conflict handling              |
-| 8   | Implement golden tests         | Repeatable extraction results                    |
-
-Sprint 1 should not include intent model training yet. Establishing reliable extraction contracts first will make the subsequent training and evaluation work much less painful.
+The roadmap now lives in [`ROADMAP.md`](ROADMAP.md).
 
 # **13. Testing and evaluation specification**
 
@@ -997,6 +948,8 @@ is distinguishable from a boundary error. Semantic labels that do not point
 to a text span must be marked as labels and scored by exact label match, not
 as entity spans. Use the dataset's fixed reference date and timezone when
 scoring relative dates and times.
+
+Entity recognition (layers 1–2) is scored separately from slots. Recognition reports, per type, the share of gold spans covered by a candidate of a compatible type, plus normalized-value accuracy. One Duckling datetime may cover both a gold date span and a gold time span. Slot evaluation (layers 4–5) uses the exact-span rule above.
 
 ## **13.3 Regression testing**
 
@@ -1045,11 +998,13 @@ The architecture is sufficiently defined to begin implementation, but several te
 | FastText vs alternative language detector   | FastText                                    | Test target languages and code-switching          |
 | spaCy model selection                       | spaCy                                       | Verify language/model coverage                    |
 | FastText vs Logistic Regression for intents | Logistic Regression baseline                | Benchmark on identical datasets                   |
-| Statistical NER                             | Optional                                    | Evaluate dictionary/rule coverage first           |
 | Model artifact storage                      | Local filesystem initially                  | Define object storage migration                   |
 | Training execution                          | Synchronous initially                       | Introduce worker if training duration warrants it |
 | Multi-language intent models                | Separate language-specific models initially | Evaluate multilingual datasets                    |
 | Fuzzy dictionary matching                   | RapidFuzz                                   | Calibrate thresholds against false positives      |
+| Slot tagger layout                          | Shared CRF per language                     | Benchmark against per-intent CRFs                 |
+| Slot / intent / language thresholds         | Configured per use case                     | Calibrate on eval sets                            |
+| `modification_field`                        | Derived from role slots                     | Add a classifier if derivation fails              |
 
 This distinction matters: an architecture decision is not the same thing as an empirically validated model choice.
 

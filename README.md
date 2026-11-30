@@ -62,7 +62,7 @@ The full architecture is in [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md).
 
 ## Roadmap
 
-From `TECHNICAL_SPECS.md` §12. The MVP is done when the checklist in §16 passes end to end.
+Full roadmap with deliverables and open decisions: [`ROADMAP.md`](ROADMAP.md). The MVP is done when the checklist in `TECHNICAL_SPECS.md` §16 passes end to end.
 
 - [x] **Phase 1: Foundation.** Python 3.12 toolchain, settings, typed contracts, use-case ontology + loader, Postgres + Alembic, `/health` and `/ready`, test conventions.
 - [ ] **Phase 2: Language Server.** FastText detection, normalization with offset mapping, spaCy tokenization, capability registry.
@@ -183,6 +183,9 @@ uv run alembic upgrade head       # apply migrations (set DATABASE_HOST=localhos
 
 ## Docs
 
-- [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md): architecture, contracts, roadmap, MVP definition
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): the layers and how slots are learned
+- [`ROADMAP.md`](ROADMAP.md): build order, data targets, open decisions
+- [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md): contracts and requirements (v0.2)
+- [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md): how to annotate datasets
 - [`docs/superpowers/specs/`](docs/superpowers/specs/): design docs per piece of work
 - [`docs/superpowers/plans/`](docs/superpowers/plans/): implementation plans
