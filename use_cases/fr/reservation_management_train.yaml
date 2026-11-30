@@ -1,0 +1,207 @@
+
+dataset:
+  name: reservation_management_eval_fr
+  version: "1.0"
+  language: fr
+  domain: reservation_management
+
+  examples:
+
+    # ==========================================
+    # CREATION DE RESERVATION
+    # ==========================================
+
+    - id: FREVAL001
+      text: "Salut, vous pouvez nous garder une table pour 5 ce vendredi vers 21h ? C'est au nom d'Alex Turner, alex.turner@gmail.com."
+      intent: reservation.create
+      entities:
+        - { type: customer_name, value: "Alex Turner" }
+        - { type: email, value: "alex.turner@gmail.com" }
+        - { type: party_size, value: "5", normalized: 5 }
+        - { type: booking_date, value: "ce vendredi", normalized: "2026-12-04" }
+        - { type: booking_time, value: "vers 21h", normalized: "21:00" }
+
+    - id: FREVAL002
+      text: "Il me faudrait une table pour 7 demain soir, si possible près de la fenêtre. Vous pouvez me joindre au +212600123456, c'est Karim."
+      intent: reservation.create
+      entities:
+        - { type: customer_name, value: "Karim" }
+        - { type: phone, value: "+212600123456" }
+        - { type: party_size, value: "7", normalized: 7 }
+        - { type: booking_date, value: "demain", normalized: "2026-12-01" }
+        - { type: booking_time, value: "soir" }
+        - { type: special_request, value: "Près de la fenêtre" }
+
+    # ==========================================
+    # CHECK-IN / ARRIVEE
+    # ==========================================
+
+    - id: FREVAL003
+      text: "Bonjour, on est là ! La réservation devrait être au nom de Daniel Carter, on est 2. Référence BK-778921."
+      intent: reservation.check_in
+      entities:
+        - { type: customer_name, value: "Daniel Carter" }
+        - { type: party_size, value: "2", normalized: 2 }
+        - { type: booking_reference, value: "BK-778921" }
+
+    - id: FREVAL004
+      text: "Bonsoir, j'ai une table réservée à 20h30 au nom de Maria. On aura environ 10 minutes de retard."
+      intent: reservation.check_in
+      entities:
+        - { type: customer_name, value: "Maria" }
+        - { type: booking_time, value: "20h30", normalized: "20:30" }
+        - { type: special_request, value: "Environ 10 minutes de retard" }
+
+    # ==========================================
+    # MODIFICATION DE RESERVATION
+    # ==========================================
+
+    - id: FREVAL005
+      text: "Finalement on sera 6 au lieu de 4, vous pouvez modifier la réservation RS-99812 ?"
+      intent: reservation.modify
+      entities:
+        - { type: booking_reference, value: "RS-99812" }
+        - { type: modification_field, value: "party_size" }
+        - { type: previous_value, value: "4", normalized: 4 }
+        - { type: new_value, value: "6", normalized: 6 }
+
+    - id: FREVAL006
+      text: "J'ai fait une erreur, j'ai réservé pour samedi alors que je voulais dimanche, à la même heure, 19h30. Référence 883921."
+      intent: reservation.modify
+      entities:
+        - { type: booking_reference, value: "883921" }
+        - { type: modification_field, value: "booking_date" }
+        - { type: previous_value, value: "samedi" }
+        - { type: new_value, value: "dimanche" }
+        - { type: booking_time, value: "19h30", normalized: "19:30" }
+
+    # ==========================================
+    # ANNULATION DE RESERVATION
+    # ==========================================
+
+    - id: FREVAL007
+      text: "Désolé, on ne pourra finalement pas venir ce soir. Vous pouvez annuler la réservation au nom de Pierre ?"
+      intent: reservation.cancel
+      entities:
+        - { type: customer_name, value: "Pierre" }
+        - { type: booking_date, value: "ce soir", normalized: "2026-11-30" }
+        - { type: cancellation_reason, value: "Impossible de venir" }
+
+    - id: FREVAL008
+      text: "Annulez la réservation numéro 99281 svp, on a trouvé un autre restaurant."
+      intent: reservation.cancel
+      entities:
+        - { type: booking_reference, value: "99281" }
+        - { type: cancellation_reason, value: "Autre restaurant trouvé" }
+
+    # ==========================================
+    # STATUT DE RESERVATION
+    # ==========================================
+
+    - id: FREVAL009
+      text: "Je n'ai toujours pas reçu de mail de confirmation après ma réservation d'hier. Tout est bon de votre côté ?"
+      intent: reservation.status
+      entities:
+        - { type: booking_date, value: "hier", normalized: "2026-11-29" }
+        - { type: reservation_status, value: "confirmation_missing" }
+
+    - id: FREVAL010
+      text: "Juste pour vérifier, ma table pour 4 à 20h ce soir est toujours réservée ? C'est au nom de Sophie."
+      intent: reservation.status
+      entities:
+        - { type: customer_name, value: "Sophie" }
+        - { type: party_size, value: "4", normalized: 4 }
+        - { type: booking_time, value: "20h", normalized: "20:00" }
+        - { type: booking_date, value: "ce soir", normalized: "2026-11-30" }
+
+    # ==========================================
+    # DISPONIBILITES
+    # ==========================================
+
+    - id: FREVAL011
+      text: "On prévoit un dîner en famille le week-end prochain. Vous auriez de la place pour une dizaine de personnes ?"
+      intent: reservation.availability
+      entities:
+        - { type: party_size, value: "une dizaine de personnes", normalized: 10 }
+        - { type: booking_date, value: "le week-end prochain" }
+
+    - id: FREVAL012
+      text: "Vous avez une table libre ce soir pour deux ? Peu importe l'heure, on est flexibles."
+      intent: reservation.availability
+      entities:
+        - { type: party_size, value: "deux", normalized: 2 }
+        - { type: booking_date, value: "ce soir", normalized: "2026-11-30" }
+        - { type: booking_time, value: "peu importe l'heure" }
+
+    # ==========================================
+    # POLITIQUES GENERALES
+    # ==========================================
+
+    - id: FREVAL013
+      text: "Est-ce qu'il y a un minimum de consommation par personne ? On est un groupe de 12."
+      intent: policy.inquiry
+      entities:
+        - { type: policy_topic, value: "minimum_spend" }
+        - { type: party_size, value: "12", normalized: 12 }
+
+    - id: FREVAL014
+      text: "Je peux venir avec mon chien ou les animaux sont interdits chez vous ?"
+      intent: policy.inquiry
+      entities:
+        - { type: policy_topic, value: "pet_policy" }
+
+    # ==========================================
+    # POLITIQUE D'ANNULATION
+    # ==========================================
+
+    - id: FREVAL015
+      text: "Si j'annule quelques heures avant le dîner, est-ce que je perds mon acompte ?"
+      intent: policy.cancellation
+      entities:
+        - { type: policy_topic, value: "deposit_refund" }
+        - { type: policy_topic, value: "late_cancellation" }
+
+    - id: FREVAL016
+      text: "Je risque de devoir annuler demain. Combien de temps à l'avance faut-il prévenir pour ne pas payer de frais ?"
+      intent: policy.cancellation
+      entities:
+        - { type: booking_date, value: "demain", normalized: "2026-12-01" }
+        - { type: policy_topic, value: "cancellation_deadline" }
+        - { type: policy_topic, value: "cancellation_fee" }
+
+    # ==========================================
+    # SOUMISSION DE FEEDBACK
+    # ==========================================
+
+    - id: FREVAL017
+      text: "On a passé une super soirée ! Le serveur était vraiment sympa et les fruits de mer étaient excellents. 10/10."
+      intent: feedback.submit
+      entities:
+        - { type: feedback_rating, value: "10/10", normalized: 10 }
+        - { type: feedback_text, value: "Serveur sympathique et excellents fruits de mer" }
+
+    - id: FREVAL018
+      text: "Franchement, l'expérience n'était pas terrible. Le service était trop lent et la musique beaucoup trop forte. Je mettrais 2 étoiles."
+      intent: feedback.submit
+      entities:
+        - { type: feedback_rating, value: "2 étoiles", normalized: 2 }
+        - { type: feedback_text, value: "Service trop lent et musique trop forte" }
+
+    # ==========================================
+    # DEMANDE D'INFORMATION SUR LE FEEDBACK
+    # ==========================================
+
+    - id: FREVAL019
+      text: "Je suis venu le week-end dernier et j'aimerais faire remonter quelque chose concernant le service. À qui je peux m'adresser ?"
+      intent: feedback.inquiry
+      entities:
+        - { type: booking_date, value: "le week-end dernier" }
+        - { type: feedback_text, value: "Commentaire concernant le service" }
+
+    - id: FREVAL020
+      text: "Est-ce que quelqu'un de la direction pourrait me rappeler ? J'ai une réclamation concernant ma dernière visite. Je m'appelle James Wilson, james.w@example.com."
+      intent: feedback.inquiry
+      entities:
+        - { type: customer_name, value: "James Wilson" }
+        - { type: email, value: "james.w@example.com" }
+        - { type: feedback_text, value: "Réclamation concernant la dernière visite" }

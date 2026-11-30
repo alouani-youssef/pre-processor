@@ -1,0 +1,205 @@
+
+dataset:
+  name: reservation_management_train_ar
+  version: "1.0"
+  language: ar
+  domain: reservation_management
+  reference_date: "2026-11-30"
+
+  examples:
+
+    # ==========================================
+    # إنشاء حجز جديد
+    # ==========================================
+
+    - id: AR001
+      text: "مرحباً، أريد حجز طاولة لأربعة أشخاص يوم 15 ديسمبر الساعة السابعة مساءً. اسمي محمد العلوي وبريدي الإلكتروني mohamed@example.com."
+      intent: reservation.create
+      entities:
+        - { type: customer_name, value: "محمد العلوي" }
+        - { type: party_size, value: "أربعة أشخاص", normalized: 4 }
+        - { type: booking_date, value: "15 ديسمبر", normalized: "2026-12-15" }
+        - { type: booking_time, value: "الساعة السابعة مساءً", normalized: "19:00" }
+        - { type: email, value: "mohamed@example.com" }
+
+    - id: AR002
+      text: "هل يمكنني حجز طاولة لشخصين غداً على الساعة الثامنة والنصف مساءً؟ أنا سارة بنعلي، بريدي sarah.b@example.com."
+      intent: reservation.create
+      entities:
+        - { type: customer_name, value: "سارة بنعلي" }
+        - { type: party_size, value: "شخصين", normalized: 2 }
+        - { type: booking_date, value: "غداً", normalized: "2026-12-01" }
+        - { type: booking_time, value: "الثامنة والنصف مساءً", normalized: "20:30" }
+        - { type: email, value: "sarah.b@example.com" }
+
+    # ==========================================
+    # تسجيل الوصول
+    # ==========================================
+
+    - id: AR003
+      text: "مساء الخير، أنا أحمد المرابط. لدي حجز لهذه الليلة تحت الرقم BK-2026-1042، ونحن ثلاثة أشخاص."
+      intent: reservation.check_in
+      entities:
+        - { type: customer_name, value: "أحمد المرابط" }
+        - { type: booking_reference, value: "BK-2026-1042" }
+        - { type: booking_date, value: "هذه الليلة", normalized: "2026-11-30" }
+        - { type: party_size, value: "ثلاثة أشخاص", normalized: 3 }
+
+    - id: AR004
+      text: "مرحباً، وصلنا الآن ولدينا حجز باسم إيما ويلسون، رقم الحجز REF-88321."
+      intent: reservation.check_in
+      entities:
+        - { type: customer_name, value: "إيما ويلسون" }
+        - { type: booking_reference, value: "REF-88321" }
+
+    # ==========================================
+    # تعديل الحجز
+    # ==========================================
+
+    - id: AR005
+      text: "أريد تعديل حجزي BK-2026-1042 وتغيير عدد الأشخاص من ثلاثة إلى خمسة."
+      intent: reservation.modify
+      entities:
+        - { type: booking_reference, value: "BK-2026-1042" }
+        - { type: modification_field, value: "party_size" }
+        - { type: previous_value, value: "ثلاثة", normalized: 3 }
+        - { type: new_value, value: "خمسة", normalized: 5 }
+
+    - id: AR006
+      text: "هل يمكنكم تغيير موعد حجزي REF-88321 من 5 ديسمبر الساعة السابعة مساءً إلى 6 ديسمبر الساعة الثامنة مساءً؟ اسمي إيما ويلسون."
+      intent: reservation.modify
+      entities:
+        - { type: booking_reference, value: "REF-88321" }
+        - { type: customer_name, value: "إيما ويلسون" }
+        - { type: modification_field, value: "booking_date" }
+        - { type: previous_value, value: "5 ديسمبر", normalized: "2026-12-05" }
+        - { type: new_value, value: "6 ديسمبر", normalized: "2026-12-06" }
+        - { type: previous_value, value: "الساعة السابعة مساءً", normalized: "19:00" }
+        - { type: new_value, value: "الساعة الثامنة مساءً", normalized: "20:00" }
+
+    # ==========================================
+    # إلغاء الحجز
+    # ==========================================
+
+    - id: AR007
+      text: "من فضلكم ألغوا حجزي BK-2026-1042، لن أتمكن من الحضور."
+      intent: reservation.cancel
+      entities:
+        - { type: booking_reference, value: "BK-2026-1042" }
+        - { type: cancellation_reason, value: "عدم القدرة على الحضور" }
+
+    - id: AR008
+      text: "أرغب في إلغاء حجزي ليوم 10 ديسمبر. الحجز باسم ديفيد ميلر وبريدي david.m@example.com."
+      intent: reservation.cancel
+      entities:
+        - { type: customer_name, value: "ديفيد ميلر" }
+        - { type: email, value: "david.m@example.com" }
+        - { type: booking_date, value: "10 ديسمبر", normalized: "2026-12-10" }
+
+    # ==========================================
+    # الاستفسار عن حالة الحجز
+    # ==========================================
+
+    - id: AR009
+      text: "هل يمكنكم التأكد من أن حجزي BK-2026-1042 مؤكد بالفعل؟"
+      intent: reservation.status
+      entities:
+        - { type: booking_reference, value: "BK-2026-1042" }
+        - { type: reservation_status, value: "confirmed" }
+
+    - id: AR010
+      text: "قمت بالحجز أمس باسم أوليفيا مارتن. هل يمكنكم التحقق من حالة الحجز؟ بريدي olivia.m@example.com."
+      intent: reservation.status
+      entities:
+        - { type: customer_name, value: "أوليفيا مارتن" }
+        - { type: booking_date, value: "أمس", normalized: "2026-11-29" }
+        - { type: email, value: "olivia.m@example.com" }
+
+    # ==========================================
+    # الاستفسار عن التوفر
+    # ==========================================
+
+    - id: AR011
+      text: "هل لديكم طاولات متاحة لستة أشخاص يوم 20 ديسمبر حوالي الساعة الثامنة مساءً؟"
+      intent: reservation.availability
+      entities:
+        - { type: party_size, value: "ستة أشخاص", normalized: 6 }
+        - { type: booking_date, value: "20 ديسمبر", normalized: "2026-12-20" }
+        - { type: booking_time, value: "حوالي الساعة الثامنة مساءً", normalized: "20:00" }
+
+    - id: AR012
+      text: "أريد معرفة ما إذا كانت لديكم طاولة لشخصين غداً في المساء."
+      intent: reservation.availability
+      entities:
+        - { type: party_size, value: "شخصين", normalized: 2 }
+        - { type: booking_date, value: "غداً", normalized: "2026-12-01" }
+        - { type: booking_time, value: "المساء" }
+
+    # ==========================================
+    # الاستفسار عن السياسات العامة
+    # ==========================================
+
+    - id: AR013
+      text: "ما هي قواعد اللباس لديكم؟ وهل يُسمح بارتداء الأحذية الرياضية داخل المطعم؟"
+      intent: policy.inquiry
+      entities:
+        - { type: policy_topic, value: "dress_code" }
+
+    - id: AR014
+      text: "هل تسمحون للزبائن بإحضار كعكة عيد الميلاد الخاصة بهم؟"
+      intent: policy.inquiry
+      entities:
+        - { type: policy_topic, value: "outside_food" }
+        - { type: special_request, value: "كعكة عيد الميلاد" }
+
+    # ==========================================
+    # سياسة الإلغاء
+    # ==========================================
+
+    - id: AR015
+      text: "ماذا يحدث إذا قمت بإلغاء الحجز قبل أقل من 24 ساعة من الموعد؟"
+      intent: policy.cancellation
+      entities:
+        - { type: policy_topic, value: "cancellation_deadline" }
+        - { type: policy_topic, value: "late_cancellation" }
+
+    - id: AR016
+      text: "هل تفرضون رسوم إلغاء على الحجوزات التي تضم أكثر من ثمانية أشخاص؟"
+      intent: policy.cancellation
+      entities:
+        - { type: policy_topic, value: "cancellation_fee" }
+        - { type: party_size, value: "أكثر من ثمانية أشخاص", normalized: ">8" }
+
+    # ==========================================
+    # إرسال التقييمات والملاحظات
+    # ==========================================
+
+    - id: AR017
+      text: "قضينا أمسية رائعة أمس. كان الطعام لذيذاً جداً والموظفون في غاية اللطف. تقييمي لكم خمس نجوم."
+      intent: feedback.submit
+      entities:
+        - { type: booking_date, value: "أمس", normalized: "2026-11-29" }
+        - { type: feedback_rating, value: "خمس نجوم", normalized: 5 }
+        - { type: feedback_text, value: "الطعام لذيذ جداً والموظفون لطفاء للغاية" }
+
+    - id: AR018
+      text: "بصراحة، لم تكن التجربة جيدة. انتظرنا طويلاً ولم تكن طاولتنا جاهزة عند وصولنا. تقييمي 2 من 5."
+      intent: feedback.submit
+      entities:
+        - { type: feedback_rating, value: "2 من 5", normalized: 2 }
+        - { type: feedback_text, value: "طول مدة الانتظار وعدم جاهزية الطاولة عند الوصول" }
+
+    # ==========================================
+    # الاستفسار عن كيفية تقديم التقييم
+    # ==========================================
+
+    - id: AR019
+      text: "كيف يمكنني ترك تقييم أو مشاركة رأيي حول تجربتي في مطعمكم؟"
+      intent: feedback.inquiry
+      entities: []
+
+    - id: AR020
+      text: "هل يمكنني إرسال ملاحظاتي بخصوص حجزي BK-2026-1042؟"
+      intent: feedback.inquiry
+      entities:
+        - { type: booking_reference, value: "BK-2026-1042" }

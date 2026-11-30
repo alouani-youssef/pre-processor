@@ -1,0 +1,205 @@
+
+dataset:
+  name: reservation_management_train
+  version: "1.0"
+  language: en
+  domain: reservation_management
+
+  examples:
+
+    # ==========================================
+    # RESERVATION CREATION
+    # ==========================================
+
+    - id: RES001
+      text: "Hi, I'd like to book a table for 4 people on December 15th at 7 PM. My name is John Smith and my email is john.smith@example.com."
+      intent: reservation.create
+      entities:
+        - { type: customer_name, value: "John Smith" }
+        - { type: party_size, value: "4", normalized: 4 }
+        - { type: booking_date, value: "December 15th", normalized: "2026-12-15" }
+        - { type: booking_time, value: "7 PM", normalized: "19:00" }
+        - { type: email, value: "john.smith@example.com" }
+
+    - id: RES002
+      text: "Can you reserve a table for two tomorrow at 8:30 PM? I'm Sarah Johnson, you can reach me at sarah.j@example.com."
+      intent: reservation.create
+      entities:
+        - { type: customer_name, value: "Sarah Johnson" }
+        - { type: party_size, value: "two", normalized: 2 }
+        - { type: booking_date, value: "tomorrow", normalized: "2026-12-01" }
+        - { type: booking_time, value: "8:30 PM", normalized: "20:30" }
+        - { type: email, value: "sarah.j@example.com" }
+
+    # ==========================================
+    # CHECK-IN
+    # ==========================================
+
+    - id: RES003
+      text: "Hello, I'm Michael Brown. I have a reservation for tonight under reference BK-2026-1042. We're 3 people."
+      intent: reservation.check_in
+      entities:
+        - { type: customer_name, value: "Michael Brown" }
+        - { type: booking_reference, value: "BK-2026-1042" }
+        - { type: booking_date, value: "tonight", normalized: "2026-11-30" }
+        - { type: party_size, value: "3", normalized: 3 }
+
+    - id: RES004
+      text: "We've arrived for our booking. Reservation is under Emma Wilson, reference REF-88321."
+      intent: reservation.check_in
+      entities:
+        - { type: customer_name, value: "Emma Wilson" }
+        - { type: booking_reference, value: "REF-88321" }
+
+    # ==========================================
+    # RESERVATION MODIFICATION
+    # ==========================================
+
+    - id: RES005
+      text: "I'd like to change my reservation BK-2026-1042 from 3 people to 5 people."
+      intent: reservation.modify
+      entities:
+        - { type: booking_reference, value: "BK-2026-1042" }
+        - { type: modification_field, value: "party_size" }
+        - { type: previous_value, value: "3", normalized: 3 }
+        - { type: new_value, value: "5", normalized: 5 }
+
+    - id: RES006
+      text: "Can you move my booking REF-88321 from December 5th at 7 PM to December 6th at 8 PM? My name is Emma Wilson."
+      intent: reservation.modify
+      entities:
+        - { type: booking_reference, value: "REF-88321" }
+        - { type: customer_name, value: "Emma Wilson" }
+        - { type: modification_field, value: "booking_date" }
+        - { type: previous_value, value: "December 5th", normalized: "2026-12-05" }
+        - { type: new_value, value: "December 6th", normalized: "2026-12-06" }
+        - { type: previous_value, value: "7 PM", normalized: "19:00" }
+        - { type: new_value, value: "8 PM", normalized: "20:00" }
+
+    # ==========================================
+    # RESERVATION CANCELLATION
+    # ==========================================
+
+    - id: RES007
+      text: "Please cancel my reservation BK-2026-1042. I won't be able to make it."
+      intent: reservation.cancel
+      entities:
+        - { type: booking_reference, value: "BK-2026-1042" }
+        - { type: cancellation_reason, value: "Unable to attend" }
+
+    - id: RES008
+      text: "I'd like to cancel my booking for December 10th. It was made under David Miller, david.m@example.com."
+      intent: reservation.cancel
+      entities:
+        - { type: customer_name, value: "David Miller" }
+        - { type: email, value: "david.m@example.com" }
+        - { type: booking_date, value: "December 10th", normalized: "2026-12-10" }
+
+    # ==========================================
+    # RESERVATION STATUS
+    # ==========================================
+
+    - id: RES009
+      text: "Can you confirm whether my reservation BK-2026-1042 is confirmed?"
+      intent: reservation.status
+      entities:
+        - { type: booking_reference, value: "BK-2026-1042" }
+        - { type: reservation_status, value: "confirmed" }
+
+    - id: RES010
+      text: "I booked a table yesterday under Olivia Martin. Could you check its status? My email is olivia.m@example.com."
+      intent: reservation.status
+      entities:
+        - { type: customer_name, value: "Olivia Martin" }
+        - { type: booking_date, value: "yesterday", normalized: "2026-11-29" }
+        - { type: email, value: "olivia.m@example.com" }
+
+    # ==========================================
+    # AVAILABILITY
+    # ==========================================
+
+    - id: RES011
+      text: "Do you have any tables available for 6 people on December 20th around 8 PM?"
+      intent: reservation.availability
+      entities:
+        - { type: party_size, value: "6", normalized: 6 }
+        - { type: booking_date, value: "December 20th", normalized: "2026-12-20" }
+        - { type: booking_time, value: "8 PM", normalized: "20:00" }
+
+    - id: RES012
+      text: "I'd like to know if there's availability for two guests tomorrow evening."
+      intent: reservation.availability
+      entities:
+        - { type: party_size, value: "two", normalized: 2 }
+        - { type: booking_date, value: "tomorrow", normalized: "2026-12-01" }
+        - { type: booking_time, value: "evening" }
+
+    # ==========================================
+    # GENERAL POLICIES
+    # ==========================================
+
+    - id: RES013
+      text: "What is your dress code? Are sneakers allowed in the restaurant?"
+      intent: policy.inquiry
+      entities:
+        - { type: policy_topic, value: "dress_code" }
+
+    - id: RES014
+      text: "Do you allow customers to bring their own birthday cake?"
+      intent: policy.inquiry
+      entities:
+        - { type: policy_topic, value: "outside_food" }
+        - { type: special_request, value: "birthday cake" }
+
+    # ==========================================
+    # CANCELLATION POLICIES
+    # ==========================================
+
+    - id: RES015
+      text: "What happens if I cancel my reservation less than 24 hours before the booking?"
+      intent: policy.cancellation
+      entities:
+        - { type: policy_topic, value: "cancellation_deadline" }
+        - { type: policy_topic, value: "late_cancellation" }
+
+    - id: RES016
+      text: "Do you charge a cancellation fee for reservations of more than 8 people?"
+      intent: policy.cancellation
+      entities:
+        - { type: policy_topic, value: "cancellation_fee" }
+        - { type: party_size, value: "more than 8", normalized: ">8" }
+
+    # ==========================================
+    # FEEDBACK SUBMISSION
+    # ==========================================
+
+    - id: RES017
+      text: "We had a wonderful dinner last night. The food was excellent and the staff were very friendly. I'd give you 5 stars."
+      intent: feedback.submit
+      entities:
+        - { type: booking_date, value: "last night", normalized: "2026-11-29" }
+        - { type: feedback_rating, value: "5 stars", normalized: 5 }
+        - { type: feedback_text, value: "The food was excellent and the staff were very friendly" }
+
+    - id: RES018
+      text: "I was disappointed with the waiting time yesterday. Our table wasn't ready when we arrived. Rating: 2/5."
+      intent: feedback.submit
+      entities:
+        - { type: booking_date, value: "yesterday", normalized: "2026-11-29" }
+        - { type: feedback_rating, value: "2/5", normalized: 2 }
+        - { type: feedback_text, value: "Long waiting time and table not ready on arrival" }
+
+    # ==========================================
+    # FEEDBACK INQUIRY
+    # ==========================================
+
+    - id: RES019
+      text: "How can I leave a review about my experience at your restaurant?"
+      intent: feedback.inquiry
+      entities: []
+
+    - id: RES020
+      text: "Can I provide feedback about my reservation BK-2026-1042?"
+      intent: feedback.inquiry
+      entities:
+        - { type: booking_reference, value: "BK-2026-1042" }

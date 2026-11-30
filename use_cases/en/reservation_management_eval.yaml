@@ -1,0 +1,207 @@
+ 
+dataset:
+  name: reservation_management_eval
+  version: "1.0"
+  language: en
+  domain: reservation_management
+
+  examples:
+
+    # ==========================================
+    # RESERVATION CREATION
+    # ==========================================
+
+    - id: EVAL001
+      text: "Hey, any chance you could get us a table for 5 this Friday at around 9? Name's Alex Turner, alex.turner@gmail.com."
+      intent: reservation.create
+      entities:
+        - { type: customer_name, value: "Alex Turner" }
+        - { type: email, value: "alex.turner@gmail.com" }
+        - { type: party_size, value: "5", normalized: 5 }
+        - { type: booking_date, value: "this Friday", normalized: "2026-12-04" }
+        - { type: booking_time, value: "around 9", normalized: "21:00" }
+
+    - id: EVAL002
+      text: "Need a table for 7 tomorrow evening, preferably somewhere near the window. Call me on +212600123456, I'm Karim."
+      intent: reservation.create
+      entities:
+        - { type: customer_name, value: "Karim" }
+        - { type: phone, value: "+212600123456" }
+        - { type: party_size, value: "7", normalized: 7 }
+        - { type: booking_date, value: "tomorrow", normalized: "2026-12-01" }
+        - { type: booking_time, value: "evening" }
+        - { type: special_request, value: "Near the window" }
+
+    # ==========================================
+    # CHECK-IN
+    # ==========================================
+
+    - id: EVAL003
+      text: "We're here! Booking should be under Daniel Carter, 2 guests, ref is BK-778921."
+      intent: reservation.check_in
+      entities:
+        - { type: customer_name, value: "Daniel Carter" }
+        - { type: party_size, value: "2", normalized: 2 }
+        - { type: booking_reference, value: "BK-778921" }
+
+    - id: EVAL004
+      text: "Hi, I have a table booked for 8:30 under Maria. We're running 10 minutes late, just wanted to let you know."
+      intent: reservation.check_in
+      entities:
+        - { type: customer_name, value: "Maria" }
+        - { type: booking_time, value: "8:30" }
+        - { type: special_request, value: "Running 10 minutes late" }
+
+    # ==========================================
+    # RESERVATION MODIFICATION
+    # ==========================================
+
+    - id: EVAL005
+      text: "Something came up. Can we make it 6 instead of 4 for booking #RS-99812?"
+      intent: reservation.modify
+      entities:
+        - { type: booking_reference, value: "RS-99812" }
+        - { type: modification_field, value: "party_size" }
+        - { type: previous_value, value: "4", normalized: 4 }
+        - { type: new_value, value: "6", normalized: 6 }
+
+    - id: EVAL006
+      text: "Hey, I accidentally booked for Saturday but meant Sunday, same time 7:30 PM. Reference 883921."
+      intent: reservation.modify
+      entities:
+        - { type: booking_reference, value: "883921" }
+        - { type: modification_field, value: "booking_date" }
+        - { type: previous_value, value: "Saturday" }
+        - { type: new_value, value: "Sunday" }
+        - { type: booking_time, value: "7:30 PM", normalized: "19:30" }
+
+    # ==========================================
+    # RESERVATION CANCELLATION
+    # ==========================================
+
+    - id: EVAL007
+      text: "Sorry, something came up and we won't be able to come tonight. Please get rid of the booking under Peter."
+      intent: reservation.cancel
+      entities:
+        - { type: customer_name, value: "Peter" }
+        - { type: booking_date, value: "tonight", normalized: "2026-11-30" }
+        - { type: cancellation_reason, value: "Something came up" }
+
+    - id: EVAL008
+      text: "Cancel ref 99281 please. We found another place."
+      intent: reservation.cancel
+      entities:
+        - { type: booking_reference, value: "99281" }
+        - { type: cancellation_reason, value: "Found another restaurant" }
+
+    # ==========================================
+    # RESERVATION STATUS
+    # ==========================================
+
+    - id: EVAL009
+      text: "I never got a confirmation email after booking yesterday. Is everything okay?"
+      intent: reservation.status
+      entities:
+        - { type: booking_date, value: "yesterday", normalized: "2026-11-29" }
+        - { type: reservation_status, value: "confirmation_missing" }
+
+    - id: EVAL010
+      text: "Just checking, do you still have my table reserved for 4 at 8 PM tonight? Name: Sophie."
+      intent: reservation.status
+      entities:
+        - { type: customer_name, value: "Sophie" }
+        - { type: party_size, value: "4", normalized: 4 }
+        - { type: booking_time, value: "8 PM", normalized: "20:00" }
+        - { type: booking_date, value: "tonight", normalized: "2026-11-30" }
+
+    # ==========================================
+    # AVAILABILITY
+    # ==========================================
+
+    - id: EVAL011
+      text: "Planning a family dinner next weekend, do you have space for around 10 people?"
+      intent: reservation.availability
+      entities:
+        - { type: party_size, value: "around 10", normalized: 10 }
+        - { type: booking_date, value: "next weekend" }
+
+    - id: EVAL012
+      text: "Any free tables this evening for two? Doesn't matter what time, we're flexible."
+      intent: reservation.availability
+      entities:
+        - { type: party_size, value: "two", normalized: 2 }
+        - { type: booking_date, value: "this evening", normalized: "2026-11-30" }
+        - { type: booking_time, value: "any time" }
+
+    # ==========================================
+    # GENERAL POLICIES
+    # ==========================================
+
+    - id: EVAL013
+      text: "Is there a minimum spend per person? We're a group of 12."
+      intent: policy.inquiry
+      entities:
+        - { type: policy_topic, value: "minimum_spend" }
+        - { type: party_size, value: "12", normalized: 12 }
+
+    - id: EVAL014
+      text: "Can I bring my dog with me or is the restaurant pet-free?"
+      intent: policy.inquiry
+      entities:
+        - { type: policy_topic, value: "pet_policy" }
+
+    # ==========================================
+    # CANCELLATION POLICIES
+    # ==========================================
+
+    - id: EVAL015
+      text: "If I cancel a few hours before dinner, will you keep the deposit?"
+      intent: policy.cancellation
+      entities:
+        - { type: policy_topic, value: "deposit_refund" }
+        - { type: policy_topic, value: "late_cancellation" }
+
+    - id: EVAL016
+      text: "I might have to cancel tomorrow. How long before the reservation do I need to let you know to avoid paying anything?"
+      intent: policy.cancellation
+      entities:
+        - { type: booking_date, value: "tomorrow", normalized: "2026-12-01" }
+        - { type: policy_topic, value: "cancellation_deadline" }
+        - { type: policy_topic, value: "cancellation_fee" }
+
+    # ==========================================
+    # FEEDBACK SUBMISSION
+    # ==========================================
+
+    - id: EVAL017
+      text: "Had an amazing night! The waiter was super helpful and the seafood was incredible. 10/10."
+      intent: feedback.submit
+      entities:
+        - { type: feedback_rating, value: "10/10", normalized: 10 }
+        - { type: feedback_text, value: "Helpful waiter and excellent seafood" }
+
+    - id: EVAL018
+      text: "Honestly, the experience wasn't great. Food took forever and the music was too loud. I'd give it 2 stars."
+      intent: feedback.submit
+      entities:
+        - { type: feedback_rating, value: "2 stars", normalized: 2 }
+        - { type: feedback_text, value: "Long food waiting time and loud music" }
+
+    # ==========================================
+    # FEEDBACK INQUIRY
+    # ==========================================
+
+    - id: EVAL019
+      text: "I visited last weekend and wanted to tell someone about the service. Where can I do that?"
+      intent: feedback.inquiry
+      entities:
+        - { type: booking_date, value: "last weekend" }
+        - { type: feedback_text, value: "Feedback about the service" }
+
+    - id: EVAL020
+      text: "Can someone from management contact me? I have a complaint about my last visit. My name is James Wilson, james.w@example.com."
+      intent: feedback.inquiry
+      entities:
+        - { type: customer_name, value: "James Wilson" }
+        - { type: email, value: "james.w@example.com" }
+        - { type: feedback_text, value: "Complaint about the last visit" }
