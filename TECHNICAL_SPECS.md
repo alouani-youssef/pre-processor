@@ -983,6 +983,16 @@ Testing must exist at three different levels.
 
 Do not use accuracy alone for imbalanced intent datasets.
 
+Report each metric per language and per intent as well as overall. For
+span-bearing entities, count a prediction as correct only when entity type,
+zero-based Unicode code-point start and exclusive end offsets all match the
+gold annotation. Report normalized-value
+accuracy separately so a correct text span with an incorrect normalized value
+is distinguishable from a boundary error. Semantic labels that do not point
+to a text span must be marked as labels and scored by exact label match, not
+as entity spans. Use the dataset's fixed reference date and timezone when
+scoring relative dates and times.
+
 ## **13.3 Regression testing**
 
 Maintain golden datasets with:

@@ -1,9 +1,11 @@
 dataset:
   name: reservation_management_train_fr
-  version: '1.0'
+  version: '1.2'
   language: fr
   domain: reservation_management
   reference_date: '2026-11-30'
+  reference_timezone: "Africa/Casablanca"
+  reference_time: "2026-11-30T08:00:00Z"
   examples:
   - intent: reservation.create
     text: Bonjour, je voudrais réserver une table pour 4 personnes le 15 décembre
@@ -33,34 +35,6 @@ dataset:
       start: 129
       end: 152
     id: FR001
-  - intent: reservation.create
-    text: Est-ce possible de réserver une table pour deux demain à 20h30 ? Je suis
-      Sophie Bernard, mon email est sophie.b@example.com.
-    entities:
-    - type: customer_name
-      value: Sophie Bernard
-      start: 73
-      end: 87
-    - type: party_size
-      value: deux
-      start: 43
-      end: 47
-      normalized: 2
-    - type: booking_date
-      value: demain
-      start: 48
-      end: 54
-      normalized: '2026-12-01'
-    - type: booking_time
-      value: 20h30
-      start: 57
-      end: 62
-      normalized: '20:30'
-    - type: email
-      value: sophie.b@example.com
-      start: 103
-      end: 123
-    id: FR002
   - intent: reservation.create
     text: Je souhaite réserver une table pour 6 personnes ce vendredi à 20h00 au nom
       d'Antoine Moreau, email antoine.m@example.com. Pouvez-vous prévoir une chaise
@@ -123,36 +97,6 @@ dataset:
       end: 111
     id: FR004
   - intent: reservation.create
-    text: Bonjour, nous aimerions une table pour 5 samedi soir à 19h45 sous le nom
-      de Marc Lefèvre, marc.l@example.com. En terrasse si possible.
-    entities:
-    - type: customer_name
-      value: Marc Lefèvre
-      start: 76
-      end: 88
-    - type: party_size
-      value: '5'
-      start: 39
-      end: 40
-      normalized: 5
-    - type: booking_date
-      value: samedi soir
-      start: 41
-      end: 52
-      normalized: '2026-12-05'
-    - type: booking_time
-      value: 19h45
-      start: 55
-      end: 60
-      normalized: '19:45'
-    - type: email
-      value: marc.l@example.com
-      start: 90
-      end: 108
-    - type: special_request
-      value: en terrasse
-    id: FR005
-  - intent: reservation.create
     text: Merci de me réserver une table pour une personne ce soir à 21h au nom de
       Thomas Roux, t.roux@example.com.
     entities:
@@ -208,34 +152,6 @@ dataset:
       start: 81
       end: 101
     id: FR007
-  - intent: reservation.create
-    text: Je voudrais réserver pour un déjeuner de 4 personnes lundi prochain à 13h
-      au nom de Daniel Mercier, tél 0623456789.
-    entities:
-    - type: party_size
-      value: 4 personnes
-      start: 41
-      end: 52
-      normalized: 4
-    - type: booking_date
-      value: lundi prochain
-      start: 53
-      end: 67
-      normalized: '2026-12-07'
-    - type: booking_time
-      value: 13h
-      start: 70
-      end: 73
-      normalized: '13:00'
-    - type: customer_name
-      value: Daniel Mercier
-      start: 84
-      end: 98
-    - type: phone
-      value: 0623456789
-      start: 104
-      end: 114
-    id: FR008
   - intent: reservation.create
     text: 'Puis-je avoir une table près de la fenêtre pour 2 personnes le 14 décembre
       à 19h30 ? Nom : Jessica Brun, jess@example.com.'
@@ -297,34 +213,6 @@ dataset:
       end: 114
     id: FR010
   - intent: reservation.create
-    text: Nous aurions besoin d'une table de 10 personnes pour un dîner d'entreprise
-      le 18 décembre à 20h, au nom de Brice Hall, contact brice@corp.fr.
-    entities:
-    - type: party_size
-      value: 10 personnes
-      start: 35
-      end: 47
-      normalized: 10
-    - type: booking_date
-      value: 18 décembre
-      start: 78
-      end: 89
-      normalized: '2026-12-18'
-    - type: booking_time
-      value: 20h
-      start: 92
-      end: 95
-      normalized: '20:00'
-    - type: customer_name
-      value: Brice Hall
-      start: 107
-      end: 117
-    - type: email
-      value: brice@corp.fr
-      start: 127
-      end: 140
-    id: FR011
-  - intent: reservation.create
     text: 'Pouvez-vous nous réserver une table calme pour 2 demain à 14h ? Nom : Anna
       Perrin, téléphone 0698765432.'
     entities:
@@ -384,34 +272,6 @@ dataset:
       start: 80
       end: 99
     id: FR013
-  - intent: reservation.create
-    text: Merci de réserver une table pour 4 demain soir à 20h15 au nom de Grâce Kelly,
-      grace.k@example.com.
-    entities:
-    - type: party_size
-      value: '4'
-      start: 33
-      end: 34
-      normalized: 4
-    - type: booking_date
-      value: demain soir
-      start: 35
-      end: 46
-      normalized: '2026-12-01'
-    - type: booking_time
-      value: 20h15
-      start: 49
-      end: 54
-      normalized: '20:15'
-    - type: customer_name
-      value: Grâce Kelly
-      start: 65
-      end: 76
-    - type: email
-      value: grace.k@example.com
-      start: 78
-      end: 97
-    id: FR014
   - intent: reservation.create
     text: Peut-on réserver pour 6 le 21 décembre à 13h30 avec accès fauteuil roulant
       ? Contact Pierre Parker, pierre@example.com.
@@ -473,38 +333,6 @@ dataset:
       end: 93
     id: FR016
   - intent: reservation.create
-    text: Table pour 5 samedi midi à 12h au nom de Bruce Wayne, bruce@example.com.
-      Banquette souhaitée.
-    entities:
-    - type: party_size
-      value: '5'
-      start: 11
-      end: 12
-      normalized: 5
-    - type: booking_date
-      value: samedi midi
-      start: 13
-      end: 24
-      normalized: '2026-12-05'
-    - type: booking_time
-      value: 12h
-      start: 27
-      end: 30
-      normalized: '12:00'
-    - type: customer_name
-      value: Bruce Wayne
-      start: 41
-      end: 52
-    - type: email
-      value: bruce@example.com
-      start: 54
-      end: 71
-    - type: special_request
-      value: Banquette
-      start: 73
-      end: 82
-    id: FR017
-  - intent: reservation.create
     text: J'aimerais bloquer une table pour 4 personnes ce soir à 19h45 pour Natacha
       Roman, natacha@example.com.
     entities:
@@ -561,34 +389,6 @@ dataset:
       end: 98
     id: FR019
   - intent: reservation.create
-    text: Réservez une table pour deux le mercredi 9 décembre à 18h45 sous Lucas Scott,
-      lucas@example.com.
-    entities:
-    - type: party_size
-      value: deux
-      start: 24
-      end: 28
-      normalized: 2
-    - type: booking_date
-      value: mercredi 9 décembre
-      start: 32
-      end: 51
-      normalized: '2026-12-09'
-    - type: booking_time
-      value: 18h45
-      start: 54
-      end: 59
-      normalized: '18:45'
-    - type: customer_name
-      value: Lucas Scott
-      start: 65
-      end: 76
-    - type: email
-      value: lucas@example.com
-      start: 78
-      end: 95
-    id: FR020
-  - intent: reservation.create
     text: Dîner pour 6 personnes le 19 décembre à 19h au nom d'Arthur Pendelton, arthur.p@example.com.
     entities:
     - type: party_size
@@ -642,34 +442,6 @@ dataset:
       start: 54
       end: 73
     id: FR022
-  - intent: reservation.create
-    text: Réservez une table pour 4 le dimanche 13 décembre à 18h pour Thomas Renaud,
-      thomas@example.com.
-    entities:
-    - type: party_size
-      value: '4'
-      start: 24
-      end: 25
-      normalized: 4
-    - type: booking_date
-      value: dimanche 13 décembre
-      start: 29
-      end: 49
-      normalized: '2026-12-13'
-    - type: booking_time
-      value: 18h
-      start: 52
-      end: 55
-      normalized: '18:00'
-    - type: customer_name
-      value: Thomas Renaud
-      start: 61
-      end: 74
-    - type: email
-      value: thomas@example.com
-      start: 76
-      end: 94
-    id: FR023
   - intent: reservation.create
     text: Table pour deux le 16 décembre à 20h30 sous Fiona Galland, tél 0677889900.
     entities:
@@ -781,19 +553,6 @@ dataset:
       normalized: 3
     id: FR027
   - intent: reservation.check_in
-    text: Bonjour, nous sommes arrivés pour notre réservation. Elle est au nom d'Emma
-      Wilson, référence REF-88321.
-    entities:
-    - type: customer_name
-      value: Emma Wilson
-      start: 71
-      end: 82
-    - type: booking_reference
-      value: REF-88321
-      start: 94
-      end: 103
-    id: FR028
-  - intent: reservation.check_in
     text: Bonjour, nous venons pour la réservation REF-9021 au nom de David Miller,
       groupe de 4 personnes.
     entities:
@@ -829,18 +588,6 @@ dataset:
       start: 92
       end: 104
     id: FR030
-  - intent: reservation.check_in
-    text: Nous voilà ! Référence de réservation REF-44102 pour Julien Blanc.
-    entities:
-    - type: booking_reference
-      value: REF-44102
-      start: 38
-      end: 47
-    - type: customer_name
-      value: Julien Blanc
-      start: 53
-      end: 65
-    id: FR031
   - intent: reservation.check_in
     text: Bonjour, nous sommes arrivés pour notre table de deux à 19h15 au nom de
       Lucas Chevalier, numéro BK-2026-3114.
@@ -883,23 +630,6 @@ dataset:
       normalized: 4
     id: FR033
   - intent: reservation.check_in
-    text: Bonjour, nous avons une réservation pour 6 sous Laure Croft, code REF-55490.
-    entities:
-    - type: party_size
-      value: '6'
-      start: 41
-      end: 42
-      normalized: 6
-    - type: customer_name
-      value: Laure Croft
-      start: 48
-      end: 59
-    - type: booking_reference
-      value: REF-55490
-      start: 66
-      end: 75
-    id: FR034
-  - intent: reservation.check_in
     text: Nous sommes arrivés ! Réservation sous Yann Malcolm, numéro BK-2026-9901.
     entities:
     - type: customer_name
@@ -929,19 +659,6 @@ dataset:
       start: 69
       end: 83
     id: FR036
-  - intent: reservation.check_in
-    text: Bonjour, je viens pour ma réservation individuelle de 13h, référence BK-2026-4432.
-    entities:
-    - type: booking_time
-      value: 13h
-      start: 54
-      end: 57
-      normalized: '13:00'
-    - type: booking_reference
-      value: BK-2026-4432
-      start: 69
-      end: 81
-    id: FR037
   - intent: reservation.check_in
     text: Bonsoir, groupe de 3 personnes au nom de Simon Pegg, confirmation REF-78190.
     entities:
@@ -977,18 +694,6 @@ dataset:
       start: 82
       end: 94
     id: FR039
-  - intent: reservation.check_in
-    text: Enregistrement de notre arrivée pour Arthur Dent, code REF-42421.
-    entities:
-    - type: customer_name
-      value: Arthur Dent
-      start: 37
-      end: 48
-    - type: booking_reference
-      value: REF-42421
-      start: 55
-      end: 64
-    id: FR040
   - intent: reservation.check_in
     text: Bonjour, table de 8 au nom de Martin Freeman, référence BK-2026-6671. Nous
       sommes au complet.
@@ -1031,23 +736,6 @@ dataset:
       end: 89
     id: FR042
   - intent: reservation.check_in
-    text: Bonjour ! Réservation pour deux au nom de Christophe Pratt, réf BK-2026-1502.
-    entities:
-    - type: party_size
-      value: deux
-      start: 27
-      end: 31
-      normalized: 2
-    - type: customer_name
-      value: Christophe Pratt
-      start: 42
-      end: 58
-    - type: booking_reference
-      value: BK-2026-1502
-      start: 64
-      end: 76
-    id: FR043
-  - intent: reservation.check_in
     text: Bonsoir, arrivée pour la réservation REF-99023 au nom de David Bautista.
     entities:
     - type: booking_reference
@@ -1078,23 +766,6 @@ dataset:
       end: 82
     id: FR045
   - intent: reservation.check_in
-    text: 'Enregistrement : réservation pour 4 sous Bradley Cooper, référence REF-66120.'
-    entities:
-    - type: party_size
-      value: '4'
-      start: 34
-      end: 35
-      normalized: 4
-    - type: customer_name
-      value: Bradley Cooper
-      start: 41
-      end: 55
-    - type: booking_reference
-      value: REF-66120
-      start: 67
-      end: 76
-    id: FR046
-  - intent: reservation.check_in
     text: Bonjour, notre table est au nom de Vincent Diesel, référence BK-2026-3399.
     entities:
     - type: customer_name
@@ -1123,23 +794,6 @@ dataset:
       start: 49
       end: 58
     id: FR048
-  - intent: reservation.check_in
-    text: Bonjour, nous venons pour le déjeuner de 13h15 sous Kit Harington, BK-2026-5501.
-    entities:
-    - type: booking_time
-      value: 13h15
-      start: 41
-      end: 46
-      normalized: '13:15'
-    - type: customer_name
-      value: Kit Harington
-      start: 52
-      end: 65
-    - type: booking_reference
-      value: BK-2026-5501
-      start: 67
-      end: 79
-    id: FR049
   - intent: reservation.check_in
     text: Nous voici pour la réservation REF-40019, 6 personnes au nom d'Émilie Clarke.
     entities:
@@ -1201,6 +855,7 @@ dataset:
       end: 48
     - type: modification_field
       value: party_size
+      annotation_kind: label
     - type: previous_value
       value: '3'
       start: 62
@@ -1213,41 +868,6 @@ dataset:
       normalized: 5
     id: FR053
   - intent: reservation.modify
-    text: Est-ce que vous pouvez déplacer ma réservation REF-88321 du 5 décembre à
-      19h au 6 décembre à 20h ? Je suis Emma Wilson.
-    entities:
-    - type: booking_reference
-      value: REF-88321
-      start: 47
-      end: 56
-    - type: customer_name
-      value: Emma Wilson
-      start: 107
-      end: 118
-    - type: modification_field
-      value: booking_date
-    - type: previous_value
-      value: 5 décembre
-      start: 60
-      end: 70
-      normalized: '2026-12-05'
-    - type: new_value
-      value: 6 décembre
-      start: 80
-      end: 90
-      normalized: '2026-12-06'
-    - type: previous_value
-      value: 19h
-      start: 73
-      end: 76
-      normalized: '19:00'
-    - type: new_value
-      value: 20h
-      start: 93
-      end: 96
-      normalized: '20:00'
-    id: FR054
-  - intent: reservation.modify
     text: Pourriez-vous décaler l'horaire de ma réservation BK-2026-4491 de 18h30
       à 19h30 ce soir ?
     entities:
@@ -1257,6 +877,7 @@ dataset:
       end: 62
     - type: modification_field
       value: booking_time
+      annotation_kind: label
     - type: booking_date
       value: ce soir
       start: 80
@@ -1283,6 +904,7 @@ dataset:
       end: 53
     - type: modification_field
       value: customer_name
+      annotation_kind: label
     - type: previous_value
       value: Robert Durand
       start: 57
@@ -1293,32 +915,6 @@ dataset:
       end: 88
     id: FR056
   - intent: reservation.modify
-    text: Je souhaite réduire le nombre de convives sur la réservation REF-55201 du
-      12 décembre de 6 à 4 personnes.
-    entities:
-    - type: booking_reference
-      value: REF-55201
-      start: 61
-      end: 70
-    - type: modification_field
-      value: party_size
-    - type: booking_date
-      value: 12 décembre
-      start: 74
-      end: 85
-      normalized: '2026-12-12'
-    - type: previous_value
-      value: '6'
-      start: 89
-      end: 90
-      normalized: 6
-    - type: new_value
-      value: 4 personnes
-      start: 93
-      end: 104
-      normalized: 4
-    id: FR057
-  - intent: reservation.modify
     text: Est-il possible de reporter ma réservation BK-2026-9082 de demain au 4 décembre
       à 20h ?
     entities:
@@ -1328,6 +924,7 @@ dataset:
       end: 55
     - type: modification_field
       value: booking_date
+      annotation_kind: label
     - type: previous_value
       value: demain
       start: 59
@@ -1353,6 +950,7 @@ dataset:
       end: 39
     - type: modification_field
       value: booking_time
+      annotation_kind: label
     - type: previous_value
       value: 19h
       start: 43
@@ -1365,22 +963,6 @@ dataset:
       normalized: '20:30'
     id: FR059
   - intent: reservation.modify
-    text: Merci de modifier ma réservation REF-99412 pour ajouter 2 personnes, soit
-      6 personnes au total.
-    entities:
-    - type: booking_reference
-      value: REF-99412
-      start: 33
-      end: 42
-    - type: modification_field
-      value: party_size
-    - type: new_value
-      value: '6'
-      start: 74
-      end: 75
-      normalized: 6
-    id: FR060
-  - intent: reservation.modify
     text: Pouvons-nous décaler notre réservation REF-12847 de 13h à 13h45 ce vendredi
       ?
     entities:
@@ -1390,6 +972,7 @@ dataset:
       end: 48
     - type: modification_field
       value: booking_time
+      annotation_kind: label
     - type: previous_value
       value: 13h
       start: 52
@@ -1416,6 +999,7 @@ dataset:
       end: 36
     - type: modification_field
       value: special_request
+      annotation_kind: label
     - type: previous_value
       value: salle intérieure
       start: 52
@@ -1426,23 +1010,6 @@ dataset:
       end: 82
     id: FR062
   - intent: reservation.modify
-    text: Je voudrais mettre à jour le numéro de téléphone sur la réservation REF-30041
-      au 0699887766.
-    entities:
-    - type: booking_reference
-      value: REF-30041
-      start: 68
-      end: 77
-    - type: modification_field
-      value: phone
-      start: 43
-      end: 48
-    - type: new_value
-      value: 0699887766
-      start: 81
-      end: 91
-    id: FR063
-  - intent: reservation.modify
     text: Merci de reporter ma réservation BK-2026-6619 de ce soir à demain soir à
       19h.
     entities:
@@ -1452,6 +1019,7 @@ dataset:
       end: 45
     - type: modification_field
       value: booking_date
+      annotation_kind: label
     - type: previous_value
       value: ce soir
       start: 49
@@ -1478,6 +1046,7 @@ dataset:
       end: 57
     - type: modification_field
       value: party_size
+      annotation_kind: label
     - type: previous_value
       value: '2'
       start: 55
@@ -1490,27 +1059,6 @@ dataset:
       normalized: 3
     id: FR065
   - intent: reservation.modify
-    text: Changement de date pour la réservation BK-2026-8842 du 15 décembre au 17
-      décembre.
-    entities:
-    - type: booking_reference
-      value: BK-2026-8842
-      start: 39
-      end: 51
-    - type: modification_field
-      value: booking_date
-    - type: previous_value
-      value: 15 décembre
-      start: 55
-      end: 66
-      normalized: '2026-12-15'
-    - type: new_value
-      value: 17 décembre
-      start: 70
-      end: 81
-      normalized: '2026-12-17'
-    id: FR066
-  - intent: reservation.modify
     text: Pourriez-vous changer l'adresse email de la réservation REF-55194 en nouveau.mail@example.com
       ?
     entities:
@@ -1520,8 +1068,7 @@ dataset:
       end: 65
     - type: modification_field
       value: email
-      start: 32
-      end: 37
+      annotation_kind: label
     - type: new_value
       value: nouveau.mail@example.com
       start: 69
@@ -1536,6 +1083,7 @@ dataset:
       end: 50
     - type: modification_field
       value: booking_time
+      annotation_kind: label
     - type: previous_value
       value: 20h30
       start: 54
@@ -1548,20 +1096,6 @@ dataset:
       normalized: '19:00'
     id: FR068
   - intent: reservation.modify
-    text: Merci d'ajouter une chaise bébé à notre réservation REF-77182.
-    entities:
-    - type: booking_reference
-      value: REF-77182
-      start: 52
-      end: 61
-    - type: modification_field
-      value: special_request
-    - type: new_value
-      value: chaise bébé
-      start: 20
-      end: 31
-    id: FR069
-  - intent: reservation.modify
     text: Pouvez-vous modifier la réservation BK-2026-5599 et passer de 4 à 6 personnes
       ?
     entities:
@@ -1571,6 +1105,7 @@ dataset:
       end: 48
     - type: modification_field
       value: party_size
+      annotation_kind: label
     - type: previous_value
       value: '4'
       start: 62
@@ -1591,6 +1126,7 @@ dataset:
       end: 33
     - type: modification_field
       value: booking_date
+      annotation_kind: label
     - type: previous_value
       value: 8 décembre
       start: 37
@@ -1613,27 +1149,6 @@ dataset:
       normalized: '13:00'
     id: FR071
   - intent: reservation.modify
-    text: Puis-je diminuer le nombre d'invités sur le dossier BK-2026-1189 de 8 à
-      5 ?
-    entities:
-    - type: booking_reference
-      value: BK-2026-1189
-      start: 52
-      end: 64
-    - type: modification_field
-      value: party_size
-    - type: previous_value
-      value: '8'
-      start: 62
-      end: 63
-      normalized: 8
-    - type: new_value
-      value: '5'
-      start: 72
-      end: 73
-      normalized: 5
-    id: FR072
-  - intent: reservation.modify
     text: Décaler l'heure de la réservation REF-66014 pour demain de 18h à 18h30.
     entities:
     - type: booking_reference
@@ -1647,6 +1162,7 @@ dataset:
       normalized: '2026-12-01'
     - type: modification_field
       value: booking_time
+      annotation_kind: label
     - type: previous_value
       value: 18h
       start: 59
@@ -1667,26 +1183,12 @@ dataset:
       end: 47
     - type: modification_field
       value: customer_name
+      annotation_kind: label
     - type: new_value
       value: Sarah Connor
       start: 58
       end: 70
     id: FR074
-  - intent: reservation.modify
-    text: Peut-on changer la préférence de table sur REF-33109 pour une banquette
-      ?
-    entities:
-    - type: booking_reference
-      value: REF-33109
-      start: 43
-      end: 52
-    - type: modification_field
-      value: special_request
-    - type: new_value
-      value: banquette
-      start: 62
-      end: 71
-    id: FR075
   - intent: reservation.modify
     text: Je dois déplacer ma réservation BK-2026-9920 du samedi 5 décembre au dimanche
       6 décembre.
@@ -1697,6 +1199,7 @@ dataset:
       end: 44
     - type: modification_field
       value: booking_date
+      annotation_kind: label
     - type: previous_value
       value: samedi 5 décembre
       start: 48
@@ -1718,6 +1221,7 @@ dataset:
       end: 53
     - type: modification_field
       value: party_size
+      annotation_kind: label
     - type: previous_value
       value: 3 personnes
       start: 57
@@ -1738,6 +1242,7 @@ dataset:
       end: 37
     - type: modification_field
       value: booking_time
+      annotation_kind: label
     - type: previous_value
       value: 21h
       start: 50
@@ -1759,25 +1264,8 @@ dataset:
       end: 43
     - type: cancellation_reason
       value: Impossible de venir
+      annotation_kind: label
     id: FR079
-  - intent: reservation.cancel
-    text: Je souhaite annuler ma réservation du 10 décembre. Elle a été faite au nom
-      de David Miller, david.m@example.com.
-    entities:
-    - type: customer_name
-      value: David Miller
-      start: 78
-      end: 90
-    - type: email
-      value: david.m@example.com
-      start: 92
-      end: 111
-    - type: booking_date
-      value: 10 décembre
-      start: 38
-      end: 49
-      normalized: '2026-12-10'
-    id: FR080
   - intent: reservation.cancel
     text: Je dois annuler notre réservation REF-66219 de demain en raison d'un empêchement
       professionnel imprévu.
@@ -1793,8 +1281,7 @@ dataset:
       normalized: '2026-12-01'
     - type: cancellation_reason
       value: empêchement professionnel imprévu
-      start: 69
-      end: 102
+      annotation_kind: label
     id: FR081
   - intent: reservation.cancel
     text: Pouvez-vous annuler la table réservée au nom de Laure Chen pour ce soir
@@ -1819,19 +1306,6 @@ dataset:
       start: 90
       end: 102
     id: FR082
-  - intent: reservation.cancel
-    text: Merci d'annuler ma réservation REF-88102 car toute la famille a attrapé
-      la grippe.
-    entities:
-    - type: booking_reference
-      value: REF-88102
-      start: 31
-      end: 40
-    - type: cancellation_reason
-      value: toute la famille a attrapé la grippe
-      start: 45
-      end: 81
-    id: FR083
   - intent: reservation.cancel
     text: Je désire annuler ma réservation du 14 décembre au nom de Patrick Simon,
       patrick.s@example.com.
@@ -1859,27 +1333,8 @@ dataset:
       end: 45
     - type: cancellation_reason
       value: vol a du retard
-      start: 56
-      end: 71
+      annotation_kind: label
     id: FR085
-  - intent: reservation.cancel
-    text: Veuillez annuler la réservation REF-33100 pour ce soir suite à un imprévu
-      au travail.
-    entities:
-    - type: booking_reference
-      value: REF-33100
-      start: 32
-      end: 41
-    - type: booking_date
-      value: ce soir
-      start: 47
-      end: 54
-      normalized: '2026-11-30'
-    - type: cancellation_reason
-      value: imprévu au travail
-      start: 66
-      end: 84
-    id: FR086
   - intent: reservation.cancel
     text: Je souhaite supprimer ma réservation BK-2026-4412 pour demain soir.
     entities:
@@ -1912,18 +1367,6 @@ dataset:
       normalized: '2026-12-15'
     id: FR088
   - intent: reservation.cancel
-    text: Merci d'annuler la réservation BK-2026-2219 en raison des intempéries.
-    entities:
-    - type: booking_reference
-      value: BK-2026-2219
-      start: 31
-      end: 43
-    - type: cancellation_reason
-      value: intempéries
-      start: 58
-      end: 69
-    id: FR089
-  - intent: reservation.cancel
     text: Je dois annuler la table REF-77102 au nom de Sandra Bullock, sandra@example.com.
     entities:
     - type: booking_reference
@@ -1953,23 +1396,6 @@ dataset:
       end: 72
     id: FR091
   - intent: reservation.cancel
-    text: Annuler la réservation REF-11420 pour Georges Clooney le 18 décembre.
-    entities:
-    - type: booking_reference
-      value: REF-11420
-      start: 23
-      end: 32
-    - type: customer_name
-      value: Georges Clooney
-      start: 38
-      end: 53
-    - type: booking_date
-      value: 18 décembre
-      start: 57
-      end: 68
-      normalized: '2026-12-18'
-    id: FR092
-  - intent: reservation.cancel
     text: Je ne pourrai pas venir dîner ce soir, merci d'annuler le dossier BK-2026-3091.
     entities:
     - type: booking_date
@@ -1995,18 +1421,6 @@ dataset:
       end: 64
       normalized: '2026-12-01'
     id: FR094
-  - intent: reservation.cancel
-    text: Pouvez-vous annuler ma table BK-2026-7780 ? Ma réunion s'éternise.
-    entities:
-    - type: booking_reference
-      value: BK-2026-7780
-      start: 29
-      end: 41
-    - type: cancellation_reason
-      value: réunion s'éternise
-      start: 47
-      end: 65
-    id: FR095
   - intent: reservation.cancel
     text: Annulation de la réservation REF-55912 sous Mathieu Damon, email mathieu@example.com.
     entities:
@@ -2037,24 +1451,6 @@ dataset:
       normalized: '2026-12-20'
     id: FR097
   - intent: reservation.cancel
-    text: Merci d'annuler ma table pour 4 personnes de ce soir, réf REF-88301.
-    entities:
-    - type: party_size
-      value: 4 personnes
-      start: 30
-      end: 41
-      normalized: 4
-    - type: booking_date
-      value: ce soir
-      start: 45
-      end: 52
-      normalized: '2026-11-30'
-    - type: booking_reference
-      value: REF-88301
-      start: 58
-      end: 67
-    id: FR098
-  - intent: reservation.cancel
     text: J'aimerais annuler le dossier BK-2026-1299 car notre voiture est en panne.
     entities:
     - type: booking_reference
@@ -2063,8 +1459,7 @@ dataset:
       end: 42
     - type: cancellation_reason
       value: voiture est en panne
-      start: 53
-      end: 73
+      annotation_kind: label
     id: FR099
   - intent: reservation.cancel
     text: Annulez la réservation sous Brad Pitt pour demain à 19h, référence REF-22180.
@@ -2088,19 +1483,6 @@ dataset:
       start: 67
       end: 76
     id: FR100
-  - intent: reservation.cancel
-    text: Veuillez annuler la réservation BK-2026-5544 pour le 22 décembre.
-    entities:
-    - type: booking_reference
-      value: BK-2026-5544
-      start: 32
-      end: 44
-    - type: booking_date
-      value: 22 décembre
-      start: 53
-      end: 64
-      normalized: '2026-12-22'
-    id: FR101
   - intent: reservation.cancel
     text: Annuler ma réservation REF-66782 au nom de Jennifer Aniston, jennifer@example.com.
     entities:
@@ -2126,8 +1508,7 @@ dataset:
       end: 39
     - type: cancellation_reason
       value: urgence familiale
-      start: 52
-      end: 69
+      annotation_kind: label
     id: FR103
   - intent: reservation.cancel
     text: Merci d'annuler notre table pour deux REF-99120 prévue ce soir.
@@ -2157,27 +1538,8 @@ dataset:
       end: 56
     - type: reservation_status
       value: confirmée
-      start: 66
-      end: 75
+      annotation_kind: label
     id: FR105
-  - intent: reservation.status
-    text: J'ai réservé hier au nom d'Olivia Martin. Pourriez-vous vérifier le statut
-      de ma réservation ? Mon email est olivia.m@example.com.
-    entities:
-    - type: customer_name
-      value: Olivia Martin
-      start: 27
-      end: 40
-    - type: booking_date
-      value: hier
-      start: 13
-      end: 17
-      normalized: '2026-11-29'
-    - type: email
-      value: olivia.m@example.com
-      start: 109
-      end: 129
-    id: FR106
   - intent: reservation.status
     text: Quel est le statut de mon dossier de réservation REF-77291 ? Est-elle acceptée
       ?
@@ -2188,8 +1550,7 @@ dataset:
       end: 58
     - type: reservation_status
       value: acceptée
-      start: 70
-      end: 78
+      annotation_kind: label
     id: FR107
   - intent: reservation.status
     text: Pourriez-vous vérifier si la réservation de demain au nom d'Henri Adam est
@@ -2205,23 +1566,6 @@ dataset:
       start: 60
       end: 70
     id: FR108
-  - intent: reservation.status
-    text: Est-ce que la réservation BK-2026-8804 est validée ou toujours en attente
-      ?
-    entities:
-    - type: booking_reference
-      value: BK-2026-8804
-      start: 26
-      end: 38
-    - type: reservation_status
-      value: validée
-      start: 43
-      end: 50
-    - type: reservation_status
-      value: en attente
-      start: 63
-      end: 73
-    id: FR109
   - intent: reservation.status
     text: J'ai fait une demande de table pour le 18 décembre au nom de Chloé Bennet,
       chloe.b@example.com. Est-ce confirmé ?
@@ -2241,8 +1585,7 @@ dataset:
       end: 94
     - type: reservation_status
       value: confirmé
-      start: 103
-      end: 111
+      annotation_kind: label
     id: FR110
   - intent: reservation.status
     text: Pouvez-vous vérifier l'état actuel de ma réservation BK-2026-3312 ?
@@ -2252,22 +1595,6 @@ dataset:
       start: 53
       end: 65
     id: FR111
-  - intent: reservation.status
-    text: Est-ce que le dossier REF-90182 est actif ou a-t-il été annulé ?
-    entities:
-    - type: booking_reference
-      value: REF-90182
-      start: 22
-      end: 31
-    - type: reservation_status
-      value: actif
-      start: 36
-      end: 41
-    - type: reservation_status
-      value: annulé
-      start: 56
-      end: 62
-    id: FR112
   - intent: reservation.status
     text: Je voudrais savoir si ma réservation de vendredi sous Thomas Hardy est bien
       confirmée.
@@ -2283,8 +1610,7 @@ dataset:
       end: 66
     - type: reservation_status
       value: confirmée
-      start: 76
-      end: 85
+      annotation_kind: label
     id: FR113
   - intent: reservation.status
     text: Pourriez-vous vérifier si la réservation REF-55410 a été approuvée par le
@@ -2296,22 +1622,8 @@ dataset:
       end: 50
     - type: reservation_status
       value: approuvée
-      start: 57
-      end: 66
+      annotation_kind: label
     id: FR114
-  - intent: reservation.status
-    text: Où en est ma réservation BK-2026-6620 pour ce soir ?
-    entities:
-    - type: booking_reference
-      value: BK-2026-6620
-      start: 25
-      end: 37
-    - type: booking_date
-      value: ce soir
-      start: 43
-      end: 50
-      normalized: '2026-11-30'
-    id: FR115
   - intent: reservation.status
     text: Vérifier le statut de la réservation au nom d'Émilie Brun, email emilie@example.com.
     entities:
@@ -2333,23 +1645,8 @@ dataset:
       end: 27
     - type: reservation_status
       value: validée
-      start: 37
-      end: 44
+      annotation_kind: label
     id: FR117
-  - intent: reservation.status
-    text: Ma table pour le 12 décembre est-elle toujours réservée sous le numéro REF-11829
-      ?
-    entities:
-    - type: booking_date
-      value: 12 décembre
-      start: 17
-      end: 28
-      normalized: '2026-12-12'
-    - type: booking_reference
-      value: REF-11829
-      start: 71
-      end: 80
-    id: FR118
   - intent: reservation.status
     text: Notre réservation BK-2026-9911 est-elle sur liste d'attente ou bien confirmée
       ?
@@ -2360,12 +1657,10 @@ dataset:
       end: 30
     - type: reservation_status
       value: liste d'attente
-      start: 44
-      end: 59
+      annotation_kind: label
     - type: reservation_status
       value: confirmée
-      start: 68
-      end: 77
+      annotation_kind: label
     id: FR119
   - intent: reservation.status
     text: Vérification du statut pour la réservation REF-33214 pour 4 personnes.
@@ -2381,25 +1676,6 @@ dataset:
       normalized: 4
     id: FR120
   - intent: reservation.status
-    text: Pouvez-vous voir si la table sous Gary Oldman pour demain à 20h est bien
-      prête ?
-    entities:
-    - type: customer_name
-      value: Gary Oldman
-      start: 34
-      end: 45
-    - type: booking_date
-      value: demain
-      start: 51
-      end: 57
-      normalized: '2026-12-01'
-    - type: booking_time
-      value: 20h
-      start: 60
-      end: 63
-      normalized: '20:00'
-    id: FR121
-  - intent: reservation.status
     text: Le numéro de réservation BK-2026-4402 est-il toujours valide ?
     entities:
     - type: booking_reference
@@ -2408,8 +1684,7 @@ dataset:
       end: 37
     - type: reservation_status
       value: valide
-      start: 54
-      end: 60
+      annotation_kind: label
     id: FR122
   - intent: reservation.status
     text: Vérifiez l'état de ma réservation REF-88901 au nom de Marc Ruffalo.
@@ -2424,19 +1699,6 @@ dataset:
       end: 66
     id: FR123
   - intent: reservation.status
-    text: Ma demande de table BK-2026-1134 pour le 25 décembre a-t-elle abouti ?
-    entities:
-    - type: booking_reference
-      value: BK-2026-1134
-      start: 20
-      end: 32
-    - type: booking_date
-      value: 25 décembre
-      start: 41
-      end: 52
-      normalized: '2026-12-25'
-    id: FR124
-  - intent: reservation.status
     text: La réservation du dimanche REF-77601 est-elle confirmée ?
     entities:
     - type: booking_date
@@ -2450,8 +1712,7 @@ dataset:
       end: 36
     - type: reservation_status
       value: confirmée
-      start: 46
-      end: 55
+      annotation_kind: label
     id: FR125
   - intent: reservation.status
     text: Pouvez-vous contrôler le statut de Scarlett Johansson, scarlett@example.com
@@ -2466,22 +1727,6 @@ dataset:
       start: 55
       end: 75
     id: FR126
-  - intent: reservation.status
-    text: Le dossier BK-2026-5582 est-il déjà installé à table ou en attente ?
-    entities:
-    - type: booking_reference
-      value: BK-2026-5582
-      start: 11
-      end: 23
-    - type: reservation_status
-      value: installé à table
-      start: 36
-      end: 52
-    - type: reservation_status
-      value: en attente
-      start: 56
-      end: 66
-    id: FR127
   - intent: reservation.status
     text: Pouvez-vous me confirmer notre table REF-44991 pour lundi prochain ?
     entities:
@@ -2504,8 +1749,7 @@ dataset:
       end: 35
     - type: reservation_status
       value: accepté
-      start: 42
-      end: 49
+      annotation_kind: label
     id: FR129
   - intent: reservation.status
     text: Je souhaite vérifier si notre réservation REF-66380 est officiellement confirmée.
@@ -2516,8 +1760,7 @@ dataset:
       end: 51
     - type: reservation_status
       value: confirmée
-      start: 71
-      end: 80
+      annotation_kind: label
     id: FR130
   - intent: reservation.availability
     text: Avez-vous encore des tables disponibles pour 6 personnes le 20 décembre
@@ -2539,23 +1782,6 @@ dataset:
       end: 80
       normalized: '20:00'
     id: FR131
-  - intent: reservation.availability
-    text: Je voudrais savoir si vous avez de la disponibilité demain soir pour deux
-      personnes.
-    entities:
-    - type: party_size
-      value: deux personnes
-      start: 69
-      end: 83
-      normalized: 2
-    - type: booking_date
-      value: demain
-      start: 52
-      end: 58
-      normalized: '2026-12-01'
-    - type: booking_time
-      value: soirée
-    id: FR132
   - intent: reservation.availability
     text: Y a-t-il une table de libre pour 4 personnes ce vendredi soir entre 19h
       et 21h ?
@@ -2596,26 +1822,6 @@ dataset:
       normalized: '12:00'
     id: FR134
   - intent: reservation.availability
-    text: Reste-t-il un créneau disponible pour une personne seule ce soir vers 20h30
-      ?
-    entities:
-    - type: party_size
-      value: une personne seule
-      start: 38
-      end: 56
-      normalized: 1
-    - type: booking_date
-      value: ce soir
-      start: 57
-      end: 64
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: vers 20h30
-      start: 65
-      end: 75
-      normalized: '20:30'
-    id: FR135
-  - intent: reservation.availability
     text: Est-ce qu'une table pour 3 personnes est libre dimanche après-midi ?
     entities:
     - type: party_size
@@ -2654,25 +1860,6 @@ dataset:
       normalized: '19:00'
     id: FR137
   - intent: reservation.availability
-    text: Avez-vous une table libre pour 5 ce soir vers 21h ?
-    entities:
-    - type: party_size
-      value: '5'
-      start: 31
-      end: 32
-      normalized: 5
-    - type: booking_date
-      value: ce soir
-      start: 33
-      end: 40
-      normalized: '2026-11-30'
-    - type: booking_time
-      value: 21h
-      start: 46
-      end: 49
-      normalized: '21:00'
-    id: FR138
-  - intent: reservation.availability
     text: Pouvons-nous avoir une table pour 8 pour le réveillon de Noël ?
     entities:
     - type: party_size
@@ -2706,25 +1893,6 @@ dataset:
       normalized: '12:30'
     id: FR140
   - intent: reservation.availability
-    text: Avez-vous des places assises pour 2 ce mercredi à 18h ?
-    entities:
-    - type: party_size
-      value: '2'
-      start: 34
-      end: 35
-      normalized: 2
-    - type: booking_date
-      value: ce mercredi
-      start: 36
-      end: 47
-      normalized: '2026-12-02'
-    - type: booking_time
-      value: 18h
-      start: 50
-      end: 53
-      normalized: '18:00'
-    id: FR141
-  - intent: reservation.availability
     text: Reste-t-il des disponibilités pour un groupe de 12 samedi prochain à 20h
       ?
     entities:
@@ -2754,25 +1922,6 @@ dataset:
       end: 50
       normalized: '2026-11-30'
     id: FR143
-  - intent: reservation.availability
-    text: La terrasse est-elle accessible pour 6 personnes le vendredi 11 décembre
-      ?
-    entities:
-    - type: special_request
-      value: terrasse
-      start: 3
-      end: 11
-    - type: party_size
-      value: 6 personnes
-      start: 37
-      end: 48
-      normalized: 6
-    - type: booking_date
-      value: vendredi 11 décembre
-      start: 52
-      end: 72
-      normalized: '2026-12-11'
-    id: FR144
   - intent: reservation.availability
     text: Des tables libres pour deux personnes demain à 13h ?
     entities:
@@ -2812,20 +1961,6 @@ dataset:
       normalized: '19:30'
     id: FR146
   - intent: reservation.availability
-    text: Des tables sont-elles disponibles pour 7 personnes ce dimanche soir ?
-    entities:
-    - type: party_size
-      value: 7 personnes
-      start: 39
-      end: 50
-      normalized: 7
-    - type: booking_date
-      value: ce dimanche soir
-      start: 51
-      end: 67
-      normalized: '2026-12-06'
-    id: FR147
-  - intent: reservation.availability
     text: Puis-je trouver une table pour 4 demain à 18h45 ?
     entities:
     - type: party_size
@@ -2864,29 +1999,6 @@ dataset:
       normalized: '21:00'
     id: FR149
   - intent: reservation.availability
-    text: Reste-t-il une banquette pour 5 convives ce jeudi à 19h ?
-    entities:
-    - type: special_request
-      value: banquette
-      start: 15
-      end: 24
-    - type: party_size
-      value: 5 convives
-      start: 30
-      end: 40
-      normalized: 5
-    - type: booking_date
-      value: ce jeudi
-      start: 41
-      end: 49
-      normalized: '2026-12-03'
-    - type: booking_time
-      value: 19h
-      start: 52
-      end: 55
-      normalized: '19:00'
-    id: FR150
-  - intent: reservation.availability
     text: Êtes-vous complets pour le brunch de ce dimanche ?
     entities:
     - type: booking_date
@@ -2917,25 +2029,6 @@ dataset:
       start: 51
       end: 67
     id: FR152
-  - intent: reservation.availability
-    text: Avez-vous un créneau pour un groupe de 6 personnes demain à 20h15 ?
-    entities:
-    - type: party_size
-      value: 6 personnes
-      start: 39
-      end: 50
-      normalized: 6
-    - type: booking_date
-      value: demain
-      start: 51
-      end: 57
-      normalized: '2026-12-01'
-    - type: booking_time
-      value: 20h15
-      start: 60
-      end: 65
-      normalized: '20:15'
-    id: FR153
   - intent: reservation.availability
     text: Reste-t-il de la place pour 2 couverts ce soir vers 19h ?
     entities:
@@ -2999,26 +2092,19 @@ dataset:
     entities:
     - type: policy_topic
       value: dress_code
+      annotation_kind: label
     id: FR157
-  - intent: policy.inquiry
-    text: Est-ce que vous acceptez qu'on apporte notre propre gâteau d'anniversaire
-      ?
-    entities:
-    - type: policy_topic
-      value: outside_food
-    - type: special_request
-      value: gâteau d'anniversaire
-      start: 52
-      end: 73
-    id: FR158
   - intent: policy.inquiry
     text: Acceptez-vous les animaux de compagnie ? Les chiens sont-ils admis en terrasse
       ?
     entities:
     - type: policy_topic
       value: pet_policy
+      annotation_kind: label
     - type: special_request
-      value: chiens en terrasse
+      value: "admis en terrasse"
+      start: 61
+      end: 78
     id: FR159
   - intent: policy.inquiry
     text: Quelle est votre politique relative au droit de bouchon si nous apportons
@@ -3026,22 +2112,18 @@ dataset:
     entities:
     - type: policy_topic
       value: corkage_fee
+      annotation_kind: label
     - type: policy_topic
       value: outside_beverage
+      annotation_kind: label
     id: FR160
-  - intent: policy.inquiry
-    text: Votre établissement est-il accessible aux personnes à mobilité réduite en
-      fauteuil roulant ?
-    entities:
-    - type: policy_topic
-      value: accessibility
-    id: FR161
   - intent: policy.inquiry
     text: Quels sont vos moyens de paiement acceptés ? Prenez-vous les chèques vacances
       ou American Express ?
     entities:
     - type: policy_topic
       value: payment_methods
+      annotation_kind: label
     id: FR162
   - intent: policy.inquiry
     text: Les enfants sont-ils les bienvenus au dîner, et proposez-vous un menu enfant
@@ -3049,49 +2131,32 @@ dataset:
     entities:
     - type: policy_topic
       value: children_policy
+      annotation_kind: label
     - type: policy_topic
       value: kids_menu
+      annotation_kind: label
     id: FR163
-  - intent: policy.inquiry
-    text: Adaptez-vous vos plats en cas d'allergies sévères aux arachides et au gluten
-      ?
-    entities:
-    - type: policy_topic
-      value: allergies
-      start: 32
-      end: 41
-    - type: policy_topic
-      value: dietary_restrictions
-    id: FR164
   - intent: policy.inquiry
     text: Disposez-vous d'un service de voiturier ou d'un parking réservé aux clients
       ?
     entities:
     - type: policy_topic
       value: parking
-      start: 48
-      end: 55
+      annotation_kind: label
     id: FR165
   - intent: policy.inquiry
     text: Quelle est votre règle concernant la durée maximale passée à table ?
     entities:
     - type: policy_topic
       value: dining_duration_limit
+      annotation_kind: label
     id: FR166
-  - intent: policy.inquiry
-    text: Peut-on partager l'addition sur plusieurs cartes bancaires pour un groupe
-      ?
-    entities:
-    - type: policy_topic
-      value: split_bill
-    - type: policy_topic
-      value: payment_methods
-    id: FR167
   - intent: policy.inquiry
     text: Est-il autorisé de fumer ou vapoter sur la terrasse extérieure ?
     entities:
     - type: policy_topic
       value: smoking_policy
+      annotation_kind: label
     id: FR168
   - intent: policy.inquiry
     text: Ajoutez-vous des frais de service automatiques pour les tables de plus de
@@ -3099,6 +2164,7 @@ dataset:
     entities:
     - type: policy_topic
       value: gratuity_policy
+      annotation_kind: label
     - type: party_size
       value: plus de 6 personnes
       start: 66
@@ -3106,22 +2172,14 @@ dataset:
       normalized: '>6'
     id: FR169
   - intent: policy.inquiry
-    text: Peut-on apporter des décorations ou des ballons pour une fête privée ?
-    entities:
-    - type: policy_topic
-      value: decorations_policy
-    - type: special_request
-      value: ballons
-      start: 40
-      end: 47
-    id: FR170
-  - intent: policy.inquiry
     text: Proposez-vous des viandes certifiées halal ou casher ?
     entities:
     - type: policy_topic
       value: dietary_restrictions
+      annotation_kind: label
     - type: policy_topic
       value: halal_kosher
+      annotation_kind: label
     id: FR171
   - intent: policy.inquiry
     text: Quelle est votre politique concernant l'utilisation d'appareils photo professionnels
@@ -3129,20 +2187,17 @@ dataset:
     entities:
     - type: policy_topic
       value: photography_policy
+      annotation_kind: label
     id: FR172
-  - intent: policy.inquiry
-    text: Une tenue habillée est-elle exigée pour le service du soir ?
-    entities:
-    - type: policy_topic
-      value: dress_code
-    id: FR173
   - intent: policy.inquiry
     text: Facturez-vous un droit de découpe si nous amenons notre propre gâteau ?
     entities:
     - type: policy_topic
       value: cake_cutting_fee
+      annotation_kind: label
     - type: policy_topic
       value: outside_food
+      annotation_kind: label
     id: FR174
   - intent: policy.inquiry
     text: Avez-vous des chaises hautes et des rehausseurs pour les tout-petits ?
@@ -3153,20 +2208,17 @@ dataset:
       end: 28
     - type: policy_topic
       value: children_policy
+      annotation_kind: label
     id: FR175
-  - intent: policy.inquiry
-    text: Combien de temps gardez-vous la table réservée en cas de retard ?
-    entities:
-    - type: policy_topic
-      value: late_arrival_grace_period
-    id: FR176
   - intent: policy.inquiry
     text: Les chiens guides d'aveugles sont-ils admis dans la salle principale ?
     entities:
     - type: policy_topic
       value: service_animals
+      annotation_kind: label
     - type: policy_topic
       value: accessibility
+      annotation_kind: label
     id: FR177
   - intent: policy.inquiry
     text: Y a-t-il des options végétaliennes et véganes dans votre menu dégustation
@@ -3174,22 +2226,15 @@ dataset:
     entities:
     - type: policy_topic
       value: dietary_restrictions
+      annotation_kind: label
     id: FR178
-  - intent: policy.inquiry
-    text: La réservation est-elle obligatoire le week-end ou acceptez-vous les passages
-      à l'improviste ?
-    entities:
-    - type: policy_topic
-      value: reservation_requirement
-    - type: policy_topic
-      value: walk_in_policy
-    id: FR179
   - intent: policy.inquiry
     text: Quel est le montant minimum de commande pour privatiser un salon particulier
       ?
     entities:
     - type: policy_topic
       value: private_dining_minimum
+      annotation_kind: label
     id: FR180
   - intent: policy.inquiry
     text: Les mineurs de moins de 18 ans peuvent-ils s'asseoir au comptoir du bar
@@ -3197,8 +2242,10 @@ dataset:
     entities:
     - type: policy_topic
       value: age_restriction
+      annotation_kind: label
     - type: policy_topic
       value: bar_seating
+      annotation_kind: label
     id: FR181
   - intent: policy.inquiry
     text: Acceptez-vous les cartes cadeaux dématérialisées et les bons d'achat en
@@ -3206,8 +2253,10 @@ dataset:
     entities:
     - type: policy_topic
       value: gift_cards
+      annotation_kind: label
     - type: policy_topic
       value: payment_methods
+      annotation_kind: label
     id: FR182
   - intent: policy.cancellation
     text: Que se passe-t-il si j'annule ma réservation moins de 24 heures avant l'heure
@@ -3215,29 +2264,21 @@ dataset:
     entities:
     - type: policy_topic
       value: cancellation_deadline
+      annotation_kind: label
     - type: policy_topic
       value: late_cancellation
+      annotation_kind: label
     id: FR183
-  - intent: policy.cancellation
-    text: Est-ce que vous facturez des frais d'annulation pour les réservations de
-      plus de 8 personnes ?
-    entities:
-    - type: policy_topic
-      value: cancellation_fee
-    - type: party_size
-      value: plus de 8 personnes
-      start: 73
-      end: 92
-      normalized: '>8'
-    id: FR184
   - intent: policy.cancellation
     text: Quel est le montant des frais prélevés si l'on ne se présente pas sans avoir
       annulé ?
     entities:
     - type: policy_topic
       value: no_show_fee
+      annotation_kind: label
     - type: policy_topic
       value: deposit
+      annotation_kind: label
     id: FR185
   - intent: policy.cancellation
     text: Jusqu'à quelle heure puis-je annuler ma réservation sans être facturé d'une
@@ -3245,26 +2286,21 @@ dataset:
     entities:
     - type: policy_topic
       value: cancellation_deadline
+      annotation_kind: label
     - type: policy_topic
       value: cancellation_fee
+      annotation_kind: label
     id: FR186
-  - intent: policy.cancellation
-    text: Si j'annule la réservation de mon groupe aujourd'hui, l'acompte versé sera-t-il
-      remboursé sur ma carte ?
-    entities:
-    - type: policy_topic
-      value: refund_policy
-    - type: policy_topic
-      value: deposit
-    id: FR187
   - intent: policy.cancellation
     text: Quelles sont vos conditions d'annulation et de remboursement pendant le
       réveillon du Nouvel An ?
     entities:
     - type: policy_topic
       value: holiday_cancellation
+      annotation_kind: label
     - type: policy_topic
       value: refund_policy
+      annotation_kind: label
     id: FR188
   - intent: policy.cancellation
     text: Y a-t-il une pénalité si seulement une partie des convives ne vient pas
@@ -3272,22 +2308,15 @@ dataset:
     entities:
     - type: policy_topic
       value: partial_cancellation_fee
+      annotation_kind: label
     id: FR189
-  - intent: policy.cancellation
-    text: Combien d'heures à l'avance dois-je annuler pour récupérer 100 % de mon
-      acompte ?
-    entities:
-    - type: policy_topic
-      value: cancellation_deadline
-    - type: policy_topic
-      value: refund_policy
-    id: FR190
   - intent: policy.cancellation
     text: Quelle est votre politique d'annulation en cas d'urgence médicale justifiée
       ?
     entities:
     - type: policy_topic
       value: emergency_cancellation
+      annotation_kind: label
     id: FR191
   - intent: policy.cancellation
     text: Appliquez-vous un forfait par personne en cas d'annulation le jour même
@@ -3295,24 +2324,21 @@ dataset:
     entities:
     - type: policy_topic
       value: same_day_cancellation
+      annotation_kind: label
     - type: policy_topic
       value: cancellation_fee
+      annotation_kind: label
     id: FR192
-  - intent: policy.cancellation
-    text: Quel est le montant facturé en cas de non-présentation le vendredi et samedi
-      soir ?
-    entities:
-    - type: policy_topic
-      value: no_show_fee
-    id: FR193
   - intent: policy.cancellation
     text: L'acompte d'une réservation annulée peut-il être transformé en avoir utilisable
       plus tard ?
     entities:
     - type: policy_topic
       value: credit_transfer
+      annotation_kind: label
     - type: policy_topic
       value: refund_policy
+      annotation_kind: label
     id: FR194
   - intent: policy.cancellation
     text: Les arrhes versées pour privatiser un salon sont-elles non remboursables
@@ -3320,22 +2346,18 @@ dataset:
     entities:
     - type: policy_topic
       value: private_dining_cancellation
+      annotation_kind: label
     - type: policy_topic
       value: deposit
+      annotation_kind: label
     id: FR195
-  - intent: policy.cancellation
-    text: Que se passe-t-il si la météo nous oblige à annuler une réservation en extérieur
-      ?
-    entities:
-    - type: policy_topic
-      value: weather_cancellation
-    id: FR196
   - intent: policy.cancellation
     text: Y a-t-il un délai de rétractation sans frais après avoir confirmé une réservation
       ?
     entities:
     - type: policy_topic
       value: cancellation_grace_period
+      annotation_kind: label
     id: FR197
   - intent: policy.cancellation
     text: Les réservations de week-end demandent-elles une empreinte bancaire débitée
@@ -3343,22 +2365,18 @@ dataset:
     entities:
     - type: policy_topic
       value: credit_card_hold
+      annotation_kind: label
     - type: policy_topic
       value: late_cancellation
+      annotation_kind: label
     id: FR198
-  - intent: policy.cancellation
-    text: Combien de jours prend le remboursement d'un acompte sur mon compte bancaire
-      ?
-    entities:
-    - type: policy_topic
-      value: refund_processing_time
-    id: FR199
   - intent: policy.cancellation
     text: Quelle est votre règle d'annulation pour les groupes de 10 personnes ou
       plus ?
     entities:
     - type: policy_topic
       value: large_group_cancellation
+      annotation_kind: label
     - type: party_size
       value: 10 personnes ou plus
       start: 56
@@ -3371,6 +2389,7 @@ dataset:
     entities:
     - type: policy_topic
       value: party_size_reduction_fee
+      annotation_kind: label
     - type: previous_value
       value: '6'
       start: 25
@@ -3383,21 +2402,14 @@ dataset:
       normalized: 2
     id: FR201
   - intent: policy.cancellation
-    text: Serai-je facturé si je reporte la date plutôt que d'annuler définitivement
-      ?
-    entities:
-    - type: policy_topic
-      value: rescheduling_policy
-    - type: policy_topic
-      value: cancellation_fee
-    id: FR202
-  - intent: policy.cancellation
     text: Quel est le délai pour annuler sans frais un menu spécial de fête ?
     entities:
     - type: policy_topic
       value: holiday_cancellation
+      annotation_kind: label
     - type: policy_topic
       value: cancellation_deadline
+      annotation_kind: label
     id: FR203
   - intent: policy.cancellation
     text: Les frais d'annulation s'appliquent-ils si notre vol est annulé par la compagnie
@@ -3405,24 +2417,18 @@ dataset:
     entities:
     - type: policy_topic
       value: travel_disruption_policy
+      annotation_kind: label
     - type: policy_topic
       value: cancellation_fee
+      annotation_kind: label
     id: FR204
-  - intent: policy.cancellation
-    text: Comment prélevez-vous les frais de non-présentation lorsque la carte a été
-      enregistrée ?
-    entities:
-    - type: policy_topic
-      value: no_show_fee
-    - type: policy_topic
-      value: credit_card_hold
-    id: FR205
   - intent: policy.cancellation
     text: Puis-je annuler par SMS ou dois-je téléphoner obligatoirement pour éviter
       les frais ?
     entities:
     - type: policy_topic
       value: cancellation_method
+      annotation_kind: label
     id: FR206
   - intent: policy.cancellation
     text: Quel est le montant des frais si j'annule moins de 2 heures avant l'horaire
@@ -3430,8 +2436,10 @@ dataset:
     entities:
     - type: policy_topic
       value: late_cancellation
+      annotation_kind: label
     - type: policy_topic
       value: cancellation_fee
+      annotation_kind: label
     id: FR207
   - intent: policy.cancellation
     text: Les acomptes sont-ils remboursés si le restaurant doit fermer pour incident
@@ -3439,8 +2447,10 @@ dataset:
     entities:
     - type: policy_topic
       value: restaurant_cancellation
+      annotation_kind: label
     - type: policy_topic
       value: refund_policy
+      annotation_kind: label
     id: FR208
   - intent: feedback.submit
     text: Nous avons passé une excellente soirée hier. La nourriture était délicieuse
@@ -3458,24 +2468,8 @@ dataset:
       normalized: 5
     - type: feedback_text
       value: Nourriture délicieuse et personnel très accueillant
+      annotation_kind: label
     id: FR209
-  - intent: feedback.submit
-    text: 'Je suis déçu par le temps d''attente hier. Notre table n''était même pas
-      prête à notre arrivée. Note : 2/5.'
-    entities:
-    - type: booking_date
-      value: hier
-      start: 36
-      end: 40
-      normalized: '2026-11-29'
-    - type: feedback_rating
-      value: 2/5
-      start: 101
-      end: 104
-      normalized: 2
-    - type: feedback_text
-      value: Temps d'attente trop long et table non prête à l'arrivée
-    id: FR210
   - intent: feedback.submit
     text: Dîner exceptionnel ce soir ! Le magret de canard était cuit à la perfection
       et le service impeccable. Note 10/10 !
@@ -3492,6 +2486,7 @@ dataset:
       normalized: 10
     - type: feedback_text
       value: Magret de canard cuit à la perfection et service impeccable
+      annotation_kind: label
     id: FR211
   - intent: feedback.submit
     text: 'Très mauvaise expérience vendredi soir : la musique était assourdissante
@@ -3509,19 +2504,8 @@ dataset:
       normalized: 1
     - type: feedback_text
       value: Musique assourdissante et plats arrivés tièdes
+      annotation_kind: label
     id: FR212
-  - intent: feedback.submit
-    text: Les pâtisseries étaient succulentes mais nous avons attendu les plats principaux
-      50 minutes. Je mets 3 étoiles sur 5.
-    entities:
-    - type: feedback_rating
-      value: 3 étoiles sur 5
-      start: 101
-      end: 116
-      normalized: 3
-    - type: feedback_text
-      value: Pâtisseries succulentes mais attente de 50 minutes pour les plats
-    id: FR213
   - intent: feedback.submit
     text: Superbe repas d'anniversaire hier pour le dossier BK-2026-8812. Ambiance
       chaleureuse et serveurs aux petits soins, 4.5/5 !
@@ -3542,8 +2526,7 @@ dataset:
       normalized: 4.5
     - type: feedback_text
       value: Ambiance chaleureuse et serveurs aux petits soins
-      start: 64
-      end: 113
+      annotation_kind: label
     id: FR214
   - intent: feedback.submit
     text: Belle ambiance et cocktails réussis ce soir, mais les pâtes manquaient d'assaisonnement.
@@ -3561,21 +2544,8 @@ dataset:
       normalized: 4
     - type: feedback_text
       value: Belle ambiance et cocktails réussis
-      start: 0
-      end: 35
+      annotation_kind: label
     id: FR215
-  - intent: feedback.submit
-    text: Notre serveur Marc a été sensationnel ! Très attentionné, il a rendu notre
-      dîner parfait. 5 sur 5.
-    entities:
-    - type: feedback_rating
-      value: 5 sur 5
-      start: 90
-      end: 97
-      normalized: 5
-    - type: feedback_text
-      value: Serveur Marc attentionné et dîner parfait
-    id: FR216
   - intent: feedback.submit
     text: Service d'une lenteur incroyable dimanche midi. Plus d'une heure pour recevoir
       les entrées. 2 étoiles.
@@ -3592,6 +2562,7 @@ dataset:
       normalized: 2
     - type: feedback_text
       value: Service d'une lenteur incroyable pour les entrées
+      annotation_kind: label
     id: FR217
   - intent: feedback.submit
     text: Mets raffinés et accords mets-vins magnifiques pour le dossier REF-99014.
@@ -3608,21 +2579,8 @@ dataset:
       normalized: 5
     - type: feedback_text
       value: Mets raffinés et accords mets-vins magnifiques
-      start: 0
-      end: 46
+      annotation_kind: label
     id: FR218
-  - intent: feedback.submit
-    text: Le risotto aux fruits de mer était extraordinaire. Félicitations au chef
-      ! 9/10.
-    entities:
-    - type: feedback_rating
-      value: 9/10
-      start: 75
-      end: 79
-      normalized: 9
-    - type: feedback_text
-      value: Risotto aux fruits de mer extraordinaire
-    id: FR219
   - intent: feedback.submit
     text: Passage décevant samedi dernier. Table trop étroite et bruyante près des
       cuisines. 2.5/5.
@@ -3639,8 +2597,7 @@ dataset:
       normalized: 2.5
     - type: feedback_text
       value: Table trop étroite et bruyante près des cuisines
-      start: 33
-      end: 81
+      annotation_kind: label
     id: FR220
   - intent: feedback.submit
     text: J'ai adoré le menu dégustation végan ! Saveurs originales et superbe dressage.
@@ -3653,19 +2610,8 @@ dataset:
       normalized: 5
     - type: feedback_text
       value: Menu végan avec saveurs originales et superbe dressage
+      annotation_kind: label
     id: FR221
-  - intent: feedback.submit
-    text: Expérience très moyenne au vu des prix pratiqués. Nous espérions bien mieux.
-      3/5.
-    entities:
-    - type: feedback_rating
-      value: 3/5
-      start: 77
-      end: 80
-      normalized: 3
-    - type: feedback_text
-      value: Expérience moyenne au vu des prix élevés
-    id: FR222
   - intent: feedback.submit
     text: Accueil déplorable à notre arrivée pour le dossier BK-2026-1188. Personnel
       froid et distant. 1/5 étoile.
@@ -3681,6 +2627,7 @@ dataset:
       normalized: 1
     - type: feedback_text
       value: Accueil déplorable, personnel froid et distant
+      annotation_kind: label
     id: FR223
   - intent: feedback.submit
     text: Le plus beau dîner de l'année ! Carte des vins prestigieuse et chariot de
@@ -3693,20 +2640,8 @@ dataset:
       normalized: 10
     - type: feedback_text
       value: Carte des vins prestigieuse et chariot de desserts fabuleux
-      start: 32
-      end: 91
+      annotation_kind: label
     id: FR224
-  - intent: feedback.submit
-    text: Cadre charmant mais la cuisson du canard laissait à désirer. Note de 3 étoiles.
-    entities:
-    - type: feedback_rating
-      value: 3 étoiles
-      start: 69
-      end: 78
-      normalized: 3
-    - type: feedback_text
-      value: Cadre charmant mais cuisson décevante
-    id: FR225
   - intent: feedback.submit
     text: Fête de remise de diplôme célébrée hier soir chez vous. Accueil irréprochable
       et assiettes généreuses ! 5 étoiles.
@@ -3723,8 +2658,7 @@ dataset:
       normalized: 5
     - type: feedback_text
       value: Accueil irréprochable et assiettes généreuses
-      start: 56
-      end: 101
+      annotation_kind: label
     id: FR226
   - intent: feedback.submit
     text: Une erreur de facturation sur une bouteille sur REF-77120, bien que corrigée
@@ -3741,19 +2675,8 @@ dataset:
       normalized: 3.5
     - type: feedback_text
       value: Erreur de facturation corrigée avec courtoisie
+      annotation_kind: label
     id: FR227
-  - intent: feedback.submit
-    text: 'Repas convenable sans être marquant. Service correct néanmoins. Note :
-      3/5.'
-    entities:
-    - type: feedback_rating
-      value: 3/5
-      start: 71
-      end: 74
-      normalized: 3
-    - type: feedback_text
-      value: Repas convenable et service correct
-    id: FR228
   - intent: feedback.submit
     text: Soirée mémorable hier ! Sommelier passionnant et entrecôte fondante. 5/5.
     entities:
@@ -3769,8 +2692,7 @@ dataset:
       normalized: 5
     - type: feedback_text
       value: Sommelier passionnant et entrecôte fondante
-      start: 24
-      end: 67
+      annotation_kind: label
     id: FR229
   - intent: feedback.submit
     text: Table placée près de l'entrée avec des courants d'air désagréables toute
@@ -3783,24 +2705,8 @@ dataset:
       normalized: 2
     - type: feedback_text
       value: Courants d'air froids près de l'entrée
+      annotation_kind: label
     id: FR230
-  - intent: feedback.submit
-    text: Brunch gourmand remarquable ce midi ! Les œufs bénédictine étaient un vrai
-      régal. 4.8/5.
-    entities:
-    - type: booking_date
-      value: ce midi
-      start: 28
-      end: 35
-      normalized: '2026-11-30'
-    - type: feedback_rating
-      value: 4.8/5
-      start: 82
-      end: 87
-      normalized: 4.8
-    - type: feedback_text
-      value: Œufs bénédictine délicieux lors du brunch
-    id: FR231
   - intent: feedback.submit
     text: La soupe est arrivée tiède et les boissons après 30 minutes. Nous ne reviendrons
       plus. 1 étoile.
@@ -3812,6 +2718,7 @@ dataset:
       normalized: 1
     - type: feedback_text
       value: Soupe tiède et attente de 30 minutes pour les boissons
+      annotation_kind: label
     id: FR232
   - intent: feedback.submit
     text: Déjeuner de famille très réussi vendredi pour la réservation BK-2026-9921.
@@ -3833,8 +2740,7 @@ dataset:
       normalized: 5
     - type: feedback_text
       value: Déjeuner de famille très réussi
-      start: 0
-      end: 31
+      annotation_kind: label
     id: FR233
   - intent: feedback.submit
     text: Dîner agréable dans l'ensemble, serveurs polis et propreté impeccable. 4
@@ -3847,21 +2753,13 @@ dataset:
       normalized: 4
     - type: feedback_text
       value: Dîner agréable, serveurs polis et propreté impeccable
+      annotation_kind: label
     id: FR234
   - intent: feedback.inquiry
     text: Comment puis-je laisser un avis sur mon expérience dans votre restaurant
       ?
     entities: []
     id: FR235
-  - intent: feedback.inquiry
-    text: Est-ce que je peux transmettre un commentaire concernant ma réservation
-      BK-2026-1042 ?
-    entities:
-    - type: booking_reference
-      value: BK-2026-1042
-      start: 72
-      end: 84
-    id: FR236
   - intent: feedback.inquiry
     text: Où se trouve le questionnaire de satisfaction client sur votre site internet
       ?
@@ -3878,11 +2776,6 @@ dataset:
       normalized: '2026-11-29'
     id: FR238
   - intent: feedback.inquiry
-    text: Disposez-vous d'un formulaire en ligne pour noter la qualité des plats servis
-      ?
-    entities: []
-    id: FR239
-  - intent: feedback.inquiry
     text: Envoyez-vous un sondage par email suite à notre réservation REF-40192 afin
       de donner notre avis ?
     entities:
@@ -3896,11 +2789,6 @@ dataset:
       avis ?
     entities: []
     id: FR241
-  - intent: feedback.inquiry
-    text: Comment puis-je transmettre mes compliments directement au chef de cuisine
-      ?
-    entities: []
-    id: FR242
   - intent: feedback.inquiry
     text: Est-il possible d'envoyer un avis privé à la direction plutôt que de publier
       un avis public ?
@@ -3917,16 +2805,6 @@ dataset:
       normalized: '2026-11-30'
     id: FR244
   - intent: feedback.inquiry
-    text: Comment signaler un incident survenu hier avec un membre de l'équipe de
-      service ?
-    entities:
-    - type: booking_date
-      value: hier
-      start: 37
-      end: 41
-      normalized: '2026-11-29'
-    id: FR245
-  - intent: feedback.inquiry
     text: Le restaurant dispose-t-il d'un livre d'or ou d'une boîte à suggestions
       sur place ?
     entities: []
@@ -3941,11 +2819,6 @@ dataset:
       end: 91
     id: FR247
   - intent: feedback.inquiry
-    text: À quelle adresse email peut-on écrire pour un retour sur la qualité des
-      plats ?
-    entities: []
-    id: FR248
-  - intent: feedback.inquiry
     text: Est-il possible de donner notre avis sur la carte des vins et suggérer des
       domaines ?
     entities: []
@@ -3956,15 +2829,6 @@ dataset:
     entities: []
     id: FR250
   - intent: feedback.inquiry
-    text: Comment faire part de nos remarques sur notre repas de séminaire REF-88123
-      ?
-    entities:
-    - type: booking_reference
-      value: REF-88123
-      start: 65
-      end: 74
-    id: FR251
-  - intent: feedback.inquiry
     text: Existe-t-il un numéro vert ou une ligne téléphonique dédiée aux retours
       clients ?
     entities: []
@@ -3974,11 +2838,6 @@ dataset:
       ?
     entities: []
     id: FR253
-  - intent: feedback.inquiry
-    text: Où trouve-t-on la fiche Google ou TripAdvisor de votre établissement pour
-      vous noter ?
-    entities: []
-    id: FR254
   - intent: feedback.inquiry
     text: Qui puis-je joindre pour féliciter chaleureusement le serveur de la table
       14 d'hier soir ?
@@ -3994,16 +2853,6 @@ dataset:
       en ligne ?
     entities: []
     id: FR256
-  - intent: feedback.inquiry
-    text: Puis-je laisser un avis de manière totalement anonyme sur ma visite de vendredi
-      dernier ?
-    entities:
-    - type: booking_date
-      value: vendredi dernier
-      start: 71
-      end: 87
-      normalized: '2026-11-27'
-    id: FR257
   - intent: feedback.inquiry
     text: Auprès de qui contester une erreur sur l'addition concernant la réservation
       BK-2026-5502 ?
