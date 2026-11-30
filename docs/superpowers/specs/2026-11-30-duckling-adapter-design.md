@@ -34,14 +34,17 @@ Duckling supplies `number`, `date` and `time` candidates (layer 1), normalized i
   | interval `{from, to}` | `time` `{"from": "HH:MM", "to": "HH:MM"}` when the grain is below a day, otherwise `date` `{from, to}`, plus a `date` part when both ends fall on the same day |
 
   - The date and time are read from Duckling's local ISO string, which Duckling has already resolved in `tz`. No timezone conversion is done in Python.
-  - Duckling's interval `to` is **exclusive**: "to 8:30 PM" comes back as `20:31`, and "to December 3" as December 4. One unit of the `to` end's grain is subtracted.
+  - Duckling's interval `to` is **exclusive only in a closed interval**: "to 8:30 PM" gives `20:31` and "to December 3" gives December 4, so one unit of grain is subtracted. In an open interval ("until Friday", "before 7pm") `to` is the stated point itself and is kept as is. *(Corrected after review.)*
+  - A sub-day-grain interval lasting **24 hours or more** ("this weekend", "by Friday") becomes a `date` range. A shorter one becomes a `time` range plus a `date` for its start day, so an overnight "de 23h à 1h" keeps its booking date.
+  - Duckling reads "between 7 and 9 PM" as 07:00–21:00. The range is flagged `metadata.ambiguous_meridiem = true` when `pm` appears with no `am`, the start is before noon, and the end is at least 12 hours later. The value is left unchanged.
 - An interval end that is missing (open-ended) is `null`.
   - `metadata`: `{"grain", "part": "date" | "time" | "range" | "endpoint", "duckling_dim", "duckling_value"}`.
-- **Interval ends:** for each interval, also emit the two ends as separate `time` (or `date`) candidates with their own offsets. They are found by re-parsing the left and right parts of the interval body, split at a connector:
-  - EN: `to`, `until`, `till`, `-`, `and`
-  - FR: `à`, `au`, `jusqu'à`, `-`, `et`
-
-  Each end carries `metadata.part = "endpoint"` and `"side": "from" | "to"`. If no split yields a parse on both sides, only the interval is emitted.
+- **Interval ends:** for every *closed* interval, also emit each end as its own `time` (or `date`) candidate.
+  - **The values come from the interval itself.** Nothing is re-parsed, so there are no extra HTTP calls and no out-of-context values. *(The review found that re-parsing "1h" alone gave 13:00.)*
+  - The connector split only locates each end's offsets, after a leading `from`/`between` (EN) or `de`/`du`/`entre` (FR):
+    - EN: `to`, `until`, `till`, `-`, `and`
+    - FR: `à`, `au`, `jusqu'à`, `-`, `et`
+  - Each end carries `metadata.part = "endpoint"` and `"side": "from" | "to"`. An open interval has no ends.
 - **Errors:** a timeout, a connection error, an HTTP error status or an unparsable body raises `ExternalServiceError` naming the dimension. There is never a silent empty result.
 
 ## Non-goals
@@ -53,7 +56,7 @@ Duckling supplies `number`, `date` and `time` candidates (layer 1), normalized i
 
 ## Approaches
 
-- **One call per dimension, with our own interval-end parsing** (picked). Nothing is lost, and the tagger sees every candidate.
+- **One call per dimension; interval ends derived from the interval** (picked). Nothing is lost, the tagger sees every candidate, and an end can never contradict its range.
 - One call with both dimensions. It loses candidates (finding 1).
 - Keep the interval only. Then `reservation.modify` cannot fill `previous_value` / `new_value` with separate times.
 
@@ -61,4 +64,4 @@ Duckling supplies `number`, `date` and `time` candidates (layer 1), normalized i
 
 - `latent=false`. Latent parses such as a bare `4` read as a time are noise for this domain.
 - The connector lists above.
-- The calls are sequential, two per message. They can be made concurrent later if latency requires it.
+- Exactly two calls per message, made one after the other. They can be made concurrent later if latency requires it.
