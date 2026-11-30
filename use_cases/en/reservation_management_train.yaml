@@ -1,205 +1,3964 @@
-
 dataset:
   name: reservation_management_train
-  version: "1.0"
+  version: '1.0'
   language: en
   domain: reservation_management
-
+  reference_date: '2026-11-30'
   examples:
-
-    # ==========================================
-    # RESERVATION CREATION
-    # ==========================================
-
-    - id: RES001
-      text: "Hi, I'd like to book a table for 4 people on December 15th at 7 PM. My name is John Smith and my email is john.smith@example.com."
-      intent: reservation.create
-      entities:
-        - { type: customer_name, value: "John Smith" }
-        - { type: party_size, value: "4", normalized: 4 }
-        - { type: booking_date, value: "December 15th", normalized: "2026-12-15" }
-        - { type: booking_time, value: "7 PM", normalized: "19:00" }
-        - { type: email, value: "john.smith@example.com" }
-
-    - id: RES002
-      text: "Can you reserve a table for two tomorrow at 8:30 PM? I'm Sarah Johnson, you can reach me at sarah.j@example.com."
-      intent: reservation.create
-      entities:
-        - { type: customer_name, value: "Sarah Johnson" }
-        - { type: party_size, value: "two", normalized: 2 }
-        - { type: booking_date, value: "tomorrow", normalized: "2026-12-01" }
-        - { type: booking_time, value: "8:30 PM", normalized: "20:30" }
-        - { type: email, value: "sarah.j@example.com" }
-
-    # ==========================================
-    # CHECK-IN
-    # ==========================================
-
-    - id: RES003
-      text: "Hello, I'm Michael Brown. I have a reservation for tonight under reference BK-2026-1042. We're 3 people."
-      intent: reservation.check_in
-      entities:
-        - { type: customer_name, value: "Michael Brown" }
-        - { type: booking_reference, value: "BK-2026-1042" }
-        - { type: booking_date, value: "tonight", normalized: "2026-11-30" }
-        - { type: party_size, value: "3", normalized: 3 }
-
-    - id: RES004
-      text: "We've arrived for our booking. Reservation is under Emma Wilson, reference REF-88321."
-      intent: reservation.check_in
-      entities:
-        - { type: customer_name, value: "Emma Wilson" }
-        - { type: booking_reference, value: "REF-88321" }
-
-    # ==========================================
-    # RESERVATION MODIFICATION
-    # ==========================================
-
-    - id: RES005
-      text: "I'd like to change my reservation BK-2026-1042 from 3 people to 5 people."
-      intent: reservation.modify
-      entities:
-        - { type: booking_reference, value: "BK-2026-1042" }
-        - { type: modification_field, value: "party_size" }
-        - { type: previous_value, value: "3", normalized: 3 }
-        - { type: new_value, value: "5", normalized: 5 }
-
-    - id: RES006
-      text: "Can you move my booking REF-88321 from December 5th at 7 PM to December 6th at 8 PM? My name is Emma Wilson."
-      intent: reservation.modify
-      entities:
-        - { type: booking_reference, value: "REF-88321" }
-        - { type: customer_name, value: "Emma Wilson" }
-        - { type: modification_field, value: "booking_date" }
-        - { type: previous_value, value: "December 5th", normalized: "2026-12-05" }
-        - { type: new_value, value: "December 6th", normalized: "2026-12-06" }
-        - { type: previous_value, value: "7 PM", normalized: "19:00" }
-        - { type: new_value, value: "8 PM", normalized: "20:00" }
-
-    # ==========================================
-    # RESERVATION CANCELLATION
-    # ==========================================
-
-    - id: RES007
-      text: "Please cancel my reservation BK-2026-1042. I won't be able to make it."
-      intent: reservation.cancel
-      entities:
-        - { type: booking_reference, value: "BK-2026-1042" }
-        - { type: cancellation_reason, value: "Unable to attend" }
-
-    - id: RES008
-      text: "I'd like to cancel my booking for December 10th. It was made under David Miller, david.m@example.com."
-      intent: reservation.cancel
-      entities:
-        - { type: customer_name, value: "David Miller" }
-        - { type: email, value: "david.m@example.com" }
-        - { type: booking_date, value: "December 10th", normalized: "2026-12-10" }
-
-    # ==========================================
-    # RESERVATION STATUS
-    # ==========================================
-
-    - id: RES009
-      text: "Can you confirm whether my reservation BK-2026-1042 is confirmed?"
-      intent: reservation.status
-      entities:
-        - { type: booking_reference, value: "BK-2026-1042" }
-        - { type: reservation_status, value: "confirmed" }
-
-    - id: RES010
-      text: "I booked a table yesterday under Olivia Martin. Could you check its status? My email is olivia.m@example.com."
-      intent: reservation.status
-      entities:
-        - { type: customer_name, value: "Olivia Martin" }
-        - { type: booking_date, value: "yesterday", normalized: "2026-11-29" }
-        - { type: email, value: "olivia.m@example.com" }
-
-    # ==========================================
-    # AVAILABILITY
-    # ==========================================
-
-    - id: RES011
-      text: "Do you have any tables available for 6 people on December 20th around 8 PM?"
-      intent: reservation.availability
-      entities:
-        - { type: party_size, value: "6", normalized: 6 }
-        - { type: booking_date, value: "December 20th", normalized: "2026-12-20" }
-        - { type: booking_time, value: "8 PM", normalized: "20:00" }
-
-    - id: RES012
-      text: "I'd like to know if there's availability for two guests tomorrow evening."
-      intent: reservation.availability
-      entities:
-        - { type: party_size, value: "two", normalized: 2 }
-        - { type: booking_date, value: "tomorrow", normalized: "2026-12-01" }
-        - { type: booking_time, value: "evening" }
-
-    # ==========================================
-    # GENERAL POLICIES
-    # ==========================================
-
-    - id: RES013
-      text: "What is your dress code? Are sneakers allowed in the restaurant?"
-      intent: policy.inquiry
-      entities:
-        - { type: policy_topic, value: "dress_code" }
-
-    - id: RES014
-      text: "Do you allow customers to bring their own birthday cake?"
-      intent: policy.inquiry
-      entities:
-        - { type: policy_topic, value: "outside_food" }
-        - { type: special_request, value: "birthday cake" }
-
-    # ==========================================
-    # CANCELLATION POLICIES
-    # ==========================================
-
-    - id: RES015
-      text: "What happens if I cancel my reservation less than 24 hours before the booking?"
-      intent: policy.cancellation
-      entities:
-        - { type: policy_topic, value: "cancellation_deadline" }
-        - { type: policy_topic, value: "late_cancellation" }
-
-    - id: RES016
-      text: "Do you charge a cancellation fee for reservations of more than 8 people?"
-      intent: policy.cancellation
-      entities:
-        - { type: policy_topic, value: "cancellation_fee" }
-        - { type: party_size, value: "more than 8", normalized: ">8" }
-
-    # ==========================================
-    # FEEDBACK SUBMISSION
-    # ==========================================
-
-    - id: RES017
-      text: "We had a wonderful dinner last night. The food was excellent and the staff were very friendly. I'd give you 5 stars."
-      intent: feedback.submit
-      entities:
-        - { type: booking_date, value: "last night", normalized: "2026-11-29" }
-        - { type: feedback_rating, value: "5 stars", normalized: 5 }
-        - { type: feedback_text, value: "The food was excellent and the staff were very friendly" }
-
-    - id: RES018
-      text: "I was disappointed with the waiting time yesterday. Our table wasn't ready when we arrived. Rating: 2/5."
-      intent: feedback.submit
-      entities:
-        - { type: booking_date, value: "yesterday", normalized: "2026-11-29" }
-        - { type: feedback_rating, value: "2/5", normalized: 2 }
-        - { type: feedback_text, value: "Long waiting time and table not ready on arrival" }
-
-    # ==========================================
-    # FEEDBACK INQUIRY
-    # ==========================================
-
-    - id: RES019
-      text: "How can I leave a review about my experience at your restaurant?"
-      intent: feedback.inquiry
-      entities: []
-
-    - id: RES020
-      text: "Can I provide feedback about my reservation BK-2026-1042?"
-      intent: feedback.inquiry
-      entities:
-        - { type: booking_reference, value: "BK-2026-1042" }
+  - intent: reservation.create
+    text: Hi, I'd like to book a table for 4 people on December 15th at 7 PM. My name
+      is John Smith and my email is john.smith@example.com.
+    entities:
+    - type: customer_name
+      value: John Smith
+      start: 79
+      end: 89
+    - type: party_size
+      value: '4'
+      start: 33
+      end: 34
+      normalized: 4
+    - type: booking_date
+      value: December 15th
+      start: 45
+      end: 58
+      normalized: '2026-12-15'
+    - type: booking_time
+      value: 7 PM
+      start: 62
+      end: 66
+      normalized: '19:00'
+    - type: email
+      value: john.smith@example.com
+      start: 106
+      end: 128
+    id: RES001
+  - intent: reservation.create
+    text: Can you reserve a table for two tomorrow at 8:30 PM? I'm Sarah Johnson,
+      you can reach me at sarah.j@example.com.
+    entities:
+    - type: customer_name
+      value: Sarah Johnson
+      start: 57
+      end: 70
+    - type: party_size
+      value: two
+      start: 28
+      end: 31
+      normalized: 2
+    - type: booking_date
+      value: tomorrow
+      start: 32
+      end: 40
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: 8:30 PM
+      start: 44
+      end: 51
+      normalized: '20:30'
+    - type: email
+      value: sarah.j@example.com
+      start: 92
+      end: 111
+    id: RES002
+  - intent: reservation.create
+    text: I want to reserve a table for 6 on Friday at 6:00 PM under Alex Turner,
+      alex.t@example.com. Please arrange a high chair.
+    entities:
+    - type: customer_name
+      value: Alex Turner
+      start: 59
+      end: 70
+    - type: party_size
+      value: '6'
+      start: 30
+      end: 31
+      normalized: 6
+    - type: booking_date
+      value: Friday
+      start: 35
+      end: 41
+      normalized: '2026-12-04'
+    - type: booking_time
+      value: 6:00 PM
+      start: 45
+      end: 52
+      normalized: '18:00'
+    - type: email
+      value: alex.t@example.com
+      start: 72
+      end: 90
+    - type: special_request
+      value: high chair
+      start: 109
+      end: 119
+    id: RES003
+  - intent: reservation.create
+    text: 'Book a table for 3 people on December 8th at 12:30 PM. Name: Clara Evans,
+      phone: +1-555-0199.'
+    entities:
+    - type: customer_name
+      value: Clara Evans
+      start: 61
+      end: 72
+    - type: party_size
+      value: 3 people
+      start: 17
+      end: 25
+      normalized: 3
+    - type: booking_date
+      value: December 8th
+      start: 29
+      end: 41
+      normalized: '2026-12-08'
+    - type: booking_time
+      value: 12:30 PM
+      start: 45
+      end: 53
+      normalized: '12:30'
+    - type: phone
+      value: +1-555-0199
+      start: 81
+      end: 92
+    id: RES004
+  - intent: reservation.create
+    text: Could we get a booth for 5 this Saturday at 7:30 PM? Name is Marcus Vance,
+      email marcus.v@example.com. We prefer outdoor seating.
+    entities:
+    - type: customer_name
+      value: Marcus Vance
+      start: 61
+      end: 73
+    - type: party_size
+      value: '5'
+      start: 25
+      end: 26
+      normalized: 5
+    - type: booking_date
+      value: this Saturday
+      start: 27
+      end: 40
+      normalized: '2026-12-05'
+    - type: booking_time
+      value: 7:30 PM
+      start: 44
+      end: 51
+      normalized: '19:30'
+    - type: email
+      value: marcus.v@example.com
+      start: 81
+      end: 101
+    - type: special_request
+      value: outdoor seating
+      start: 113
+      end: 128
+    id: RES005
+  - intent: reservation.create
+    text: Please book a table for one person tonight at 9:00 PM for Liam Scott, liam.scott@example.com.
+    entities:
+    - type: customer_name
+      value: Liam Scott
+      start: 58
+      end: 68
+    - type: party_size
+      value: one person
+      start: 24
+      end: 34
+      normalized: 1
+    - type: booking_date
+      value: tonight
+      start: 35
+      end: 42
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: 9:00 PM
+      start: 46
+      end: 53
+      normalized: '21:00'
+    - type: email
+      value: liam.scott@example.com
+      start: 70
+      end: 92
+    id: RES006
+  - intent: reservation.create
+    text: Reserve a dining table for 8 guests on December 24th at 8 PM under Eleanor
+      Rigby, eleanor@example.com.
+    entities:
+    - type: party_size
+      value: 8 guests
+      start: 27
+      end: 35
+      normalized: 8
+    - type: booking_date
+      value: December 24th
+      start: 39
+      end: 52
+      normalized: '2026-12-24'
+    - type: booking_time
+      value: 8 PM
+      start: 56
+      end: 60
+      normalized: '20:00'
+    - type: customer_name
+      value: Eleanor Rigby
+      start: 67
+      end: 80
+    - type: email
+      value: eleanor@example.com
+      start: 82
+      end: 101
+    id: RES007
+  - intent: reservation.create
+    text: I'd like to book lunch for 4 people next Monday at 1:00 PM. Name is Daniel
+      Craig, phone +1-555-0144.
+    entities:
+    - type: party_size
+      value: 4 people
+      start: 27
+      end: 35
+      normalized: 4
+    - type: booking_date
+      value: next Monday
+      start: 36
+      end: 47
+      normalized: '2026-12-07'
+    - type: booking_time
+      value: 1:00 PM
+      start: 51
+      end: 58
+      normalized: '13:00'
+    - type: customer_name
+      value: Daniel Craig
+      start: 68
+      end: 80
+    - type: phone
+      value: +1-555-0144
+      start: 88
+      end: 99
+    id: RES008
+  - intent: reservation.create
+    text: 'Can I reserve a romantic table by the window for 2 on December 14th at
+      7:30 PM? Name: Jessica Alba, email jess@example.com.'
+    entities:
+    - type: special_request
+      value: romantic table by the window
+      start: 16
+      end: 44
+    - type: party_size
+      value: '2'
+      start: 49
+      end: 50
+      normalized: 2
+    - type: booking_date
+      value: December 14th
+      start: 54
+      end: 67
+      normalized: '2026-12-14'
+    - type: booking_time
+      value: 7:30 PM
+      start: 71
+      end: 78
+      normalized: '19:30'
+    - type: customer_name
+      value: Jessica Alba
+      start: 86
+      end: 98
+    - type: email
+      value: jess@example.com
+      start: 106
+      end: 122
+    id: RES009
+  - intent: reservation.create
+    text: 'Table booking for seven people on Sunday December 6th at 6:30 PM. Contact:
+      George Clark, george.c@example.com.'
+    entities:
+    - type: party_size
+      value: seven people
+      start: 18
+      end: 30
+      normalized: 7
+    - type: booking_date
+      value: Sunday December 6th
+      start: 34
+      end: 53
+      normalized: '2026-12-06'
+    - type: booking_time
+      value: 6:30 PM
+      start: 57
+      end: 64
+      normalized: '18:30'
+    - type: customer_name
+      value: George Clark
+      start: 75
+      end: 87
+    - type: email
+      value: george.c@example.com
+      start: 89
+      end: 109
+    id: RES010
+  - intent: reservation.create
+    text: Need a table for 10 people for a corporate dinner on December 18th at 8:00
+      PM under Brian Hall, brian@corp.com.
+    entities:
+    - type: party_size
+      value: 10 people
+      start: 17
+      end: 26
+      normalized: 10
+    - type: booking_date
+      value: December 18th
+      start: 53
+      end: 66
+      normalized: '2026-12-18'
+    - type: booking_time
+      value: 8:00 PM
+      start: 70
+      end: 77
+      normalized: '20:00'
+    - type: customer_name
+      value: Brian Hall
+      start: 84
+      end: 94
+    - type: email
+      value: brian@corp.com
+      start: 96
+      end: 110
+    id: RES011
+  - intent: reservation.create
+    text: Could you reserve a quiet table for 2 tomorrow afternoon at 2 PM? Name is
+      Hannah Abbott, phone 555-9021.
+    entities:
+    - type: special_request
+      value: quiet table
+      start: 20
+      end: 31
+    - type: party_size
+      value: '2'
+      start: 36
+      end: 37
+      normalized: 2
+    - type: booking_date
+      value: tomorrow afternoon
+      start: 38
+      end: 56
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: 2 PM
+      start: 60
+      end: 64
+      normalized: '14:00'
+    - type: customer_name
+      value: Hannah Abbott
+      start: 74
+      end: 87
+    - type: phone
+      value: 555-9021
+      start: 95
+      end: 103
+    id: RES012
+  - intent: reservation.create
+    text: 'I want to book dinner for 3 guests this Thursday at 7:00 PM. Name: Oliver
+      Queen, email oliver@example.com.'
+    entities:
+    - type: party_size
+      value: 3 guests
+      start: 26
+      end: 34
+      normalized: 3
+    - type: booking_date
+      value: this Thursday
+      start: 35
+      end: 48
+      normalized: '2026-12-03'
+    - type: booking_time
+      value: 7:00 PM
+      start: 52
+      end: 59
+      normalized: '19:00'
+    - type: customer_name
+      value: Oliver Queen
+      start: 67
+      end: 79
+    - type: email
+      value: oliver@example.com
+      start: 87
+      end: 105
+    id: RES013
+  - intent: reservation.create
+    text: Please book a table for 4 tomorrow evening at 8:15 PM under Grace Kelly,
+      grace.k@example.com.
+    entities:
+    - type: party_size
+      value: '4'
+      start: 24
+      end: 25
+      normalized: 4
+    - type: booking_date
+      value: tomorrow evening
+      start: 26
+      end: 42
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: 8:15 PM
+      start: 46
+      end: 53
+      normalized: '20:15'
+    - type: customer_name
+      value: Grace Kelly
+      start: 60
+      end: 71
+    - type: email
+      value: grace.k@example.com
+      start: 73
+      end: 92
+    id: RES014
+  - intent: reservation.create
+    text: 'Can we reserve a table for 6 on December 21st at 1:30 PM? We need wheelchair
+      accessibility. Contact: Peter Parker, peter@example.com.'
+    entities:
+    - type: party_size
+      value: '6'
+      start: 27
+      end: 28
+      normalized: 6
+    - type: booking_date
+      value: December 21st
+      start: 32
+      end: 45
+      normalized: '2026-12-21'
+    - type: booking_time
+      value: 1:30 PM
+      start: 49
+      end: 56
+      normalized: '13:30'
+    - type: special_request
+      value: wheelchair accessibility
+      start: 66
+      end: 90
+    - type: customer_name
+      value: Peter Parker
+      start: 101
+      end: 113
+    - type: email
+      value: peter@example.com
+      start: 115
+      end: 132
+    id: RES015
+  - intent: reservation.create
+    text: Book a table for 2 guests on Friday December 11th at 9:00 PM. Name is Diana
+      Prince, phone +1-555-8833.
+    entities:
+    - type: party_size
+      value: 2 guests
+      start: 17
+      end: 25
+      normalized: 2
+    - type: booking_date
+      value: Friday December 11th
+      start: 29
+      end: 49
+      normalized: '2026-12-11'
+    - type: booking_time
+      value: 9:00 PM
+      start: 53
+      end: 60
+      normalized: '21:00'
+    - type: customer_name
+      value: Diana Prince
+      start: 70
+      end: 82
+    - type: phone
+      value: +1-555-8833
+      start: 90
+      end: 101
+    id: RES016
+  - intent: reservation.create
+    text: Table for 5 on Saturday at 12:00 PM under Bruce Wayne, bruce@example.com.
+      Need a booth if possible.
+    entities:
+    - type: party_size
+      value: '5'
+      start: 10
+      end: 11
+      normalized: 5
+    - type: booking_date
+      value: Saturday
+      start: 15
+      end: 23
+      normalized: '2026-12-05'
+    - type: booking_time
+      value: 12:00 PM
+      start: 27
+      end: 35
+      normalized: '12:00'
+    - type: customer_name
+      value: Bruce Wayne
+      start: 42
+      end: 53
+    - type: email
+      value: bruce@example.com
+      start: 55
+      end: 72
+    - type: special_request
+      value: booth
+      start: 81
+      end: 86
+    id: RES017
+  - intent: reservation.create
+    text: I'd like to make a reservation for 4 persons tonight at 7:45 PM for Natasha
+      Romanoff, natasha@example.com.
+    entities:
+    - type: party_size
+      value: 4 persons
+      start: 35
+      end: 44
+      normalized: 4
+    - type: booking_date
+      value: tonight
+      start: 45
+      end: 52
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: 7:45 PM
+      start: 56
+      end: 63
+      normalized: '19:45'
+    - type: customer_name
+      value: Natasha Romanoff
+      start: 68
+      end: 84
+    - type: email
+      value: natasha@example.com
+      start: 86
+      end: 105
+    id: RES018
+  - intent: reservation.create
+    text: 'Can I book a table for 9 people on December 30th at 8:00 PM? Name: Samuel
+      Jackson, samuel@example.com.'
+    entities:
+    - type: party_size
+      value: 9 people
+      start: 23
+      end: 31
+      normalized: 9
+    - type: booking_date
+      value: December 30th
+      start: 35
+      end: 48
+      normalized: '2026-12-30'
+    - type: booking_time
+      value: 8:00 PM
+      start: 52
+      end: 59
+      normalized: '20:00'
+    - type: customer_name
+      value: Samuel Jackson
+      start: 67
+      end: 81
+    - type: email
+      value: samuel@example.com
+      start: 83
+      end: 101
+    id: RES019
+  - intent: reservation.create
+    text: Reserve a spot for two on Wednesday December 9th at 6:45 PM under Lucas
+      Scott, lucas@example.com.
+    entities:
+    - type: party_size
+      value: two
+      start: 19
+      end: 22
+      normalized: 2
+    - type: booking_date
+      value: Wednesday December 9th
+      start: 26
+      end: 48
+      normalized: '2026-12-09'
+    - type: booking_time
+      value: 6:45 PM
+      start: 52
+      end: 59
+      normalized: '18:45'
+    - type: customer_name
+      value: Lucas Scott
+      start: 66
+      end: 77
+    - type: email
+      value: lucas@example.com
+      start: 79
+      end: 96
+    id: RES020
+  - intent: reservation.create
+    text: Book dinner for 6 people on December 19th at 7 PM under Arthur Pendelton,
+      arthur.p@example.com.
+    entities:
+    - type: party_size
+      value: 6 people
+      start: 16
+      end: 24
+      normalized: 6
+    - type: booking_date
+      value: December 19th
+      start: 28
+      end: 41
+      normalized: '2026-12-19'
+    - type: booking_time
+      value: 7 PM
+      start: 45
+      end: 49
+      normalized: '19:00'
+    - type: customer_name
+      value: Arthur Pendelton
+      start: 56
+      end: 72
+    - type: email
+      value: arthur.p@example.com
+      start: 74
+      end: 94
+    id: RES021
+  - intent: reservation.create
+    text: Hi, I want a table for 3 tomorrow at 1:15 PM under Kelly Green, kelly.g@example.com.
+    entities:
+    - type: party_size
+      value: '3'
+      start: 23
+      end: 24
+      normalized: 3
+    - type: booking_date
+      value: tomorrow
+      start: 25
+      end: 33
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: 1:15 PM
+      start: 37
+      end: 44
+      normalized: '13:15'
+    - type: customer_name
+      value: Kelly Green
+      start: 51
+      end: 62
+    - type: email
+      value: kelly.g@example.com
+      start: 64
+      end: 83
+    id: RES022
+  - intent: reservation.create
+    text: Reserve a table for 4 guests on Sunday December 13th at 6:00 PM for Thomas
+      Shelby, thomas@example.com.
+    entities:
+    - type: party_size
+      value: 4 guests
+      start: 20
+      end: 28
+      normalized: 4
+    - type: booking_date
+      value: Sunday December 13th
+      start: 32
+      end: 52
+      normalized: '2026-12-13'
+    - type: booking_time
+      value: 6:00 PM
+      start: 56
+      end: 63
+      normalized: '18:00'
+    - type: customer_name
+      value: Thomas Shelby
+      start: 68
+      end: 81
+    - type: email
+      value: thomas@example.com
+      start: 83
+      end: 101
+    id: RES023
+  - intent: reservation.create
+    text: 'Could you arrange a table for 2 on December 16th at 8:30 PM? Name: Fiona
+      Gallagher, phone +1-555-0321.'
+    entities:
+    - type: party_size
+      value: '2'
+      start: 30
+      end: 31
+      normalized: 2
+    - type: booking_date
+      value: December 16th
+      start: 35
+      end: 48
+      normalized: '2026-12-16'
+    - type: booking_time
+      value: 8:30 PM
+      start: 52
+      end: 59
+      normalized: '20:30'
+    - type: customer_name
+      value: Fiona Gallagher
+      start: 67
+      end: 82
+    - type: phone
+      value: +1-555-0321
+      start: 90
+      end: 101
+    id: RES024
+  - intent: reservation.create
+    text: Booking for 5 people this Friday night at 9 PM for Victor Stone, victor@example.com.
+      Indoor seating preferred.
+    entities:
+    - type: party_size
+      value: 5 people
+      start: 12
+      end: 20
+      normalized: 5
+    - type: booking_date
+      value: this Friday night
+      start: 21
+      end: 38
+      normalized: '2026-12-04'
+    - type: booking_time
+      value: 9 PM
+      start: 42
+      end: 46
+      normalized: '21:00'
+    - type: customer_name
+      value: Victor Stone
+      start: 51
+      end: 63
+    - type: email
+      value: victor@example.com
+      start: 65
+      end: 83
+    - type: special_request
+      value: Indoor seating
+      start: 85
+      end: 99
+    id: RES025
+  - intent: reservation.create
+    text: I'd like to book a table for 8 on December 23rd at 7:30 PM under Rachel
+      Green, rachel@example.com.
+    entities:
+    - type: party_size
+      value: '8'
+      start: 29
+      end: 30
+      normalized: 8
+    - type: booking_date
+      value: December 23rd
+      start: 34
+      end: 47
+      normalized: '2026-12-23'
+    - type: booking_time
+      value: 7:30 PM
+      start: 51
+      end: 58
+      normalized: '19:30'
+    - type: customer_name
+      value: Rachel Green
+      start: 65
+      end: 77
+    - type: email
+      value: rachel@example.com
+      start: 79
+      end: 97
+    id: RES026
+  - intent: reservation.check_in
+    text: Hello, I'm Michael Brown. I have a reservation for tonight under reference
+      BK-2026-1042. We're 3 people.
+    entities:
+    - type: customer_name
+      value: Michael Brown
+      start: 11
+      end: 24
+    - type: booking_reference
+      value: BK-2026-1042
+      start: 75
+      end: 87
+    - type: booking_date
+      value: tonight
+      start: 51
+      end: 58
+      normalized: '2026-11-30'
+    - type: party_size
+      value: '3'
+      start: 95
+      end: 96
+      normalized: 3
+    id: RES027
+  - intent: reservation.check_in
+    text: We've arrived for our booking. Reservation is under Emma Wilson, reference
+      REF-88321.
+    entities:
+    - type: customer_name
+      value: Emma Wilson
+      start: 52
+      end: 63
+    - type: booking_reference
+      value: REF-88321
+      start: 75
+      end: 84
+    id: RES028
+  - intent: reservation.check_in
+    text: Hi, checking in for reservation RES-9021. The party is under David Miller,
+      4 guests.
+    entities:
+    - type: booking_reference
+      value: RES-9021
+      start: 32
+      end: 40
+    - type: customer_name
+      value: David Miller
+      start: 61
+      end: 73
+    - type: party_size
+      value: 4 guests
+      start: 75
+      end: 83
+      normalized: 4
+    id: RES029
+  - intent: reservation.check_in
+    text: Good evening, we are here for our 8 PM booking under Sophie Taylor, confirmation
+      number BK-2026-7788.
+    entities:
+    - type: customer_name
+      value: Sophie Taylor
+      start: 53
+      end: 66
+    - type: booking_time
+      value: 8 PM
+      start: 34
+      end: 38
+      normalized: '20:00'
+    - type: booking_reference
+      value: BK-2026-7788
+      start: 88
+      end: 100
+    id: RES030
+  - intent: reservation.check_in
+    text: Checking in! Booking reference is REF-44102 for James Walker.
+    entities:
+    - type: booking_reference
+      value: REF-44102
+      start: 34
+      end: 43
+    - type: customer_name
+      value: James Walker
+      start: 48
+      end: 60
+    id: RES031
+  - intent: reservation.check_in
+    text: Hello, our party of two has arrived for the 7:15 reservation under Lucas
+      Gray, ref BK-2026-3114.
+    entities:
+    - type: customer_name
+      value: Lucas Gray
+      start: 67
+      end: 77
+    - type: party_size
+      value: two
+      start: 20
+      end: 23
+      normalized: 2
+    - type: booking_time
+      value: '7:15'
+      start: 44
+      end: 48
+      normalized: '19:15'
+    - type: booking_reference
+      value: BK-2026-3114
+      start: 83
+      end: 95
+    id: RES032
+  - intent: reservation.check_in
+    text: Good afternoon, check-in for ref BK-2026-1102. Name is Alan Grant, table
+      for 4.
+    entities:
+    - type: booking_reference
+      value: BK-2026-1102
+      start: 33
+      end: 45
+    - type: customer_name
+      value: Alan Grant
+      start: 55
+      end: 65
+    - type: party_size
+      value: '4'
+      start: 77
+      end: 78
+      normalized: 4
+    id: RES033
+  - intent: reservation.check_in
+    text: Hi there, we have a reservation for 6 under Laura Croft, code REF-55490.
+    entities:
+    - type: party_size
+      value: '6'
+      start: 36
+      end: 37
+      normalized: 6
+    - type: customer_name
+      value: Laura Croft
+      start: 44
+      end: 55
+    - type: booking_reference
+      value: REF-55490
+      start: 62
+      end: 71
+    id: RES034
+  - intent: reservation.check_in
+    text: We are here! Reservation under Ian Malcolm, confirmation BK-2026-9901.
+    entities:
+    - type: customer_name
+      value: Ian Malcolm
+      start: 31
+      end: 42
+    - type: booking_reference
+      value: BK-2026-9901
+      start: 57
+      end: 69
+    id: RES035
+  - intent: reservation.check_in
+    text: Checking in for dinner. The booking reference is REF-12004 for party of
+      5, name Ellie Sattler.
+    entities:
+    - type: booking_reference
+      value: REF-12004
+      start: 49
+      end: 58
+    - type: party_size
+      value: '5'
+      start: 72
+      end: 73
+      normalized: 5
+    - type: customer_name
+      value: Ellie Sattler
+      start: 80
+      end: 93
+    id: RES036
+  - intent: reservation.check_in
+    text: Hello, I have arrived for my solo reservation at 1:00 PM, reference BK-2026-4432.
+    entities:
+    - type: booking_time
+      value: 1:00 PM
+      start: 49
+      end: 56
+      normalized: '13:00'
+    - type: booking_reference
+      value: BK-2026-4432
+      start: 68
+      end: 80
+    id: RES037
+  - intent: reservation.check_in
+    text: Good evening, party of 3 under Simon Pegg, confirmation REF-78190.
+    entities:
+    - type: party_size
+      value: '3'
+      start: 23
+      end: 24
+      normalized: 3
+    - type: customer_name
+      value: Simon Pegg
+      start: 31
+      end: 41
+    - type: booking_reference
+      value: REF-78190
+      start: 56
+      end: 65
+    id: RES038
+  - intent: reservation.check_in
+    text: Hi, we're checking in for our 7:30 PM table under Nick Frost, reference
+      BK-2026-8821.
+    entities:
+    - type: booking_time
+      value: 7:30 PM
+      start: 30
+      end: 37
+      normalized: '19:30'
+    - type: customer_name
+      value: Nick Frost
+      start: 50
+      end: 60
+    - type: booking_reference
+      value: BK-2026-8821
+      start: 72
+      end: 84
+    id: RES039
+  - intent: reservation.check_in
+    text: Arrival check-in for Arthur Dent, reservation code REF-42421.
+    entities:
+    - type: customer_name
+      value: Arthur Dent
+      start: 21
+      end: 32
+    - type: booking_reference
+      value: REF-42421
+      start: 51
+      end: 60
+    id: RES040
+  - intent: reservation.check_in
+    text: Hello, table for 8 booked under Martin Freeman, reference BK-2026-6671.
+      All guests are here.
+    entities:
+    - type: party_size
+      value: '8'
+      start: 17
+      end: 18
+      normalized: 8
+    - type: customer_name
+      value: Martin Freeman
+      start: 32
+      end: 46
+    - type: booking_reference
+      value: BK-2026-6671
+      start: 58
+      end: 70
+    id: RES041
+  - intent: reservation.check_in
+    text: Checking in for our table tonight at 8 PM, booking REF-33291, under Zoe
+      Saldana.
+    entities:
+    - type: booking_date
+      value: tonight
+      start: 26
+      end: 33
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: 8 PM
+      start: 37
+      end: 41
+      normalized: '20:00'
+    - type: booking_reference
+      value: REF-33291
+      start: 51
+      end: 60
+    - type: customer_name
+      value: Zoe Saldana
+      start: 68
+      end: 79
+    id: RES042
+  - intent: reservation.check_in
+    text: Hi! We have a booking for two under Chris Pratt, ref BK-2026-1502.
+    entities:
+    - type: party_size
+      value: two
+      start: 26
+      end: 29
+      normalized: 2
+    - type: customer_name
+      value: Chris Pratt
+      start: 36
+      end: 47
+    - type: booking_reference
+      value: BK-2026-1502
+      start: 53
+      end: 65
+    id: RES043
+  - intent: reservation.check_in
+    text: Good evening, checking in for reservation REF-99023 under Dave Bautista.
+    entities:
+    - type: booking_reference
+      value: REF-99023
+      start: 42
+      end: 51
+    - type: customer_name
+      value: Dave Bautista
+      start: 58
+      end: 71
+    id: RES044
+  - intent: reservation.check_in
+    text: We have arrived for our 6:30 table, ref BK-2026-7714 for Karen Gillan.
+    entities:
+    - type: booking_time
+      value: '6:30'
+      start: 24
+      end: 28
+      normalized: '18:30'
+    - type: booking_reference
+      value: BK-2026-7714
+      start: 40
+      end: 52
+    - type: customer_name
+      value: Karen Gillan
+      start: 57
+      end: 69
+    id: RES045
+  - intent: reservation.check_in
+    text: 'Checking in: reservation for 4 under Bradley Cooper, reference REF-66120.'
+    entities:
+    - type: party_size
+      value: '4'
+      start: 29
+      end: 30
+      normalized: 4
+    - type: customer_name
+      value: Bradley Cooper
+      start: 37
+      end: 51
+    - type: booking_reference
+      value: REF-66120
+      start: 63
+      end: 72
+    id: RES046
+  - intent: reservation.check_in
+    text: Hello, our table is under Vin Diesel, booking reference BK-2026-3399.
+    entities:
+    - type: customer_name
+      value: Vin Diesel
+      start: 26
+      end: 36
+    - type: booking_reference
+      value: BK-2026-3399
+      start: 56
+      end: 68
+    id: RES047
+  - intent: reservation.check_in
+    text: Hi, check in for party of two, REF-88192, name is Sean Bean.
+    entities:
+    - type: party_size
+      value: two
+      start: 26
+      end: 29
+      normalized: 2
+    - type: booking_reference
+      value: REF-88192
+      start: 31
+      end: 40
+    - type: customer_name
+      value: Sean Bean
+      start: 50
+      end: 59
+    id: RES048
+  - intent: reservation.check_in
+    text: Good afternoon, we're here for the 1:15 lunch booking under Kit Harington,
+      BK-2026-5501.
+    entities:
+    - type: booking_time
+      value: '1:15'
+      start: 35
+      end: 39
+      normalized: '13:15'
+    - type: customer_name
+      value: Kit Harington
+      start: 60
+      end: 73
+    - type: booking_reference
+      value: BK-2026-5501
+      start: 75
+      end: 87
+    id: RES049
+  - intent: reservation.check_in
+    text: Checking in for booking REF-40019, party of 6 under Emilia Clarke.
+    entities:
+    - type: booking_reference
+      value: REF-40019
+      start: 24
+      end: 33
+    - type: party_size
+      value: '6'
+      start: 44
+      end: 45
+      normalized: 6
+    - type: customer_name
+      value: Emilia Clarke
+      start: 52
+      end: 65
+    id: RES050
+  - intent: reservation.check_in
+    text: Hello, checking in for reference BK-2026-7241. Lena Headey, table for 3.
+    entities:
+    - type: booking_reference
+      value: BK-2026-7241
+      start: 33
+      end: 45
+    - type: customer_name
+      value: Lena Headey
+      start: 47
+      end: 58
+    - type: party_size
+      value: '3'
+      start: 70
+      end: 71
+      normalized: 3
+    id: RES051
+  - intent: reservation.check_in
+    text: We just arrived for our 8:30 PM reservation under Peter Dinklage, REF-10924.
+    entities:
+    - type: booking_time
+      value: 8:30 PM
+      start: 24
+      end: 31
+      normalized: '20:30'
+    - type: customer_name
+      value: Peter Dinklage
+      start: 50
+      end: 64
+    - type: booking_reference
+      value: REF-10924
+      start: 66
+      end: 75
+    id: RES052
+  - intent: reservation.modify
+    text: I'd like to change my reservation BK-2026-1042 from 3 people to 5 people.
+    entities:
+    - type: booking_reference
+      value: BK-2026-1042
+      start: 34
+      end: 46
+    - type: modification_field
+      value: party_size
+    - type: previous_value
+      value: '3'
+      start: 52
+      end: 53
+      normalized: 3
+    - type: new_value
+      value: '5'
+      start: 64
+      end: 65
+      normalized: 5
+    id: RES053
+  - intent: reservation.modify
+    text: Can you move my booking REF-88321 from December 5th at 7 PM to December
+      6th at 8 PM? My name is Emma Wilson.
+    entities:
+    - type: booking_reference
+      value: REF-88321
+      start: 24
+      end: 33
+    - type: customer_name
+      value: Emma Wilson
+      start: 96
+      end: 107
+    - type: modification_field
+      value: booking_date
+    - type: previous_value
+      value: December 5th
+      start: 39
+      end: 51
+      normalized: '2026-12-05'
+    - type: new_value
+      value: December 6th
+      start: 63
+      end: 75
+      normalized: '2026-12-06'
+    - type: previous_value
+      value: 7 PM
+      start: 55
+      end: 59
+      normalized: '19:00'
+    - type: new_value
+      value: 8 PM
+      start: 79
+      end: 83
+      normalized: '20:00'
+    id: RES054
+  - intent: reservation.modify
+    text: Could I push back my reservation time for ref BK-2026-4491 from 6:30 PM
+      to 7:30 PM tonight?
+    entities:
+    - type: booking_reference
+      value: BK-2026-4491
+      start: 46
+      end: 58
+    - type: modification_field
+      value: booking_time
+    - type: booking_date
+      value: tonight
+      start: 83
+      end: 90
+      normalized: '2026-11-30'
+    - type: previous_value
+      value: 6:30 PM
+      start: 64
+      end: 71
+      normalized: '18:30'
+    - type: new_value
+      value: 7:30 PM
+      start: 75
+      end: 82
+      normalized: '19:30'
+    id: RES055
+  - intent: reservation.modify
+    text: Please update the name on booking REF-19340 from Robert Davis to Angela
+      Davis.
+    entities:
+    - type: booking_reference
+      value: REF-19340
+      start: 34
+      end: 43
+    - type: modification_field
+      value: customer_name
+    - type: previous_value
+      value: Robert Davis
+      start: 49
+      end: 61
+    - type: new_value
+      value: Angela Davis
+      start: 65
+      end: 77
+    id: RES056
+  - intent: reservation.modify
+    text: I need to reduce my reservation REF-55201 from 6 guests down to 4 guests
+      on December 12th.
+    entities:
+    - type: booking_reference
+      value: REF-55201
+      start: 32
+      end: 41
+    - type: modification_field
+      value: party_size
+    - type: booking_date
+      value: December 12th
+      start: 76
+      end: 89
+      normalized: '2026-12-12'
+    - type: previous_value
+      value: 6 guests
+      start: 47
+      end: 55
+      normalized: 6
+    - type: new_value
+      value: 4 guests
+      start: 64
+      end: 72
+      normalized: 4
+    id: RES057
+  - intent: reservation.modify
+    text: Can I reschedule my table under BK-2026-9082 from tomorrow to December 4th
+      at 8 PM?
+    entities:
+    - type: booking_reference
+      value: BK-2026-9082
+      start: 32
+      end: 44
+    - type: modification_field
+      value: booking_date
+    - type: previous_value
+      value: tomorrow
+      start: 50
+      end: 58
+      normalized: '2026-12-01'
+    - type: new_value
+      value: December 4th
+      start: 62
+      end: 74
+      normalized: '2026-12-04'
+    - type: new_value
+      value: 8 PM
+      start: 78
+      end: 82
+      normalized: '20:00'
+    id: RES058
+  - intent: reservation.modify
+    text: Change booking BK-2026-7711 time from 7 PM to 8:30 PM.
+    entities:
+    - type: booking_reference
+      value: BK-2026-7711
+      start: 15
+      end: 27
+    - type: modification_field
+      value: booking_time
+    - type: previous_value
+      value: 7 PM
+      start: 38
+      end: 42
+      normalized: '19:00'
+    - type: new_value
+      value: 8:30 PM
+      start: 46
+      end: 53
+      normalized: '20:30'
+    id: RES059
+  - intent: reservation.modify
+    text: Please amend my reservation REF-99412 to add 2 more people, making it a
+      party of 6.
+    entities:
+    - type: booking_reference
+      value: REF-99412
+      start: 28
+      end: 37
+    - type: modification_field
+      value: party_size
+    - type: new_value
+      value: '6'
+      start: 81
+      end: 82
+      normalized: 6
+    id: RES060
+  - intent: reservation.modify
+    text: Can we shift our reservation REF-12847 from 1:00 PM to 1:45 PM on Friday?
+    entities:
+    - type: booking_reference
+      value: REF-12847
+      start: 29
+      end: 38
+    - type: modification_field
+      value: booking_time
+    - type: previous_value
+      value: 1:00 PM
+      start: 44
+      end: 51
+      normalized: '13:00'
+    - type: new_value
+      value: 1:45 PM
+      start: 55
+      end: 62
+      normalized: '13:45'
+    - type: booking_date
+      value: Friday
+      start: 66
+      end: 72
+      normalized: '2026-12-04'
+    id: RES061
+  - intent: reservation.modify
+    text: 'Modify reservation BK-2026-3021: please switch seating request from indoor
+      to patio.'
+    entities:
+    - type: booking_reference
+      value: BK-2026-3021
+      start: 19
+      end: 31
+    - type: modification_field
+      value: special_request
+    - type: previous_value
+      value: indoor
+      start: 68
+      end: 74
+    - type: new_value
+      value: patio
+      start: 78
+      end: 83
+    id: RES062
+  - intent: reservation.modify
+    text: I'd like to update contact phone number on booking REF-30041 to +1-555-9876.
+    entities:
+    - type: booking_reference
+      value: REF-30041
+      start: 51
+      end: 60
+    - type: modification_field
+      value: phone
+      start: 27
+      end: 32
+    - type: new_value
+      value: +1-555-9876
+      start: 64
+      end: 75
+    id: RES063
+  - intent: reservation.modify
+    text: Please postpone my reservation BK-2026-6619 from tonight to tomorrow night
+      at 7:00 PM.
+    entities:
+    - type: booking_reference
+      value: BK-2026-6619
+      start: 31
+      end: 43
+    - type: modification_field
+      value: booking_date
+    - type: previous_value
+      value: tonight
+      start: 49
+      end: 56
+      normalized: '2026-11-30'
+    - type: new_value
+      value: tomorrow night
+      start: 60
+      end: 74
+      normalized: '2026-12-01'
+    - type: new_value
+      value: 7:00 PM
+      start: 78
+      end: 85
+      normalized: '19:00'
+    id: RES064
+  - intent: reservation.modify
+    text: Can you adjust party size for REF-44820 from 2 to 3 people?
+    entities:
+    - type: booking_reference
+      value: REF-44820
+      start: 30
+      end: 39
+    - type: modification_field
+      value: party_size
+    - type: previous_value
+      value: '2'
+      start: 37
+      end: 38
+      normalized: 2
+    - type: new_value
+      value: '3'
+      start: 50
+      end: 51
+      normalized: 3
+    id: RES065
+  - intent: reservation.modify
+    text: Change date on booking BK-2026-8842 from December 15th to December 17th.
+    entities:
+    - type: booking_reference
+      value: BK-2026-8842
+      start: 23
+      end: 35
+    - type: modification_field
+      value: booking_date
+    - type: previous_value
+      value: December 15th
+      start: 41
+      end: 54
+      normalized: '2026-12-15'
+    - type: new_value
+      value: December 17th
+      start: 58
+      end: 71
+      normalized: '2026-12-17'
+    id: RES066
+  - intent: reservation.modify
+    text: Could you change the email address on booking REF-55194 to newemail@example.com?
+    entities:
+    - type: booking_reference
+      value: REF-55194
+      start: 46
+      end: 55
+    - type: modification_field
+      value: email
+      start: 21
+      end: 26
+    - type: new_value
+      value: newemail@example.com
+      start: 59
+      end: 79
+    id: RES067
+  - intent: reservation.modify
+    text: We need to push our booking BK-2026-2104 earlier from 8:30 PM to 7:00 PM.
+    entities:
+    - type: booking_reference
+      value: BK-2026-2104
+      start: 28
+      end: 40
+    - type: modification_field
+      value: booking_time
+    - type: previous_value
+      value: 8:30 PM
+      start: 54
+      end: 61
+      normalized: '20:30'
+    - type: new_value
+      value: 7:00 PM
+      start: 65
+      end: 72
+      normalized: '19:00'
+    id: RES068
+  - intent: reservation.modify
+    text: Please add a note to booking REF-77182 requesting a high chair for an infant.
+    entities:
+    - type: booking_reference
+      value: REF-77182
+      start: 29
+      end: 38
+    - type: modification_field
+      value: special_request
+    - type: new_value
+      value: high chair
+      start: 52
+      end: 62
+    id: RES069
+  - intent: reservation.modify
+    text: 'Can you modify booking BK-2026-5599: increase party from 4 to 6 guests?'
+    entities:
+    - type: booking_reference
+      value: BK-2026-5599
+      start: 23
+      end: 35
+    - type: modification_field
+      value: party_size
+    - type: previous_value
+      value: '4'
+      start: 57
+      end: 58
+      normalized: 4
+    - type: new_value
+      value: 6 guests
+      start: 62
+      end: 70
+      normalized: 6
+    id: RES070
+  - intent: reservation.modify
+    text: Update reservation REF-88002 from December 8th at 12 PM to December 9th
+      at 1 PM.
+    entities:
+    - type: booking_reference
+      value: REF-88002
+      start: 19
+      end: 28
+    - type: modification_field
+      value: booking_date
+    - type: previous_value
+      value: December 8th
+      start: 34
+      end: 46
+      normalized: '2026-12-08'
+    - type: new_value
+      value: December 9th
+      start: 59
+      end: 71
+      normalized: '2026-12-09'
+    - type: previous_value
+      value: 12 PM
+      start: 50
+      end: 55
+      normalized: '12:00'
+    - type: new_value
+      value: 1 PM
+      start: 75
+      end: 79
+      normalized: '13:00'
+    id: RES071
+  - intent: reservation.modify
+    text: Could I decrease guests on booking BK-2026-1189 from 8 to 5?
+    entities:
+    - type: booking_reference
+      value: BK-2026-1189
+      start: 35
+      end: 47
+    - type: modification_field
+      value: party_size
+    - type: previous_value
+      value: '8'
+      start: 45
+      end: 46
+      normalized: 8
+    - type: new_value
+      value: '5'
+      start: 58
+      end: 59
+      normalized: 5
+    id: RES072
+  - intent: reservation.modify
+    text: Change time on reservation REF-66014 for tomorrow from 6 PM to 6:30 PM.
+    entities:
+    - type: booking_reference
+      value: REF-66014
+      start: 27
+      end: 36
+    - type: booking_date
+      value: tomorrow
+      start: 41
+      end: 49
+      normalized: '2026-12-01'
+    - type: modification_field
+      value: booking_time
+    - type: previous_value
+      value: 6 PM
+      start: 55
+      end: 59
+      normalized: '18:00'
+    - type: new_value
+      value: 6:30 PM
+      start: 63
+      end: 70
+      normalized: '18:30'
+    id: RES073
+  - intent: reservation.modify
+    text: Please transfer reservation BK-2026-4471 to Sarah Connor's name.
+    entities:
+    - type: booking_reference
+      value: BK-2026-4471
+      start: 28
+      end: 40
+    - type: modification_field
+      value: customer_name
+    - type: new_value
+      value: Sarah Connor
+      start: 44
+      end: 56
+    id: RES074
+  - intent: reservation.modify
+    text: Can we change our table preference on REF-33109 to booth seating?
+    entities:
+    - type: booking_reference
+      value: REF-33109
+      start: 38
+      end: 47
+    - type: modification_field
+      value: special_request
+    - type: new_value
+      value: booth seating
+      start: 51
+      end: 64
+    id: RES075
+  - intent: reservation.modify
+    text: I need to shift my booking BK-2026-9920 from Saturday Dec 5th to Sunday
+      Dec 6th.
+    entities:
+    - type: booking_reference
+      value: BK-2026-9920
+      start: 27
+      end: 39
+    - type: modification_field
+      value: booking_date
+    - type: previous_value
+      value: Saturday Dec 5th
+      start: 45
+      end: 61
+      normalized: '2026-12-05'
+    - type: new_value
+      value: Sunday Dec 6th
+      start: 65
+      end: 79
+      normalized: '2026-12-06'
+    id: RES076
+  - intent: reservation.modify
+    text: Please change party size on REF-22091 from 3 persons to 2 persons.
+    entities:
+    - type: booking_reference
+      value: REF-22091
+      start: 28
+      end: 37
+    - type: modification_field
+      value: party_size
+    - type: previous_value
+      value: 3 persons
+      start: 43
+      end: 52
+      normalized: 3
+    - type: new_value
+      value: 2 persons
+      start: 56
+      end: 65
+      normalized: 2
+    id: RES077
+  - intent: reservation.modify
+    text: 'Adjust time for booking BK-2026-6633: move from 9:00 PM to 8:15 PM.'
+    entities:
+    - type: booking_reference
+      value: BK-2026-6633
+      start: 24
+      end: 36
+    - type: modification_field
+      value: booking_time
+    - type: previous_value
+      value: 9:00 PM
+      start: 48
+      end: 55
+      normalized: '21:00'
+    - type: new_value
+      value: 8:15 PM
+      start: 59
+      end: 66
+      normalized: '20:15'
+    id: RES078
+  - intent: reservation.cancel
+    text: Please cancel my reservation BK-2026-1042. I won't be able to make it.
+    entities:
+    - type: booking_reference
+      value: BK-2026-1042
+      start: 29
+      end: 41
+    - type: cancellation_reason
+      value: Unable to attend
+    id: RES079
+  - intent: reservation.cancel
+    text: I'd like to cancel my booking for December 10th. It was made under David
+      Miller, david.m@example.com.
+    entities:
+    - type: customer_name
+      value: David Miller
+      start: 67
+      end: 79
+    - type: email
+      value: david.m@example.com
+      start: 81
+      end: 100
+    - type: booking_date
+      value: December 10th
+      start: 34
+      end: 47
+      normalized: '2026-12-10'
+    id: RES080
+  - intent: reservation.cancel
+    text: I have to cancel our reservation REF-66219 for tomorrow because of an unexpected
+      travel emergency.
+    entities:
+    - type: booking_reference
+      value: REF-66219
+      start: 33
+      end: 42
+    - type: booking_date
+      value: tomorrow
+      start: 47
+      end: 55
+      normalized: '2026-12-01'
+    - type: cancellation_reason
+      value: unexpected travel emergency
+      start: 70
+      end: 97
+    id: RES081
+  - intent: reservation.cancel
+    text: Could you please cancel the table booked under Laura Chen for tonight at
+      8 PM? Reference is BK-2026-5541.
+    entities:
+    - type: customer_name
+      value: Laura Chen
+      start: 47
+      end: 57
+    - type: booking_date
+      value: tonight
+      start: 62
+      end: 69
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: 8 PM
+      start: 73
+      end: 77
+      normalized: '20:00'
+    - type: booking_reference
+      value: BK-2026-5541
+      start: 92
+      end: 104
+    id: RES082
+  - intent: reservation.cancel
+    text: Please void my booking REF-88102, our party caught the flu and cannot come.
+    entities:
+    - type: booking_reference
+      value: REF-88102
+      start: 23
+      end: 32
+    - type: cancellation_reason
+      value: party caught the flu
+      start: 38
+      end: 58
+    id: RES083
+  - intent: reservation.cancel
+    text: I need to cancel my booking under Patrick Stewart for December 14th, patrick.s@example.com.
+    entities:
+    - type: customer_name
+      value: Patrick Stewart
+      start: 34
+      end: 49
+    - type: booking_date
+      value: December 14th
+      start: 54
+      end: 67
+      normalized: '2026-12-14'
+    - type: email
+      value: patrick.s@example.com
+      start: 69
+      end: 90
+    id: RES084
+  - intent: reservation.cancel
+    text: Cancel booking BK-2026-8801 immediately as our flight was delayed.
+    entities:
+    - type: booking_reference
+      value: BK-2026-8801
+      start: 15
+      end: 27
+    - type: cancellation_reason
+      value: flight was delayed
+      start: 47
+      end: 65
+    id: RES085
+  - intent: reservation.cancel
+    text: Please cancel reservation REF-33100 for tonight, something came up at work.
+    entities:
+    - type: booking_reference
+      value: REF-33100
+      start: 26
+      end: 35
+    - type: booking_date
+      value: tonight
+      start: 40
+      end: 47
+      normalized: '2026-11-30'
+    - type: cancellation_reason
+      value: something came up at work
+      start: 49
+      end: 74
+    id: RES086
+  - intent: reservation.cancel
+    text: I want to drop my reservation BK-2026-4412 for tomorrow evening.
+    entities:
+    - type: booking_reference
+      value: BK-2026-4412
+      start: 30
+      end: 42
+    - type: booking_date
+      value: tomorrow evening
+      start: 47
+      end: 63
+      normalized: '2026-12-01'
+    id: RES087
+  - intent: reservation.cancel
+    text: Cancel our table for 6 under reference REF-90124 on December 15th.
+    entities:
+    - type: party_size
+      value: '6'
+      start: 21
+      end: 22
+      normalized: 6
+    - type: booking_reference
+      value: REF-90124
+      start: 39
+      end: 48
+    - type: booking_date
+      value: December 15th
+      start: 52
+      end: 65
+      normalized: '2026-12-15'
+    id: RES088
+  - intent: reservation.cancel
+    text: Kindly cancel booking BK-2026-2219, we cannot make it due to bad weather.
+    entities:
+    - type: booking_reference
+      value: BK-2026-2219
+      start: 22
+      end: 34
+    - type: cancellation_reason
+      value: bad weather
+      start: 61
+      end: 72
+    id: RES089
+  - intent: reservation.cancel
+    text: I need to withdraw my table booking REF-77102 under Sandra Bullock, sandra@example.com.
+    entities:
+    - type: booking_reference
+      value: REF-77102
+      start: 36
+      end: 45
+    - type: customer_name
+      value: Sandra Bullock
+      start: 52
+      end: 66
+    - type: email
+      value: sandra@example.com
+      start: 68
+      end: 86
+    id: RES090
+  - intent: reservation.cancel
+    text: Please cancel my booking for Saturday Dec 5th, ref BK-2026-9041.
+    entities:
+    - type: booking_date
+      value: Saturday Dec 5th
+      start: 29
+      end: 45
+      normalized: '2026-12-05'
+    - type: booking_reference
+      value: BK-2026-9041
+      start: 51
+      end: 63
+    id: RES091
+  - intent: reservation.cancel
+    text: Cancel reservation REF-11420 for George Clooney on December 18th.
+    entities:
+    - type: booking_reference
+      value: REF-11420
+      start: 19
+      end: 28
+    - type: customer_name
+      value: George Clooney
+      start: 33
+      end: 47
+    - type: booking_date
+      value: December 18th
+      start: 51
+      end: 64
+      normalized: '2026-12-18'
+    id: RES092
+  - intent: reservation.cancel
+    text: I'm unable to attend dinner tonight, please cancel booking BK-2026-3091.
+    entities:
+    - type: booking_date
+      value: tonight
+      start: 28
+      end: 35
+      normalized: '2026-11-30'
+    - type: booking_reference
+      value: BK-2026-3091
+      start: 59
+      end: 71
+    - type: cancellation_reason
+      value: unable to attend
+      start: 4
+      end: 20
+    id: RES093
+  - intent: reservation.cancel
+    text: Delete our reservation REF-44018 for lunch tomorrow.
+    entities:
+    - type: booking_reference
+      value: REF-44018
+      start: 23
+      end: 32
+    - type: booking_date
+      value: tomorrow
+      start: 43
+      end: 51
+      normalized: '2026-12-01'
+    id: RES094
+  - intent: reservation.cancel
+    text: Can you cancel my reservation BK-2026-7780? My meeting ran late.
+    entities:
+    - type: booking_reference
+      value: BK-2026-7780
+      start: 30
+      end: 42
+    - type: cancellation_reason
+      value: meeting ran late
+      start: 47
+      end: 63
+    id: RES095
+  - intent: reservation.cancel
+    text: Cancel booking REF-55912 under Matt Damon, email matt@example.com.
+    entities:
+    - type: booking_reference
+      value: REF-55912
+      start: 15
+      end: 24
+    - type: customer_name
+      value: Matt Damon
+      start: 31
+      end: 41
+    - type: email
+      value: matt@example.com
+      start: 49
+      end: 65
+    id: RES096
+  - intent: reservation.cancel
+    text: We must cancel our anniversary booking BK-2026-6639 on December 20th.
+    entities:
+    - type: booking_reference
+      value: BK-2026-6639
+      start: 39
+      end: 51
+    - type: booking_date
+      value: December 20th
+      start: 55
+      end: 68
+      normalized: '2026-12-20'
+    id: RES097
+  - intent: reservation.cancel
+    text: Please cancel my reservation for 4 people tonight, ref REF-88301.
+    entities:
+    - type: party_size
+      value: 4 people
+      start: 33
+      end: 41
+      normalized: 4
+    - type: booking_date
+      value: tonight
+      start: 42
+      end: 49
+      normalized: '2026-11-30'
+    - type: booking_reference
+      value: REF-88301
+      start: 55
+      end: 64
+    id: RES098
+  - intent: reservation.cancel
+    text: I want to cancel booking BK-2026-1299 because our car broke down.
+    entities:
+    - type: booking_reference
+      value: BK-2026-1299
+      start: 25
+      end: 37
+    - type: cancellation_reason
+      value: car broke down
+      start: 50
+      end: 64
+    id: RES099
+  - intent: reservation.cancel
+    text: Cancel the table reserved under Brad Pitt for tomorrow at 7 PM, ref REF-22180.
+    entities:
+    - type: customer_name
+      value: Brad Pitt
+      start: 32
+      end: 41
+    - type: booking_date
+      value: tomorrow
+      start: 46
+      end: 54
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: 7 PM
+      start: 58
+      end: 62
+      normalized: '19:00'
+    - type: booking_reference
+      value: REF-22180
+      start: 68
+      end: 77
+    id: RES100
+  - intent: reservation.cancel
+    text: Please cancel reservation BK-2026-5544 for December 22nd.
+    entities:
+    - type: booking_reference
+      value: BK-2026-5544
+      start: 26
+      end: 38
+    - type: booking_date
+      value: December 22nd
+      start: 43
+      end: 56
+      normalized: '2026-12-22'
+    id: RES101
+  - intent: reservation.cancel
+    text: Cancel my booking REF-66782 under Jennifer Aniston, jennifer@example.com.
+    entities:
+    - type: booking_reference
+      value: REF-66782
+      start: 18
+      end: 27
+    - type: customer_name
+      value: Jennifer Aniston
+      start: 34
+      end: 50
+    - type: email
+      value: jennifer@example.com
+      start: 52
+      end: 72
+    id: RES102
+  - intent: reservation.cancel
+    text: I need to cancel booking BK-2026-4409 due to a family emergency.
+    entities:
+    - type: booking_reference
+      value: BK-2026-4409
+      start: 25
+      end: 37
+    - type: cancellation_reason
+      value: family emergency
+      start: 47
+      end: 63
+    id: RES103
+  - intent: reservation.cancel
+    text: Please cancel our table for 2 under REF-99120 for tonight.
+    entities:
+    - type: party_size
+      value: '2'
+      start: 28
+      end: 29
+      normalized: 2
+    - type: booking_reference
+      value: REF-99120
+      start: 36
+      end: 45
+    - type: booking_date
+      value: tonight
+      start: 50
+      end: 57
+      normalized: '2026-11-30'
+    id: RES104
+  - intent: reservation.status
+    text: Can you confirm whether my reservation BK-2026-1042 is confirmed?
+    entities:
+    - type: booking_reference
+      value: BK-2026-1042
+      start: 39
+      end: 51
+    - type: reservation_status
+      value: confirmed
+      start: 55
+      end: 64
+    id: RES105
+  - intent: reservation.status
+    text: I booked a table yesterday under Olivia Martin. Could you check its status?
+      My email is olivia.m@example.com.
+    entities:
+    - type: customer_name
+      value: Olivia Martin
+      start: 33
+      end: 46
+    - type: booking_date
+      value: yesterday
+      start: 17
+      end: 26
+      normalized: '2026-11-29'
+    - type: email
+      value: olivia.m@example.com
+      start: 88
+      end: 108
+    id: RES106
+  - intent: reservation.status
+    text: What is the status of my booking reference REF-77291? Is it already accepted?
+    entities:
+    - type: booking_reference
+      value: REF-77291
+      start: 43
+      end: 52
+    - type: reservation_status
+      value: accepted
+      start: 68
+      end: 76
+    id: RES107
+  - intent: reservation.status
+    text: Could you check if the reservation for tomorrow under Henry Adams is still
+      on the calendar?
+    entities:
+    - type: booking_date
+      value: tomorrow
+      start: 39
+      end: 47
+      normalized: '2026-12-01'
+    - type: customer_name
+      value: Henry Adams
+      start: 54
+      end: 65
+    id: RES108
+  - intent: reservation.status
+    text: Is booking BK-2026-8804 confirmed or still pending approval?
+    entities:
+    - type: booking_reference
+      value: BK-2026-8804
+      start: 11
+      end: 23
+    - type: reservation_status
+      value: confirmed
+      start: 24
+      end: 33
+    - type: reservation_status
+      value: pending
+      start: 43
+      end: 50
+    id: RES109
+  - intent: reservation.status
+    text: I requested a table for December 18th under Chloe Bennett, chloe.b@example.com.
+      Has it been confirmed yet?
+    entities:
+    - type: customer_name
+      value: Chloe Bennett
+      start: 44
+      end: 57
+    - type: booking_date
+      value: December 18th
+      start: 24
+      end: 37
+      normalized: '2026-12-18'
+    - type: email
+      value: chloe.b@example.com
+      start: 59
+      end: 78
+    - type: reservation_status
+      value: confirmed
+      start: 92
+      end: 101
+    id: RES110
+  - intent: reservation.status
+    text: Can you check the current status of booking BK-2026-3312?
+    entities:
+    - type: booking_reference
+      value: BK-2026-3312
+      start: 44
+      end: 56
+    id: RES111
+  - intent: reservation.status
+    text: Is reservation REF-90182 active or was it cancelled?
+    entities:
+    - type: booking_reference
+      value: REF-90182
+      start: 15
+      end: 24
+    - type: reservation_status
+      value: active
+      start: 25
+      end: 31
+    - type: reservation_status
+      value: cancelled
+      start: 42
+      end: 51
+    id: RES112
+  - intent: reservation.status
+    text: I want to know if my booking for Friday under Tom Hardy is confirmed.
+    entities:
+    - type: booking_date
+      value: Friday
+      start: 33
+      end: 39
+      normalized: '2026-12-04'
+    - type: customer_name
+      value: Tom Hardy
+      start: 46
+      end: 55
+    - type: reservation_status
+      value: confirmed
+      start: 59
+      end: 68
+    id: RES113
+  - intent: reservation.status
+    text: Could you verify if booking REF-55410 has been approved by the manager?
+    entities:
+    - type: booking_reference
+      value: REF-55410
+      start: 28
+      end: 37
+    - type: reservation_status
+      value: approved
+      start: 47
+      end: 55
+    id: RES114
+  - intent: reservation.status
+    text: What is happening with my booking BK-2026-6620 for tonight?
+    entities:
+    - type: booking_reference
+      value: BK-2026-6620
+      start: 34
+      end: 46
+    - type: booking_date
+      value: tonight
+      start: 51
+      end: 58
+      normalized: '2026-11-30'
+    id: RES115
+  - intent: reservation.status
+    text: Check status of reservation under Emily Blunt, email emily@example.com.
+    entities:
+    - type: customer_name
+      value: Emily Blunt
+      start: 34
+      end: 45
+    - type: email
+      value: emily@example.com
+      start: 53
+      end: 70
+    id: RES116
+  - intent: reservation.status
+    text: Has reservation BK-2026-7744 been verified?
+    entities:
+    - type: booking_reference
+      value: BK-2026-7744
+      start: 16
+      end: 28
+    - type: reservation_status
+      value: verified
+      start: 34
+      end: 42
+    id: RES117
+  - intent: reservation.status
+    text: Is my table for December 12th still booked under REF-11829?
+    entities:
+    - type: booking_date
+      value: December 12th
+      start: 16
+      end: 29
+      normalized: '2026-12-12'
+    - type: booking_reference
+      value: REF-11829
+      start: 49
+      end: 58
+    id: RES118
+  - intent: reservation.status
+    text: Could you check if our reservation BK-2026-9911 is on the waitlist or confirmed?
+    entities:
+    - type: booking_reference
+      value: BK-2026-9911
+      start: 35
+      end: 47
+    - type: reservation_status
+      value: waitlist
+      start: 58
+      end: 66
+    - type: reservation_status
+      value: confirmed
+      start: 70
+      end: 79
+    id: RES119
+  - intent: reservation.status
+    text: Status check on booking REF-33214 for party of 4.
+    entities:
+    - type: booking_reference
+      value: REF-33214
+      start: 24
+      end: 33
+    - type: party_size
+      value: '4'
+      start: 32
+      end: 33
+      normalized: 4
+    id: RES120
+  - intent: reservation.status
+    text: Can you see if my reservation under Gary Oldman for tomorrow at 8 PM is
+      ready?
+    entities:
+    - type: customer_name
+      value: Gary Oldman
+      start: 36
+      end: 47
+    - type: booking_date
+      value: tomorrow
+      start: 52
+      end: 60
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: 8 PM
+      start: 64
+      end: 68
+      normalized: '20:00'
+    id: RES121
+  - intent: reservation.status
+    text: Is booking reference BK-2026-4402 still valid?
+    entities:
+    - type: booking_reference
+      value: BK-2026-4402
+      start: 21
+      end: 33
+    - type: reservation_status
+      value: valid
+      start: 40
+      end: 45
+    id: RES122
+  - intent: reservation.status
+    text: Check the state of my booking REF-88901 under Mark Ruffalo.
+    entities:
+    - type: booking_reference
+      value: REF-88901
+      start: 30
+      end: 39
+    - type: customer_name
+      value: Mark Ruffalo
+      start: 46
+      end: 58
+    id: RES123
+  - intent: reservation.status
+    text: Did my table request BK-2026-1134 for December 25th go through?
+    entities:
+    - type: booking_reference
+      value: BK-2026-1134
+      start: 21
+      end: 33
+    - type: booking_date
+      value: December 25th
+      start: 38
+      end: 51
+      normalized: '2026-12-25'
+    id: RES124
+  - intent: reservation.status
+    text: Is the reservation for Sunday REF-77601 confirmed?
+    entities:
+    - type: booking_date
+      value: Sunday
+      start: 23
+      end: 29
+      normalized: '2026-12-06'
+    - type: booking_reference
+      value: REF-77601
+      start: 30
+      end: 39
+    - type: reservation_status
+      value: confirmed
+      start: 40
+      end: 49
+    id: RES125
+  - intent: reservation.status
+    text: Could you check status for Scarlett Johansson, email scarlett@example.com?
+    entities:
+    - type: customer_name
+      value: Scarlett Johansson
+      start: 27
+      end: 45
+    - type: email
+      value: scarlett@example.com
+      start: 53
+      end: 73
+    id: RES126
+  - intent: reservation.status
+    text: Is booking BK-2026-5582 seated or waiting?
+    entities:
+    - type: booking_reference
+      value: BK-2026-5582
+      start: 11
+      end: 23
+    - type: reservation_status
+      value: seated
+      start: 24
+      end: 30
+    - type: reservation_status
+      value: waiting
+      start: 34
+      end: 41
+    id: RES127
+  - intent: reservation.status
+    text: Can you confirm my table reservation REF-44991 for next Monday?
+    entities:
+    - type: booking_reference
+      value: REF-44991
+      start: 37
+      end: 46
+    - type: booking_date
+      value: next Monday
+      start: 51
+      end: 62
+      normalized: '2026-12-07'
+    id: RES128
+  - intent: reservation.status
+    text: Check if reference BK-2026-2270 has been accepted.
+    entities:
+    - type: booking_reference
+      value: BK-2026-2270
+      start: 19
+      end: 31
+    - type: reservation_status
+      value: accepted
+      start: 41
+      end: 49
+    id: RES129
+  - intent: reservation.status
+    text: I want to verify if my booking REF-66380 is officially confirmed.
+    entities:
+    - type: booking_reference
+      value: REF-66380
+      start: 31
+      end: 40
+    - type: reservation_status
+      value: confirmed
+      start: 55
+      end: 64
+    id: RES130
+  - intent: reservation.availability
+    text: Do you have any tables available for 6 people on December 20th around 8
+      PM?
+    entities:
+    - type: party_size
+      value: '6'
+      start: 37
+      end: 38
+      normalized: 6
+    - type: booking_date
+      value: December 20th
+      start: 49
+      end: 62
+      normalized: '2026-12-20'
+    - type: booking_time
+      value: 8 PM
+      start: 70
+      end: 74
+      normalized: '20:00'
+    id: RES131
+  - intent: reservation.availability
+    text: I'd like to know if there's availability for two guests tomorrow evening.
+    entities:
+    - type: party_size
+      value: two
+      start: 45
+      end: 48
+      normalized: 2
+    - type: booking_date
+      value: tomorrow
+      start: 56
+      end: 64
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: evening
+      start: 65
+      end: 72
+    id: RES132
+  - intent: reservation.availability
+    text: Are there any open tables for 4 people this Friday night between 7 PM and
+      9 PM?
+    entities:
+    - type: party_size
+      value: 4 people
+      start: 30
+      end: 38
+      normalized: 4
+    - type: booking_date
+      value: this Friday night
+      start: 39
+      end: 56
+      normalized: '2026-12-04'
+    - type: booking_time
+      value: between 7 PM and 9 PM
+      start: 57
+      end: 78
+    id: RES133
+  - intent: reservation.availability
+    text: Do you have room for a large group of 10 on December 22nd at lunch time?
+    entities:
+    - type: party_size
+      value: '10'
+      start: 38
+      end: 40
+      normalized: 10
+    - type: booking_date
+      value: December 22nd
+      start: 44
+      end: 57
+      normalized: '2026-12-22'
+    - type: booking_time
+      value: lunch time
+      start: 61
+      end: 71
+    id: RES134
+  - intent: reservation.availability
+    text: Is there any availability for a solo diner tonight around 8:30 PM?
+    entities:
+    - type: party_size
+      value: solo diner
+      start: 32
+      end: 42
+      normalized: 1
+    - type: booking_date
+      value: tonight
+      start: 43
+      end: 50
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: 8:30 PM
+      start: 58
+      end: 65
+      normalized: '20:30'
+    id: RES135
+  - intent: reservation.availability
+    text: Can we find an open spot for 3 people on Sunday afternoon?
+    entities:
+    - type: party_size
+      value: 3 people
+      start: 29
+      end: 37
+      normalized: 3
+    - type: booking_date
+      value: Sunday
+      start: 41
+      end: 47
+      normalized: '2026-12-06'
+    - type: booking_time
+      value: afternoon
+      start: 48
+      end: 57
+    id: RES136
+  - intent: reservation.availability
+    text: Are there any slots open for 2 people on Saturday December 5th at 7 PM?
+    entities:
+    - type: party_size
+      value: 2 people
+      start: 29
+      end: 37
+      normalized: 2
+    - type: booking_date
+      value: Saturday December 5th
+      start: 41
+      end: 62
+      normalized: '2026-12-05'
+    - type: booking_time
+      value: 7 PM
+      start: 66
+      end: 70
+      normalized: '19:00'
+    id: RES137
+  - intent: reservation.availability
+    text: Do you have a free table for 5 tonight around 9:00 PM?
+    entities:
+    - type: party_size
+      value: '5'
+      start: 29
+      end: 30
+      normalized: 5
+    - type: booking_date
+      value: tonight
+      start: 31
+      end: 38
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: 9:00 PM
+      start: 46
+      end: 53
+      normalized: '21:00'
+    id: RES138
+  - intent: reservation.availability
+    text: Can we get a table for 8 on Christmas Eve?
+    entities:
+    - type: party_size
+      value: '8'
+      start: 23
+      end: 24
+      normalized: 8
+    - type: booking_date
+      value: Christmas Eve
+      start: 28
+      end: 41
+      normalized: '2026-12-24'
+    id: RES139
+  - intent: reservation.availability
+    text: Is there table availability for 4 on December 14th at 12:30 PM?
+    entities:
+    - type: party_size
+      value: '4'
+      start: 32
+      end: 33
+      normalized: 4
+    - type: booking_date
+      value: December 14th
+      start: 37
+      end: 50
+      normalized: '2026-12-14'
+    - type: booking_time
+      value: 12:30 PM
+      start: 54
+      end: 62
+      normalized: '12:30'
+    id: RES140
+  - intent: reservation.availability
+    text: Do you have seating available for 2 this Wednesday at 6 PM?
+    entities:
+    - type: party_size
+      value: '2'
+      start: 34
+      end: 35
+      normalized: 2
+    - type: booking_date
+      value: this Wednesday
+      start: 36
+      end: 50
+      normalized: '2026-12-02'
+    - type: booking_time
+      value: 6 PM
+      start: 54
+      end: 58
+      normalized: '18:00'
+    id: RES141
+  - intent: reservation.availability
+    text: Are there openings for a group of 12 next Saturday at 8 PM?
+    entities:
+    - type: party_size
+      value: '12'
+      start: 34
+      end: 36
+      normalized: 12
+    - type: booking_date
+      value: next Saturday
+      start: 37
+      end: 50
+      normalized: '2026-12-05'
+    - type: booking_time
+      value: 8 PM
+      start: 54
+      end: 58
+      normalized: '20:00'
+    id: RES142
+  - intent: reservation.availability
+    text: Can you take a walk-in or is everything fully booked tonight?
+    entities:
+    - type: booking_date
+      value: tonight
+      start: 53
+      end: 60
+      normalized: '2026-11-30'
+    id: RES143
+  - intent: reservation.availability
+    text: Is the patio available for 6 guests on Friday December 11th?
+    entities:
+    - type: special_request
+      value: patio
+      start: 7
+      end: 12
+    - type: party_size
+      value: 6 guests
+      start: 27
+      end: 35
+      normalized: 6
+    - type: booking_date
+      value: Friday December 11th
+      start: 39
+      end: 59
+      normalized: '2026-12-11'
+    id: RES144
+  - intent: reservation.availability
+    text: Any open tables for two tomorrow at 1:00 PM?
+    entities:
+    - type: party_size
+      value: two
+      start: 20
+      end: 23
+      normalized: 2
+    - type: booking_date
+      value: tomorrow
+      start: 24
+      end: 32
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: 1:00 PM
+      start: 36
+      end: 43
+      normalized: '13:00'
+    id: RES145
+  - intent: reservation.availability
+    text: Do you have space for 3 people on December 19th around 7:30 PM?
+    entities:
+    - type: party_size
+      value: 3 people
+      start: 22
+      end: 30
+      normalized: 3
+    - type: booking_date
+      value: December 19th
+      start: 34
+      end: 47
+      normalized: '2026-12-19'
+    - type: booking_time
+      value: 7:30 PM
+      start: 55
+      end: 62
+      normalized: '19:30'
+    id: RES146
+  - intent: reservation.availability
+    text: Are tables available for 7 guests this Sunday night?
+    entities:
+    - type: party_size
+      value: 7 guests
+      start: 25
+      end: 33
+      normalized: 7
+    - type: booking_date
+      value: this Sunday night
+      start: 34
+      end: 51
+      normalized: '2026-12-06'
+    id: RES147
+  - intent: reservation.availability
+    text: Can I find a table for 4 tomorrow at 6:45 PM?
+    entities:
+    - type: party_size
+      value: '4'
+      start: 23
+      end: 24
+      normalized: 4
+    - type: booking_date
+      value: tomorrow
+      start: 25
+      end: 33
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: 6:45 PM
+      start: 37
+      end: 44
+      normalized: '18:45'
+    id: RES148
+  - intent: reservation.availability
+    text: Do you have availability for 2 people on New Year's Eve at 9 PM?
+    entities:
+    - type: party_size
+      value: 2 people
+      start: 29
+      end: 37
+      normalized: 2
+    - type: booking_date
+      value: New Year's Eve
+      start: 41
+      end: 55
+      normalized: '2026-12-31'
+    - type: booking_time
+      value: 9 PM
+      start: 59
+      end: 63
+      normalized: '21:00'
+    id: RES149
+  - intent: reservation.availability
+    text: Is there a booth available for 5 guests on Thursday at 7 PM?
+    entities:
+    - type: special_request
+      value: booth
+      start: 11
+      end: 16
+    - type: party_size
+      value: 5 guests
+      start: 31
+      end: 39
+      normalized: 5
+    - type: booking_date
+      value: Thursday
+      start: 43
+      end: 51
+      normalized: '2026-12-03'
+    - type: booking_time
+      value: 7 PM
+      start: 55
+      end: 59
+      normalized: '19:00'
+    id: RES150
+  - intent: reservation.availability
+    text: Are you fully booked for brunch this Sunday?
+    entities:
+    - type: booking_date
+      value: this Sunday
+      start: 32
+      end: 43
+      normalized: '2026-12-06'
+    - type: booking_time
+      value: brunch
+      start: 25
+      end: 31
+    id: RES151
+  - intent: reservation.availability
+    text: Any availability for 3 on December 17th between 6 PM and 8 PM?
+    entities:
+    - type: party_size
+      value: '3'
+      start: 21
+      end: 22
+      normalized: 3
+    - type: booking_date
+      value: December 17th
+      start: 26
+      end: 39
+      normalized: '2026-12-17'
+    - type: booking_time
+      value: between 6 PM and 8 PM
+      start: 40
+      end: 61
+    id: RES152
+  - intent: reservation.availability
+    text: Do you have table openings for a party of 6 tomorrow at 8:15 PM?
+    entities:
+    - type: party_size
+      value: '6'
+      start: 42
+      end: 43
+      normalized: 6
+    - type: booking_date
+      value: tomorrow
+      start: 44
+      end: 52
+      normalized: '2026-12-01'
+    - type: booking_time
+      value: 8:15 PM
+      start: 56
+      end: 63
+      normalized: '20:15'
+    id: RES153
+  - intent: reservation.availability
+    text: Is there space for 2 diners tonight around 7 PM?
+    entities:
+    - type: party_size
+      value: 2 diners
+      start: 19
+      end: 27
+      normalized: 2
+    - type: booking_date
+      value: tonight
+      start: 28
+      end: 35
+      normalized: '2026-11-30'
+    - type: booking_time
+      value: 7 PM
+      start: 43
+      end: 47
+      normalized: '19:00'
+    id: RES154
+  - intent: reservation.availability
+    text: Can we reserve for 4 people on Friday December 18th at lunch?
+    entities:
+    - type: party_size
+      value: 4 people
+      start: 19
+      end: 27
+      normalized: 4
+    - type: booking_date
+      value: Friday December 18th
+      start: 31
+      end: 51
+      normalized: '2026-12-18'
+    - type: booking_time
+      value: lunch
+      start: 55
+      end: 60
+    id: RES155
+  - intent: reservation.availability
+    text: Do you have room for 5 guests on December 15th at 8:00 PM?
+    entities:
+    - type: party_size
+      value: 5 guests
+      start: 21
+      end: 29
+      normalized: 5
+    - type: booking_date
+      value: December 15th
+      start: 33
+      end: 46
+      normalized: '2026-12-15'
+    - type: booking_time
+      value: 8:00 PM
+      start: 50
+      end: 57
+      normalized: '20:00'
+    id: RES156
+  - intent: policy.inquiry
+    text: What is your dress code? Are sneakers allowed in the restaurant?
+    entities:
+    - type: policy_topic
+      value: dress_code
+    id: RES157
+  - intent: policy.inquiry
+    text: Do you allow customers to bring their own birthday cake?
+    entities:
+    - type: policy_topic
+      value: outside_food
+    - type: special_request
+      value: birthday cake
+      start: 42
+      end: 55
+    id: RES158
+  - intent: policy.inquiry
+    text: Is your venue pet-friendly? Are dogs allowed on the outdoor patio?
+    entities:
+    - type: policy_topic
+      value: pet_policy
+    - type: special_request
+      value: dogs on outdoor patio
+    id: RES159
+  - intent: policy.inquiry
+    text: What is your corkage fee policy if we bring our own bottle of wine?
+    entities:
+    - type: policy_topic
+      value: corkage_fee
+    - type: policy_topic
+      value: outside_beverage
+    id: RES160
+  - intent: policy.inquiry
+    text: Do you have wheelchair accessibility and handicap parking spots available?
+    entities:
+    - type: policy_topic
+      value: accessibility
+      start: 23
+      end: 36
+    id: RES161
+  - intent: policy.inquiry
+    text: What payment methods do you accept? Can we pay with American Express or
+      Apple Pay?
+    entities:
+    - type: policy_topic
+      value: payment_methods
+    id: RES162
+  - intent: policy.inquiry
+    text: Are children welcome at dinner, and do you have a dedicated kids menu?
+    entities:
+    - type: policy_topic
+      value: children_policy
+    - type: policy_topic
+      value: kids_menu
+    id: RES163
+  - intent: policy.inquiry
+    text: Do you accommodate severe nut and gluten food allergies?
+    entities:
+    - type: policy_topic
+      value: allergies
+      start: 46
+      end: 55
+    - type: policy_topic
+      value: dietary_restrictions
+    id: RES164
+  - intent: policy.inquiry
+    text: Is there valet parking or validated parking available for restaurant guests?
+    entities:
+    - type: policy_topic
+      value: parking
+      start: 15
+      end: 22
+    id: RES165
+  - intent: policy.inquiry
+    text: What is your policy regarding maximum dining time limits per table?
+    entities:
+    - type: policy_topic
+      value: dining_duration_limit
+    id: RES166
+  - intent: policy.inquiry
+    text: Can we split the bill across multiple credit cards for large groups?
+    entities:
+    - type: policy_topic
+      value: split_bill
+    - type: policy_topic
+      value: payment_methods
+    id: RES167
+  - intent: policy.inquiry
+    text: Do you allow smoking or vaping anywhere on the outdoor terrace?
+    entities:
+    - type: policy_topic
+      value: smoking_policy
+    id: RES168
+  - intent: policy.inquiry
+    text: Is there an automatic service charge or gratuity added to parties over 6?
+    entities:
+    - type: policy_topic
+      value: gratuity_policy
+    - type: party_size
+      value: over 6
+      start: 66
+      end: 72
+      normalized: '>6'
+    id: RES169
+  - intent: policy.inquiry
+    text: Can we bring our own decorations or balloons for a private party?
+    entities:
+    - type: policy_topic
+      value: decorations_policy
+    - type: special_request
+      value: balloons
+      start: 36
+      end: 44
+    id: RES170
+  - intent: policy.inquiry
+    text: Do you offer halal or kosher certified meat options?
+    entities:
+    - type: policy_topic
+      value: dietary_restrictions
+    - type: policy_topic
+      value: halal_kosher
+    id: RES171
+  - intent: policy.inquiry
+    text: What is your policy on bringing professional camera equipment for food photography?
+    entities:
+    - type: policy_topic
+      value: photography_policy
+    id: RES172
+  - intent: policy.inquiry
+    text: Is formal attire strictly required for evening dinner service?
+    entities:
+    - type: policy_topic
+      value: dress_code
+    id: RES173
+  - intent: policy.inquiry
+    text: Do you charge a cake-cutting fee if we bring our own cake?
+    entities:
+    - type: policy_topic
+      value: cake_cutting_fee
+    - type: policy_topic
+      value: outside_food
+    id: RES174
+  - intent: policy.inquiry
+    text: Are high chairs and booster seats available for toddlers?
+    entities:
+    - type: special_request
+      value: high chairs
+      start: 4
+      end: 15
+    - type: policy_topic
+      value: children_policy
+    id: RES175
+  - intent: policy.inquiry
+    text: What is your policy on holding a table if our party is running late?
+    entities:
+    - type: policy_topic
+      value: late_arrival_grace_period
+    id: RES176
+  - intent: policy.inquiry
+    text: Can we bring service animals into the indoor dining room?
+    entities:
+    - type: policy_topic
+      value: service_animals
+    - type: policy_topic
+      value: accessibility
+    id: RES177
+  - intent: policy.inquiry
+    text: Do you offer vegan and vegetarian options on the fixed price menu?
+    entities:
+    - type: policy_topic
+      value: dietary_restrictions
+    id: RES178
+  - intent: policy.inquiry
+    text: Are reservations required or do you accept walk-ins on weekends?
+    entities:
+    - type: policy_topic
+      value: reservation_requirement
+    - type: policy_topic
+      value: walk_in_policy
+    id: RES179
+  - intent: policy.inquiry
+    text: What is your policy on minimum spend for private dining rooms?
+    entities:
+    - type: policy_topic
+      value: private_dining_minimum
+    id: RES180
+  - intent: policy.inquiry
+    text: Can guests under 21 sit at the bar area during dinner hours?
+    entities:
+    - type: policy_topic
+      value: age_restriction
+    - type: policy_topic
+      value: bar_seating
+    id: RES181
+  - intent: policy.inquiry
+    text: Do you accept digital gift cards or physical vouchers as payment?
+    entities:
+    - type: policy_topic
+      value: gift_cards
+    - type: policy_topic
+      value: payment_methods
+    id: RES182
+  - intent: policy.cancellation
+    text: What happens if I cancel my reservation less than 24 hours before the booking?
+    entities:
+    - type: policy_topic
+      value: cancellation_deadline
+    - type: policy_topic
+      value: late_cancellation
+    id: RES183
+  - intent: policy.cancellation
+    text: Do you charge a cancellation fee for reservations of more than 8 people?
+    entities:
+    - type: policy_topic
+      value: cancellation_fee
+    - type: party_size
+      value: more than 8
+      start: 53
+      end: 64
+      normalized: '>8'
+    id: RES184
+  - intent: policy.cancellation
+    text: How much is the deposit fee that gets forfeited if we don't show up without
+      cancelling?
+    entities:
+    - type: policy_topic
+      value: no_show_fee
+    - type: policy_topic
+      value: deposit
+      start: 16
+      end: 23
+    id: RES185
+  - intent: policy.cancellation
+    text: Until what time can I cancel my reservation without incurring any penalty
+      fee?
+    entities:
+    - type: policy_topic
+      value: cancellation_deadline
+    - type: policy_topic
+      value: cancellation_fee
+    id: RES186
+  - intent: policy.cancellation
+    text: If I cancel my party booking today, will the advance deposit be refunded
+      to my credit card?
+    entities:
+    - type: policy_topic
+      value: refund_policy
+    - type: policy_topic
+      value: deposit
+      start: 53
+      end: 60
+    id: RES187
+  - intent: policy.cancellation
+    text: What is your cancellation terms and refund policy during holiday seasons
+      like New Year's Eve?
+    entities:
+    - type: policy_topic
+      value: holiday_cancellation
+    - type: policy_topic
+      value: refund_policy
+    id: RES188
+  - intent: policy.cancellation
+    text: Is there a penalty fee if only part of our group cannot show up?
+    entities:
+    - type: policy_topic
+      value: partial_cancellation_fee
+    id: RES189
+  - intent: policy.cancellation
+    text: How many hours in advance must I cancel to receive a 100% full refund on
+      my deposit?
+    entities:
+    - type: policy_topic
+      value: cancellation_deadline
+    - type: policy_topic
+      value: refund_policy
+    id: RES190
+  - intent: policy.cancellation
+    text: What is your policy if someone misses a reservation due to documented medical
+      emergency?
+    entities:
+    - type: policy_topic
+      value: emergency_cancellation
+    id: RES191
+  - intent: policy.cancellation
+    text: Do you charge a per-person fee for same-day cancellations?
+    entities:
+    - type: policy_topic
+      value: same_day_cancellation
+    - type: policy_topic
+      value: cancellation_fee
+    id: RES192
+  - intent: policy.cancellation
+    text: What is the no-show penalty for reservations on Friday and Saturday evenings?
+    entities:
+    - type: policy_topic
+      value: no_show_fee
+    id: RES193
+  - intent: policy.cancellation
+    text: Can a cancelled reservation deposit be converted into restaurant credit
+      instead?
+    entities:
+    - type: policy_topic
+      value: credit_transfer
+    - type: policy_topic
+      value: refund_policy
+    id: RES194
+  - intent: policy.cancellation
+    text: Are private dining room deposits non-refundable upon cancellation?
+    entities:
+    - type: policy_topic
+      value: private_dining_cancellation
+    - type: policy_topic
+      value: deposit
+      start: 24
+      end: 31
+    id: RES195
+  - intent: policy.cancellation
+    text: What happens if severe weather forces us to cancel our outdoor table booking?
+    entities:
+    - type: policy_topic
+      value: weather_cancellation
+    id: RES196
+  - intent: policy.cancellation
+    text: Is there a grace period after booking where cancellation is free of charge?
+    entities:
+    - type: policy_topic
+      value: cancellation_grace_period
+    id: RES197
+  - intent: policy.cancellation
+    text: Do weekend reservations require a credit card hold that charges on late
+      cancellation?
+    entities:
+    - type: policy_topic
+      value: credit_card_hold
+    - type: policy_topic
+      value: late_cancellation
+    id: RES198
+  - intent: policy.cancellation
+    text: How long does it take for a refunded deposit to appear back on my bank account?
+    entities:
+    - type: policy_topic
+      value: refund_processing_time
+    id: RES199
+  - intent: policy.cancellation
+    text: What is your cancellation rule for parties of 10 or more guests?
+    entities:
+    - type: policy_topic
+      value: large_group_cancellation
+    - type: party_size
+      value: 10 or more
+      start: 46
+      end: 56
+      normalized: '>=10'
+    id: RES200
+  - intent: policy.cancellation
+    text: If I downgrade my reservation from 6 people to 2 people at the door, is
+      there a penalty?
+    entities:
+    - type: policy_topic
+      value: party_size_reduction_fee
+    - type: previous_value
+      value: '6'
+      start: 35
+      end: 36
+      normalized: 6
+    - type: new_value
+      value: '2'
+      start: 47
+      end: 48
+      normalized: 2
+    id: RES201
+  - intent: policy.cancellation
+    text: Will I be charged if I reschedule instead of outright cancelling my booking?
+    entities:
+    - type: policy_topic
+      value: rescheduling_policy
+    - type: policy_topic
+      value: cancellation_fee
+    id: RES202
+  - intent: policy.cancellation
+    text: What is the cancellation window for special holiday tasting menus?
+    entities:
+    - type: policy_topic
+      value: holiday_cancellation
+    - type: policy_topic
+      value: cancellation_deadline
+    id: RES203
+  - intent: policy.cancellation
+    text: Does your cancellation fee apply if our flight is cancelled by the airline?
+    entities:
+    - type: policy_topic
+      value: travel_disruption_policy
+    - type: policy_topic
+      value: cancellation_fee
+    id: RES204
+  - intent: policy.cancellation
+    text: How does the restaurant handle no-show charges when a credit card was taken
+      at booking?
+    entities:
+    - type: policy_topic
+      value: no_show_fee
+    - type: policy_topic
+      value: credit_card_hold
+    id: RES205
+  - intent: policy.cancellation
+    text: Can I cancel my table through SMS or do I have to call directly to avoid
+      fees?
+    entities:
+    - type: policy_topic
+      value: cancellation_method
+    id: RES206
+  - intent: policy.cancellation
+    text: What is the fee if I cancel within 2 hours of my reservation time?
+    entities:
+    - type: policy_topic
+      value: late_cancellation
+    - type: policy_topic
+      value: cancellation_fee
+    id: RES207
+  - intent: policy.cancellation
+    text: Are deposits refundable if the restaurant has to cancel due to unforeseen
+      kitchen closure?
+    entities:
+    - type: policy_topic
+      value: restaurant_cancellation
+    - type: policy_topic
+      value: refund_policy
+    id: RES208
+  - intent: feedback.submit
+    text: We had a wonderful dinner last night. The food was excellent and the staff
+      were very friendly. I'd give you 5 stars.
+    entities:
+    - type: booking_date
+      value: last night
+      start: 26
+      end: 36
+      normalized: '2026-11-29'
+    - type: feedback_rating
+      value: 5 stars
+      start: 108
+      end: 115
+      normalized: 5
+    - type: feedback_text
+      value: The food was excellent and the staff were very friendly
+      start: 38
+      end: 93
+    id: RES209
+  - intent: feedback.submit
+    text: 'I was disappointed with the waiting time yesterday. Our table wasn''t ready
+      when we arrived. Rating: 2/5.'
+    entities:
+    - type: booking_date
+      value: yesterday
+      start: 41
+      end: 50
+      normalized: '2026-11-29'
+    - type: feedback_rating
+      value: 2/5
+      start: 100
+      end: 103
+      normalized: 2
+    - type: feedback_text
+      value: Long waiting time and table not ready on arrival
+    id: RES210
+  - intent: feedback.submit
+    text: Amazing dining experience tonight! The steak was cooked to perfection and
+      our waiter was super attentive. 10/10!
+    entities:
+    - type: booking_date
+      value: tonight
+      start: 26
+      end: 33
+      normalized: '2026-11-30'
+    - type: feedback_rating
+      value: 10/10
+      start: 106
+      end: 111
+      normalized: 10
+    - type: feedback_text
+      value: The steak was cooked to perfection and our waiter was super attentive
+      start: 35
+      end: 104
+    id: RES211
+  - intent: feedback.submit
+    text: Terrible experience on Friday evening. The music was way too loud and our
+      order arrived cold. 1 star.
+    entities:
+    - type: booking_date
+      value: Friday evening
+      start: 23
+      end: 37
+      normalized: '2026-11-27'
+    - type: feedback_rating
+      value: 1 star
+      start: 94
+      end: 100
+      normalized: 1
+    - type: feedback_text
+      value: The music was way too loud and our order arrived cold
+      start: 39
+      end: 92
+    id: RES212
+  - intent: feedback.submit
+    text: The desserts were fabulous, but the main courses took over 45 minutes to
+      arrive. Giving a 3 out of 5 stars.
+    entities:
+    - type: feedback_rating
+      value: 3 out of 5 stars
+      start: 90
+      end: 106
+      normalized: 3
+    - type: feedback_text
+      value: Desserts were fabulous but main courses took over 45 minutes
+    id: RES213
+  - intent: feedback.submit
+    text: Had a great birthday celebration here yesterday for ref BK-2026-8812. Lovely
+      atmosphere and polite staff, 4.5/5!
+    entities:
+    - type: booking_date
+      value: yesterday
+      start: 38
+      end: 47
+      normalized: '2026-11-29'
+    - type: booking_reference
+      value: BK-2026-8812
+      start: 56
+      end: 68
+    - type: feedback_rating
+      value: 4.5/5
+      start: 106
+      end: 111
+      normalized: 4.5
+    - type: feedback_text
+      value: Lovely atmosphere and polite staff
+      start: 70
+      end: 104
+    id: RES214
+  - intent: feedback.submit
+    text: Great ambiance and cocktails tonight, but pasta was slightly oversalted.
+      Overall 4/5.
+    entities:
+    - type: booking_date
+      value: tonight
+      start: 29
+      end: 36
+      normalized: '2026-11-30'
+    - type: feedback_rating
+      value: 4/5
+      start: 81
+      end: 84
+      normalized: 4
+    - type: feedback_text
+      value: Great ambiance and cocktails but pasta slightly oversalted
+    id: RES215
+  - intent: feedback.submit
+    text: Our server Mark was fantastic! Extremely courteous and made our anniversary
+      unforgettable. 5 out of 5.
+    entities:
+    - type: feedback_rating
+      value: 5 out of 5
+      start: 91
+      end: 101
+      normalized: 5
+    - type: feedback_text
+      value: Server Mark was fantastic and courteous
+    id: RES216
+  - intent: feedback.submit
+    text: Extremely slow service during Sunday lunch. Waited an hour for appetizers.
+      2 stars.
+    entities:
+    - type: booking_date
+      value: Sunday
+      start: 30
+      end: 36
+      normalized: '2026-11-29'
+    - type: feedback_rating
+      value: 2 stars
+      start: 75
+      end: 82
+      normalized: 2
+    - type: feedback_text
+      value: Extremely slow service, waited an hour for appetizers
+    id: RES217
+  - intent: feedback.submit
+    text: Delicious food and great wine pairings for booking REF-99014. We will definitely
+      return! 5/5 stars.
+    entities:
+    - type: booking_reference
+      value: REF-99014
+      start: 51
+      end: 60
+    - type: feedback_rating
+      value: 5/5 stars
+      start: 89
+      end: 98
+      normalized: 5
+    - type: feedback_text
+      value: Delicious food and great wine pairings
+      start: 0
+      end: 38
+    id: RES218
+  - intent: feedback.submit
+    text: 'The seafood risotto was phenomenal. Compliments to the chef! Score: 9/10.'
+    entities:
+    - type: feedback_rating
+      value: 9/10
+      start: 68
+      end: 72
+      normalized: 9
+    - type: feedback_text
+      value: Seafood risotto was phenomenal
+    id: RES219
+  - intent: feedback.submit
+    text: 'Disappointing visit last Saturday. Table was cramped and noisy near the
+      kitchen. Rating: 2.5/5.'
+    entities:
+    - type: booking_date
+      value: last Saturday
+      start: 20
+      end: 33
+      normalized: '2026-11-28'
+    - type: feedback_rating
+      value: 2.5/5
+      start: 89
+      end: 94
+      normalized: 2.5
+    - type: feedback_text
+      value: Table was cramped and noisy near kitchen
+    id: RES220
+  - intent: feedback.submit
+    text: Loved the vegan tasting menu! Creative flavors and lovely presentation.
+      Solid 5 stars.
+    entities:
+    - type: feedback_rating
+      value: 5 stars
+      start: 78
+      end: 85
+      normalized: 5
+    - type: feedback_text
+      value: Creative vegan tasting menu and lovely presentation
+    id: RES221
+  - intent: feedback.submit
+    text: Everything was mediocre given the high price point. Expected much better.
+      3/5.
+    entities:
+    - type: feedback_rating
+      value: 3/5
+      start: 74
+      end: 77
+      normalized: 3
+    - type: feedback_text
+      value: Mediocre experience for the high price
+    id: RES222
+  - intent: feedback.submit
+    text: Poor customer care when we arrived for BK-2026-1188. Host was rude and unhelpful.
+      1/5 stars.
+    entities:
+    - type: booking_reference
+      value: BK-2026-1188
+      start: 39
+      end: 51
+    - type: feedback_rating
+      value: 1/5 stars
+      start: 82
+      end: 91
+      normalized: 1
+    - type: feedback_text
+      value: Host was rude and unhelpful
+      start: 53
+      end: 80
+    id: RES223
+  - intent: feedback.submit
+    text: Best dining experience of the year! Exceptional wine list and dessert cart.
+      10 out of 10.
+    entities:
+    - type: feedback_rating
+      value: 10 out of 10
+      start: 76
+      end: 88
+      normalized: 10
+    - type: feedback_text
+      value: Exceptional wine list and dessert cart
+      start: 36
+      end: 74
+    id: RES224
+  - intent: feedback.submit
+    text: Nice cozy atmosphere but the duck breast was overcooked. Giving 3 stars.
+    entities:
+    - type: feedback_rating
+      value: 3 stars
+      start: 64
+      end: 71
+      normalized: 3
+    - type: feedback_text
+      value: Duck breast was overcooked
+    id: RES225
+  - intent: feedback.submit
+    text: We celebrated our graduation last night. Flawless hospitality and generous
+      portions! 5 stars.
+    entities:
+    - type: booking_date
+      value: last night
+      start: 29
+      end: 39
+      normalized: '2026-11-29'
+    - type: feedback_rating
+      value: 5 stars
+      start: 85
+      end: 92
+      normalized: 5
+    - type: feedback_text
+      value: Flawless hospitality and generous portions
+      start: 41
+      end: 83
+    id: RES226
+  - intent: feedback.submit
+    text: The bill had an incorrect bottle of wine charged on REF-77120. Rectified
+      quickly though. 3.5/5.
+    entities:
+    - type: booking_reference
+      value: REF-77120
+      start: 52
+      end: 61
+    - type: feedback_rating
+      value: 3.5/5
+      start: 89
+      end: 94
+      normalized: 3.5
+    - type: feedback_text
+      value: Billing mistake but rectified quickly
+    id: RES227
+  - intent: feedback.submit
+    text: 'Average meal, nothing to write home about. Service was decent though. Rating:
+      3/5.'
+    entities:
+    - type: feedback_rating
+      value: 3/5
+      start: 78
+      end: 81
+      normalized: 3
+    - type: feedback_text
+      value: Average meal but decent service
+    id: RES228
+  - intent: feedback.submit
+    text: Superb experience yesterday evening! Friendly sommelier and mouthwatering
+      ribeye. 5/5.
+    entities:
+    - type: booking_date
+      value: yesterday evening
+      start: 18
+      end: 35
+      normalized: '2026-11-29'
+    - type: feedback_rating
+      value: 5/5
+      start: 82
+      end: 85
+      normalized: 5
+    - type: feedback_text
+      value: Friendly sommelier and mouthwatering ribeye
+      start: 37
+      end: 80
+    id: RES229
+  - intent: feedback.submit
+    text: Our table was right next to the drafty front entrance. Very cold dining.
+      2 out of 5 stars.
+    entities:
+    - type: feedback_rating
+      value: 2 out of 5 stars
+      start: 73
+      end: 89
+      normalized: 2
+    - type: feedback_text
+      value: Cold table next to drafty entrance
+    id: RES230
+  - intent: feedback.submit
+    text: Exceptional brunch today! The eggs benedict and fresh juices were top tier.
+      4.8/5.
+    entities:
+    - type: booking_date
+      value: today
+      start: 19
+      end: 24
+      normalized: '2026-11-30'
+    - type: feedback_rating
+      value: 4.8/5
+      start: 76
+      end: 81
+      normalized: 4.8
+    - type: feedback_text
+      value: Top tier eggs benedict and fresh juices
+    id: RES231
+  - intent: feedback.submit
+    text: The soup was cold and drinks took 30 minutes to arrive. Not returning. 1
+      star.
+    entities:
+    - type: feedback_rating
+      value: 1 star
+      start: 71
+      end: 77
+      normalized: 1
+    - type: feedback_text
+      value: Cold soup and drinks took 30 minutes
+    id: RES232
+  - intent: feedback.submit
+    text: Great family gathering on Friday for booking BK-2026-9921. Kids loved the
+      pizzas! 5 stars.
+    entities:
+    - type: booking_date
+      value: Friday
+      start: 26
+      end: 32
+      normalized: '2026-11-27'
+    - type: booking_reference
+      value: BK-2026-9921
+      start: 45
+      end: 57
+    - type: feedback_rating
+      value: 5 stars
+      start: 82
+      end: 89
+      normalized: 5
+    - type: feedback_text
+      value: Great family gathering, kids loved pizzas
+    id: RES233
+  - intent: feedback.submit
+    text: Pleasant dinner overall, polite waitstaff and clean restrooms. 4 stars.
+    entities:
+    - type: feedback_rating
+      value: 4 stars
+      start: 63
+      end: 70
+      normalized: 4
+    - type: feedback_text
+      value: Pleasant dinner, polite waitstaff, clean restrooms
+    id: RES234
+  - intent: feedback.inquiry
+    text: How can I leave a review about my experience at your restaurant?
+    entities: []
+    id: RES235
+  - intent: feedback.inquiry
+    text: Can I provide feedback about my reservation BK-2026-1042?
+    entities:
+    - type: booking_reference
+      value: BK-2026-1042
+      start: 44
+      end: 56
+    id: RES236
+  - intent: feedback.inquiry
+    text: Where on your website can I fill out a customer satisfaction survey?
+    entities: []
+    id: RES237
+  - intent: feedback.inquiry
+    text: Who can I contact to submit a formal complaint regarding poor service during
+      my visit yesterday?
+    entities:
+    - type: booking_date
+      value: yesterday
+      start: 86
+      end: 95
+      normalized: '2026-11-29'
+    id: RES238
+  - intent: feedback.inquiry
+    text: Is there an online feedback form where I can rate the dishes we ordered?
+    entities: []
+    id: RES239
+  - intent: feedback.inquiry
+    text: Do you send an email questionnaire after dining so we can give feedback
+      on our booking REF-40192?
+    entities:
+    - type: booking_reference
+      value: REF-40192
+      start: 87
+      end: 96
+    id: RES240
+  - intent: feedback.inquiry
+    text: Where do customers usually post online reviews for this restaurant?
+    entities: []
+    id: RES241
+  - intent: feedback.inquiry
+    text: How do I send my compliments directly to the head chef?
+    entities: []
+    id: RES242
+  - intent: feedback.inquiry
+    text: Can I submit private feedback directly to the general manager instead of
+      public reviews?
+    entities: []
+    id: RES243
+  - intent: feedback.inquiry
+    text: Is there a QR code on the receipt to rate our dinner tonight?
+    entities:
+    - type: booking_date
+      value: tonight
+      start: 53
+      end: 60
+      normalized: '2026-11-30'
+    id: RES244
+  - intent: feedback.inquiry
+    text: How can we report an incident with a staff member from our dinner yesterday?
+    entities:
+    - type: booking_date
+      value: yesterday
+      start: 66
+      end: 75
+      normalized: '2026-11-29'
+    id: RES245
+  - intent: feedback.inquiry
+    text: Does the restaurant have a comment card or suggestion box on site?
+    entities: []
+    id: RES246
+  - intent: feedback.inquiry
+    text: Where can I submit feedback regarding allergy handling for ref BK-2026-7719?
+    entities:
+    - type: booking_reference
+      value: BK-2026-7719
+      start: 63
+      end: 75
+    id: RES247
+  - intent: feedback.inquiry
+    text: What email address should I write to regarding food quality concerns?
+    entities: []
+    id: RES248
+  - intent: feedback.inquiry
+    text: Can I review your wine list selection and provide recommendations?
+    entities: []
+    id: RES249
+  - intent: feedback.inquiry
+    text: Do you follow up on negative customer feedback submitted through your app?
+    entities: []
+    id: RES250
+  - intent: feedback.inquiry
+    text: How can I share feedback about our corporate event booking REF-88123?
+    entities:
+    - type: booking_reference
+      value: REF-88123
+      start: 59
+      end: 68
+    id: RES251
+  - intent: feedback.inquiry
+    text: Is there a customer feedback hotline I can call?
+    entities: []
+    id: RES252
+  - intent: feedback.inquiry
+    text: Can I leave feedback specifically about the valet parking service?
+    entities: []
+    id: RES253
+  - intent: feedback.inquiry
+    text: Where can I rate the restaurant on Google or TripAdvisor?
+    entities: []
+    id: RES254
+  - intent: feedback.inquiry
+    text: Who should I contact to praise the waiter who served table 14 last night?
+    entities:
+    - type: booking_date
+      value: last night
+      start: 62
+      end: 72
+      normalized: '2026-11-29'
+    id: RES255
+  - intent: feedback.inquiry
+    text: How long do managers take to respond to feedback sent through the website?
+    entities: []
+    id: RES256
+  - intent: feedback.inquiry
+    text: Can I provide feedback anonymously regarding my visit last Friday?
+    entities:
+    - type: booking_date
+      value: last Friday
+      start: 54
+      end: 65
+      normalized: '2026-11-27'
+    id: RES257
+  - intent: feedback.inquiry
+    text: Where do I voice a complaint about an overcharged bill for booking BK-2026-5502?
+    entities:
+    - type: booking_reference
+      value: BK-2026-5502
+      start: 67
+      end: 79
+    id: RES258
+  - intent: feedback.inquiry
+    text: Is there a survey link for our booking REF-11940?
+    entities:
+    - type: booking_reference
+      value: REF-11940
+      start: 39
+      end: 48
+    id: RES259
+  - intent: feedback.inquiry
+    text: How can I provide suggestions for new vegan options on your menu?
+    entities: []
+    id: RES260
