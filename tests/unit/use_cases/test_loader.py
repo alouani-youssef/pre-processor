@@ -44,7 +44,7 @@ def test_ontology_covers_dataset_intents_and_types() -> None:
     intents = {i.name for i in uc.intents}
     roles = {"previous_value", "new_value"}
     known_types = {e.name for e in uc.entities} | {lb.name for lb in uc.labels} | roles
-    for path in [*Path("use_cases/en").glob("*.yaml"), *Path("use_cases/fr").glob("*.yaml")]:
+    for path in [*Path("use_cases/reservation/en").glob("*.yaml"), *Path("use_cases/reservation/fr").glob("*.yaml")]:
         for example in yaml.safe_load(path.read_text())["dataset"]["examples"]:
             assert example["intent"] in intents, (path, example["id"])
             for ent in example.get("entities") or []:

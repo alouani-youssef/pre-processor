@@ -19,7 +19,7 @@
 - Duckling image pinned to `rasa/duckling:0.2.0.2-r4`.
 - No business logic in route handlers. No FastAPI/SQLAlchemy imports in `app.core`.
 - No implicit clock: anything time-relative takes `reference_time` (timezone-aware) + `timezone`.
-- Do not move or edit files under `use_cases/en|fr|ar/` (owner-maintained datasets).
+- Do not move or edit files under `use_cases/reservation/en|fr|ar/` (owner-maintained datasets).
 - Do not create empty packages for future phases.
 - Git: work on branch `feat/phase-1-foundation`. Commit messages must not contain Co-authored-by trailers or any mention of Claude.
 - **Before Task 1:** the owner's current uncommitted work (Dockerfile, compose, `src/`, `use_cases/`, `AGENTS.md`, `.env.example`, `TECHNICAL_SPECS.md`, docs) must be committed by the owner, or committed with the owner's explicit OK, so that the branch starts clean.
@@ -36,30 +36,32 @@
 
 ## File Map
 
-| Path | Responsibility |
-|---|---|
-| `pyproject.toml`, `uv.lock`, `Dockerfile`, `docker-compose.yaml`, `.env.example` | Toolchain, deps, runtime (Task 1–2) |
-| `src/settings/envs.py`, `src/settings/__init__.py` | `Settings` (pydantic-settings), `get_settings()` (Task 2) |
-| `src/app/app.py` | Entry point (`main`), uses `get_settings()` (Task 2) |
-| `src/app/core/contracts/{language,entities,intents,slots,labels,context,inference}.py` | Runtime contracts (Task 3) |
-| `src/app/core/interfaces.py`, `src/app/core/exceptions.py` | Engine Protocols, exception hierarchy (Task 3) |
-| `src/app/core/contracts/{use_case,dataset}.py` | Ontology + dataset-example schemas (Task 4) |
-| `use_cases/reservation_management.yaml`, `src/app/use_cases/loader.py` | Reservation ontology + loader (Task 5) |
-| `src/app/persistence/db.py`, `alembic.ini`, `migrations/` | DB wiring + baseline migration (Task 6) |
-| `src/app/readiness.py`, `src/app/routes.py`, `src/app/server.py` | Readiness service + `/ready` (Task 7) |
-| `README.md` | Docs (Task 8) |
-| `tests/unit/…`, `tests/integration/…` | Tests per task |
+| Path                                                                                   | Responsibility                                            |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `pyproject.toml`, `uv.lock`, `Dockerfile`, `docker-compose.yaml`, `.env.example`       | Toolchain, deps, runtime (Task 1–2)                       |
+| `src/settings/envs.py`, `src/settings/__init__.py`                                     | `Settings` (pydantic-settings), `get_settings()` (Task 2) |
+| `src/app/app.py`                                                                       | Entry point (`main`), uses `get_settings()` (Task 2)      |
+| `src/app/core/contracts/{language,entities,intents,slots,labels,context,inference}.py` | Runtime contracts (Task 3)                                |
+| `src/app/core/interfaces.py`, `src/app/core/exceptions.py`                             | Engine Protocols, exception hierarchy (Task 3)            |
+| `src/app/core/contracts/{use_case,dataset}.py`                                         | Ontology + dataset-example schemas (Task 4)               |
+| `use_cases/reservation_management.yaml`, `src/app/use_cases/loader.py`                 | Reservation ontology + loader (Task 5)                    |
+| `src/app/persistence/db.py`, `alembic.ini`, `migrations/`                              | DB wiring + baseline migration (Task 6)                   |
+| `src/app/readiness.py`, `src/app/routes.py`, `src/app/server.py`                       | Readiness service + `/ready` (Task 7)                     |
+| `README.md`                                                                            | Docs (Task 8)                                             |
+| `tests/unit/…`, `tests/integration/…`                                                  | Tests per task                                            |
 
 ---
 
 ### Task 1: Toolchain, dependencies, Docker
 
 **Files:**
+
 - Modify: `pyproject.toml`, `Dockerfile`, `docker-compose.yaml`
 - Regenerate: `uv.lock`
 - Test: `tests/unit/test_dependencies.py`
 
 **Interfaces:**
+
 - Produces: an installable project where `import app`, `import settings` and every spec §10 library import under Python 3.12. The pytest marker `integration` exists and is deselected by default.
 
 - [ ] **Step 1: Write the failing test** `tests/unit/test_dependencies.py`
@@ -147,10 +149,12 @@ git commit -m "build: move to Python 3.12 and install the spec dependency set"
 ### Task 2: Settings with pydantic-settings
 
 **Files:**
+
 - Modify: `src/settings/envs.py`, `src/settings/__init__.py`, `src/app/app.py`, `.env.example`
 - Test: `tests/unit/test_settings.py`
 
 **Interfaces:**
+
 - Consumes: Task 1 environment.
 - Produces: `settings.Settings` (a `BaseSettings`) and `settings.get_settings() -> Settings` (`functools.lru_cache`d). There is no module-level `settings` instance any more, and `src/app/app.py` calls `get_settings()`.
   - Fields (env var = upper-cased name, default): `host: str = "0.0.0.0"`, `port: int = 3000`, `database_host: str = "localhost"`, `database_port: int = 5432`, `database_username: str = "postgres"`, `database_password: SecretStr = SecretStr("postgres")`, `database_db: str = "app_db"`, `duckling_url: str = "http://localhost:8000"`, `duckling_timeout_seconds: float = 5.0` (`gt=0`), `use_case_path: Path = Path("use_cases/reservation_management.yaml")`, `artifacts_dir: Path = Path("artifacts")`.
@@ -205,10 +209,12 @@ git commit -m "feat(settings): load configuration with pydantic-settings and psy
 ### Task 3: Runtime contracts, interfaces, exceptions
 
 **Files:**
+
 - Create: `src/app/core/__init__.py`, `src/app/core/contracts/__init__.py`, `src/app/core/contracts/{language,entities,intents,slots,labels,context,inference}.py`, `src/app/core/interfaces.py`, `src/app/core/exceptions.py`
 - Test: `tests/unit/core/test_contracts.py`
 
 **Interfaces:**
+
 - Produces (all Pydantic v2 `BaseModel`, `model_config = ConfigDict(frozen=True, extra="forbid")`, unless noted):
   - `language.py`: `LanguageCode = Literal["en", "fr"]`. `SUPPORTED_LANGUAGES: tuple[LanguageCode, ...] = ("en", "fr")`. `DetectedLanguage(code: str, confidence: float | None)`. `code` is a plain `str` (an ISO 639-1-ish code; may be unsupported). Confidence, when set, must be in [0, 1].
   - `entities.py`: `EntityRole = Literal["previous", "new"]`. `Entity(type: str, raw: str, value: Any, start: int (ge=0), end: int, extractor: str, confidence: float | None = None (0..1), role: EntityRole | None = None, metadata: dict[str, Any] = {})`. A model validator requires `end > start`.
@@ -273,10 +279,12 @@ git commit -m "feat(core): add typed runtime contracts, engine interfaces and ex
 ### Task 4: Use-case and dataset schemas
 
 **Files:**
+
 - Create: `src/app/core/contracts/use_case.py`, `src/app/core/contracts/dataset.py`
 - Test: `tests/unit/core/test_use_case_schema.py`, `tests/unit/core/test_dataset_schema.py`
 
 **Interfaces:**
+
 - Consumes: `LanguageCode`, `EntityRole` (Task 3).
 - Produces (frozen, `extra="forbid"`):
   - `EntityType = Literal["person", "phone", "email", "number", "date", "time", "reference", "text", "status"]`
@@ -313,7 +321,7 @@ def test_span_beyond_text_is_rejected():
 def test_label_without_offsets_is_accepted():     # {"type": "policy_topic", "value": "dress_code"}
 def test_span_and_label_discriminated():          # entities[0] is AnnotatedSpan, entities[1] is AnnotatedLabel
 def test_real_en_train_spans_parse():
-    # load use_cases/en/reservation_management_train.yaml with yaml.safe_load; for every example whose
+    # load use_cases/reservation/en/reservation_management_train.yaml with yaml.safe_load; for every example whose
     # entities all carry start/end, DatasetExample.model_validate succeeds. Mark xfail(strict=False) with
     # reason="owner is still fixing datasets" if any fail; print the count.
 ```
@@ -342,31 +350,34 @@ git commit -m "feat(core): add use-case ontology and dataset example schemas"
 ### Task 5: Reservation ontology + loader
 
 **Files:**
+
 - Create: `use_cases/reservation_management.yaml`, `src/app/use_cases/__init__.py`, `src/app/use_cases/loader.py`
 - Test: `tests/unit/use_cases/test_loader.py`
 
 **Interfaces:**
+
 - Consumes: `UseCase` (Task 4), `UseCaseValidationError` (Task 3).
 - Produces: `load_use_case(path: Path) -> UseCase`. It raises `UseCaseValidationError` for a missing file (`"use case file not found: <path>"`), invalid YAML, a non-mapping top level, or a schema failure. The message contains the file path and each Pydantic error's `loc` joined with `.` plus its `msg`. No other exception types escape.
 
 **Ontology content** (`name: reservation_management`, `version: 1`, `languages: [en, fr]`):
+
 - intents: the 10 from the design §2.
 - entities (name → type, hint): `customer_name`→person/ner, `phone`→phone/pattern, `email`→email/pattern, `party_size`→number/duckling, `booking_date`→date/duckling, `booking_time`→time/duckling, `booking_reference`→reference/pattern, `special_request`→text, `cancellation_reason`→text, `feedback_text`→text, `feedback_rating`→number/duckling, `reservation_status`→status/dictionary with `allowed_values: [confirmed, pending, waitlisted, cancelled, seated, unconfirmed]`.
 - labels: `modification_field` with allowed values `[party_size, booking_date, booking_time, customer_name, email, phone, special_request]`. `policy_topic` with allowed values = every distinct `normalized`-else-`value` of `policy_topic` across `use_cases/{en,fr}/*.yaml` (52 values at time of writing; generate them, sort them, paste them in).
 - slots (`*` = required). `prev/new` = two slots, `previous_value` (roles `[previous]`) and `new_value*` (roles `[new]`), each accepting `[party_size, booking_date, booking_time, customer_name, email, phone, special_request]`:
 
-| intent | slots |
-|---|---|
-| reservation.create | party_size*, booking_date*, booking_time*, customer_name*, phone, email, special_request |
-| reservation.check_in | customer_name, booking_reference, party_size, booking_date, booking_time, special_request |
-| reservation.modify | booking_reference*, customer_name, prev/new |
-| reservation.cancel | booking_reference*, customer_name, booking_date, booking_time, party_size, email, cancellation_reason |
-| reservation.status | booking_reference, customer_name, email, booking_date, booking_time, party_size, reservation_status |
-| reservation.availability | party_size*, booking_date*, booking_time, special_request |
-| policy.inquiry | party_size, special_request |
-| policy.cancellation | booking_date, party_size, previous_value (roles [previous]), new_value (roles [new], not required) |
-| feedback.submit | feedback_text*, feedback_rating, booking_date, booking_reference |
-| feedback.inquiry | booking_reference, customer_name, email, booking_date, feedback_text |
+| intent                   | slots                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| reservation.create       | party_size*, booking_date*, booking_time*, customer_name*, phone, email, special_request               |
+| reservation.check_in     | customer_name, booking_reference, party_size, booking_date, booking_time, special_request              |
+| reservation.modify       | booking_reference\*, customer_name, prev/new                                                           |
+| reservation.cancel       | booking_reference\*, customer_name, booking_date, booking_time, party_size, email, cancellation_reason |
+| reservation.status       | booking_reference, customer_name, email, booking_date, booking_time, party_size, reservation_status    |
+| reservation.availability | party_size*, booking_date*, booking_time, special_request                                              |
+| policy.inquiry           | party_size, special_request                                                                            |
+| policy.cancellation      | booking_date, party_size, previous_value (roles [previous]), new_value (roles [new], not required)     |
+| feedback.submit          | feedback_text\*, feedback_rating, booking_date, booking_reference                                      |
+| feedback.inquiry         | booking_reference, customer_name, email, booking_date, feedback_text                                   |
 
 Each slot named after an entity accepts exactly that entity. Put a YAML comment at the top: `# Draft intent→slot mapping, pending owner review.`
 
@@ -414,10 +425,12 @@ git commit -m "feat(use-cases): add reservation ontology and validating loader"
 ### Task 6: Persistence + Alembic baseline
 
 **Files:**
+
 - Create: `src/app/persistence/__init__.py`, `src/app/persistence/db.py`, `alembic.ini`, `migrations/env.py`, `migrations/script.py.mako`, `migrations/versions/<rev>_baseline.py`
 - Test: `tests/unit/persistence/test_db.py`, `tests/integration/test_database.py`
 
 **Interfaces:**
+
 - Consumes: `Settings.database_url` (Task 2).
 - Produces:
   - `NAMING_CONVENTION: dict[str, str]`, the standard SQLAlchemy set: `ix_%(column_0_label)s`, `uq_%(table_name)s_%(column_0_name)s`, `ck_%(table_name)s_%(constraint_name)s`, `fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s`, `pk_%(table_name)s`.
@@ -465,11 +478,13 @@ git commit -m "feat(persistence): add SQLAlchemy base, engine factory and Alembi
 ### Task 7: Readiness endpoint
 
 **Files:**
+
 - Create: `src/app/readiness.py`
 - Modify: `src/app/routes.py`, `src/app/server.py`
 - Test: `tests/unit/test_readiness.py`, `tests/unit/test_routes.py`, `tests/integration/test_ready.py`
 
 **Interfaces:**
+
 - Consumes: `create_db_engine` (Task 6), `get_settings` (Task 2).
 - Produces:
   - `DependencyStatus(BaseModel, frozen): ok: bool, detail: str | None = None`
@@ -530,9 +545,11 @@ git commit -m "feat(api): add /ready endpoint checking Postgres and Duckling"
 ### Task 8: README
 
 **Files:**
+
 - Modify: `README.md`
 
 **Interfaces:**
+
 - Consumes: everything above (commands, env vars, layout).
 
 - [ ] **Step 1: Write `README.md`** with the 10 sections from design §5.1, in that order. Fixed content:

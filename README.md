@@ -24,14 +24,47 @@ FR: "Je voudrais réserver une table pour 4 personnes demain à 20h"
   "intent": { "name": "reservation.create", "confidence": 0.96 },
   "intents": [{ "name": "reservation.create", "confidence": 0.96 }],
   "entities": [
-    { "type": "party_size", "raw": "3", "value": 3, "start": 17, "end": 18,
-      "extractor": "duckling", "confidence": null, "role": null, "metadata": {} }
+    {
+      "type": "party_size",
+      "raw": "3",
+      "value": 3,
+      "start": 17,
+      "end": 18,
+      "extractor": "duckling",
+      "confidence": null,
+      "role": null,
+      "metadata": {}
+    }
   ],
   "slots": {
-    "party_size":    { "value": 3, "type": "number", "required": true, "status": "filled", "source": "entity" },
-    "booking_date":  { "value": "2026-12-01", "type": "date", "required": true, "status": "filled", "source": "entity" },
-    "booking_time":  { "value": "20:00", "type": "time", "required": true, "status": "filled", "source": "entity" },
-    "customer_name": { "value": null, "type": "person", "required": true, "status": "missing", "source": null }
+    "party_size": {
+      "value": 3,
+      "type": "number",
+      "required": true,
+      "status": "filled",
+      "source": "entity"
+    },
+    "booking_date": {
+      "value": "2026-12-01",
+      "type": "date",
+      "required": true,
+      "status": "filled",
+      "source": "entity"
+    },
+    "booking_time": {
+      "value": "20:00",
+      "type": "time",
+      "required": true,
+      "status": "filled",
+      "source": "entity"
+    },
+    "customer_name": {
+      "value": null,
+      "type": "person",
+      "required": true,
+      "status": "missing",
+      "source": null
+    }
   },
   "labels": [],
   "missing_slots": ["customer_name"],
@@ -108,15 +141,15 @@ The language models are pinned: the spaCy models in `uv.lock` (version 3.8.0), a
 
 Layer 0 (language) is served under `/v1`. Every `POST` takes `{"text": "..."}` (1 to 10,000 characters). Interactive docs: `localhost:3000/docs`.
 
-| Endpoint | Returns |
-|---|---|
-| `GET /health` | `{"status": "ok"}` when the process is up |
-| `GET /ready` | Postgres, Duckling, FastText and spaCy status; 503 if any failed |
-| `POST /v1/detect` | `status` (`detected` / `unsupported` / `uncertain`), `language`, `confidence`, FastText `candidates` |
+| Endpoint             | Returns                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `GET /health`        | `{"status": "ok"}` when the process is up                                                                    |
+| `GET /ready`         | Postgres, Duckling, FastText and spaCy status; 503 if any failed                                             |
+| `POST /v1/detect`    | `status` (`detected` / `unsupported` / `uncertain`), `language`, `confidence`, FastText `candidates`         |
 | `POST /v1/normalize` | `original`, normalized `text`, `lowered`, and `spans` mapping each normalized character back to the original |
-| `POST /v1/tokenize` | `detection` plus `tokens` (original and normalized offsets, word features) |
-| `POST /v1/process` | `detection`, `normalized` and `tokens` in one call |
-| `GET /v1/languages` | supported languages and their capabilities |
+| `POST /v1/tokenize`  | `detection` plus `tokens` (original and normalized offsets, word features)                                   |
+| `POST /v1/process`   | `detection`, `normalized` and `tokens` in one call                                                           |
+| `GET /v1/languages`  | supported languages and their capabilities                                                                   |
 
 The engine detects the language itself and never guesses: `unsupported` and `uncertain` are 200 answers with `tokens: null`. A model that failed to load gives 503 on the endpoints that need it.
 
@@ -160,24 +193,24 @@ DUCKLING_URL=http://localhost:8000 uv run python -m app.evaluation.entities --sp
 
 All settings are read from environment variables, then from `.env` (see `src/settings/envs.py`).
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `HOST` | `0.0.0.0` | Address the API binds to |
-| `PORT` | `3000` | API port |
-| `DATABASE_HOST` | `localhost` | Postgres host (`postgres` inside compose) |
-| `DATABASE_PORT` | `5432` | Postgres port |
-| `DATABASE_USERNAME` | `postgres` | Postgres user |
-| `DATABASE_PASSWORD` | `postgres` | Postgres password. Special characters are safe |
-| `DATABASE_DB` | `app_db` | Database name |
-| `DUCKLING_PORT` | `8000` | Host port compose publishes Duckling on |
-| `DUCKLING_URL` | `http://localhost:8000` | Duckling base URL (`http://duckling:8000` inside compose) |
-| `DUCKLING_TIMEOUT_SECONDS` | `5` | HTTP timeout for Duckling calls |
-| `USE_CASE_PATH` | `use_cases/reservation_management.yaml` | Active use-case ontology |
-| `ARTIFACTS_DIR` | `artifacts` | Where model packages will be written (later phases) |
-| `FASTTEXT_MODEL_PATH` | `models/lid.176.ftz` | FastText language identification model |
-| `SPACY_MODELS` | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy model package per language (JSON) |
-| `LANGUAGE_THRESHOLD` | `0.80` | Minimum relative EN/FR confidence for `detected` |
-| `LANGUAGE_FLOOR` | `0.30` | Minimum raw FastText score of the top language |
+| Variable                   | Default                                             | Purpose                                                   |
+| -------------------------- | --------------------------------------------------- | --------------------------------------------------------- |
+| `HOST`                     | `0.0.0.0`                                           | Address the API binds to                                  |
+| `PORT`                     | `3000`                                              | API port                                                  |
+| `DATABASE_HOST`            | `localhost`                                         | Postgres host (`postgres` inside compose)                 |
+| `DATABASE_PORT`            | `5432`                                              | Postgres port                                             |
+| `DATABASE_USERNAME`        | `postgres`                                          | Postgres user                                             |
+| `DATABASE_PASSWORD`        | `postgres`                                          | Postgres password. Special characters are safe            |
+| `DATABASE_DB`              | `app_db`                                            | Database name                                             |
+| `DUCKLING_PORT`            | `8000`                                              | Host port compose publishes Duckling on                   |
+| `DUCKLING_URL`             | `http://localhost:8000`                             | Duckling base URL (`http://duckling:8000` inside compose) |
+| `DUCKLING_TIMEOUT_SECONDS` | `5`                                                 | HTTP timeout for Duckling calls                           |
+| `USE_CASE_PATH`            | `use_cases/reservation_management.yaml`             | Active use-case ontology                                  |
+| `ARTIFACTS_DIR`            | `artifacts`                                         | Where model packages will be written (later phases)       |
+| `FASTTEXT_MODEL_PATH`      | `models/lid.176.ftz`                                | FastText language identification model                    |
+| `SPACY_MODELS`             | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy model package per language (JSON)                   |
+| `LANGUAGE_THRESHOLD`       | `0.80`                                              | Minimum relative EN/FR confidence for `detected`          |
+| `LANGUAGE_FLOOR`           | `0.30`                                              | Minimum raw FastText score of the top language            |
 
 ## Project layout
 
@@ -223,13 +256,13 @@ A **use case** is one YAML ontology, for example `use_cases/reservation_manageme
 
 `load_use_case()` validates the cross-references: a slot can only accept declared entities, slots can only belong to declared intents, and names must be unique.
 
-**Datasets** live in one folder per language (`use_cases/en/`, `use_cases/fr/`), with a train and an eval file each. Annotated values come in three kinds:
+**Datasets** live in one folder per language (`use_cases/reservation/en/`, `use_cases/reservation/fr/`), with a train and an eval file each. Annotated values come in three kinds:
 
-| Kind | Example | Has offsets? |
-|---|---|---|
-| Span | `customer_name: "John Smith"`, `feedback_text` (an exact quote) | yes: `start`/`end`, and `text[start:end] == value` |
-| Span with a role | `previous_value: "3"` / `new_value: "5"` in a modification | yes |
-| Label | `policy_topic: dress_code` | no |
+| Kind             | Example                                                         | Has offsets?                                       |
+| ---------------- | --------------------------------------------------------------- | -------------------------------------------------- |
+| Span             | `customer_name: "John Smith"`, `feedback_text` (an exact quote) | yes: `start`/`end`, and `text[start:end] == value` |
+| Span with a role | `previous_value: "3"` / `new_value: "5"` in a modification      | yes                                                |
+| Label            | `policy_topic: dress_code`                                      | no                                                 |
 
 Every dataset declares a fixed `reference_time` and timezone, so expected values for relative dates ("tomorrow") stay correct over time. Supported languages are **English and French**. The `ar/` data is kept for later.
 

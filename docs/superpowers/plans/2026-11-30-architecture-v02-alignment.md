@@ -5,6 +5,7 @@
 **Goal:** Make the ontology schema, the slot contracts and `use_cases/reservation_management.yaml` match ARCHITECTURE.md / TECHNICAL_SPECS v0.2, and make `main`'s ontology load again.
 
 **Architecture:**
+
 - Per-type constraint models live in a new `app.core.contracts.constraints` module.
 - `EntityDefinition` parses its `constraints` with the model for its `type`.
 - `UseCase` checks each slot's constraints against every entity the slot accepts, and rejects any that loosen the entity's bounds.
@@ -17,10 +18,10 @@
 ## Global Constraints
 
 - Supported languages stay `"en"`, `"fr"` (`LanguageCode`). Do not add `ar`.
-- Do not edit anything under `use_cases/en|fr|ar/` (owner-maintained datasets).
+- Do not edit anything under `use_cases/reservation/en|fr|ar/` (owner-maintained datasets).
 - All contract models extend `FrozenModel` (`frozen=True, extra="forbid"`): unknown keys must fail.
 - No FastAPI or SQLAlchemy imports in `app.core`.
-- No constraint *evaluation* (date math, phone parsing, regex matching of values) in this phase. Only declaration and validation.
+- No constraint _evaluation_ (date math, phone parsing, regex matching of values) in this phase. Only declaration and validation.
 - Thresholds default to `language: 0.80`, `intent: 0.50`, `slot: 0.50`.
 - Work on branch `phase-1.5-v02-alignment`. Commit messages carry no Co-authored-by trailers and no mention of Claude.
 - Verification gate for every task: `uv run pytest -q`, `uv run ruff check . && uv run ruff format --check .`, and `uv run mypy src tests` must all pass. Task 4 is the exception: the 3 loader tests fail until Task 4 lands.
@@ -39,11 +40,13 @@
 ### Task 1: Per-type constraint models
 
 **Files:**
+
 - Create: `src/app/core/contracts/constraints.py`
 - Modify: `src/app/core/contracts/__init__.py` (exports)
 - Test: `tests/unit/core/test_constraints.py`
 
 **Interfaces:**
+
 - Produces:
   - one model per type, all `FrozenModel` with every field optional (default `None`):
     - `NumberConstraints(min: float | None, max: float | None, integer: bool | None)`
@@ -147,11 +150,13 @@ git commit -m "feat(contracts): add per-type constraint models and loosening che
 ### Task 2: Ontology schema v0.2
 
 **Files:**
+
 - Modify: `src/app/core/contracts/use_case.py`
 - Modify: `src/app/core/contracts/__init__.py` (export `Thresholds`)
 - Test: `tests/unit/core/test_use_case_schema.py`
 
 **Interfaces:**
+
 - Consumes: `parse_constraints`, `loosened_keys`, `Constraints`, `EntityType` from Task 1.
 - Produces:
   - `IntentDefinition.name` pattern becomes `^([a-z_]+\.[a-z_]+|none)$`, plus a constant `NONE_INTENT = "none"`.
@@ -319,12 +324,14 @@ git commit -m "feat(ontology): typed constraints, rating type, built-in none int
 ### Task 3: Slot diagnostics and open-bound numbers
 
 **Files:**
+
 - Modify: `src/app/core/contracts/slots.py`
 - Create: `src/app/core/contracts/values.py`
 - Modify: `src/app/core/contracts/__init__.py`
 - Test: `tests/unit/core/test_contracts.py`
 
 **Interfaces:**
+
 - Produces:
   - `RejectedCandidate(FrozenModel)` with:
     - `value: Any`
@@ -394,28 +401,31 @@ git commit -m "feat(contracts): slot confidence, reason and rejected candidates;
 ### Task 4: Rewrite the ontology YAML and update the roadmap
 
 **Files:**
+
 - Modify: `use_cases/reservation_management.yaml`
 - Modify: `tests/unit/use_cases/test_loader.py`
 - Modify: `ROADMAP.md`
 
 **Interfaces:**
+
 - Consumes: the schema from Tasks 1 and 2.
 
 **The target YAML shape** (values from the spec):
+
 - `version: 3`, `languages: [en, fr]`
 - `thresholds: {language: 0.80, intent: 0.50, slot: 0.50}`
 - **intents:** the 10 current ones with their descriptions; `none` is **removed** (built in)
 - **entities:** each keeps only `name`, `type`, `description`, `extractor_hint` (where present now), plus the following:
 
-| entity | change |
-|---|---|
-| `party_size` | `constraints: {min: 1, max: 50, integer: true}` |
-| `phone` | `constraints: {default_region: MA}` |
-| `booking_reference` | `constraints: {pattern: '^[A-Za-z0-9-]+$'}` |
-| `feedback_rating` | **removed** as an entity (becomes a label, below) |
-| `stated_rating` | **new**: `type: rating`, `extractor_hint: pattern`, `constraints: {scales: [5, 10]}`, description "Explicit rating written by the customer, e.g. 4/5, 10/10." |
-| `reservation_status` | `allowed_values` as now; `aliases: {en: …, fr: …}` copied from the current `normalization.aliases` (drop `ar`) |
-| `previous_value`, `new_value` | **removed** (they stay as slots) |
+| entity                        | change                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `party_size`                  | `constraints: {min: 1, max: 50, integer: true}`                                                                                                               |
+| `phone`                       | `constraints: {default_region: MA}`                                                                                                                           |
+| `booking_reference`           | `constraints: {pattern: '^[A-Za-z0-9-]+$'}`                                                                                                                   |
+| `feedback_rating`             | **removed** as an entity (becomes a label, below)                                                                                                             |
+| `stated_rating`               | **new**: `type: rating`, `extractor_hint: pattern`, `constraints: {scales: [5, 10]}`, description "Explicit rating written by the customer, e.g. 4/5, 10/10." |
+| `reservation_status`          | `allowed_values` as now; `aliases: {en: …, fr: …}` copied from the current `normalization.aliases` (drop `ar`)                                                |
+| `previous_value`, `new_value` | **removed** (they stay as slots)                                                                                                                              |
 
 - All `validation`, `normalization`, `value_type` and `normalized_type` keys are removed.
 - **labels:** `name`, `description`, `allowed_values` only. Add label `feedback_rating` with `allowed_values: ['1', '2', '3', '4', '5']`, description "Rating 1–5, predicted from the whole message." Keep the anchor on `modification_field.allowed_values`, because the role slots reference it.
