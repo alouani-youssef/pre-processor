@@ -4,11 +4,26 @@ These are the public contract. They are mapped from the internal contracts in
 `app.core.contracts` and never reuse them directly (TECHNICAL_SPECS §8).
 """
 
-from typing import Self
+from typing import Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
-from app.core.contracts import DetectionStatus, LanguageCode, LanguageDetection, NormalizedText
+from app.core.contracts import (
+    DetectionStatus,
+    Entity,
+    EntityRole,
+    InferenceOptions,
+    InferenceRequest,
+    InferenceResponse,
+    IntentCandidate,
+    LanguageCode,
+    LanguageDetection,
+    MessageLabel,
+    NormalizedText,
+    SlotStatus,
+    SlotValue,
+    validate_timezone,
+)
 from app.core.contracts import Token as TokenContract
 from app.language.capabilities import Capability
 
@@ -110,3 +125,144 @@ class LanguageInfo(_Schema):
 
 class LanguagesResponse(_Schema):
     languages: list[LanguageInfo]
+
+
+class ParseOptionsSchema(_Schema):
+    include_entities: bool = True
+    include_slots: bool = True
+    include_intents: bool = True
+
+
+class ParseRequest(_Schema):
+    text: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
+    language: LanguageCode | None = None
+    reference_time: AwareDatetime
+    timezone: str
+    options: ParseOptionsSchema = Field(default_factory=ParseOptionsSchema)
+    model_version: str | None = None
+
+    _check_timezone = field_validator("timezone")(validate_timezone)
+
+    @field_validator("text")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("text must not be blank")
+        return value
+
+    def to_contract(self) -> InferenceRequest:
+        return InferenceRequest(
+            text=self.text,
+            language=self.language,
+            reference_time=self.reference_time,
+            timezone=self.timezone,
+            options=InferenceOptions(
+                include_entities=self.options.include_entities,
+                include_slots=self.options.include_slots,
+                include_intents=self.options.include_intents,
+            ),
+        )
+
+
+class ParseLanguageSchema(_Schema):
+    code: str
+    confidence: float | None = None
+
+
+class ParseIntentSchema(_Schema):
+    name: str
+    confidence: float
+
+
+class ParseEntitySchema(_Schema):
+    type: str
+    raw: str
+    value: Any
+    start: int
+    end: int
+    extractor: str
+    confidence: float | None = None
+    role: EntityRole | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @classmethod
+    def from_entity(cls, entity: Entity) -> Self:
+        return cls.model_validate(entity.model_dump())
+
+
+class RejectedCandidateSchema(_Schema):
+    value: Any
+    start: int
+    end: int
+    confidence: float | None = None
+    reason: str
+
+
+class ParseSlotSchema(_Schema):
+    value: Any = None
+    type: str
+    required: bool
+    status: SlotStatus
+    source: str | None = None
+    confidence: float | None = None
+    reason: str | None = None
+    rejected: list[RejectedCandidateSchema] = Field(default_factory=list)
+
+    @classmethod
+    def from_slot(cls, slot: SlotValue) -> Self:
+        return cls.model_validate(slot.model_dump())
+
+
+class ParseLabelSchema(_Schema):
+    name: str
+    value: str
+    confidence: float | None = None
+
+    @classmethod
+    def from_label(cls, label: MessageLabel) -> Self:
+        return cls.model_validate(label.model_dump())
+
+
+class ParseMetadataSchema(_Schema):
+    model_version: str | None
+    processing_time_ms: float
+
+
+class ParseResponse(_Schema):
+    text: str
+    language: ParseLanguageSchema
+    intent: ParseIntentSchema | None
+    intents: list[ParseIntentSchema]
+    entities: list[ParseEntitySchema]
+    slots: dict[str, ParseSlotSchema]
+    labels: list[ParseLabelSchema]
+    missing_slots: list[str]
+    metadata: ParseMetadataSchema
+
+    @classmethod
+    def from_inference(cls, resp: InferenceResponse) -> Self:
+        return cls(
+            text=resp.text,
+            language=ParseLanguageSchema(
+                code=resp.language.code, confidence=resp.language.confidence
+            ),
+            intent=_to_intent_schema(resp.intent) if resp.intent is not None else None,
+            intents=[_to_intent_schema(c) for c in resp.intents],
+            entities=[ParseEntitySchema.from_entity(e) for e in resp.entities],
+            slots={k: ParseSlotSchema.from_slot(v) for k, v in resp.slots.items()},
+            labels=[ParseLabelSchema.from_label(lb) for lb in resp.labels],
+            missing_slots=list(resp.missing_slots),
+            metadata=ParseMetadataSchema(
+                model_version=resp.metadata.model_version,
+                processing_time_ms=resp.metadata.processing_time_ms,
+            ),
+        )
+
+
+def _to_intent_schema(candidate: IntentCandidate) -> ParseIntentSchema:
+    return ParseIntentSchema(name=candidate.name, confidence=candidate.confidence)
+
+
+class ModelsResponse(_Schema):
+    active_version: str | None
+    versions: list[str]

@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -47,3 +47,61 @@ class DatasetVersion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     dataset: Mapped[Dataset] = relationship(back_populates="versions")
+
+
+class ModelVersion(Base):
+    __tablename__ = "model_versions"
+    __table_args__ = (
+        UniqueConstraint("use_case", "version", name="uq_model_versions_use_case"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    use_case: Mapped[str] = mapped_column(String(200))
+    version: Mapped[str] = mapped_column(String(50))
+    ontology_version: Mapped[int]
+    package_path: Mapped[str] = mapped_column(String(500))
+    checksum: Mapped[str] = mapped_column(String(64))
+    metadata_json: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    evaluation_json: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    artifacts: Mapped[list["ModelArtifact"]] = relationship(
+        back_populates="model_version", cascade="all, delete-orphan"
+    )
+    deployments: Mapped[list["Deployment"]] = relationship(back_populates="model_version")
+
+
+class ModelArtifact(Base):
+    __tablename__ = "model_artifacts"
+    __table_args__ = (
+        UniqueConstraint(
+            "model_version_id", "relative_path", name="uq_model_artifacts_model_version_id"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    model_version_id: Mapped[int] = mapped_column(ForeignKey("model_versions.id"))
+    relative_path: Mapped[str] = mapped_column(String(500))
+    checksum: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    model_version: Mapped[ModelVersion] = relationship(back_populates="artifacts")
+
+
+class Deployment(Base):
+    __tablename__ = "deployments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    use_case: Mapped[str] = mapped_column(String(200))
+    environment: Mapped[str] = mapped_column(String(50), default="default")
+    model_version_id: Mapped[int] = mapped_column(ForeignKey("model_versions.id"))
+    previous_deployment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("deployments.id"), nullable=True
+    )
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    deployed_by: Mapped[str] = mapped_column(String(100), default="cli")
+    deployed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    model_version: Mapped[ModelVersion] = relationship(back_populates="deployments")
+    previous_deployment: Mapped["Deployment | None"] = relationship(remote_side=[id])

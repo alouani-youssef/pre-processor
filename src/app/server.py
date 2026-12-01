@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from settings import get_settings
 
 from .api.v1 import router as v1_router
+from .inference import load_model_store
 from .language_services import load_language_services
 from .persistence.db import create_db_engine
 from .readiness import ReadinessService
@@ -21,7 +22,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     language = load_language_services(settings)  # a failed model is reported, never fatal
     app.state.language_detector = language.detector
     app.state.text_processor = language.processor
-    readiness = ReadinessService(engine, client, settings.duckling_url, static=language.statuses)
+    model_store, inference_statuses = load_model_store(
+        settings, client=client, detector=language.detector, db_engine=engine
+    )
+    app.state.model_store = model_store
+    readiness = ReadinessService(
+        engine,
+        client,
+        settings.duckling_url,
+        static={**language.statuses, **inference_statuses},
+    )
     app.state.readiness = readiness
     try:
         yield

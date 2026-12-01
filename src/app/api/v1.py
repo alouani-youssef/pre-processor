@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.core.contracts import SUPPORTED_LANGUAGES
 from app.core.interfaces import LanguageDetector, LanguageProcessor
+from app.inference.store import ModelStore, UnknownModelVersionError
 from app.language.capabilities import LANGUAGE_CAPABILITIES, Capability
 from app.language.processing import normalize
 
@@ -20,7 +21,10 @@ from .schemas import (
     DetectResponse,
     LanguageInfo,
     LanguagesResponse,
+    ModelsResponse,
     NormalizeResponse,
+    ParseRequest,
+    ParseResponse,
     ProcessResponse,
     TextRequest,
     TokenizeResponse,
@@ -48,6 +52,16 @@ def get_processor(request: Request) -> LanguageProcessor:
 
 Detector = Annotated[LanguageDetector, Depends(get_detector)]
 Processor = Annotated[LanguageProcessor, Depends(get_processor)]
+
+
+def get_model_store(request: Request) -> ModelStore:
+    store: ModelStore | None = getattr(request.app.state, "model_store", None)
+    if store is None or not store.versions():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "inference model unavailable")
+    return store
+
+
+Store = Annotated[ModelStore, Depends(get_model_store)]
 
 
 @router.post("/detect")
@@ -102,3 +116,32 @@ def languages() -> LanguagesResponse:
             for code in SUPPORTED_LANGUAGES
         ]
     )
+
+
+@router.get("/models")
+def models(store: Store) -> ModelsResponse:
+    """List loaded model versions and the active default version."""
+    return ModelsResponse(active_version=store.active_version, versions=store.versions())
+
+
+@router.post("/parse")
+def parse(
+    body: ParseRequest,
+    request: Request,
+    store: Store,
+    model_version: str | None = None,
+) -> ParseResponse:
+    """Run the full 6-layer NLU pipeline using the active or requested model version."""
+    target_version = body.model_version or model_version
+    try:
+        engine = store.get(target_version)
+    except UnknownModelVersionError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    if engine is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "inference model unavailable")
+
+    detector: LanguageDetector | None = getattr(request.app.state, "language_detector", None)
+    if body.language is None and detector is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "language model unavailable")
+
+    return ParseResponse.from_inference(engine.parse(body.to_contract(), detector=detector))

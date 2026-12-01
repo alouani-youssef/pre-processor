@@ -25,6 +25,8 @@ class Settings(BaseSettings):
 
     use_case_path: Path = Path("use_cases/reservation_management.yaml")
     artifacts_dir: Path = Path("artifacts")
+    packages_dir: Path = Path("packages")
+    model_version: str | None = None
 
     fasttext_model_path: Path = Path("models/lid.176.ftz")
     spacy_models: dict[str, str] = {"en": "en_core_web_md", "fr": "fr_core_news_md"}
