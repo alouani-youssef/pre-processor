@@ -7,7 +7,8 @@ from settings import Settings, get_settings
 
 ENV_VARS = [
     "HOST", "PORT", "DATABASE_HOST", "DATABASE_PORT", "DATABASE_USERNAME", "DATABASE_PASSWORD",
-    "DATABASE_DB", "DUCKLING_URL", "DUCKLING_TIMEOUT_SECONDS", "USE_CASE_PATH", "ARTIFACTS_DIR",
+    "DATABASE_DB", "DUCKLING_URL", "DUCKLING_TIMEOUT_SECONDS", "USE_CASE_PATH", "DATASET_ROOT",
+    "ARTIFACTS_DIR",
     "FASTTEXT_MODEL_PATH", "SPACY_MODELS", "LANGUAGE_THRESHOLD", "LANGUAGE_FLOOR",
 ]
 
@@ -27,6 +28,7 @@ def test_defaults() -> None:
     assert s.port == 3000
     assert s.duckling_timeout_seconds == 5.0
     assert s.use_case_path == Path("use_cases/reservation_management.yaml")
+    assert s.dataset_root == Path("use_cases/reservation")
     assert s.artifacts_dir == Path("artifacts")
 
 
@@ -34,8 +36,10 @@ def test_reads_env_vars(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PORT", "8080")
     monkeypatch.setenv("DATABASE_HOST", "db")
     monkeypatch.setenv("DUCKLING_URL", "http://duck:8000")
+    monkeypatch.setenv("DATASET_ROOT", "data/reservation")
     s = make()
     assert (s.port, s.database_host, s.duckling_url) == (8080, "db", "http://duck:8000")
+    assert s.dataset_root == Path("data/reservation")
 
 
 def test_database_url_uses_psycopg3() -> None:

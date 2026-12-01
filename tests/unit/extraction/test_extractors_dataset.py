@@ -51,7 +51,7 @@ def test_annotated_spans_are_found() -> None:
     for lang in languages:
         ctx = make_ctx(lang)
         for split in ("train", "eval"):
-            path = ROOT / f"use_cases/{lang}/reservation_management_{split}.yaml"
+            path = ROOT / f"use_cases/reservation/{lang}/reservation_management_{split}.yaml"
             for example in yaml.safe_load(path.read_text())["dataset"]["examples"]:
                 annotations = [
                     s

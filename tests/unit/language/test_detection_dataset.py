@@ -13,7 +13,7 @@ def test_dataset_detection_rate(fasttext_model_path: Path) -> None:
     misses: list[str] = []
     for lang in ("en", "fr"):
         for split in ("train", "eval"):
-            path = REPO_ROOT / Path(f"use_cases/{lang}/reservation_management_{split}.yaml")
+            path = REPO_ROOT / Path(f"use_cases/reservation/{lang}/reservation_management_{split}.yaml")
             for example in yaml.safe_load(path.read_text())["dataset"]["examples"]:
                 d = detector.detect(example["text"])
                 total += 1

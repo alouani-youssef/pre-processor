@@ -208,7 +208,7 @@ def test_real_datasets_are_clean() -> None:
     for lang in ("en", "fr"):
         files = {
             s: yaml.safe_load(
-                (ROOT / f"use_cases/{lang}/reservation_management_{s}.yaml").read_text()
+                (ROOT / f"use_cases/reservation/{lang}/reservation_management_{s}.yaml").read_text()
             )
             for s in ("train", "eval")
         }

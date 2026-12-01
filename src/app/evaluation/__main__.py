@@ -59,7 +59,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     use_case = load_use_case(args.use_case)
     eval_paths: dict[LanguageCode, Path] = {
-        lang: Path("use_cases") / lang / f"{use_case.name}_eval.yaml"
+        lang: Path("use_cases/reservation/") / lang / f"{use_case.name}_eval.yaml"
         for lang in use_case.languages
     }
 
