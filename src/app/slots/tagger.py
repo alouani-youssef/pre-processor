@@ -142,11 +142,16 @@ class SlotTagger:
         train: Sequence[SlotExample],
         dev: Sequence[SlotExample],
         epochs: int = 40,
-        patience: int = 5,
+        patience: int = 8,
+        min_epochs: int = 15,
         seed: int = 0,
         progress: dict[str, int] | None = None,
     ) -> "SlotTagger":
-        """Train with a fixed seed; with a dev set, keep the epoch with the best span F1."""
+        """Train with a fixed seed; with a dev set, keep the epoch with the best span F1.
+
+        The dev score is small and noisy (~65 messages) and plateaus early, so training never
+        stops before `min_epochs`, then stops after `patience` epochs without improvement.
+        """
         fix_random_seed(seed)
         nlp = load_language(language)
         spancat: Any = nlp.add_pipe("spancat_singlelabel", config=_spancat_config())
@@ -170,7 +175,7 @@ class SlotTagger:
                 best, best_f1, stale = nlp.to_bytes(), f1, 0
             else:
                 stale += 1
-                if stale >= patience:
+                if stale >= patience and epoch >= min_epochs:
                     break
         if dev:
             nlp.from_bytes(best)

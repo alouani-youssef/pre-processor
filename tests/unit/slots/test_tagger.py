@@ -78,3 +78,12 @@ def test_empty_text_has_no_spans(tagger: SlotTagger) -> None:
 def test_load_language_has_vectors() -> None:
     nlp = load_language("en")
     assert nlp.vocab.vectors.shape[1] == 300 and nlp.pipe_names == []
+
+
+def test_early_stopping_waits_for_min_epochs() -> None:
+    """A noisy, flat dev score must not end training in the first epochs (FR stopped at 10
+    and kept an early model: eval F1 0.771 vs 0.815 with the best epoch of a full run)."""
+    progress: dict[str, int] = {}
+    hopeless_dev = [example("zzz qqq", [], [])]  # no spans: dev F1 stays 0 every epoch
+    SlotTagger.train("en", TRAIN[:10], hopeless_dev, epochs=30, progress=progress)
+    assert progress["epochs"] >= 15
