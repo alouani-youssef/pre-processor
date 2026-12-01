@@ -3,11 +3,13 @@
 from collections.abc import Sequence
 from typing import Any
 
+from sklearn.metrics import accuracy_score, f1_score
+
 from app.classification.training import evaluate_intents
-from app.core.contracts import Entity, ProcessingContext, UseCase
+from app.core.contracts import NONE_INTENT, Entity, ProcessingContext, UseCase
 from app.slots.resolution import resolve_slots
 from app.slots.tagger import TaggedSpan
-from app.slots.training import GoldValues, gold_values
+from app.slots.training import _gold_slot
 
 DEFAULT_THRESHOLDS: tuple[float, ...] = tuple(round(0.20 + 0.05 * i, 2) for i in range(15))
 
@@ -17,13 +19,10 @@ def calibrate_intent_threshold(
     best: Sequence[tuple[str, float]],
     thresholds: Sequence[float] = DEFAULT_THRESHOLDS,
 ) -> dict[str, Any]:
-    """Select the intent confidence threshold maximizing macro F1 (tie-break: lowest false rejection)."""
+    """Select the intent threshold maximizing macro F1 (tie-break: lowest false rejection)."""
     if not gold:
         return {"best_threshold": 0.5, "macro_f1": 0.0, "sweep": []}
     report = evaluate_intents(gold, best, threshold=0.5)
-    # Re-evaluate over the caller's threshold grid using the same scoring logic.
-    from app.core.contracts import NONE_INTENT
-    from sklearn.metrics import accuracy_score, f1_score
 
     sweep: list[dict[str, Any]] = []
     for th in thresholds:
@@ -65,8 +64,21 @@ def calibrate_intent_threshold(
     }
 
 
+def _gold_by_slot(use_case: UseCase, intent: str, raw_example: dict[str, Any]) -> dict[str, Any]:
+    gold: dict[str, Any] = {}
+    for ann in raw_example.get("entities") or []:
+        if not isinstance(ann, dict) or "type" not in ann:
+            continue
+        slot = _gold_slot(use_case, intent, ann["type"])
+        if slot is not None:
+            gold[slot] = ann.get("normalized", ann["value"])
+    return gold
+
+
 def _slot_value_f1(
-    samples: Sequence[tuple[str, Sequence[TaggedSpan], Sequence[Entity], ProcessingContext, GoldValues]],
+    samples: Sequence[
+        tuple[str, Sequence[TaggedSpan], Sequence[Entity], ProcessingContext, dict[str, Any]]
+    ],
     use_case: UseCase,
     threshold: float,
 ) -> dict[str, float]:
@@ -111,7 +123,7 @@ def calibrate_slot_threshold(
     if not samples:
         return {"best_threshold": use_case.thresholds.slot, "f1": 0.0, "sweep": []}
     parsed = [
-        (intent, spans, entities, ctx, gold_values(raw))
+        (intent, spans, entities, ctx, _gold_by_slot(use_case, intent, raw))
         for intent, spans, entities, ctx, raw in samples
     ]
     sweep: list[dict[str, Any]] = []

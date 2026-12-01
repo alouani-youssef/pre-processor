@@ -128,7 +128,9 @@ class InferenceEngine:
         metadata = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
         use_case = _apply_calibrated_thresholds(use_case, metadata)
 
-        version = manifest.version if manifest is not None else str(metadata.get("version", "unknown"))
+        version = (
+            manifest.version if manifest is not None else str(metadata.get("version", "unknown"))
+        )
         models: dict[LanguageCode, LanguageModels] = {}
         for lang in use_case.languages:
             cls_dir = package_dir / "intent-model" / lang
@@ -261,31 +263,15 @@ class InferenceEngine:
                 intent_pred.intent.name == "policy.inquiry"
                 and lang_models.policy_classifier is not None
             ):
-                top_policy, top_prob = lang_models.policy_classifier.predict_proba(request.text)[0]
-                labels.append(
-                    MessageLabel(
-                        name="policy_topic",
-                        value=top_policy,
-                        confidence=min(top_prob, 1.0),
-                    )
-                )
+                top_policy, _ = lang_models.policy_classifier.predict_proba(request.text)[0]
+                labels.append(MessageLabel(name="policy_topic", value=top_policy))
             elif intent_pred.intent.name == "feedback.submit":
                 explicit = explicit_rating(request.text, lang)
                 if explicit is not None:
-                    labels.append(
-                        MessageLabel(name="feedback_rating", value=explicit, confidence=1.0)
-                    )
+                    labels.append(MessageLabel(name="feedback_rating", value=explicit))
                 elif lang_models.rating_classifier is not None:
-                    top_rating, top_prob = lang_models.rating_classifier.predict_proba(
-                        request.text
-                    )[0]
-                    labels.append(
-                        MessageLabel(
-                            name="feedback_rating",
-                            value=top_rating,
-                            confidence=min(top_prob, 1.0),
-                        )
-                    )
+                    top_rating, _ = lang_models.rating_classifier.predict_proba(request.text)[0]
+                    labels.append(MessageLabel(name="feedback_rating", value=top_rating))
 
         # Layers 4–5: slot tagging & resolution
         slots = {}

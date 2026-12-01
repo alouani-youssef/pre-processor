@@ -5,7 +5,7 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
-from app.use_cases import load_use_case
+from app.use_cases.loader import load_use_case
 from settings import get_settings
 
 from .package import build_package, verify_package
@@ -48,7 +48,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             evaluation=evaluation,
             preprocessing=preprocessing,
         )
-        print(f"Built package {manifest.use_case}/{manifest.version} at {pkg_dir} ({len(manifest.files)} files)")
+        print(
+            f"Built package {manifest.use_case}/{manifest.version} "
+            f"at {pkg_dir} ({len(manifest.files)} files)"
+        )
         return 0
 
     manifest = verify_package(args.package_dir)

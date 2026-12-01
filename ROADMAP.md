@@ -79,7 +79,7 @@ Delivered as `python -m app.datasets validate | report | register`. Design: `doc
 
 Delivered as `python -m app.classification` (design: `docs/superpowers/specs/2026-11-30-intent-classification-design.md`). Intent accuracy is 91.9% (EN) / 92.3% (FR) overall, and **87.6% / 88.4% on base sentences**, the honest figure (45% of the eval messages are wrapped copies of others). The `none` threshold of 0.50 wrongly rejects 28% / 34% of in-scope messages: see the sweep, and calibrate in Phase 7. Feedback rating: 100% with the written rating winning (the classifier alone is a fallback). `policy_topic` (11 groups, scored per message): 52.5% / 35.0%; three groups have fewer than 10 examples. `modification_field` is derived from role slots in Phase 6 (decision #4).
 
-## 🔜 Phase 6: Slot tagging & resolution (layers 4–5)
+## ✅ Phase 6: Slot tagging & resolution (layers 4–5)
 
 - a shared CRF per language (`python-crfsuite`) with Botpress-style inputs
 - word-vector clusters (k-means over spaCy `en_core_web_md` / `fr_core_news_md` vectors), kept only if they improve slot accuracy
@@ -92,18 +92,18 @@ Delivered as `python -m app.classification` (design: `docs/superpowers/specs/202
 - evaluation: exact span and normalized-value match per slot
 - benchmark: per-intent taggers (Botpress layout) against the shared tagger
 
-## ⏳ Phase 7: Evaluation, packaging & registry
+## ✅ Phase 7: Evaluation, packaging & registry
 
-- an end-to-end evaluation report per language, per intent, per slot
-- threshold calibration: language, `none`, slot confidence
-- immutable model packages (models, ontology snapshot, configuration, evaluation, checksums)
-- a model registry with publish and rollback
+- an end-to-end evaluation report per language, per intent, per slot (`python -m app.evaluation`)
+- threshold calibration: language, `none`, slot confidence (`app.evaluation.calibration`)
+- immutable model packages (models, ontology snapshot, configuration, evaluation, checksums) (`python -m app.packaging`)
+- a model registry with publish and rollback (`python -m app.registry`, Alembic migration `7a8b9c0d1e2f`)
 
-## ⏳ Phase 8: Inference API
+## ✅ Phase 8: Inference API
 
-- `/v1/parse`: all layers, using the active model package
+- `/v1/parse`: all layers, using the active model package (`app.inference`)
 - the unified response (see TECHNICAL_SPECS §8) with diagnostics and timing
-- choosing which model version to use
+- choosing which model version to use (`model_version` parameter and `/v1/models`)
 
 ---
 

@@ -142,7 +142,9 @@ def rollback(
         )
 
     if current.previous_deployment_id is None:
-        raise RegistryError(f"no previous deployment to roll back to for {use_case} ({environment})")
+        raise RegistryError(
+            f"no previous deployment to roll back to for {use_case} ({environment})"
+        )
 
     previous = session.get(Deployment, current.previous_deployment_id)
     if previous is None:

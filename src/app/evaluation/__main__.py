@@ -20,7 +20,7 @@ from app.extraction.patterns import (
     RatingExtractor,
     ReferenceExtractor,
 )
-from app.use_cases import load_use_case
+from app.use_cases.loader import load_use_case
 from settings import get_settings
 
 from .end_to_end import ExtractFn, evaluate_all

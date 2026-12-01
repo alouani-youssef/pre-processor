@@ -65,7 +65,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 active_id = active.model_version_id if active is not None else None
                 for mv in list_versions(session, args.use_case):
                     marker = "*" if mv.id == active_id else " "
-                    print(f"{marker} {mv.version} (ontology=v{mv.ontology_version}, {mv.package_path})")
+                    print(
+                        f"{marker} {mv.version} "
+                        f"(ontology=v{mv.ontology_version}, {mv.package_path})"
+                    )
     finally:
         engine.dispose()
     return 0

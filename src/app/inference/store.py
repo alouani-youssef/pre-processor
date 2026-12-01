@@ -1,7 +1,5 @@
 """Model version store and startup loader (Phase 8)."""
 
-from pathlib import Path
-
 import httpx
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
@@ -10,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.interfaces import LanguageDetector
 from app.readiness import DependencyStatus
 from app.registry import get_active_deployment
-from app.use_cases import load_use_case
+from app.use_cases.loader import load_use_case
 from settings import Settings
 
 from .engine import InferenceEngine
@@ -75,7 +73,11 @@ def load_model_store(
 
     uc_packages_dir = settings.packages_dir / use_case.name
     package_dirs = (
-        sorted(p for p in uc_packages_dir.iterdir() if p.is_dir() and (p / "manifest.json").is_file())
+        sorted(
+            p
+            for p in uc_packages_dir.iterdir()
+            if p.is_dir() and (p / "manifest.json").is_file()
+        )
         if uc_packages_dir.is_dir()
         else []
     )

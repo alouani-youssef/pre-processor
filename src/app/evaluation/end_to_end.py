@@ -12,7 +12,13 @@ from app.classification.rating import explicit_rating
 from app.classification.training import evaluate_intents, evaluate_labels, is_base
 from app.core.contracts import NONE_INTENT, Entity, LanguageCode, ProcessingContext, UseCase
 from app.slots.tagger import SlotTagger, TaggedSpan
-from app.slots.training import allowed_labels, evaluate, evaluate_values, examples_from
+from app.slots.training import (
+    allowed_labels,
+    evaluate,
+    evaluate_values,
+    examples_from,
+    gold_values,
+)
 
 from .calibration import calibrate_intent_threshold, calibrate_slot_threshold
 
@@ -82,7 +88,7 @@ def evaluate_language(
     ctx_cache: dict[int, ProcessingContext] = {}
 
     def extract_for_examples(text: str) -> list[Entity]:
-        # examples_from calls extract(text) sequentially; fall back to first example's ctx if needed.
+        # Fall back to the first example's context if text is not matched.
         idx = next((i for i, ex in enumerate(eval_raw) if ex["text"] == text), 0)
         if idx not in ctx_cache:
             ctx_cache[idx] = _eval_context(eval_raw[idx], language)
@@ -90,7 +96,9 @@ def evaluate_language(
 
     in_scope_raw = [ex for ex in eval_raw if ex["intent"] != NONE_INTENT]
     labelled_slots = examples_from(in_scope_raw, extract_for_examples)
-    slot_span_metrics = evaluate(slot_tagger, labelled_slots, use_case)
+    slot_span_metrics = evaluate(
+        slot_tagger, [(ex, intent) for ex, intent, _ in labelled_slots], use_case
+    )
 
     # Pair each in-scope example with its tagged spans for value evaluation & calibration
     tagged_samples: list[
@@ -110,12 +118,12 @@ def evaluate_language(
         ) -> list[TaggedSpan]:
             return slot_tagger.tag(text, entities, allowed)
 
-    value_metrics = evaluate_values(
-        _DirectTagger(),
-        list(zip(in_scope_raw, labelled_slots, strict=True)),
-        use_case,
-        _eval_context(in_scope_raw[0], language) if in_scope_raw else _eval_context(eval_raw[0], language),
-    )
+    value_items = [
+        (slot_ex, intent, gold_values(raw_ex))
+        for raw_ex, (slot_ex, intent, _) in zip(in_scope_raw, labelled_slots, strict=True)
+    ]
+    default_ctx = _eval_context(in_scope_raw[0] if in_scope_raw else eval_raw[0], language)
+    value_metrics = evaluate_values(_DirectTagger(), value_items, use_case, default_ctx)
 
     result: dict[str, Any] = {
         "language": language,

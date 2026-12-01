@@ -216,7 +216,6 @@ class ParseSlotSchema(_Schema):
 class ParseLabelSchema(_Schema):
     name: str
     value: str
-    confidence: float | None = None
 
     @classmethod
     def from_label(cls, label: MessageLabel) -> Self:
