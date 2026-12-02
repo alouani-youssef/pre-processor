@@ -1,17 +1,12 @@
 import type { Ontology } from '../../api/types'
 import { Badge } from '../../components/Badge'
 import { entityColor } from '../../theme/palette'
+import { constraintText } from './constraintText'
 import styles from './Panels.module.css'
 
 interface Props {
   ontology: Ontology
   intent: string
-}
-
-function constraintText(constraints: Record<string, unknown>): string {
-  return Object.entries(constraints)
-    .map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`)
-    .join(', ')
 }
 
 /** Read-only view of an intent's slots. Props only, reused by the Config view. */

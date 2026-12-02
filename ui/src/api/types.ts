@@ -230,6 +230,7 @@ export interface EvaluationReport {
   use_case: string
   ontology_version: number
   languages: Record<string, LanguageEvaluation>
+  recommended_thresholds?: Record<string, number>
   [key: string]: unknown
 }
 

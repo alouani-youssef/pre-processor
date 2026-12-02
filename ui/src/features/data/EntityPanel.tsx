@@ -1,5 +1,6 @@
 import type { Ontology } from '../../api/types'
 import { entityColor } from '../../theme/palette'
+import { constraintText } from './constraintText'
 import styles from './Panels.module.css'
 
 export function EntityPanel({ ontology, entity }: { ontology: Ontology; entity: string }) {
@@ -25,9 +26,7 @@ export function EntityPanel({ ontology, entity }: { ontology: Ontology; entity: 
       {constraints && (
         <div className={styles.meta}>
           constraints:{' '}
-          {Object.entries(constraints)
-            .map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`)
-            .join(', ')}
+          {constraintText(constraints)}
         </div>
       )}
       {allowed.length > 0 && (
