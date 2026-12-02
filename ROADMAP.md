@@ -4,6 +4,8 @@ The build order for Pre-Processor. Phases follow the layer dependencies in [`ARC
 
 **Status:** ✅ done · 🔜 next · ⏳ planned
 
+All eight phases are delivered. What remains is data work, the open decisions, and the known limitations listed under [Next](#next).
+
 ---
 
 ## ✅ Phase 1: Foundation
@@ -41,22 +43,24 @@ Design: `docs/superpowers/specs/2026-11-30-architecture-v02-alignment-design.md`
 - a capability registry: which language supports detection, normalization, tokenization
 - normalization with an **offset map** back to the original text
 - spaCy tokenization for EN and FR, with original offsets
-- word features: shape, lowercase form, prefix/suffix, flags (word-vector clusters moved to Phase 6)
+- word features: shape, lowercase form, prefix/suffix, flags
 - endpoints `/v1/detect`, `/v1/normalize`, `/v1/tokenize`, `/v1/process`, `/v1/languages`; model loading reported by `/ready`
 - golden tests per language
 - the FastText model and spaCy models downloaded into the Docker image at build time
 
 Designs: `docs/superpowers/specs/2026-11-30-language-detection-design.md` (2a), `…-text-processing-design.md` (2b), `…-api-endpoints-design.md` (2c)
 
-## ⏳ Phase 3: Entity recognition & normalization (layers 1–2)
+## ✅ Phase 3: Entity recognition & normalization (layers 1–2)
 
-- the Duckling adapter: dimensions per locale, reference time and timezone, timeouts, error handling
-- pattern extractors: `reference`, `email`, `phone` (with `phonenumbers`, normalized to E.164), `rating` (`stated_rating`)
-- dictionary extractor: `status` (EN/FR forms), with exact, normalized and fuzzy matching
-- overlap resolution with configurable precedence; losing candidates kept
-- per-type normalizers, including splitting a datetime into date and time parts
-- entity-level constraint checks
-- golden tests, plus layer 1–2 evaluation on the eval sets
+- the Duckling adapter (`app.extraction.duckling`): `number` and `time` dimensions, locale `en_US` / `fr_FR`, the request's reference time and timezone, timeouts, `ExternalServiceError` on failure; datetimes split into `date` and `time` parts, intervals as `{from, to}`
+- pattern extractors: `reference`, `email`, `phone` (`phonenumbers`, default region `MA`, E.164), `rating` (`stated_rating`, `{value, scale}`)
+- dictionary extractor: `status` (EN/FR aliases), exact, normalized and fuzzy (RapidFuzz ≥ 93) matching
+- two-pass extraction: Duckling runs on the text with pattern spans blanked
+- overlap resolution with configurable precedence; losing candidates kept in `rejected`
+- entity-level constraint checks, recorded per entity as `fits`
+- layer 1–2 scorecard: `python -m app.evaluation.entities`
+
+Designs: `docs/superpowers/specs/2026-11-30-duckling-adapter-design.md`, `…-patterns-dictionary-design.md`, `…-aggregation-constraints-design.md`
 
 ## ✅ Phase 4: Dataset tooling
 
@@ -81,21 +85,22 @@ Delivered as `python -m app.classification` (design: `docs/superpowers/specs/202
 
 ## ✅ Phase 6: Slot tagging & resolution (layers 4–5)
 
-- a shared CRF per language (`python-crfsuite`) with Botpress-style inputs
-- word-vector clusters (k-means over spaCy `en_core_web_md` / `fr_core_news_md` vectors), kept only if they improve slot accuracy
-- BIO tags from span annotations, including role slots
-- the predicted intent as an input; slots filtered to those the intent defines
-- slot confidence from the tagger's probabilities
+- **spaCy `spancat_singlelabel`** per language instead of the planned CRF (decided with the owner): 1–16-token candidate spans, MultiHashEmbed over NORM/PREFIX/SUFFIX/SHAPE plus the static vectors of `en_core_web_md` / `fr_core_news_md`
+- extractor clues as placeholder NORMs (`__time__`, `__reference__`, …)
+- labels from span annotations, including role slots
+- the intent is **not** a model input: predicted spans are filtered to the slots the intent defines
+- slot confidence from the spancat score
 - resolution: the overlapping typed entity supplies the value, `text` / `person` slots keep the exact span
 - **selection rule:** the best candidate that passes the constraints and the threshold; otherwise `null`
-- slot states: `filled`, `needs_confirmation`, `invalid`, `missing`, `empty`, `ambiguous`; `reason` and `rejected` diagnostics
+- slot states: `filled`, `needs_confirmation`, `invalid`, `missing`, `empty`, `ambiguous` (rival within 0.10, value `null`); `reason` and `rejected` diagnostics
 - evaluation: exact span and normalized-value match per slot
-- benchmark: per-intent taggers (Botpress layout) against the shared tagger
+
+Delivered as `python -m app.slots`. Designs: `docs/superpowers/specs/2026-11-30-slot-tagger-design.md`, `…-slot-resolution-design.md`. No per-intent benchmark was run (owner: "go directly to the primary implementation").
 
 ## ✅ Phase 7: Evaluation, packaging & registry
 
 - an end-to-end evaluation report per language, per intent, per slot (`python -m app.evaluation`)
-- threshold calibration: language, `none`, slot confidence (`app.evaluation.calibration`)
+- threshold calibration: intent (`none`) and slot confidence, swept 0.20–0.90 (`app.evaluation.calibration`); the language threshold stays configured
 - immutable model packages (models, ontology snapshot, configuration, evaluation, checksums) (`python -m app.packaging`)
 - a model registry with publish and rollback (`python -m app.registry`, Alembic migration `7a8b9c0d1e2f`)
 
@@ -104,7 +109,12 @@ Delivered as `python -m app.classification` (design: `docs/superpowers/specs/202
 - `/v1/parse?model=<use_case>[:<version>]`: all layers, for every registered use case at once (`app.inference`)
 - the unified response (see TECHNICAL_SPECS §8) with diagnostics and timing
 - choosing which model version to use per use case (Docker-style `model=<use_case>[:<version>|:latest]` reference, `MODEL_VERSIONS` pins and `/v1/models`); non-active versions load lazily with an LRU bound
-- asynchronous training (`POST /v1/training` → `202` + model reference, `GET /v1/training/{model}` status), use-case catalog (`GET /v1/use-cases`) and per-version evaluation metrics (`GET /v1/models/{model}/metrics`)
+- asynchronous training (`POST /v1/training` → `202` + model reference, `GET /v1/training/{model}` status) with input fingerprinting and reuse, and a use-case catalog (`GET /v1/use-cases`)
+- asynchronous evaluation of every trained version on its own worker, re-queued after a restart; metrics at `GET /v1/metrics?model=`; on-demand `POST /v1/evaluate?model=`
+- a second use case, `complaint_management` (EN)
+- OpenAPI docs with tags, summaries and documented error responses
+
+Designs: `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`, `…-versioned-use-case-artifacts-design.md`, `…-async-training-and-model-metrics-design.md`, `…-multi-use-case-evaluation-design.md`
 
 ---
 
@@ -130,7 +140,15 @@ Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.
 | # | Decision | Current position | Needed by |
 |---|---|---|---|
 | 1 | Success bar on the eval sets (e.g. slot F1 ≥ X, intent macro F1 ≥ Y) | not set | Phase 5 |
-| 2 | Language and intent confidence thresholds | calibrated on eval data | Phase 7 |
-| 3 | Shared vs per-intent slot tagger | shared (benchmark per-intent in Phase 6) | Phase 6 |
+| 2 | Language and intent confidence thresholds | intent and slot calibrated on eval data (applied to packages); language configured | — |
+| 3 | Slot tagger | **decided:** spaCy spancat, one per language | — |
 | 4 | `modification_field`: classifier or derived from role slots | derived first, classifier if needed | Phase 6 |
 | 5 | Phone `default_region` | **decided:** `MA`, used only for numbers without a country code; any country accepted, normalized to E.164 | — |
+
+## Next
+
+- **Ontology-driven labels:** the engine and the classification trainer hard-code `policy_topic` (for `policy.inquiry`) and `feedback_rating` (for `feedback.submit`); other use cases get no message labels.
+- **Calibrated thresholds for artifact versions:** today only packages apply `recommended_thresholds`; versions trained over HTTP serve the `def.yaml` thresholds.
+- **Remove `python-crfsuite`** from the dependencies (unused since the spancat decision).
+- **`complaint_management` in French**, and Arabic language support (`ar` data exists; detection only).
+- **Success bar** on the eval sets (decision #1).
