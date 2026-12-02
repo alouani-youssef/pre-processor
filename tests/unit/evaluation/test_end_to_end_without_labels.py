@@ -5,7 +5,6 @@ unconditionally, so every use case without those reservation labels (complaint
 management, job extraction…) failed evaluation and never got an `evaluation.json`.
 """
 
-from pathlib import Path
 from typing import Any
 
 import pytest

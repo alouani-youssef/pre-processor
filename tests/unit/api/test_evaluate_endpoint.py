@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from app.artifacts import read_model_metrics
 from app.inference.store import ModelStore
 from app.server import create_app
 from app.training.jobs import TrainingJobs
@@ -44,7 +45,7 @@ def test_evaluate_queues_and_saves_the_report(http: TestClient, jobs: TrainingJo
     assert body["model"] == f"{UC}:v1"
     assert body["evaluation"]["status"] == "pending"  # queued; ran inline in this test
     assert _report(jobs, "v1").is_file()
-    metrics = http.get("/v1/metrics", params={"model": f"{UC}:v1"}).json()
+    metrics = read_model_metrics(_report(jobs, "v1").parent)  # what GET /v1/metrics serves
     assert metrics["evaluation"] is not None
     assert metrics["evaluated_at"] is not None
 

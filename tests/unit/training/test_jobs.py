@@ -166,7 +166,7 @@ def test_status_for_version_trained_without_job(make_training_jobs: Any) -> None
 
 
 def _report(jobs: Any, version: str) -> Path:
-    return jobs.settings.artifacts_dir / UC / version / "evaluation.json"
+    return Path(jobs.settings.artifacts_dir) / UC / version / "evaluation.json"
 
 
 def test_failed_evaluation_is_retried_on_startup(make_training_jobs: Any) -> None:
@@ -236,5 +236,5 @@ def test_schedule_evaluation(make_training_jobs: Any) -> None:
     inline.store.update(UC, "v1", evaluation={"status": "failed"})
     record = inline.schedule_evaluation(UC, "v1")
     assert record is not None
-    assert inline.status(UC, "v1")["evaluation"]["status"] == "succeeded"  # type: ignore[index]
+    assert inline.status(UC, "v1")["evaluation"]["status"] == "succeeded"
     assert _report(inline, "v1").is_file()
