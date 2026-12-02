@@ -187,6 +187,14 @@ curl -s 'localhost:3000/v1/metrics?model=reservation_management:<version>'
 curl -s 'localhost:3000/v1/parse?model=reservation_management' ...    # bare name = active version
 ```
 
+## Studio UI
+
+A read-only web UI (Data, Config and Models views) is served at `/ui`; `GET /` redirects there.
+
+- **Production** (Docker image, which builds `ui/` into `ui/dist`): `http://localhost:3000/ui/`.
+- **Development:** `uv run start` (API on port 3000), then `cd ui && npm install && npm run dev` and open `http://localhost:5173/ui/`. The Vite dev server proxies `/v1`, `/health` and `/ready` to `localhost:3000`.
+- Locally without Docker, run `cd ui && npm run build` once so the API serves `ui/dist` (setting `UI_DIST_DIR`, default `ui/dist`). Without a build, `/ui` is not mounted.
+
 ## API
 
 Interactive docs at `/docs` (Swagger UI) and `/openapi.json`, grouped by tag: `health`, `language`, `inference`, `models`, `training`, `evaluation`. Errors raised by the API are `{"detail": "<message>"}`; validation errors are FastAPI's `422` body.
@@ -210,6 +218,10 @@ Every endpoint that takes a model uses the Docker-style reference **`<use_case>[
 | `GET /v1/models`                      | models     | Every servable model: `model`, `use_case`, `version`, `active`, `loaded`; active first, then newest                                                 | 200, 503           |
 | `GET /v1/metrics?model=`              | models     | `{model, evaluation, evaluated_at, training}` of a version                                                                                          | 200, 404, 422, 503 |
 | `GET /v1/use-cases`                   | training   | Registered use cases: `ontology_version`, `languages`, `datasets`, `trainable_languages`, `models`; invalid folders with `valid: false` and `error` | 200                |
+| `GET /v1/use-cases/{name}`            | studio     | Ontology, revision and dataset availability of one use case                                                                                         | 200, 404           |
+| `GET /v1/use-cases/{name}/datasets/{lang}/{split}` | studio | Parsed dataset (`examples`, validation `issues`, `revision`)                                                                              | 200, 404, 422      |
+| `GET /v1/use-cases/{name}/versions`   | studio     | Versions of a use case from job records and artifacts, newest first                                                                                 | 200, 404           |
+| `GET /v1/models/{model}/training`     | studio     | Training record (`training.json`) of a version                                                                                                      | 200, 404, 422      |
 | `POST /v1/training`                   | training   | Queue training; `202` with the model reference                                                                                                      | 202, 404, 409, 422 |
 | `GET /v1/training/{model}`            | training   | Job status of `<use_case>:<version>`                                                                                                                | 200, 404, 422      |
 | `POST /v1/evaluate?model=&calibrate=` | evaluation | Run the end-to-end evaluation of a version now (synchronous)                                                                                        | 200, 404, 422      |
@@ -345,6 +357,7 @@ How to annotate: [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md
 ```text
 src/app/          the application (layers, API, training, inference): see ARCHITECTURE.md §8
 src/settings/     pydantic-settings configuration
+ui/               Studio UI (Vite + React), built into ui/dist and served at /ui
 uses_cases/       registered use cases: def.yaml + <lang>/{train,eval}.yaml
 migrations/       Alembic: baseline, dataset versions, model registry
 tests/unit/       fast tests, run by default

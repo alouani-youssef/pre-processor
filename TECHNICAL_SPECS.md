@@ -260,6 +260,10 @@ Language support must be capability-based. Detecting Arabic does not mean that t
 | `/v1/metrics?model=<use_case>[:<version>]`                 | GET    | Evaluation and training metrics of a model version                          |
 | `/v1/evaluate?model=<use_case>[:<version>]&calibrate=true` | POST   | Evaluate a model version now (synchronous)                                  |
 | `/v1/use-cases`                                            | GET    | Use cases available for training (datasets, trainable languages, models)    |
+| `/v1/use-cases/{name}`                                     | GET    | Ontology, revision and datasets of one use case (Studio)                    |
+| `/v1/use-cases/{name}/datasets/{lang}/{split}`             | GET    | Parsed dataset with validation issues (Studio)                              |
+| `/v1/use-cases/{name}/versions`                            | GET    | Versions of a use case with job, artifact and serving state (Studio)        |
+| `/v1/models/{model}/training`                              | GET    | Training record of a model version (Studio)                                 |
 | `/v1/training`                                             | POST   | Queue training of a use case; `202` with the model reference                |
 | `/v1/training/{model}`                                     | GET    | Training job and evaluation status for `<use_case>:<version>`               |
 | `/health`                                                  | GET    | Liveness                                                                    |
@@ -270,7 +274,17 @@ Every route is documented in the OpenAPI schema (`/docs`, `/openapi.json`) with 
 `GET /v1/use-cases` lists every registered use case with `ontology_version`, `languages`,
 per-language `datasets` (`{"train": bool, "eval": bool}`), `trainable_languages` (both splits
 present) and `models` (servable `<use_case>:<version>` references, newest first). Folders that
-fail to load appear with `valid: false` and `error`.
+fail to load appear with `valid: false` and `error`, and `error_message` (optional; the
+human-readable load message, where `error` is the error kind) on `UseCaseInfo`.
+
+**Studio endpoints** (read-only, used by the UI):
+
+- `GET /v1/use-cases/{name}` returns `{name, ontology_version, revision, ontology, datasets}`. `404` for an unknown use case.
+- `GET /v1/use-cases/{name}/datasets/{lang}/{split}` returns `{use_case, language, split, header, examples, issues, revision}`. Each example is `{id, text, intent, spans, labels}`; a span is `{type, value, start, end, normalized, role, invalid}` and a label `{type, value, normalized}`; each issue is `{severity, code, example_id, message}`. `404` for an unknown use case, an undeclared language or a missing file; `422` for unparseable YAML or a file without a `dataset` mapping. Validation issues are reported in `issues` and never fail the call.
+- `GET /v1/use-cases/{name}/versions` returns `{use_case, versions}` built from job records and artifact folders, numeric version newest first. Each version is `{model, version, status, error, submitted_at, started_at, finished_at, evaluation, has_artifacts, has_training_record, has_evaluation, active, loaded}`; `active` and `loaded` are `null` when there is no model store. It never returns `503`.
+- `GET /v1/models/{model}/training` returns the version's `training.json`. `404` when the reference has no explicit version or the file is missing.
+
+`revision` is a checksum of the underlying file, reserved for conditional writes.
 
 `POST /v1/training` accepts a registered use case and optional language subset and version:
 
@@ -319,7 +333,7 @@ trained without a job (CLI, earlier releases) report `succeeded`. Unknown refere
 
 `GET /v1/metrics?model=<use_case>[:<version>]` (bare name or `latest` = active version) returns `{"model", "evaluation",
 "evaluated_at", "training"}`: the end-to-end evaluation report (`null` until evaluated) and the
-per-language classifier and slot metrics written at training time (`{"classifiers": {lang: …}, "slots": {lang: …}}`). `model` is the resolved reference. Unknown models return `404`; a missing or malformed `model` returns `422`.
+per-language classifier and slot metrics written at training time (`{"classifiers": {lang: …}, "slots": {lang: …}}`). `model` is the resolved reference. Unknown models return `404`; a missing or malformed `model` returns `422`. For an explicit `<use_case>:<version>` the report is read from disk when there is no model store or the version is not served; a bare name without a model store still returns `503`.
 Design: `docs/superpowers/specs/2026-12-02-async-training-and-model-metrics-design.md`.
 
 `POST /v1/evaluate?model=<use_case>[:<version>]&calibrate=true` evaluates one model version. A bare name or `latest` uses the active served version, then the `MODEL_VERSIONS` pin, then the latest complete artifact version; `calibrate` defaults to `true`. The use-case name must resolve to a direct child of the configured `USE_CASES_DIR` (default `uses_cases`). The endpoint reads `def.yaml` and each configured language's `eval.yaml`, then evaluates with `ARTIFACTS_DIR` and the configured Duckling service. It runs synchronously, returns the same report shape as `python -m app.evaluation`, and does not write `evaluation.json` (only the post-training evaluation does). Missing use cases, ontology files, datasets, or model versions return `404`; a malformed reference or invalid ontology YAML returns `422`.

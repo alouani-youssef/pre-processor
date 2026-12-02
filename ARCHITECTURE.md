@@ -312,7 +312,7 @@ src/app/
   app.py, server.py        entry point; FastAPI factory + lifespan
   routes.py, readiness.py  /health, /ready and dependency checks
   language_services.py     loads FastText + spaCy at startup
-  api/                     /v1 routers (v1.py, training.py), HTTP schemas, OpenAPI metadata (docs.py)
+  api/                     /v1 routers (v1.py, training.py, studio.py), HTTP schemas, OpenAPI metadata (docs.py)
   core/                    contracts/, interfaces.py (Protocols), exceptions.py
   language/                detection/, processing/ (normalization, tokenization), capabilities
   extraction/              duckling/, patterns/, dictionary/, candidates, aggregation, constraints
@@ -328,7 +328,12 @@ src/app/
   persistence/             SQLAlchemy engine, ORM models
   artifacts.py             artifact paths, fingerprints, manifests, metrics
 src/settings/              pydantic-settings configuration
+ui/                        Studio UI (Vite + React)
 ```
+
+### Studio UI
+
+`ui/` is a Vite + React app (base path `/ui/`) with Data, Config and Models views over the read-only Studio endpoints (`app/api/studio.py`). In development the Vite server on port 5173 proxies `/v1`, `/health` and `/ready` to the API on port 3000. In production the Docker image builds it in a Node stage and `app/ui.py` (`mount_ui`) serves `ui_dist_dir` (default `ui/dist`) at `/ui` with an SPA fallback (missing `/ui/assets/*` return `404`) and redirects `GET /` to `/ui/`. The mount is skipped when `ui/dist/index.html` does not exist.
 
 ## 9. Known limitations
 

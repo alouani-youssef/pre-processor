@@ -1,4 +1,13 @@
 # syntax=docker/dockerfile:1.7
+# ── UI build stage ─────────────────────────────────────────────────────────────
+FROM node:22-slim AS ui-builder
+
+WORKDIR /ui
+COPY ui/package.json ui/package-lock.json ./
+RUN npm ci
+COPY ui/ ./
+RUN npm run build
+
 # ── build stage ────────────────────────────────────────────────────────────────
 FROM python:3.12-slim AS builder
 
@@ -14,6 +23,11 @@ COPY pyproject.toml uv.lock ./
 # This includes the spaCy models en_core_web_md / fr_core_news_md, pinned in uv.lock.
 RUN uv sync --frozen --no-dev --no-install-project
 
+# Install the project itself so its package metadata exists (server.py reads version("app")).
+COPY README.md ./
+COPY src/ ./src/
+RUN uv sync --frozen --no-dev
+
 # ── runtime stage ───────────────────────────────────────────────────────────────
 FROM python:3.12-slim
 
@@ -23,6 +37,9 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY src/ ./src/
 COPY pyproject.toml ./
+
+# Studio UI bundle, served at /ui
+COPY --from=ui-builder /ui/dist ./ui/dist
 
 # FastText language identification model, verified against its SHA-256
 ADD --checksum=sha256:8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83 \

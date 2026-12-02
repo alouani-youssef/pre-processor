@@ -116,6 +116,12 @@ Delivered as `python -m app.slots`. Designs: `docs/superpowers/specs/2026-11-30-
 
 Designs: `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`, `…-versioned-use-case-artifacts-design.md`, `…-async-training-and-model-metrics-design.md`, `…-multi-use-case-evaluation-design.md`
 
+## ✅ Phase 9: Studio read view
+
+- a web UI at `/ui` (`ui/`, Vite + React) with Data (annotated utterances, intents, entities, slots, validation issues), Config (ontology) and Models (versions, training and evaluation reports) views
+- read endpoints for it: `GET /v1/use-cases/{name}`, `…/datasets/{lang}/{split}`, `…/versions` and `GET /v1/models/{model}/training`; `/v1/metrics` falls back to disk for an explicit version
+- bundled in the Docker image (Node build stage) and served by the API
+
 ---
 
 ## Data work (owner, in parallel)
@@ -147,6 +153,8 @@ Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.
 
 ## Next
 
+- **Studio editor:** write the ontology and datasets from the UI via `PUT` with `If-Match: <revision>` (the read endpoints already return `revision`).
+- **Studio emulator panel:** try `POST /v1/parse` against a chosen model version from the UI.
 - **Ontology-driven labels:** the engine and the classification trainer hard-code `policy_topic` (for `policy.inquiry`) and `feedback_rating` (for `feedback.submit`); other use cases get no message labels.
 - **Calibrated thresholds for artifact versions:** today only packages apply `recommended_thresholds`; versions trained over HTTP serve the `def.yaml` thresholds.
 - **Remove `python-crfsuite`** from the dependencies (unused since the spancat decision).
