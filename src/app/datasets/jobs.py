@@ -82,8 +82,8 @@ def split_cases(cases: Sequence[JobCase], eval_size: int = 24) -> tuple[list[str
         return (str(c.expected.get("seniority")), role if roles[role] >= MIN_ROLE_CASES else "rare")
 
     members: dict[int, list[JobCase]] = defaultdict(list)
-    for case, group in zip(cases, near_duplicate_groups(cases), strict=True):
-        members[group].append(case)
+    for case, group_id in zip(cases, near_duplicate_groups(cases), strict=True):
+        members[group_id].append(case)
     groups = [sorted(m, key=lambda c: c.id) for m in members.values()]
     groups.sort(key=lambda m: hashlib.sha1(m[0].id.encode()).hexdigest())
 
