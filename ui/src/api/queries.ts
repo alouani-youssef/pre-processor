@@ -43,22 +43,26 @@ export function useDataset(name: string, lang: string, split: string) {
   })
 }
 
-const ACTIVE_JOB = new Set(['queued', 'running', 'training'])
+const ACTIVE_TRAINING = new Set(['queued', 'training'])
+const ACTIVE_EVALUATION = new Set(['pending', 'running'])
+const POLL_MS = 3000
+
+/** Poll interval for the versions list: 3000 while any job is unfinished, else false. */
+export function versionsRefetchInterval(data: VersionsResponse | undefined, poll: boolean): number | false {
+  if (!poll) return false
+  const busy = (data?.versions ?? []).some(
+    (v) =>
+      (v.status != null && ACTIVE_TRAINING.has(v.status)) ||
+      (v.evaluation?.status != null && ACTIVE_EVALUATION.has(v.evaluation.status)),
+  )
+  return busy ? POLL_MS : false
+}
 
 export function useVersions(name: string, { poll }: { poll: boolean }) {
   return useQuery({
     queryKey: ['versions', name],
     queryFn: () => getJson<VersionsResponse>(`/v1/use-cases/${enc(name)}/versions`),
-    refetchInterval: (query) => {
-      if (!poll) return false
-      const versions = query.state.data?.versions ?? []
-      const busy = versions.some(
-        (v) =>
-          (v.status != null && ACTIVE_JOB.has(v.status)) ||
-          (v.evaluation?.status != null && ACTIVE_JOB.has(v.evaluation.status)),
-      )
-      return busy ? 3000 : false
-    },
+    refetchInterval: (query) => versionsRefetchInterval(query.state.data, poll),
   })
 }
 
