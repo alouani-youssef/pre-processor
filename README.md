@@ -156,10 +156,10 @@ Inference (all layers) is served per use case and model version:
 | Endpoint                                  | Returns                                                                                   |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `POST /v1/parse?model=<use_case>[:<version>]` | intent, entities, slots, labels; `metadata.use_case` and `metadata.model_version` say which model answered |
-| `GET /v1/models`                          | every registered use case with its `active_version`, available `versions` and `loaded` versions |
+| `GET /v1/models`                          | flat list of models: `model` (`<use_case>:<version>`), `use_case`, `version`, `active`, `loaded`; active first per use case |
 | `POST /v1/training`                       | trains a use case; the running server picks up the new version without a restart         |
 
-Every use case under `USE_CASES_DIR` is served at once. Its folder name must equal the `name:` in its `def.yaml`; that name is the model name in `/v1/parse?model=<use_case>[:<version>]` (like a Docker image tag) and the `use_case` field in training and evaluation requests. `model=reservation_management:v1.0.0` pins a version; `model=reservation_management` uses the use case's active version (`MODEL_VERSIONS` pin, then the registry deployment, then the newest package or the artifact version covering the most languages). Only active versions load at startup; others load on first use. Unknown use case or version gives 404; a use case with no trained model gives 503. The request never names a language: it is always detected, and the detected language is returned in `language`. A version trained for one language only answers that language; other detected languages get an empty result. See `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`.
+Every use case under `USE_CASES_DIR` is served at once. Its folder name must equal the `name:` in its `def.yaml`; that name is the model name in `/v1/parse?model=<use_case>[:<version>]` (like a Docker image tag) and the `use_case` field in training and evaluation requests. References are normalized Docker-style: a bare name means `<use_case>:latest`, and `latest` (a reserved tag that training refuses as a version) resolves to the active version. `model=reservation_management:v1.0.0` pins a version; `model=reservation_management` and `model=reservation_management:latest` use the active version (`MODEL_VERSIONS` pin, then the registry deployment, then the newest package or the artifact version covering the most languages). Only active versions load at startup; others load on first use. Unknown use case or version gives 404; a use case with no trained model gives 503. The response `metadata.model` gives the resolved reference (e.g. `reservation_management:v1.1.0`). The request never names a language: it is always detected, and the detected language is returned in `language`. A version trained for one language only answers that language; other detected languages get an empty result. See `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`.
 
 ```bash
 curl -s 'localhost:3000/v1/parse?model=reservation_management:v1.0.0' -H 'content-type: application/json' \
@@ -330,7 +330,7 @@ The evaluation CLI accepts an ontology path with `--use-case` and an optional `-
 {"use_case": "reservation", "version": "20261202T134501123456Z", "calibrate": false}
 ```
 
-It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. It returns `404` when the use case, ontology, dataset, or required artifact is missing, and `422` when the ontology is invalid. `GET /v1/models` lists, per registered use case, the active version, the servable versions and the versions currently loaded; it is not a training-job registry.
+It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. It returns `404` when the use case, ontology, dataset, or required artifact is missing, and `422` when the ontology is invalid. `GET /v1/models` lists every servable model as a `<use_case>:<version>` reference with its `active` and `loaded` flags; it is not a training-job registry.
 
 ## Development
 

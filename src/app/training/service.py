@@ -23,6 +23,7 @@ from app.classification.training import main as train_classifiers
 from app.core.contracts import LanguageCode, UseCase
 from app.datasets.validation import validate, validate_split
 from app.slots.training import main as train_slots
+from app.inference.reference import LATEST, VERSION_PATTERN
 from app.use_cases.catalog import (
     UseCaseNotFoundError,
     load_registered_use_case,
@@ -47,7 +48,8 @@ class TrainingResult:
 
 
 def _version_is_valid(version: str) -> bool:
-    return bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,99}", version))
+    # `latest` is reserved: in a model reference it means the active version.
+    return version != LATEST and bool(re.fullmatch(VERSION_PATTERN, version))
 
 
 def _validate_datasets(

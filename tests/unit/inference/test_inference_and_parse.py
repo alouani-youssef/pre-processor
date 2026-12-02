@@ -143,19 +143,27 @@ def test_http_parse_and_models_endpoints(tmp_path: Path) -> None:
     models_resp = client.get("/v1/models")
     assert models_resp.status_code == 200
     assert models_resp.json() == {
-        "use_cases": [
+        "models": [
             {
+                "model": "complaint:0.1.0",
                 "use_case": "complaint",
-                "active_version": "0.1.0",
-                "versions": ["0.1.0"],
-                "loaded": ["0.1.0"],
+                "version": "0.1.0",
+                "active": True,
+                "loaded": True,
             },
-            {"use_case": "empty", "active_version": None, "versions": [], "loaded": []},
             {
+                "model": "reservation_management:1.0.0",
                 "use_case": "reservation_management",
-                "active_version": "1.0.0",
-                "versions": ["1.0.0", "2.0.0"],
-                "loaded": ["1.0.0", "2.0.0"],
+                "version": "1.0.0",
+                "active": True,
+                "loaded": True,
+            },
+            {
+                "model": "reservation_management:2.0.0",
+                "use_case": "reservation_management",
+                "version": "2.0.0",
+                "active": False,
+                "loaded": True,
             },
         ]
     }
@@ -170,6 +178,11 @@ def test_http_parse_and_models_endpoints(tmp_path: Path) -> None:
     assert r1.status_code == 200
     assert r1.json()["metadata"]["model_version"] == "1.0.0"
     assert r1.json()["metadata"]["use_case"] == "reservation_management"
+    assert r1.json()["metadata"]["model"] == "reservation_management:1.0.0"
+
+    latest = client.post("/v1/parse?model=reservation_management:latest", json=payload)
+    assert latest.status_code == 200
+    assert latest.json()["metadata"]["model"] == "reservation_management:1.0.0"
 
     r2 = client.post(f"{base}:2.0.0", json=payload)
     assert r2.status_code == 200

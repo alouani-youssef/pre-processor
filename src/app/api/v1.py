@@ -18,6 +18,7 @@ from app.core.exceptions import UseCaseValidationError
 from app.core.interfaces import LanguageDetector, LanguageProcessor
 from app.evaluation.end_to_end import evaluate_all
 from app.inference.engine import default_extractor
+from app.inference.reference import REFERENCE_PATTERN, format_reference, parse_reference
 from app.inference.store import (
     ModelStore,
     ModelUnavailableError,
@@ -46,7 +47,7 @@ from .schemas import (
     TextRequest,
     TokenizeResponse,
     TokenResponse,
-    UseCaseModels,
+    ModelInfo,
 )
 
 router = APIRouter(prefix="/v1", tags=["language"])
@@ -85,17 +86,12 @@ ModelQuery = Annotated[
     str,
     Query(
         max_length=201,
-        pattern=r"^[A-Za-z0-9_-]{1,100}(:[A-Za-z0-9][A-Za-z0-9._+-]{0,99})?$",
-        description="`<use_case>[:<version>]`; without a version the active one answers",
-        examples=["reservation_management", "reservation_management:v1.0.0"],
+        pattern=REFERENCE_PATTERN,
+        description="`<use_case>[:<version>]`; a bare name means `<use_case>:latest`, "
+        "the active version",
+        examples=["reservation_management:latest", "reservation_management:v1.0.0"],
     ),
 ]
-
-
-def split_model_ref(model: str) -> tuple[str, str | None]:
-    """`"name:version"` -> `("name", "version")`; `"name"` -> `("name", None)`."""
-    name, _, version = model.partition(":")
-    return name, version or None
 
 
 @router.post("/detect")
@@ -154,18 +150,25 @@ def languages() -> LanguagesResponse:
 
 @router.get("/models")
 def models(store: Store) -> ModelsResponse:
-    """List every registered use case with its versions, active version and loaded versions."""
-    return ModelsResponse(
-        use_cases=[
-            UseCaseModels(
+    """Every servable model as `<use_case>:<version>`; per use case the active one first."""
+    entries: list[ModelInfo] = []
+    for name in store.use_cases():
+        active = store.active_version(name)
+        loaded = set(store.loaded(name))
+        newest_first = sorted(store.versions(name), reverse=True)
+        ordered = sorted(newest_first, key=lambda v: v != active)  # stable: active first
+        entries.extend(
+            ModelInfo(
+                model=format_reference(name, version),
                 use_case=name,
-                active_version=store.active_version(name),
-                versions=store.versions(name),
-                loaded=store.loaded(name),
+                version=version,
+                active=version == active,
+                loaded=version in loaded,
             )
-            for name in store.use_cases()
-        ]
-    )
+            for version in ordered
+        )
+    return ModelsResponse(models=entries)
+
 
 
 @router.post("/evaluate")
@@ -226,9 +229,9 @@ def parse(
 ) -> ParseResponse:
     """Run the full NLU pipeline: `?model=<use_case>[:<version>]`.
 
-    Without a version the use case's active version answers.
+    A bare name or the `latest` tag selects the use case's active version.
     """
-    use_case, model_version = split_model_ref(model)
+    use_case, model_version = parse_reference(model)
     try:
         engine = store.get(use_case, model_version)
     except (UnknownUseCaseError, UnknownModelVersionError) as exc:

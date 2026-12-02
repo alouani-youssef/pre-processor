@@ -222,6 +222,7 @@ class ParseLabelSchema(_Schema):
 
 
 class ParseMetadataSchema(_Schema):
+    model: str | None  # resolved reference, e.g. `reservation_management:v1.1.0`
     use_case: str | None
     model_version: str | None
     processing_time_ms: float
@@ -252,6 +253,11 @@ class ParseResponse(_Schema):
             labels=[ParseLabelSchema.from_label(lb) for lb in resp.labels],
             missing_slots=list(resp.missing_slots),
             metadata=ParseMetadataSchema(
+                model=(
+                    f"{resp.metadata.use_case}:{resp.metadata.model_version}"
+                    if resp.metadata.use_case and resp.metadata.model_version
+                    else None
+                ),
                 use_case=resp.metadata.use_case,
                 model_version=resp.metadata.model_version,
                 processing_time_ms=resp.metadata.processing_time_ms,
@@ -263,15 +269,16 @@ def _to_intent_schema(candidate: IntentCandidate) -> ParseIntentSchema:
     return ParseIntentSchema(name=candidate.name, confidence=candidate.confidence)
 
 
-class UseCaseModels(_Schema):
+class ModelInfo(_Schema):
+    model: str  # `<use_case>:<version>`, usable as `/v1/parse?model=`
     use_case: str
-    active_version: str | None
-    versions: list[str]
-    loaded: list[str]
+    version: str
+    active: bool  # what `<use_case>:latest` resolves to
+    loaded: bool
 
 
 class ModelsResponse(_Schema):
-    use_cases: list[UseCaseModels]
+    models: list[ModelInfo]
 
 
 class EvaluationRequest(_Schema):

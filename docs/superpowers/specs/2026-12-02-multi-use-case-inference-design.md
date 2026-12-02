@@ -20,7 +20,9 @@ trained but never served, and a newly trained version only appeared after a rest
    evaluation and inference all take that same name.
 3. **One model reference.** Inference is `POST /v1/parse?model=<use_case>[:<version>]`,
    like a Docker image tag: the model name is the use case name and `:<version>` is
-   optional (active version when omitted). `model` is required; `model_version` is no
+   optional. References are normalized: `<use_case>` becomes `<use_case>:latest`, and the
+   reserved tag `latest` resolves to the active version (training refuses `latest` as a
+   version). The parse response returns the resolved reference in `metadata.model`. `model` is required; `model_version` is no
    longer accepted in the body, so there is a single way to select a model.
 4. **Lazy loading with a bound.** At startup each discovered use case loads only its
    *active* version. Any other version is loaded on first request and kept in an LRU cache
@@ -48,7 +50,7 @@ A package wins over an artifact directory with the same version.
 | Route | Behaviour |
 |---|---|
 | `POST /v1/parse?model=<use_case>[:<version>]` | Body: `text`, `reference_time`, `timezone`, `options`. No `model_version` and no `language`: the language is always detected (503 without a detector). 422 when `model` is missing or malformed; 404 unknown use case or version; 503 when the use case has no servable model. |
-| `GET /v1/models` | `{"use_cases": [{"use_case", "active_version", "versions", "loaded"}]}` |
+| `GET /v1/models` | `{"models": [{"model": "<use_case>:<version>", "use_case", "version", "active", "loaded"}]}` — flat, one entry per servable model; per use case the active one first, then newest first |
 | `POST /v1/training` | After training, the use case is rescanned in the running store; if its active version came from step 3 it moves to the new best version. Other use cases are untouched. No restart needed. |
 
 `metadata` in the parse response now includes `use_case` next to `model_version`.
@@ -57,8 +59,7 @@ A package wins over an artifact directory with the same version.
 
 `inference` is ok when at least one use case is served. A use case whose active version
 fails to load is reported as `inference:<use_case>` (not ok). A use case with no trained
-model yet is listed in `/v1/models` with `active_version: null` but does not make the
-service not-ready.
+model yet has no entry in `/v1/models` and does not make the service not-ready.
 
 ## Settings
 
