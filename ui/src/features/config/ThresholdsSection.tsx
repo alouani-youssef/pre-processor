@@ -8,7 +8,7 @@ export function ThresholdsSection({ useCase, thresholds }: { useCase: string; th
   const versions = useVersions(useCase, { poll: false })
   const list = versions.data?.versions ?? []
   const source = list.find((v) => v.active === true) ?? list.find((v) => v.has_evaluation)
-  const metrics = useMetrics(source?.model ?? '', source !== undefined)
+  const metrics = useMetrics(source?.model ?? '', !!source && source.has_artifacts && source.has_evaluation)
   const recommended = source ? metrics.data?.evaluation?.recommended_thresholds : undefined
   const fmt = (n: number | undefined) => (n === undefined ? '—' : String(n))
 
