@@ -75,9 +75,9 @@ export function useTrainingRecord(model: string, enabled = true) {
   })
 }
 
-export function useMetrics(model: string, enabled: boolean) {
+export function useMetrics(model: string, enabled: boolean, evaluated = false) {
   return useQuery({
-    queryKey: ['metrics', model],
+    queryKey: ['metrics', model, evaluated],
     queryFn: () => getJson<ModelMetricsResponse>(`/v1/metrics?model=${enc(model)}`),
     enabled,
   })

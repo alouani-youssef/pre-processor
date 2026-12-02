@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ModelsView } from './ModelsView'
+import type { VersionInfo } from '../../api/types'
+import { VersionDetail } from './VersionDetail'
 import { metrics, trainingRecord } from './fixtures'
 
 const ontology = {
@@ -148,5 +150,26 @@ describe('ModelsView', () => {
     const tiles = await headline()
     expect(within(tiles).getByText('50.0%')).toBeInTheDocument()
     expect(within(tiles).getAllByText('—').length).toBeGreaterThan(0)
+  })
+})
+
+describe('VersionDetail', () => {
+  it('refetches metrics when the evaluation appears', async () => {
+    fetchMock = vi.fn((url: string) => {
+      if (url.includes('/v1/metrics')) return json(metrics)
+      if (url.includes('/training')) return json(trainingRecord)
+      return json(detail)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const ui = (v: typeof base) => (
+      <QueryClientProvider client={client}>
+        <VersionDetail useCase="rm" version={v as VersionInfo} />
+      </QueryClientProvider>
+    )
+    const { rerender } = render(ui({ ...base, has_evaluation: false }))
+    await waitFor(() => expect(urls().filter((u) => u.includes('/v1/metrics'))).toHaveLength(1))
+    rerender(ui({ ...base, has_evaluation: true }))
+    await waitFor(() => expect(urls().filter((u) => u.includes('/v1/metrics'))).toHaveLength(2))
   })
 })

@@ -6,7 +6,7 @@ import { TrainingPanel } from './TrainingPanel'
 import { text } from './format'
 
 export function VersionDetail({ useCase, version }: { useCase: string; version: VersionInfo }) {
-  const metrics = useMetrics(version.model, version.has_artifacts)
+  const metrics = useMetrics(version.model, version.has_artifacts, version.has_evaluation)
   const record = useTrainingRecord(version.model, version.has_training_record)
   const ontology = useOntology(useCase)
   const report = metrics.data?.evaluation ?? null

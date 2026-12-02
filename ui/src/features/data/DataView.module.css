@@ -31,3 +31,6 @@
 .markError { background: #dc2626; }
 .markWarning { background: #d97706; }
 .groupTitle { font-size: 0.95rem; margin: 16px 0 4px; }
+.fileIssues { border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; margin: 0 0 8px; font-size: 0.85rem; }
+.fileIssues h3 { margin: 0 0 4px; font-size: 0.9rem; }
+.fileIssues ul { margin: 0; padding-left: 18px; }

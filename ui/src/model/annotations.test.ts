@@ -80,6 +80,27 @@ describe('segment', () => {
   })
 })
 
+describe('span depths', () => {
+  it('gives nested spans consistent distinct depths across segments', () => {
+    const segs = segment('0123456789', [sp('inner', 3, 5), sp('outer', 0, 10)])
+    const depthOf = (seg: (typeof segs)[number], type: string) => seg.depths[seg.spans.findIndex((s) => s.type === type)]
+    expect(segs.map((s) => depthOf(s, 'outer')).filter((d) => d !== undefined)).toEqual([0, 0, 0])
+    expect(depthOf(segs[1], 'inner')).toBe(1)
+  })
+
+  it('distinguishes spans that overlap in a chain and reuses depth when they do not', () => {
+    const segs = segment('0123456789', [sp('a', 0, 4), sp('b', 3, 7), sp('c', 6, 10)])
+    const d: Record<string, number> = {}
+    for (const seg of segs) seg.spans.forEach((s, i) => {
+      expect(d[s.type] ?? seg.depths[i]).toBe(seg.depths[i])
+      d[s.type] = seg.depths[i]
+    })
+    expect(d.a).not.toBe(d.b)
+    expect(d.b).not.toBe(d.c)
+    expect(d.a).toBe(d.c)
+  })
+})
+
 describe('spanEndsAt', () => {
   it('returns spans ending at the segment end', () => {
     const segs = segment('0123456789', [sp('outer', 0, 10), sp('inner', 3, 5)])

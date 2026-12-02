@@ -55,8 +55,8 @@ function json(body: unknown) {
   return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }))
 }
 
-function renderView(path = '/demo/data', det: unknown = detail) {
-  vi.stubGlobal('fetch', vi.fn((url: string) => (url.includes('/datasets/') ? json(dataset) : json(det))))
+function renderView(path = '/demo/data', det: unknown = detail, ds: unknown = dataset) {
+  vi.stubGlobal('fetch', vi.fn((url: string) => (url.includes('/datasets/') ? json(ds) : json(det))))
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
@@ -72,6 +72,22 @@ function renderView(path = '/demo/data', det: unknown = detail) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('DataView', () => {
+  it('lists issues not tied to a visible utterance as file issues', async () => {
+    const ds = {
+      ...dataset,
+      issues: [
+        { severity: 'error', code: 'header', example_id: null, message: 'missing header field' },
+        { severity: 'warning', code: 'skipped', example_id: 'ghost', message: 'example skipped' },
+        { severity: 'error', code: 'span_text_mismatch', example_id: 'e2', message: 'bad span here' },
+      ],
+    }
+    renderView('/demo/data', detail, ds)
+    const region = await screen.findByRole('region', { name: 'File issues' })
+    expect(within(region).getByText(/missing header field/)).toBeInTheDocument()
+    expect(within(region).getByText(/example skipped/)).toBeInTheDocument()
+    expect(within(region).queryByText(/bad span here/)).not.toBeInTheDocument()
+  })
+
   it('lists intents with counts and filters utterances on click', async () => {
     renderView()
     const create = await screen.findByRole('button', { name: /reservation\.create/ })

@@ -67,6 +67,11 @@ def use_case_detail(name: str) -> UseCaseDetailResponse:
     )
 
 
+def _str(value: Any) -> str:
+    """`str(value)`, with YAML null as the empty string."""
+    return "" if value is None else str(value)
+
+
 def _is_offset(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
@@ -76,14 +81,14 @@ def _to_example(raw: dict[str, Any]) -> StudioExample | None:
     reports them."""
     if "text" not in raw or "intent" not in raw:
         return None
-    text = str(raw["text"])
+    text = _str(raw["text"])
     spans: list[StudioSpan] = []
     labels: list[StudioLabel] = []
     annotations = raw.get("entities")
     for a in annotations if isinstance(annotations, list) else []:
         if not isinstance(a, dict):
             continue
-        type_, value = str(a.get("type", "")), str(a.get("value", ""))
+        type_, value = _str(a.get("type")), _str(a.get("value"))
         if "start" in a and "end" in a:
             start, end = a["start"], a["end"]
             valid = (
@@ -106,9 +111,9 @@ def _to_example(raw: dict[str, Any]) -> StudioExample | None:
         else:
             labels.append(StudioLabel(type=type_, value=value, normalized=a.get("normalized")))
     return StudioExample(
-        id=str(raw.get("id", "")),
+        id=_str(raw.get("id")),
         text=text,
-        intent=str(raw["intent"]),
+        intent=_str(raw["intent"]),
         spans=spans,
         labels=labels,
     )
@@ -129,6 +134,8 @@ def dataset_detail(name: str, lang: str, split: Literal["train", "eval"]) -> Dat
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     except OSError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "dataset not found") from exc
+    except UnicodeDecodeError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "dataset is not UTF-8") from exc
     except yaml.YAMLError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "invalid dataset YAML") from exc
     header = dataset_header(raw)
@@ -152,6 +159,16 @@ def version_sort_key(version: str) -> tuple[tuple[int, ...], str]:
     return tuple(int(n) for n in re.findall(r"\d+", version)), version
 
 
+def _evaluation_status(raw: Any) -> EvaluationStatusSchema | None:
+    """A job record's evaluation block; a malformed one degrades to None."""
+    if not isinstance(raw, dict):
+        return None
+    try:
+        return EvaluationStatusSchema(**raw)
+    except (TypeError, ValueError):
+        return None
+
+
 @router.get(
     "/use-cases/{name}/versions",
     summary="List a use case's model versions",
@@ -161,7 +178,11 @@ def use_case_versions(name: str, request: Request) -> VersionsResponse:
     """Versions known from training job records and artifact folders, newest first."""
     use_case = _load_use_case(name)
     artifacts_dir = get_settings().artifacts_dir
-    records = {str(r["version"]): r for r in JobStore(artifacts_dir).records(use_case.name)}
+    records = {
+        str(r["version"]): r
+        for r in JobStore(artifacts_dir).records(use_case.name)
+        if r.get("version")
+    }
     use_case_dir = artifacts_dir / use_case.name
     folders = (
         {p.name for p in use_case_dir.iterdir() if p.is_dir() and not p.name.startswith(".")}
@@ -175,7 +196,7 @@ def use_case_versions(name: str, request: Request) -> VersionsResponse:
     for version in sorted(set(records) | folders, key=version_sort_key, reverse=True):
         record = records.get(version, {})
         version_dir = artifact_version_dir(artifacts_dir, use_case.name, version)
-        evaluation = record.get("evaluation")
+        evaluation = _evaluation_status(record.get("evaluation"))
         versions.append(
             VersionInfo(
                 model=format_reference(use_case.name, version),
@@ -185,9 +206,7 @@ def use_case_versions(name: str, request: Request) -> VersionsResponse:
                 submitted_at=record.get("submitted_at"),
                 started_at=record.get("started_at"),
                 finished_at=record.get("finished_at"),
-                evaluation=(
-                    EvaluationStatusSchema(**evaluation) if isinstance(evaluation, dict) else None
-                ),
+                evaluation=evaluation,
                 has_artifacts=version in folders,
                 has_training_record=(version_dir / "training.json").is_file(),
                 has_evaluation=(version_dir / EVALUATION_FILE).is_file(),

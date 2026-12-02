@@ -33,6 +33,19 @@ describe('AnnotatedText', () => {
     expect(screen.getByText('time')).toBeInTheDocument()
   })
 
+  it('offsets nested underlines by depth', () => {
+    const { container } = render(
+      <AnnotatedText
+        text="0123456789"
+        spans={[sp('outer', 0, 10, 'x'), sp('inner', 3, 5, 'y')]}
+        labels={[]}
+        colorOf={colorOf}
+      />,
+    )
+    const pads = [...container.querySelectorAll<HTMLElement>('[data-kind="underline"]')].map((e) => e.style.paddingBottom)
+    expect(new Set(pads)).toEqual(new Set(['1px', '4px']))
+  })
+
   it('renders labels as chips', () => {
     render(
       <AnnotatedText

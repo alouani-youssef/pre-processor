@@ -196,3 +196,94 @@ def test_training_record(client: TestClient) -> None:
     assert r.status_code == 200 and r.json()["ontology_version"] == 4
     assert client.get("/v1/models/reservation_management:v9.9.9/training").status_code == 404
     assert client.get("/v1/models/reservation_management/training").status_code == 404
+
+
+def test_dataset_non_utf8_422(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    client = _tmp_client(tmp_path, monkeypatch, "complaint_management")
+    folder = _mkdir(tmp_path / "complaint_management" / "en")
+    (folder / "train.yaml").write_bytes(b"dataset:\n  name: \xff\xfe\n")
+    r = client.get("/v1/use-cases/complaint_management/datasets/en/train")
+    assert r.status_code == 422
+
+
+def test_dataset_null_fields_are_empty_strings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = _tmp_client(tmp_path, monkeypatch, "complaint_management")
+    _write_train(
+        tmp_path,
+        "complaint_management",
+        """dataset:
+  name: t
+  language: en
+  examples:
+  - id:
+    intent: complaint.submit
+    text:
+    entities:
+    - type: feedback
+      value:
+      start: 0
+      end: 1
+""",
+    )
+    r = client.get("/v1/use-cases/complaint_management/datasets/en/train")
+    assert r.status_code == 200
+    (ex,) = r.json()["examples"]
+    assert ex["id"] == "" and ex["text"] == ""
+    assert ex["spans"][0]["value"] == ""
+
+
+def test_versions_survive_malformed_job_records(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    jobs = tmp_path / ".jobs" / "complaint_management"
+    jobs.mkdir(parents=True)
+    (jobs / "noversion.json").write_text('{"use_case": "complaint_management", "status": "failed"}')
+    (jobs / "v2.json").write_text(
+        '{"use_case": "complaint_management", "version": "v2", "status": "succeeded",'
+        ' "evaluation": {"bogus": 1}}'
+    )
+    client = _settings_for(tmp_path, monkeypatch)
+    r = client.get("/v1/use-cases/complaint_management/versions")
+    assert r.status_code == 200
+    (v,) = r.json()["versions"]
+    assert v["version"] == "v2" and v["evaluation"] is None
+
+
+class _StubStore:
+    def active_version(self, name: str) -> str:
+        return "v1.1.0"
+
+    def loaded(self, name: str) -> list[str]:
+        return ["v1.0.0"]
+
+    def ref(self, name: str, version: str) -> None:
+        return None
+
+    def use_cases(self) -> list[str]:
+        return ["complaint_management"]
+
+
+def test_versions_with_store_reports_active_and_loaded(client: TestClient) -> None:
+    client.app.state.model_store = _StubStore()  # type: ignore[attr-defined]
+    vs = {
+        v["version"]: v
+        for v in client.get("/v1/use-cases/complaint_management/versions").json()["versions"]
+    }
+    assert (vs["v1.1.0"]["active"], vs["v1.1.0"]["loaded"]) == (True, False)
+    assert (vs["v1.0.0"]["active"], vs["v1.0.0"]["loaded"]) == (False, True)
+
+
+def test_metrics_disk_fallback_with_store(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = Settings(
+        use_cases_dir=REPO_ROOT / "uses_cases", artifacts_dir=REPO_ROOT / "artifacts"
+    )
+    monkeypatch.setattr("app.api.v1.get_settings", lambda: settings)
+    client.app.state.model_store = _StubStore()  # type: ignore[attr-defined]
+    ok = client.get("/v1/metrics", params={"model": "complaint_management:v1.0.0"})
+    assert ok.status_code == 200
+    missing = client.get("/v1/metrics", params={"model": "complaint_management:v9.9.9"})
+    assert missing.status_code == 404

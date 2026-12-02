@@ -46,6 +46,8 @@ export function DataView() {
   const entity = params.get('entity')
   const intent = params.get('intent') ?? [...iCounts.keys()][0] ?? ''
   const onlyIssues = params.get('issues') === '1'
+  const exampleIds = new Set(examples.map((ex) => ex.id))
+  const fileIssues = issues.filter((i) => i.example_id == null || !exampleIds.has(i.example_id))
   const errors = issues.filter((i) => i.severity === 'error').length
   const warnings = issues.length - errors
 
@@ -153,6 +155,19 @@ export function DataView() {
                   Only with issues
                 </label>
               </div>
+              {fileIssues.length > 0 && (
+                <section aria-label="File issues" className={styles.fileIssues}>
+                  <h3>File issues</h3>
+                  <ul>
+                    {fileIssues.map((i, n) => (
+                      <li key={n} className={i.severity === 'error' ? 'error-text' : undefined}>
+                        {`${i.severity}: ${i.message}`}
+                        {i.example_id ? ` (${i.example_id})` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               {!entity && missing > 0 && (
                 <p className={styles.hint}>{`Add ${missing} more utterances to reach the ${split} target.`}</p>
               )}

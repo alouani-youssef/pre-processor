@@ -14,12 +14,12 @@ interface Props {
 export function UtteranceList({ examples, ontology, issues, groupByIntent = false }: Props) {
   const colorOf = (type: string) => entityColor(ontology, type)
   let n = 0
-  const row = (ex: StudioExample) => {
+  const row = (ex: StudioExample, index: number) => {
     n += 1
     const found = issues.get(ex.id) ?? []
     const message = found.map((i) => i.message).join('\n')
     return (
-      <li key={ex.id} className={styles.row}>
+      <li key={`${ex.id}#${index}`} className={styles.row}>
         <span className={styles.num}>{n}</span>
         <div className={styles.body}>
           <AnnotatedText text={ex.text} spans={ex.spans} labels={ex.labels} colorOf={colorOf} />

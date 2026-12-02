@@ -58,7 +58,7 @@ export function AnnotatedText({ text, spans, labels, colorOf }: Props) {
                 <span
                   data-kind="underline"
                   className={styles.underline}
-                  style={{ borderBottom: `2px solid ${colorOf(s.type)}` }}
+                  style={{ borderBottom: `2px solid ${colorOf(s.type)}`, paddingBottom: 1 + seg.depths[i] * 3 }}
                   title={spanTitle(s)}
                 >
                   {body}

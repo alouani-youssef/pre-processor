@@ -9,6 +9,8 @@ export type Segment = {
   start: number
   end: number
   spans: StudioSpan[]
+  /** stacking depth of each span in `spans`, stable across all segments of the text */
+  depths: number[]
   /** true when the segment belongs to an overlap group (size > 1) */
   grouped: boolean
 }
@@ -27,10 +29,32 @@ function overlapGroups(spans: StudioSpan[]): number[] {
   return spans.map((_, i) => find(i))
 }
 
+/**
+ * Stable stacking depth per span: greedy interval colouring, earliest start first
+ * (longer first on ties), each span taking the lowest depth not used by an
+ * overlapping span already placed.
+ */
+function spanDepths(spans: StudioSpan[]): number[] {
+  const order = spans.map((_, i) => i).sort((a, b) => spans[a].start - spans[b].start || spans[b].end - spans[a].end || a - b)
+  const depths: number[] = spans.map(() => 0)
+  const placed: number[] = []
+  for (const i of order) {
+    const used = new Set(
+      placed.filter((j) => spans[i].start < spans[j].end && spans[j].start < spans[i].end).map((j) => depths[j]),
+    )
+    let d = 0
+    while (used.has(d)) d++
+    depths[i] = d
+    placed.push(i)
+  }
+  return depths
+}
+
 export function segment(text: string, allSpans: StudioSpan[]): Segment[] {
   const chars = Array.from(text)
   const spans = allSpans.filter((s) => !s.invalid)
   const groupOf = overlapGroups(spans)
+  const depthOf = spanDepths(spans)
   const groupSize = new Map<number, number>()
   for (const g of groupOf) groupSize.set(g, (groupSize.get(g) ?? 0) + 1)
 
@@ -54,6 +78,7 @@ export function segment(text: string, allSpans: StudioSpan[]): Segment[] {
       start,
       end,
       spans: covering.map((i) => spans[i]),
+      depths: covering.map((i) => depthOf[i]),
       grouped: covering.some((i) => (groupSize.get(groupOf[i]) ?? 0) > 1),
     })
   }
