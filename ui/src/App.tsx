@@ -1,9 +1,11 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { DataView } from './features/data/DataView'
-import { ConfigView } from './features/config/ConfigView'
-import { ModelsView } from './features/models/ModelsView'
 import { UseCaseShell } from './features/use-case/UseCaseShell'
 import { UseCaseList } from './features/use-cases/UseCaseList'
+
+const DataView = lazy(() => import('./features/data/DataView').then((m) => ({ default: m.DataView })))
+const ConfigView = lazy(() => import('./features/config/ConfigView').then((m) => ({ default: m.ConfigView })))
+const ModelsView = lazy(() => import('./features/models/ModelsView').then((m) => ({ default: m.ModelsView })))
 
 export function App() {
   return (
