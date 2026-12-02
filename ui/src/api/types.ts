@@ -188,41 +188,61 @@ export interface PerClassMetrics {
   support: number
 }
 
-export interface IntentMetrics {
+export interface IntentSweepPoint {
   threshold: number
-  argmax: { accuracy: number; macro_f1: number }
-  thresholded: { accuracy: number; macro_f1: number }
+  accuracy: number
+  macro_f1: number
   none_rejection: number
   false_rejection: number
-  sweep: Array<{
-    threshold: number
-    accuracy: number
-    macro_f1: number
-    none_rejection: number
-    false_rejection: number
-  }>
-  per_intent: Record<string, PerClassMetrics>
+}
+
+export interface IntentMetrics {
+  threshold?: number
+  argmax?: { accuracy?: number; macro_f1?: number }
+  thresholded?: { accuracy?: number; macro_f1?: number }
+  none_rejection?: number
+  false_rejection?: number
+  sweep?: IntentSweepPoint[]
+  per_intent?: Record<string, Partial<PerClassMetrics>>
   [key: string]: unknown
 }
 
 export interface SlotSpanMetrics {
-  per_slot: Record<string, PerClassMetrics>
-  micro?: Record<string, number>
+  per_slot?: Record<string, Partial<PerClassMetrics>>
+  micro?: { precision?: number; recall?: number; f1?: number }
   [key: string]: unknown
 }
 
+export interface SlotValueCounts {
+  correct?: number
+  wrong?: number
+  not_filled?: number
+  total?: number
+}
+
 export interface SlotValueMetrics {
-  accuracy: number
-  per_slot: Record<string, { correct: number; wrong: number; not_filled: number; total: number }>
+  accuracy?: number
+  per_slot?: Record<string, SlotValueCounts>
+  states?: Record<string, number>
+  [key: string]: unknown
+}
+
+export interface CalibrationReport {
+  intent_threshold?: { best_threshold?: number }
+  slot_threshold?: { best_threshold?: number }
   [key: string]: unknown
 }
 
 export interface LanguageEvaluation {
-  language: string
-  examples: number
-  intent: IntentMetrics
-  slots_span: SlotSpanMetrics
-  slots_value: SlotValueMetrics
+  language?: string
+  examples?: number
+  intent?: IntentMetrics
+  intent_base?: IntentMetrics
+  slots_span?: SlotSpanMetrics
+  slots_value?: SlotValueMetrics
+  /** per-label metrics; shape depends on the ontology labels */
+  labels?: Record<string, unknown>
+  calibration?: CalibrationReport
   [key: string]: unknown
 }
 
@@ -235,7 +255,22 @@ export interface EvaluationReport {
 }
 
 /** Training-time metrics (classifiers/<lang>/metrics.json, slots/<lang>/metrics.json) */
-export interface TrainingMetrics {
+export interface IntentTrainingMetrics extends IntentMetrics {
+  train_examples?: number
+  eval_examples?: number
+}
+
+export interface SlotTrainingMetrics {
+  train_examples?: number
+  dev_examples?: number
+  eval_examples?: number
+  epochs_run?: number
+  eval?: { per_slot?: Record<string, Partial<PerClassMetrics>>; micro?: Record<string, number> }
+  [key: string]: unknown
+}
+
+export interface ClassifierTrainingMetrics {
+  intent?: IntentTrainingMetrics
   [key: string]: unknown
 }
 
@@ -244,7 +279,7 @@ export interface ModelMetricsResponse {
   evaluation: EvaluationReport | null
   evaluated_at: string | null
   training: {
-    classifiers?: Record<string, TrainingMetrics>
-    slots?: Record<string, TrainingMetrics>
+    classifiers?: Record<string, ClassifierTrainingMetrics>
+    slots?: Record<string, SlotTrainingMetrics>
   }
 }

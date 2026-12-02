@@ -67,8 +67,9 @@ export function useVersions(name: string, { poll }: { poll: boolean }) {
   })
 }
 
-export function useTrainingRecord(model: string) {
+export function useTrainingRecord(model: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['training-record', model],
     queryFn: () => getJson<TrainingRecord>(`/v1/models/${enc(model)}/training`),
   })
