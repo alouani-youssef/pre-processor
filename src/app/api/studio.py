@@ -1,13 +1,12 @@
 """Read-only Studio endpoints: use-case ontology and datasets."""
 
-import hashlib
-
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.docs import error_responses
 from app.api.schemas import UseCaseDetailResponse
 from app.core.contracts import UseCase
 from app.core.exceptions import UseCaseValidationError
+from app.datasets.registry import file_checksum
 from app.use_cases.catalog import (
     UseCaseNameMismatchError,
     UseCaseNotFoundError,
@@ -39,7 +38,7 @@ def use_case_detail(name: str) -> UseCaseDetailResponse:
     """The use case's ontology, a revision hash of its `def.yaml`, and dataset availability."""
     use_case = _load_use_case(name)
     use_cases_dir = get_settings().use_cases_dir
-    revision = hashlib.sha256(use_case_def_path(use_cases_dir, name).read_bytes()).hexdigest()
+    revision = file_checksum(use_case_def_path(use_cases_dir, name))
     return UseCaseDetailResponse(
         name=use_case.name,
         ontology_version=use_case.version,
