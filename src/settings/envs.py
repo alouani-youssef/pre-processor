@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     use_case_path: Path = Path("uses_cases/reservation_management/def.yaml")
     use_cases_dir: Path = Path("uses_cases")
     artifacts_dir: Path = Path("artifacts")
+    ui_dist_dir: Path = Path("ui/dist")
     packages_dir: Path = Path("packages")
     # Per-use-case version pins, e.g. MODEL_VERSIONS='{"reservation_management": "v1.0.0"}'.
     model_versions: dict[str, str] = {}

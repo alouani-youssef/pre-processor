@@ -18,6 +18,7 @@ from .persistence.db import create_db_engine
 from .readiness import ReadinessService
 from .routes import router
 from .training.jobs import TrainingJobs
+from .ui import mount_ui
 
 
 @asynccontextmanager
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
     application.include_router(v1_router)
     application.include_router(training_router)
     application.include_router(studio_router)
+    mount_ui(application, get_settings().ui_dist_dir)
     return application
 
 
