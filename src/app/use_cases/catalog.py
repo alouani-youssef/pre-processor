@@ -48,6 +48,15 @@ def load_registered_use_case(use_cases_dir: Path, name: str) -> UseCase:
     return use_case
 
 
+def dataset_availability(use_cases_dir: Path, use_case: UseCase) -> dict[str, dict[str, bool]]:
+    """Which `train.yaml` / `eval.yaml` files exist for each configured language."""
+    folder = use_cases_dir / use_case.name
+    return {
+        lang: {split: (folder / lang / f"{split}.yaml").is_file() for split in ("train", "eval")}
+        for lang in use_case.languages
+    }
+
+
 def discover_use_cases(use_cases_dir: Path) -> tuple[dict[str, UseCase], dict[str, str]]:
     """Return valid use cases by name, and the error class for folders that were skipped.
 

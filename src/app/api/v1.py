@@ -9,10 +9,11 @@ Routes are sync so FastText and spaCy run in the thread pool, off the event loop
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 import httpx
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import Path as PathParam
 
-from app.artifacts import latest_artifact_version
+from app.artifacts import latest_artifact_version, read_model_metrics
 from app.core.contracts import SUPPORTED_LANGUAGES
 from app.core.exceptions import UseCaseValidationError
 from app.core.interfaces import LanguageDetector, LanguageProcessor
@@ -39,6 +40,8 @@ from .schemas import (
     EvaluationRequest,
     LanguageInfo,
     LanguagesResponse,
+    ModelInfo,
+    ModelMetricsResponse,
     ModelsResponse,
     NormalizeResponse,
     ParseRequest,
@@ -47,7 +50,6 @@ from .schemas import (
     TextRequest,
     TokenizeResponse,
     TokenResponse,
-    ModelInfo,
 )
 
 router = APIRouter(prefix="/v1", tags=["language"])
@@ -169,6 +171,24 @@ def models(store: Store) -> ModelsResponse:
         )
     return ModelsResponse(models=entries)
 
+
+
+@router.get("/models/{model}/metrics")
+def model_metrics(
+    model: Annotated[str, PathParam(max_length=201, pattern=REFERENCE_PATTERN)],
+    store: Store,
+) -> ModelMetricsResponse:
+    """Evaluation and training metrics of `<use_case>:<version>` (`latest` = active)."""
+    use_case, version = parse_reference(model)
+    if use_case not in store.use_cases():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown use case: {use_case}")
+    version = version or store.active_version(use_case)
+    ref = store.ref(use_case, version) if version else None
+    if ref is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown model: {model}")
+    return ModelMetricsResponse(
+        model=format_reference(use_case, ref.version), **read_model_metrics(ref.path)
+    )
 
 
 @router.post("/evaluate")

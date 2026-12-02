@@ -297,7 +297,50 @@ class TrainingRequest(_Schema):
     language: Literal["en", "fr", "all"] = "all"
 
 
-class TrainingResponse(_Schema):
-    model_version: str
-    trained: bool
-    training_fingerprint: str
+class EvaluationStatusSchema(_Schema):
+    status: Literal["pending", "running", "succeeded", "failed", "skipped"]
+    error: str | None = None
+
+
+class TrainingStatusResponse(_Schema):
+    model: str  # `<use_case>:<version>`; also the job id
+    use_case: str
+    version: str
+    status: Literal["queued", "training", "evaluating", "succeeded", "failed"]
+    languages: list[str]
+    training_fingerprint: str | None
+    submitted_at: str | None
+    started_at: str | None
+    finished_at: str | None
+    error: str | None
+    evaluation: EvaluationStatusSchema
+
+
+class TrainingAcceptedResponse(_Schema):
+    accepted: bool
+    model: str
+    status: str
+    reused: bool  # true when these training inputs already have a version or a running job
+    status_url: str
+
+
+class UseCaseInfo(_Schema):
+    name: str
+    valid: bool
+    error: str | None = None
+    ontology_version: int | None = None
+    languages: list[str] = Field(default_factory=list)
+    datasets: dict[str, dict[str, bool]] = Field(default_factory=dict)
+    trainable_languages: list[str] = Field(default_factory=list)
+    models: list[str] = Field(default_factory=list)
+
+
+class UseCasesResponse(_Schema):
+    use_cases: list[UseCaseInfo]
+
+
+class ModelMetricsResponse(_Schema):
+    model: str
+    evaluation: dict[str, Any] | None  # end-to-end evaluation report, null until evaluated
+    evaluated_at: str | None
+    training: dict[str, dict[str, Any]]  # {"classifiers": {lang: ...}, "slots": {lang: ...}}

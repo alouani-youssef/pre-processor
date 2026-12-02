@@ -108,6 +108,10 @@ class ModelStore:
             loaded = {v for uc, v in self._engines if uc == name}
             return sorted(set(self._refs.get(name, {})) | loaded)
 
+    def ref(self, name: str, version: str) -> ModelRef | None:
+        with self._lock:
+            return self._refs.get(name, {}).get(version)
+
     def loaded(self, name: str) -> list[str]:
         with self._lock:
             return sorted(v for uc, v in self._engines if uc == name)

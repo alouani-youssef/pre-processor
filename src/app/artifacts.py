@@ -92,3 +92,28 @@ def latest_artifact_version(
         ):
             candidates.append((str(manifest.get("created_at", "")), version_dir.name))
     return max(candidates)[1] if candidates else None
+
+
+def _read_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def read_model_metrics(version_dir: Path) -> dict[str, Any]:
+    """Evaluation report (`evaluation.json`) plus per-language training metrics of a version."""
+    evaluation = _read_json(version_dir / "evaluation.json")
+    training: dict[str, dict[str, Any]] = {"classifiers": {}, "slots": {}}
+    for family in training:
+        family_dir = version_dir / family
+        if family_dir.is_dir():
+            for lang_dir in sorted(p for p in family_dir.iterdir() if p.is_dir()):
+                metrics = _read_json(lang_dir / "metrics.json")
+                if metrics is not None:
+                    training[family][lang_dir.name] = metrics
+    return {
+        "evaluation": evaluation.get("report") if isinstance(evaluation, dict) else None,
+        "evaluated_at": evaluation.get("evaluated_at") if isinstance(evaluation, dict) else None,
+        "training": training,
+    }

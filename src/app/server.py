@@ -6,13 +6,15 @@ from fastapi import FastAPI
 
 from settings import get_settings
 
-from .api.v1 import router as v1_router
+from .api.training import refresh_served_models
 from .api.training import router as training_router
+from .api.v1 import router as v1_router
 from .inference import load_model_store
 from .language_services import load_language_services
 from .persistence.db import create_db_engine
 from .readiness import ReadinessService
 from .routes import router
+from .training.jobs import TrainingJobs
 
 
 @asynccontextmanager
@@ -38,9 +40,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         static={**language.statuses, **inference_statuses},
     )
     app.state.readiness = readiness
+    training_jobs = TrainingJobs(
+        settings, on_trained=lambda uc: refresh_served_models(app, settings, uc)
+    )
+    training_jobs.store.fail_interrupted()  # jobs a previous process never finished
+    app.state.training_jobs = training_jobs
     try:
         yield
     finally:
+        training_jobs.shutdown()
         readiness.close()
         client.close()
         engine.dispose()
