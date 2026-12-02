@@ -18,7 +18,9 @@ class ParkedExecutor(Executor):
         return Future()
 
 
-def test_submit_trains_evaluates_and_serves(tmp_path: Path, make_training_jobs: Any) -> None:
+def test_submit_trains_evaluates_and_serves(
+    tmp_path: Path, make_training_jobs: Any
+) -> None:
     trained: list[str] = []
     jobs = make_training_jobs(on_trained=trained.append)
 
@@ -107,23 +109,15 @@ def test_interrupted_jobs_are_failed_on_startup(make_training_jobs: Any) -> None
 
 
 def test_status_for_version_trained_without_job(make_training_jobs: Any) -> None:
+    """Versions trained by the CLI or before async training have no job record."""
     jobs = make_training_jobs()
-    plan = TrainingPlan(
-        use_case=None,  # type: ignore[arg-type]
-        use_case_path=Path(),
-        languages=["en"],
-        language="en",
-        version="cli",
-        fingerprint="abc",
-        input_checksums={},
-        reused=False,
+    version_dir = jobs.settings.artifacts_dir / UC / "cli"
+    version_dir.mkdir(parents=True)
+    (version_dir / "training.json").write_text(
+        json.dumps({"languages": ["en"], "training_fingerprint": "abc", "created_at": "t0"})
     )
-    object.__setattr__(plan, "use_case", type("U", (), {"name": UC})())
-    from conftest import fake_train
-
-    fake_train(jobs.settings, plan)
     record = jobs.status(UC, "cli")
     assert record is not None
-    assert record["status"] == "succeeded"
+    assert (record["status"], record["finished_at"]) == ("succeeded", "t0")
     assert record["evaluation"]["status"] == "skipped"
     assert jobs.status(UC, "missing") is None

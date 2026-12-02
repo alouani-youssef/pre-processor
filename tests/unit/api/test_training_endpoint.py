@@ -1,18 +1,14 @@
 import json
-import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.inference.store import ModelRef, ModelStore, refresh_use_case
 from app.server import create_app
-from app.training.jobs import TrainingJobs
 from app.use_cases.loader import load_use_case
 from settings import Settings
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))
-from test_jobs import InlineExecutor, fake_evaluate, fake_train  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 UC = "reservation_management"
@@ -25,33 +21,29 @@ class FakeEngine:
 
 
 @pytest.fixture
-def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, Settings]:
-    settings = Settings(
-        use_cases_dir=REPO_ROOT / "uses_cases",
-        artifacts_dir=tmp_path / "artifacts",
-        packages_dir=tmp_path / "packages",
-    )
-    monkeypatch.setattr("app.api.training.get_settings", lambda: settings)
+def setup(
+    make_training_jobs: Any, monkeypatch: pytest.MonkeyPatch
+) -> tuple[TestClient, Settings]:
     app = create_app()
     store = ModelStore(FakeEngine, max_loaded=4)  # type: ignore[arg-type]
     store.set_use_case(UC, {}, None)
     app.state.model_store = store
     use_case = load_use_case(REPO_ROOT / "uses_cases" / UC / "def.yaml")
-    app.state.training_jobs = TrainingJobs(
-        settings,
-        executor=InlineExecutor(),
-        train=fake_train,
-        evaluate=fake_evaluate,
-        on_trained=lambda _: refresh_use_case(store, settings, use_case),
+    jobs = make_training_jobs(
+        on_trained=lambda _: refresh_use_case(store, jobs.settings, use_case)
     )
-    return TestClient(app), settings
+    app.state.training_jobs = jobs
+    monkeypatch.setattr("app.api.training.get_settings", lambda: jobs.settings)
+    return TestClient(app), jobs.settings
 
 
 def test_training_is_accepted_then_status_and_metrics(
     setup: tuple[TestClient, Settings],
 ) -> None:
     client, _ = setup
-    accepted = client.post("/v1/training", json={"use_case": UC, "language": "en", "version": "v1"})
+    accepted = client.post(
+        "/v1/training", json={"use_case": UC, "language": "en", "version": "v1"}
+    )
     assert accepted.status_code == 202
     assert accepted.json() == {
         "accepted": True,
@@ -102,7 +94,7 @@ def test_metrics_unknown_model(setup: tuple[TestClient, Settings]) -> None:
     assert client.get("/v1/models/unknown/metrics").status_code == 404
 
 
-def test_list_use_cases(setup: tuple[TestClient, Settings], tmp_path: Path) -> None:
+def test_list_use_cases(setup: tuple[TestClient, Settings]) -> None:
     client, settings = setup
     response = client.get("/v1/use-cases")
     assert response.status_code == 200
