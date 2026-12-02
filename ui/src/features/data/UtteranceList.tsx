@@ -1,63 +1,48 @@
-import type { Ontology, StudioExample, StudioIssue } from '../../api/types'
+import type { Ontology, StudioPageExample } from '../../api/types'
+import { findMatches } from '../../model/annotations'
 import { entityColor } from '../../theme/palette'
 import { AnnotatedText } from './AnnotatedText'
 import styles from './DataView.module.css'
 
 interface Props {
-  examples: StudioExample[]
+  examples: StudioPageExample[]
   ontology: Ontology
-  issues: Map<string, StudioIssue[]>
-  /** Group by intent under h3 headings (entity view). */
-  groupByIntent?: boolean
+  /** Index of the first example in the filtered list, for global row numbers. */
+  offset: number
+  /** Show each row's intent (when the list is not filtered by intent). */
+  showIntent: boolean
+  /** Search text to highlight. */
+  q: string
 }
 
-export function UtteranceList({ examples, ontology, issues, groupByIntent = false }: Props) {
+export function UtteranceList({ examples, ontology, offset, showIntent, q }: Props) {
   const colorOf = (type: string) => entityColor(ontology, type)
-  let n = 0
-  const row = (ex: StudioExample, index: number) => {
-    n += 1
-    const found = issues.get(ex.id) ?? []
-    const message = found.map((i) => i.message).join('\n')
-    return (
-      <li key={`${ex.id}#${index}`} className={styles.row}>
-        <span className={styles.num}>{n}</span>
-        <div className={styles.body}>
-          <AnnotatedText text={ex.text} spans={ex.spans} labels={ex.labels} colorOf={colorOf} />
-          <span className={styles.id}>{ex.id}</span>
-        </div>
-        {found.length > 0 && (
-          <span
-            className={found.some((i) => i.severity === 'error') ? styles.markError : styles.markWarning}
-            title={message}
-            aria-label={message}
-          >
-            !
-          </span>
-        )}
-      </li>
-    )
-  }
-
-  if (!groupByIntent) return <ol className={styles.rows}>{examples.map(row)}</ol>
-
-  const groups = new Map<string, StudioExample[]>()
-  for (const ex of examples) {
-    const g = groups.get(ex.intent)
-    if (g) g.push(ex)
-    else groups.set(ex.intent, [ex])
-  }
-  const order = [
-    ...ontology.intents.map((i) => i.name).filter((name) => groups.has(name)),
-    ...[...groups.keys()].filter((name) => !ontology.intents.some((i) => i.name === name)),
-  ]
   return (
-    <div>
-      {order.map((intent) => (
-        <section key={intent}>
-          <h3 className={styles.groupTitle}>{intent}</h3>
-          <ol className={styles.rows}>{groups.get(intent)!.map(row)}</ol>
-        </section>
-      ))}
-    </div>
+    <ol className={styles.rows}>
+      {examples.map((ex, i) => {
+        const message = ex.issues.map((issue) => issue.message).join('\n')
+        return (
+          <li key={`${offset + i}#${ex.id}`} className={styles.row} aria-label={`Utterance ${ex.id}`}>
+            <span className={styles.num}>{offset + i + 1}</span>
+            <div className={styles.body}>
+              <AnnotatedText text={ex.text} spans={ex.spans} labels={ex.labels} colorOf={colorOf} marks={findMatches(ex.text, q)} />
+              <div className={styles.meta}>
+                <span className={styles.id}>{ex.id || '(no id)'}</span>
+                {showIntent && <span className={styles.intentChip}>{ex.intent}</span>}
+              </div>
+            </div>
+            {ex.issues.length > 0 && (
+              <span
+                className={ex.issues.some((issue) => issue.severity === 'error') ? styles.markError : styles.markWarning}
+                title={message}
+                aria-label={message}
+              >
+                !
+              </span>
+            )}
+          </li>
+        )
+      })}
+    </ol>
   )
 }

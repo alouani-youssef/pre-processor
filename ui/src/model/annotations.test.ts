@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { StudioSpan } from '../api/types'
-import { segment, spanEndsAt } from './annotations'
+import { findMatches, segment, spanEndsAt } from './annotations'
 
 const sp = (type: string, start: number, end: number, extra: Partial<StudioSpan> = {}): StudioSpan => ({
   type,
@@ -107,5 +107,41 @@ describe('spanEndsAt', () => {
     expect(spanEndsAt(segs[1]).map((s) => s.type)).toEqual(['inner'])
     expect(spanEndsAt(segs[2]).map((s) => s.type)).toEqual(['outer'])
     expect(spanEndsAt(segs[0])).toEqual([])
+  })
+})
+
+describe('findMatches', () => {
+  it('finds case-insensitive matches as code-point ranges', () => {
+    expect(findMatches('Go to Paris', 'paris')).toEqual([[6, 11]])
+    expect(findMatches('aa aa', 'AA')).toEqual([
+      [0, 2],
+      [3, 5],
+    ])
+    expect(findMatches('anything', '')).toEqual([])
+    expect(findMatches('😀 Paris', 'paris')).toEqual([[2, 7]])
+  })
+})
+
+describe('search marks', () => {
+  it('search marks with spans and astral text', () => {
+    const text = '😀 to paris now'
+    const marks = findMatches(text, 'paris')
+    const segs = segment(text, [sp('city', 5, 10)], marks)
+    expect(join(segs)).toBe(text)
+    const paris = segs.find((s) => s.text === 'paris')!
+    expect(paris.marked).toBe(true)
+    expect(paris.spans.map((s) => s.type)).toEqual(['city'])
+    expect(segs.filter((s) => s.text !== 'paris').every((s) => !s.marked)).toBe(true)
+  })
+
+  it('cuts a span at mark boundaries without breaking it', () => {
+    const text = 'from Paris'
+    const segs = segment(text, [sp('city', 5, 10)], findMatches(text, 'ar'))
+    expect(segs.map((s) => [s.text, s.marked, s.spans.length])).toEqual([
+      ['from ', false, 0],
+      ['P', false, 1],
+      ['ar', true, 1],
+      ['is', false, 1],
+    ])
   })
 })

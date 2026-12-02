@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { StudioLabel, StudioSpan } from '../../api/types'
-import { segment, spanEndsAt } from '../../model/annotations'
+import { segment, spanEndsAt, type Range } from '../../model/annotations'
 import styles from './AnnotatedText.module.css'
 
 interface Props {
@@ -8,6 +8,8 @@ interface Props {
   spans: StudioSpan[]
   labels: StudioLabel[]
   colorOf: (type: string) => string
+  /** Code-point ranges to highlight as search matches. */
+  marks?: Range[]
   /** Editor hook; not used yet. */
   onSelectRange?: (start: number, end: number) => void
 }
@@ -21,8 +23,8 @@ function spanTitle(s: StudioSpan): string {
   return parts.join('\n')
 }
 
-export function AnnotatedText({ text, spans, labels, colorOf }: Props) {
-  const segments = segment(text, spans)
+export function AnnotatedText({ text, spans, labels, colorOf, marks }: Props) {
+  const segments = segment(text, spans, marks)
 
   return (
     <div>
@@ -38,7 +40,8 @@ export function AnnotatedText({ text, spans, labels, colorOf }: Props) {
               {s.type}
             </span>
           ))
-          let body: ReactNode = seg.text
+          const content: ReactNode = seg.marked ? <mark className={styles.mark}>{seg.text}</mark> : seg.text
+          let body: ReactNode = content
           if (seg.spans.length > 0 && !seg.grouped) {
             const s = seg.spans[0]
             body = (
@@ -48,7 +51,7 @@ export function AnnotatedText({ text, spans, labels, colorOf }: Props) {
                 style={{ background: `color-mix(in srgb, ${colorOf(s.type)} 30%, transparent)` }}
                 title={spanTitle(s)}
               >
-                {seg.text}
+                {content}
               </span>
             )
           } else if (seg.grouped) {

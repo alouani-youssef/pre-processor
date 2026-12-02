@@ -13,6 +13,26 @@ export type Segment = {
   depths: number[]
   /** true when the segment belongs to an overlap group (size > 1) */
   grouped: boolean
+  /** true when the segment lies inside a search match */
+  marked: boolean
+}
+
+/** A code-point range `[start, end)`. */
+export type Range = [number, number]
+
+/** Non-overlapping, case-insensitive matches of `q` in `text`, as code-point ranges. */
+export function findMatches(text: string, q: string): Range[] {
+  const needle = Array.from(q.toLowerCase())
+  if (needle.length === 0) return []
+  const chars = Array.from(text).map((c) => c.toLowerCase())
+  const found: Range[] = []
+  for (let i = 0; i + needle.length <= chars.length; ) {
+    if (needle.every((c, k) => chars[i + k] === c)) {
+      found.push([i, i + needle.length])
+      i += needle.length
+    } else i++
+  }
+  return found
 }
 
 /** Connected components of spans whose [start, end) ranges intersect. */
@@ -50,7 +70,7 @@ function spanDepths(spans: StudioSpan[]): number[] {
   return depths
 }
 
-export function segment(text: string, allSpans: StudioSpan[]): Segment[] {
+export function segment(text: string, allSpans: StudioSpan[], marks: Range[] = []): Segment[] {
   const chars = Array.from(text)
   const spans = allSpans.filter((s) => !s.invalid)
   const groupOf = overlapGroups(spans)
@@ -62,6 +82,10 @@ export function segment(text: string, allSpans: StudioSpan[]): Segment[] {
   for (const s of spans) {
     cuts.add(Math.max(0, Math.min(chars.length, s.start)))
     cuts.add(Math.max(0, Math.min(chars.length, s.end)))
+  }
+  for (const [a, b] of marks) {
+    cuts.add(Math.max(0, Math.min(chars.length, a)))
+    cuts.add(Math.max(0, Math.min(chars.length, b)))
   }
   const points = [...cuts].sort((a, b) => a - b)
 
@@ -80,6 +104,7 @@ export function segment(text: string, allSpans: StudioSpan[]): Segment[] {
       spans: covering.map((i) => spans[i]),
       depths: covering.map((i) => depthOf[i]),
       grouped: covering.some((i) => (groupSize.get(groupOf[i]) ?? 0) > 1),
+      marked: marks.some(([a, b]) => a <= start && b >= end),
     })
   }
   return segments

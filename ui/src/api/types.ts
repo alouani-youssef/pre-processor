@@ -117,13 +117,44 @@ export interface StudioIssue {
   message: string
 }
 
+export interface StudioPageExample extends StudioExample {
+  issues: StudioIssue[]
+}
+
+/** Example counts per value, each over every filter except its own dimension. */
+export interface DatasetFacets {
+  intents: Record<string, number>
+  entities: Record<string, number>
+  roles: Record<string, number>
+  labels: Record<string, number>
+  issues: { any: number; error: number; warning: number }
+}
+
+export interface DatasetQuery {
+  q?: string
+  intent?: string
+  entity?: string
+  role?: string
+  label?: string
+  issues?: 'any' | 'error' | 'warning'
+  offset: number
+  limit: number
+}
+
+/** One page of a dataset file (`GET /v1/use-cases/{name}/datasets/{lang}/{split}`). */
 export interface DatasetResponse {
   use_case: string
   language: string
   split: 'train' | 'eval'
   header: Record<string, unknown>
-  examples: StudioExample[]
-  issues: StudioIssue[]
+  examples: StudioPageExample[]
+  total: number
+  total_all: number
+  offset: number
+  limit: number
+  facets: DatasetFacets
+  issue_totals: { error: number; warning: number }
+  file_issues: StudioIssue[]
   revision: string
 }
 

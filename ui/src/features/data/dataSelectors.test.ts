@@ -1,5 +1,5 @@
-import type { Ontology, StudioExample, StudioIssue } from '../../api/types'
-import { entityCounts, intentCounts, issuesByExample, tagLegend } from './dataSelectors'
+import type { Ontology } from '../../api/types'
+import { facetList, tagLegend } from './dataSelectors'
 
 const ontology: Ontology = {
   version: 1,
@@ -21,14 +21,6 @@ const ontology: Ontology = {
   },
 }
 
-const ex = (id: string, intent: string, spans: StudioExample['spans'] = []): StudioExample => ({
-  id,
-  text: 'hello world',
-  intent,
-  spans,
-  labels: [],
-})
-
 describe('tagLegend', () => {
   it('lists distinct accepted entities in slot order with sequential indexes', () => {
     expect(tagLegend(ontology, 'reservation.modify')).toEqual([
@@ -47,47 +39,14 @@ describe('tagLegend', () => {
   })
 })
 
-describe('intentCounts', () => {
-  it('keeps ontology order, then none, then unknown intents', () => {
-    const counts = intentCounts(
-      [ex('1', 'none'), ex('2', 'reservation.modify'), ex('3', 'mystery'), ex('4', 'none')],
-      ontology,
-    )
-    expect([...counts]).toEqual([
-      ['reservation.create', 0],
-      ['reservation.modify', 1],
-      ['none', 2],
-      ['mystery', 1],
+describe('facetList', () => {
+  it('keeps the given order, then extra values, then a stale selection with 0', () => {
+    expect(facetList(['a', 'b'], { b: 2, none: 1 }, 'gone')).toEqual([
+      ['a', 0],
+      ['b', 2],
+      ['none', 1],
+      ['gone', 0],
     ])
-  })
-
-  it('omits none when the data has none', () => {
-    expect([...intentCounts([], ontology).keys()]).toEqual(['reservation.create', 'reservation.modify'])
-  })
-})
-
-describe('entityCounts', () => {
-  it('counts valid spans only', () => {
-    const counts = entityCounts([
-      ex('1', 'a', [
-        { type: 'party_size', value: '3', start: 0, end: 1 },
-        { type: 'party_size', value: '4', start: 2, end: 3, invalid: true },
-      ]),
-      ex('2', 'a', [{ type: 'party_size', value: '5', start: 0, end: 1 }]),
-    ])
-    expect(counts.get('party_size')).toBe(2)
-  })
-})
-
-describe('issuesByExample', () => {
-  it('groups by example id and skips issues without one', () => {
-    const issues: StudioIssue[] = [
-      { severity: 'error', code: 'a', example_id: '1', message: 'm1' },
-      { severity: 'warning', code: 'b', example_id: '1', message: 'm2' },
-      { severity: 'warning', code: 'c', example_id: null, message: 'm3' },
-    ]
-    const map = issuesByExample(issues)
-    expect(map.get('1')).toHaveLength(2)
-    expect(map.size).toBe(1)
+    expect(facetList([], undefined, null)).toEqual([])
   })
 })

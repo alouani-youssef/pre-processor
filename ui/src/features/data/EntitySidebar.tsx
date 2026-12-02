@@ -4,32 +4,35 @@ import styles from './DataView.module.css'
 
 interface Props {
   ontology: Ontology
-  counts: Map<string, number>
-  selected: string
+  items: [string, number][]
+  selected: string | null
   filter: string
   onSelect: (entity: string) => void
 }
 
-export function EntitySidebar({ ontology, counts, selected, filter, onSelect }: Props) {
+export function EntitySidebar({ ontology, items, selected, filter, onSelect }: Props) {
   const q = filter.trim().toLowerCase()
-  const items = ontology.entities.filter((e) => e.name.toLowerCase().includes(q))
+  const typeOf = new Map(ontology.entities.map((e) => [e.name, e.type]))
   return (
     <ul className={styles.sideList}>
-      {items.map((e) => (
-        <li key={e.name}>
-          <button
-            type="button"
-            className={e.name === selected ? `${styles.sideItem} ${styles.selected}` : styles.sideItem}
-            onClick={() => onSelect(e.name)}
-          >
-            <span>
-              <span className={styles.dotInline} style={{ background: entityColor(ontology, e.name) }} />
-              {e.name} <span className="muted">{e.type}</span>
-            </span>
-            <span className={styles.count}>{counts.get(e.name) ?? 0}</span>
-          </button>
-        </li>
-      ))}
+      {items
+        .filter(([name]) => name.toLowerCase().includes(q))
+        .map(([name, n]) => (
+          <li key={name}>
+            <button
+              type="button"
+              aria-pressed={name === selected}
+              className={name === selected ? `${styles.sideItem} ${styles.selected}` : styles.sideItem}
+              onClick={() => onSelect(name)}
+            >
+              <span className={styles.sideName}>
+                <span className={styles.dotInline} style={{ background: entityColor(ontology, name) }} />
+                {name} {typeOf.has(name) && <span className="muted">{typeOf.get(name)}</span>}
+              </span>
+              <span className={styles.count}>{n}</span>
+            </button>
+          </li>
+        ))}
     </ul>
   )
 }

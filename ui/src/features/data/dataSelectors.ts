@@ -1,37 +1,19 @@
-import type { Ontology, StudioExample, StudioIssue } from '../../api/types'
+import type { Ontology } from '../../api/types'
 
 /** Soft per-language utterance targets (from ROADMAP.md). */
 export const UTTERANCE_TARGET: Record<'train' | 'eval', number> = { train: 40, eval: 20 }
 
-export const NONE_INTENT = 'none'
-
 /**
- * Utterance count per intent: ontology intents first (ontology order, zero
- * counts included), then `none` if present in the data, then unknown intents.
+ * Sidebar / dropdown entries: `order` first (zero counts included), then other values
+ * the server counted, then a selected value missing from both (a stale link) with 0,
+ * so it can still be seen and cleared.
  */
-export function intentCounts(examples: StudioExample[], ontology: Ontology): Map<string, number> {
-  const counts = new Map<string, number>()
-  for (const intent of ontology.intents) counts.set(intent.name, 0)
-  const found = new Map<string, number>()
-  for (const ex of examples) found.set(ex.intent, (found.get(ex.intent) ?? 0) + 1)
-
-  if (!counts.has(NONE_INTENT) && found.has(NONE_INTENT)) counts.set(NONE_INTENT, 0)
-  for (const [intent, n] of found) {
-    counts.set(intent, n)
-  }
-  return counts
-}
-
-/** Valid span count per entity type. */
-export function entityCounts(examples: StudioExample[]): Map<string, number> {
-  const counts = new Map<string, number>()
-  for (const ex of examples) {
-    for (const span of ex.spans) {
-      if (span.invalid) continue
-      counts.set(span.type, (counts.get(span.type) ?? 0) + 1)
-    }
-  }
-  return counts
+export function facetList(order: string[], counts: Record<string, number> | undefined, selected: string | null): [string, number][] {
+  const items = new Map<string, number>()
+  for (const name of order) items.set(name, counts?.[name] ?? 0)
+  for (const [name, n] of Object.entries(counts ?? {})) items.set(name, n)
+  if (selected !== null && !items.has(selected)) items.set(selected, 0)
+  return [...items]
 }
 
 /**
@@ -52,15 +34,4 @@ export function tagLegend(ontology: Ontology, intent: string): { index: number; 
     }
   }
   return names.map((entity, index) => ({ index, entity }))
-}
-
-export function issuesByExample(issues: StudioIssue[]): Map<string, StudioIssue[]> {
-  const map = new Map<string, StudioIssue[]>()
-  for (const issue of issues) {
-    if (issue.example_id == null) continue
-    const list = map.get(issue.example_id)
-    if (list) list.push(issue)
-    else map.set(issue.example_id, [issue])
-  }
-  return map
 }

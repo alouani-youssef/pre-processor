@@ -1,6 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getJson } from './client'
 import type {
+  DatasetQuery,
   DatasetResponse,
   ModelMetricsResponse,
   ModelsResponse,
@@ -35,13 +37,36 @@ export function useOntology(name: string) {
   })
 }
 
-export function useDataset(name: string, lang: string, split: string) {
-  return useQuery({
+function datasetUrl(name: string, lang: string, split: string, query: DatasetQuery): string {
+  const params = new URLSearchParams({ offset: String(query.offset), limit: String(query.limit) })
+  for (const key of ['q', 'intent', 'entity', 'role', 'label', 'issues'] as const) {
+    const value = query[key]
+    if (value) params.set(key, value)
+  }
+  return `/v1/use-cases/${enc(name)}/datasets/${enc(lang)}/${enc(split)}?${params}`
+}
+
+function datasetOptions(name: string, lang: string, split: string, query: DatasetQuery) {
+  return {
+    queryKey: ['dataset', name, lang, split, query] as const,
+    queryFn: () => getJson<DatasetResponse>(datasetUrl(name, lang, split, query)),
+  }
+}
+
+/** One page of a dataset; keeps the previous page on screen and prefetches the next. */
+export function useDatasetPage(name: string, lang: string, split: string, query: DatasetQuery) {
+  const client = useQueryClient()
+  const result = useQuery({
+    ...datasetOptions(name, lang, split, query),
     enabled: lang !== '',
-    queryKey: ['dataset', name, lang, split],
-    queryFn: () =>
-      getJson<DatasetResponse>(`/v1/use-cases/${enc(name)}/datasets/${enc(lang)}/${enc(split)}`),
+    placeholderData: keepPreviousData,
   })
+  const total = result.isPlaceholderData ? undefined : result.data?.total
+  useEffect(() => {
+    if (total === undefined || query.offset + query.limit >= total) return
+    void client.prefetchQuery(datasetOptions(name, lang, split, { ...query, offset: query.offset + query.limit }))
+  }, [client, name, lang, split, query, total])
+  return result
 }
 
 const ACTIVE_TRAINING = new Set(['queued', 'training'])
