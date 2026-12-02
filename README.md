@@ -159,8 +159,9 @@ Inference (all layers) is served per use case and model version:
 | `GET /v1/models`                          | flat list of models: `model` (`<use_case>:<version>`), `use_case`, `version`, `active`, `loaded`; active first per use case |
 | `GET /v1/use-cases`                       | use cases available for training: datasets per language, `trainable_languages`, `models` |
 | `POST /v1/training`                       | queues training, answers `202` with `{"accepted": true, "model": "<use_case>:<version>"}` |
-| `GET /v1/training/{model}`                | job status: `queued` / `training` / `evaluating` / `succeeded` / `failed`, plus evaluation status |
+| `GET /v1/training/{model}`                | job status: `queued` / `training` / `succeeded` / `failed`, plus the async `evaluation` status |
 | `GET /v1/models/metrics?model=<use_case>[:<version>]`| end-to-end evaluation report and training metrics of a model version |
+| `POST /v1/evaluate?model=<use_case>[:<version>]` | runs the end-to-end evaluation of a model version now (`&calibrate=false` to skip calibration) |
 
 Every use case under `USE_CASES_DIR` is served at once. Its folder name must equal the `name:` in its `def.yaml`; that name is the model name in `/v1/parse?model=<use_case>[:<version>]` (like a Docker image tag) and the `use_case` field in training and evaluation requests. References are normalized Docker-style: a bare name means `<use_case>:latest`, and `latest` (a reserved tag that training refuses as a version) resolves to the active version. `model=reservation_management:v1.0.0` pins a version; `model=reservation_management` and `model=reservation_management:latest` use the active version (`MODEL_VERSIONS` pin, then the registry deployment, then the newest package or the artifact version covering the most languages). Only active versions load at startup; others load on first use. Unknown use case or version gives 404; a use case with no trained model gives 503. The response `metadata.model` gives the resolved reference (e.g. `reservation_management:v1.1.0`). The request never names a language: it is always detected, and the detected language is returned in `language`. A version trained for one language only answers that language; other detected languages get an empty result. See `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`.
 
@@ -216,12 +217,15 @@ reserved). The request is validated at once and answers `202`:
 }
 ```
 
-Poll `GET /v1/training/<model>`: `status` goes `queued` → `training` → `evaluating` →
-`succeeded` (or `failed` with `error`). The model is served as soon as training ends; it is then
-evaluated on each trained language's `eval.yaml` (Duckling required), and
+Poll `GET /v1/training/<model>`: `status` goes `queued` → `training` → `succeeded` (or
+`failed` with `error`). The model is served as soon as training ends, and its evaluation is then
+triggered asynchronously on a separate worker, so the next training does not wait for it.
+`evaluation.status` goes `pending` → `running` → `succeeded` (or `failed`), with `started_at` and
+`finished_at`. Each trained language is evaluated on its `eval.yaml` (Duckling required), and
 `GET /v1/models/metrics?model=<model>` returns that evaluation report plus the training-time
-classifier and slot metrics (`<use_case>:latest` works too). An evaluation failure leaves the
-job `succeeded` with `evaluation.status: "failed"`.
+classifier and slot metrics (`<use_case>:latest` works too). An evaluation failure keeps the
+model `succeeded` with `evaluation.status: "failed"`. Evaluations interrupted by a restart are
+queued again at startup.
 
 If the selected train splits and use-case definition have not changed, the API returns the
 existing version (or the job already running for those inputs) with `reused: true` and does not
@@ -340,13 +344,13 @@ A **use case** is one YAML ontology, for example `uses_cases/reservation_managem
 
 Every dataset declares a fixed `reference_time` and timezone, so expected values for relative dates ("tomorrow") stay correct over time. Supported languages are **English and French**. The `ar/` data is kept for later.
 
-The evaluation CLI accepts an ontology path with `--use-case` and an optional `--version`; absent an explicit version it uses the use case's `MODEL_VERSIONS` pin or the latest complete artifact version. It reads each configured language's `eval.yaml` from the same use-case directory as that ontology. The synchronous `POST /v1/evaluate` endpoint accepts a registered use-case name (folder name = `def.yaml` `name:`), an optional model `version`, and an optional `calibrate` flag (default `true`):
+The evaluation CLI accepts an ontology path with `--use-case` and an optional `--version`; absent an explicit version it uses the use case's `MODEL_VERSIONS` pin or the latest complete artifact version. It reads each configured language's `eval.yaml` from the same use-case directory as that ontology. The synchronous `POST /v1/evaluate?model=<use_case>[:<version>]` endpoint evaluates one model version, addressed like `/v1/parse`: a bare name or `latest` means the active version. `calibrate` (query, default `true`) also calibrates thresholds:
 
-```json
-{"use_case": "reservation", "version": "20261202T134501123456Z", "calibrate": false}
+```bash
+curl -s -X POST 'localhost:3000/v1/evaluate?model=reservation_management:20261202T134501123456Z&calibrate=false'
 ```
 
-It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. It returns `404` when the use case, ontology, dataset, or required artifact is missing, and `422` when the ontology is invalid. `GET /v1/models` lists every servable model as a `<use_case>:<version>` reference with its `active` and `loaded` flags; it is not a training-job registry.
+It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. It returns `404` when the use case, dataset, or model version is missing, and `422` when the reference or the ontology is invalid. `GET /v1/models` lists every servable model as a `<use_case>:<version>` reference with its `active` and `loaded` flags; it is not a training-job registry.
 
 ## Development
 

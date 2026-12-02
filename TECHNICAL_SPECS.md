@@ -259,7 +259,7 @@ Language support must be capability-based. Detecting Arabic does not mean that t
 | `/v1/languages` | GET    | List supported languages  |
 | `/v1/models`    | GET    | List servable models as `<use_case>:<version>` with `active`/`loaded` flags |
 | `/v1/parse?model=<use_case>[:<version>]` | POST | Run full NLU inference for one use case (active or requested version) |
-| `/v1/evaluate`  | POST   | Evaluate a registered filesystem use case |
+| `/v1/evaluate?model=<use_case>[:<version>]`  | POST   | Evaluate a model version |
 | `/v1/use-cases` | GET    | Use cases available for training (datasets, trainable languages, models) |
 | `/v1/training`  | POST   | Queue training of a use case; `202` with the model reference |
 | `/v1/training/{model}` | GET | Training job status for `<use_case>:<version>` |
@@ -293,14 +293,16 @@ returns that model with `reused: true` and its current status. Eval data alone n
 version.
 
 `GET /v1/training/{model}` returns the job record: `status` (`queued`, `training`,
-`evaluating`, `succeeded`, `failed`), `languages`, `training_fingerprint`, `submitted_at`,
-`started_at`, `finished_at`, `error`, and `evaluation` (`status`: `pending`, `running`,
-`succeeded`, `failed`, `skipped`; `error`). One background worker per process runs jobs; the
-artifacts file lock still serializes training across processes. When training succeeds the
-running server rescans that use case (served without a restart), then evaluates the version on
-each trained language's `eval.yaml` with calibration and writes `<version>/evaluation.json`.
-Evaluation failure does not fail the job. Records live in `ARTIFACTS_DIR/.jobs/<use_case>/<version>.json`;
-jobs left active by a stopped process are marked `failed` (`interrupted`) at startup. Versions
+`succeeded`, `failed`), `languages`, `training_fingerprint`, `submitted_at`, `started_at`,
+`finished_at`, `error`, and `evaluation` (`status`: `pending`, `running`, `succeeded`, `failed`,
+`skipped`; `error`, `started_at`, `finished_at`). One background worker per process runs training;
+the artifacts file lock still serializes training across processes. When training succeeds the
+job is `succeeded`, the running server rescans that use case (served without a restart), and the
+version's evaluation is triggered asynchronously on a separate worker: each trained language's
+`eval.yaml` with calibration, written to `<version>/evaluation.json`. Evaluation failure does not
+fail the job. Records live in `ARTIFACTS_DIR/.jobs/<use_case>/<version>.json`; at startup,
+training left active by a stopped process is marked `failed` (`interrupted`) and unfinished
+evaluations are queued again. Versions
 trained without a job (CLI, earlier releases) report `succeeded`. Unknown references return
 `404`; a reference without a version returns `422`.
 
@@ -309,7 +311,7 @@ trained without a job (CLI, earlier releases) report `succeeded`. Unknown refere
 per-language classifier and slot metrics written at training time. Unknown models return `404`.
 Design: `docs/superpowers/specs/2026-12-02-async-training-and-model-metrics-design.md`.
 
-`POST /v1/evaluate` accepts `{"use_case": "<use-case-name>", "version": "<model-version>", "calibrate": true}`. `version` is optional; absent it uses the use case's `MODEL_VERSIONS` pin or the latest complete artifact version. The use-case name must resolve to a direct child of the configured `USE_CASES_DIR` (default `uses_cases`). The endpoint reads `def.yaml` and each configured language's `eval.yaml`, then evaluates with `ARTIFACTS_DIR` and the configured Duckling service. It runs synchronously and returns the same report shape as `python -m app.evaluation`. Missing use cases, ontology files, datasets, or model artifacts return `404`; invalid ontology YAML returns `422`.
+`POST /v1/evaluate?model=<use_case>[:<version>]&calibrate=true` evaluates one model version. A bare name or `latest` uses the active served version, then the `MODEL_VERSIONS` pin, then the latest complete artifact version; `calibrate` defaults to `true`. The use-case name must resolve to a direct child of the configured `USE_CASES_DIR` (default `uses_cases`). The endpoint reads `def.yaml` and each configured language's `eval.yaml`, then evaluates with `ARTIFACTS_DIR` and the configured Duckling service. It runs synchronously and returns the same report shape as `python -m app.evaluation`. Missing use cases, ontology files, datasets, or model artifacts return `404`; invalid ontology YAML returns `422`.
 
 **Use case identity.** A use case is `USE_CASES_DIR/<name>/def.yaml` whose `name:` equals `<name>`. Folders that disagree are not served and are reported by `/ready` as `inference:<name>`.
 

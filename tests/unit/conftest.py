@@ -72,6 +72,7 @@ def make_training_jobs(tmp_path: Path) -> TrainingJobsFactory:
         )
         options: dict[str, Any] = {
             "executor": InlineExecutor(),
+            "evaluation_executor": InlineExecutor(),
             "train": fake_train,
             "evaluate": fake_evaluate,
         }

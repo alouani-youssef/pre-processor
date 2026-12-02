@@ -32,7 +32,8 @@ def test_submit_trains_evaluates_and_serves(
     final = jobs.status(UC, "v1")
     assert final is not None
     assert final["status"] == "succeeded"
-    assert final["evaluation"] == {"status": "succeeded", "error": None}
+    assert final["evaluation"]["status"] == "succeeded"
+    assert final["evaluation"]["started_at"] and final["evaluation"]["finished_at"]
     assert final["started_at"] and final["finished_at"]
     assert trained == [UC]
     evaluation = json.loads(
@@ -96,16 +97,54 @@ def test_evaluation_failure_keeps_model(make_training_jobs: Any) -> None:
     record = jobs.status(UC, "v1")
     assert record is not None
     assert record["status"] == "succeeded"
-    assert record["evaluation"] == {"status": "failed", "error": "ConnectionError: duckling down"}
+    assert record["evaluation"]["status"] == "failed"
+    assert record["evaluation"]["error"] == "ConnectionError: duckling down"
 
 
-def test_interrupted_jobs_are_failed_on_startup(make_training_jobs: Any) -> None:
+def test_evaluation_is_queued_after_training_without_blocking_it(
+    make_training_jobs: Any,
+) -> None:
+    """Training ends `succeeded` at once; the version's evaluation waits on its own worker."""
+    trained: list[str] = []
+    jobs = make_training_jobs(evaluation_executor=ParkedExecutor(), on_trained=trained.append)
+    jobs.submit(UC, "v1", "en")
+    jobs.submit(UC, "v2", "fr")  # not held up by v1's pending evaluation
+    for version in ("v1", "v2"):
+        record = jobs.status(UC, version)
+        assert record is not None
+        assert record["status"] == "succeeded"
+        assert record["evaluation"]["status"] == "pending"
+    assert trained == [UC, UC]
+
+
+def test_interrupted_training_is_failed_on_startup(make_training_jobs: Any) -> None:
     jobs = make_training_jobs(executor=ParkedExecutor())
     jobs.submit(UC, "v1", "en")
-    assert jobs.store.fail_interrupted() == 1
+    assert jobs.recover_interrupted() == 0  # nothing to evaluate
     record = jobs.status(UC, "v1")
     assert record is not None
     assert (record["status"], record["error"]) == ("failed", "interrupted")
+    assert record["evaluation"]["status"] == "skipped"
+
+
+def test_interrupted_evaluation_is_queued_again_on_startup(make_training_jobs: Any) -> None:
+    parked = make_training_jobs(evaluation_executor=ParkedExecutor())
+    parked.submit(UC, "v1", "en")
+    # a record from before evaluation had its own worker
+    legacy = parked.store.read(UC, "v1")
+    assert legacy is not None
+    parked.store.write(
+        {**legacy, "version": "v2", "status": "evaluating", "evaluation": {"status": "running"}}
+    )
+
+    restarted = make_training_jobs()  # same artifacts dir, evaluations run inline
+    assert restarted.recover_interrupted() == 2
+    for version in ("v1", "v2"):
+        record = restarted.status(UC, version)
+        assert record is not None
+        assert record["status"] == "succeeded"
+        assert record["evaluation"]["status"] == "succeeded"
+        assert (restarted.settings.artifacts_dir / UC / version / "evaluation.json").is_file()
 
 
 def test_status_for_version_trained_without_job(make_training_jobs: Any) -> None:

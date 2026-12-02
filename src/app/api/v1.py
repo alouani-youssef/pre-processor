@@ -191,6 +191,7 @@ def models(store: Store) -> ModelsResponse:
         )
     return ModelsResponse(models=entries)
 
+
 @router.get(
     "/models/metrics",
     tags=["models"],

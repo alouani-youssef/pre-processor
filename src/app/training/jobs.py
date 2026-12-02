@@ -5,6 +5,10 @@ Design: docs/superpowers/specs/2026-12-02-async-training-and-model-metrics-desig
 A job is identified by its model reference `<use_case>:<version>`. Records are JSON files
 under `ARTIFACTS_DIR/.jobs/<use_case>/<version>.json`, so status survives restarts and is
 shared by every process using the same artifacts directory.
+
+Evaluation is its own asynchronous step: once a version is trained (and served) the job is
+`succeeded` and the version's evaluation is queued on a separate worker, so the next
+training never waits behind an evaluation. Its progress is the record's `evaluation`.
 """
 
 import json
@@ -24,11 +28,13 @@ from app.core.contracts import UseCase
 from app.evaluation.end_to_end import evaluate_all
 from app.inference.engine import default_extractor
 from app.inference.reference import format_reference
+from app.use_cases.catalog import load_registered_use_case
 from settings import Settings
 
 from .service import TrainingError, TrainingPlan, execute_training, plan_training, planning_lock
 
-ACTIVE_STATUSES = ("queued", "training", "evaluating")
+ACTIVE_STATUSES = ("queued", "training")
+UNFINISHED_EVALUATIONS = ("pending", "running")
 EVALUATION_FILE = "evaluation.json"
 
 TrainFn = Callable[[Settings, TrainingPlan], None]
@@ -37,6 +43,10 @@ EvaluateFn = Callable[[Settings, UseCase, str, list[str]], dict[str, Any]]
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _evaluation(status: str, **fields: Any) -> dict[str, Any]:
+    return {"status": status, "error": None, "started_at": None, "finished_at": None, **fields}
 
 
 def _write_json_atomic(path: Path, data: dict[str, Any]) -> None:
@@ -101,17 +111,31 @@ class JobStore:
             return str(record.get("training_fingerprint", ""))
         return None
 
-    def fail_interrupted(self) -> int:
-        """Mark jobs left active by a process that stopped as failed; return how many."""
-        count = 0
+    def recover_interrupted(self) -> list[tuple[str, str]]:
+        """Fix records a stopped process left unfinished; return evaluations to run again.
+
+        Unfinished training is `failed` (`interrupted`). A trained version whose evaluation
+        never finished (`evaluating` is the pre-split status of that state) stays
+        `succeeded`, with its evaluation back to `pending`.
+        """
+        to_evaluate: list[tuple[str, str]] = []
         for record in list(self.records()):
-            if record.get("status") in ACTIVE_STATUSES:
+            status = record.get("status")
+            evaluation = record.get("evaluation") or {}
+            if status in ACTIVE_STATUSES:
                 record.update(status="failed", error="interrupted", finished_at=_now())
-                if record.get("evaluation", {}).get("status") in ("pending", "running"):
-                    record["evaluation"] = {"status": "skipped", "error": "interrupted"}
-                self.write(record)
-                count += 1
-        return count
+                record["evaluation"] = _evaluation("skipped")
+            elif status == "evaluating" or (
+                status == "succeeded" and evaluation.get("status") in UNFINISHED_EVALUATIONS
+            ):
+                record["status"] = "succeeded"
+                record["finished_at"] = record.get("finished_at") or _now()
+                record["evaluation"] = _evaluation("pending")
+                to_evaluate.append((record["use_case"], record["version"]))
+            else:
+                continue
+            self.write(record)
+        return to_evaluate
 
 
 def evaluate_version(
@@ -144,7 +168,8 @@ class Submission:
 
 
 class TrainingJobs:
-    """Plans training synchronously and runs it on a single background worker."""
+    """Plans training synchronously, runs it on one background worker, then evaluates each
+    trained version on a second worker."""
 
     def __init__(
         self,
@@ -152,6 +177,7 @@ class TrainingJobs:
         *,
         on_trained: Callable[[str], None] | None = None,
         executor: Executor | None = None,
+        evaluation_executor: Executor | None = None,
         train: TrainFn = execute_training,
         evaluate: EvaluateFn = evaluate_version,
     ) -> None:
@@ -160,6 +186,9 @@ class TrainingJobs:
         self._on_trained = on_trained
         self._executor = executor or ThreadPoolExecutor(
             max_workers=1, thread_name_prefix="training"
+        )
+        self._evaluation_executor = evaluation_executor or ThreadPoolExecutor(
+            max_workers=1, thread_name_prefix="evaluation"
         )
         self._train = train
         self._evaluate = evaluate
@@ -197,7 +226,7 @@ class TrainingJobs:
                     "started_at": None,
                     "finished_at": None,
                     "error": None,
-                    "evaluation": {"status": "pending", "error": None},
+                    "evaluation": _evaluation("pending"),
                 }
             )
         self._executor.submit(self._run, plan)
@@ -224,7 +253,7 @@ class TrainingJobs:
             "started_at": None,
             "finished_at": manifest.get("created_at"),
             "error": None,
-            "evaluation": {"status": "succeeded" if evaluated else "skipped", "error": None},
+            "evaluation": _evaluation("succeeded" if evaluated else "skipped"),
         }
 
     def _run(self, plan: TrainingPlan) -> None:
@@ -240,7 +269,7 @@ class TrainingJobs:
                 status="failed",
                 error=detail,
                 finished_at=_now(),
-                evaluation={"status": "skipped", "error": None},
+                evaluation=_evaluation("skipped"),
             )
             return
 
@@ -249,21 +278,46 @@ class TrainingJobs:
                 self._on_trained(uc)  # serve the new model before evaluating it
             except Exception:
                 pass
-        self.store.update(
-            uc, version, status="evaluating", evaluation={"status": "running", "error": None}
-        )
+        self.store.update(uc, version, status="succeeded", finished_at=_now())
+        self.schedule_evaluation(uc, version, plan.use_case)
+
+    def schedule_evaluation(
+        self, use_case_name: str, version: str, use_case: UseCase | None = None
+    ) -> None:
+        """Queue the end-to-end evaluation of a trained version."""
+        self._evaluation_executor.submit(self._run_evaluation, use_case_name, version, use_case)
+
+    def recover_interrupted(self) -> int:
+        """On startup: fail interrupted training and queue unfinished evaluations again."""
+        to_evaluate = self.store.recover_interrupted()
+        for use_case_name, version in to_evaluate:
+            self.schedule_evaluation(use_case_name, version)
+        return len(to_evaluate)
+
+    def _run_evaluation(
+        self, uc: str, version: str, use_case: UseCase | None = None
+    ) -> None:
+        record = self.store.read(uc, version) or {}
+        started = _now()
+        self.store.update(uc, version, evaluation=_evaluation("running", started_at=started))
         try:
-            report = self._evaluate(self.settings, plan.use_case, version, list(plan.languages))
+            if use_case is None:
+                use_case = load_registered_use_case(self.settings.use_cases_dir, uc)
+            report = self._evaluate(self.settings, use_case, version, record["languages"])
             _write_json_atomic(
                 artifact_version_dir(self.settings.artifacts_dir, uc, version) / EVALUATION_FILE,
                 {"model": format_reference(uc, version), "evaluated_at": _now(), "report": report},
             )
-            evaluation = {"status": "succeeded", "error": None}
+            evaluation = _evaluation("succeeded", started_at=started, finished_at=_now())
         except Exception as exc:
-            evaluation = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}
-        self.store.update(
-            uc, version, status="succeeded", finished_at=_now(), evaluation=evaluation
-        )
+            evaluation = _evaluation(
+                "failed",
+                error=f"{type(exc).__name__}: {exc}",
+                started_at=started,
+                finished_at=_now(),
+            )
+        self.store.update(uc, version, evaluation=evaluation)
 
     def shutdown(self) -> None:
         self._executor.shutdown(wait=False, cancel_futures=True)
+        self._evaluation_executor.shutdown(wait=False, cancel_futures=True)

@@ -296,15 +296,21 @@ class TrainingRequest(_Schema):
 
 
 class EvaluationStatusSchema(_Schema):
+    """Asynchronous evaluation of the trained version, queued once training succeeds."""
+
     status: Literal["pending", "running", "succeeded", "failed", "skipped"]
     error: str | None = None
+    started_at: str | None = None
+    finished_at: str | None = None
 
 
 class TrainingStatusResponse(_Schema):
     model: str = Field(description="`<use_case>:<version>`; also the job id")
     use_case: str
     version: str
-    status: Literal["queued", "training", "evaluating", "succeeded", "failed"]
+    status: Literal["queued", "training", "succeeded", "failed"] = Field(
+        description="Training status; evaluation progress is in `evaluation`"
+    )
     languages: list[str]
     training_fingerprint: str | None
     submitted_at: str | None

@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     training_jobs = TrainingJobs(
         settings, on_trained=lambda uc: refresh_served_models(app, settings, uc)
     )
-    training_jobs.store.fail_interrupted()  # jobs a previous process never finished
+    training_jobs.recover_interrupted()  # fail stopped training, re-queue evaluations
     app.state.training_jobs = training_jobs
     try:
         yield

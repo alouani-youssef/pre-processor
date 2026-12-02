@@ -110,6 +110,9 @@ def test_openapi_documents_metrics_query_and_errors(setup: tuple[TestClient, Set
     ]
     assert {"200", "404", "422", "503"} <= set(op["responses"])
     assert spec["paths"]["/v1/parse"]["post"]["tags"] == ["inference"]
+    evaluate = spec["paths"]["/v1/evaluate"]["post"]
+    assert "requestBody" not in evaluate
+    assert [p["name"] for p in evaluate["parameters"]] == ["model", "calibrate"]
     assert {t["name"] for t in spec["tags"]} >= {"language", "inference", "models", "training"}
 
 
