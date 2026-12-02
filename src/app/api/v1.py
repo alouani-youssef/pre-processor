@@ -193,7 +193,7 @@ def models(store: Store) -> ModelsResponse:
 
 
 @router.get(
-    "/models/metrics",
+    "/metrics",
     tags=["models"],
     summary="Get a model's metrics",
     responses=error_responses(404, 503),

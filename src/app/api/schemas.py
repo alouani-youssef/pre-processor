@@ -275,7 +275,7 @@ def _to_intent_schema(candidate: IntentCandidate) -> ParseIntentSchema:
 class ModelInfo(_Schema):
     model: str = Field(
         description="`<use_case>:<version>`, usable as `?model=` on `/v1/parse` and "
-        "`/v1/models/metrics`"
+        "`/v1/metrics`"
     )
     use_case: str
     version: str

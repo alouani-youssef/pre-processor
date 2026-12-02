@@ -6,24 +6,36 @@ Architecture defined
 
 MVP specification
 
-Version 0.2.0
+Version 0.3.0
 
-| Property                  | Decision                                   |
-| ------------------------- | ------------------------------------------ |
-| Project                   | Pre-Processor                              |
-| Language                  | Python 3.12 (pinned `>=3.12,<3.13` for FastText) |
-| Database                  | PostgreSQL 17+                             |
-| Architecture              | Modular monolith                           |
-| API                       | FastAPI                                    |
-| NLP approach              | Extractive: deterministic entity extraction + trained intent and slot models |
-| Training                  | Domain-specific supervised training        |
-| Language processing       | Dedicated Language Server module           |
-| System entity extraction  | Duckling                                   |
-| Initial intent classifier | TF-IDF + Logistic Regression (per language) + `none` intent |
-| Slot extraction           | Trained sequence tagger: shared CRF per language (`python-crfsuite`) |
-| Language detection        | FastText `lid.176.ftz` (`fasttext-numpy2-wheel`) |
-| Languages                 | English, French                            |
-| Deployment model          | One active use-case package per deployment |
+| Property                  | Decision                                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| Project                   | Pre-Processor                                                                                   |
+| Language                  | Python 3.12 (pinned `>=3.12,<3.13` for FastText)                                                |
+| Database                  | PostgreSQL 17+                                                                                  |
+| Architecture              | Modular monolith                                                                                |
+| API                       | FastAPI                                                                                         |
+| NLP approach              | Extractive: deterministic entity extraction + trained intent and slot models                    |
+| Training                  | Domain-specific supervised training                                                             |
+| Language processing       | Dedicated Language Server module                                                                |
+| System entity extraction  | Duckling                                                                                        |
+| Initial intent classifier | TF-IDF + Logistic Regression (per language) + `none` intent                                     |
+| Slot extraction           | Trained span tagger: spaCy `spancat_singlelabel`, one per language                              |
+| Language detection        | FastText `lid.176.ftz` (`fasttext-numpy2-wheel`)                                                |
+| Languages                 | English, French                                                                                 |
+| Deployment model          | One process serves every registered use case; one active version per use case, others on demand |
+| Training execution        | Asynchronous (`202` + job record); evaluation queued after training on its own worker           |
+
+## Changes in v0.3.0
+
+This version aligns the specification with the implemented system (all roadmap phases delivered).
+
+- **Slot tagger is a spaCy span categorizer** (§6.4), not a CRF: `spancat_singlelabel` over 1–16-token spans, with extractor placeholders and static word vectors as features. The intent is not a model input; spans are filtered to the intent's slots. `python-crfsuite` is no longer used.
+- **The language is always detected** (§3.4). Requests cannot name a language; the v0.2 "caller's language first" rule is withdrawn.
+- **Multi-use-case serving** (§3.5): every registered use case is served by one process; models are addressed as `<use_case>[:<version>]` (Docker-style, `latest` = active version).
+- **Asynchronous training and evaluation** (§3.5, §7.4): `POST /v1/training` answers `202`; training runs on a background worker; each trained version is then evaluated asynchronously on a separate worker and its report is served by `GET /v1/metrics?model=`.
+- **`ambiguous` slots have a `null` value** (§6.5), with both rivals in `rejected`.
+- **Package and artifact layouts** (§7.4, §7.5), **database tables** (§9) and **source structure** (§11) now describe what exists.
 
 ## Changes in v0.2.0
 
@@ -149,7 +161,7 @@ Duckling is an external service integrated through HTTP. It is not part of the P
 ## **2.3 Inference pipeline**
 
 ```
-Incoming text + reference_time + timezone (+ optional language)
+Incoming text + reference_time + timezone   (POST /v1/parse?model=<use_case>[:<version>])
      |
      v
 0. Language identification & preprocessing
@@ -177,7 +189,9 @@ Incoming text + reference_time + timezone (+ optional language)
 Structured response
 ```
 
-Layers 0–2 are use-case independent and know nothing about intents or slots. Layers 3–5 use the active use-case ontology and trained models. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for each layer's responsibilities.
+Layers 0–2 are use-case independent and know nothing about intents or slots. Layers 3–5 use the selected use case's ontology and the trained models of the selected version. The orchestration is `app.inference.engine.InferenceEngine.parse`; see [`ARCHITECTURE.md`](ARCHITECTURE.md) §2 for each layer's implementation.
+
+If layer 0 does not return `detected`, or the version has no models for the detected language, the response is `200` with `language` set and empty intent, entities, slots and labels.
 
 # **3. Language Server specification**
 
@@ -189,82 +203,69 @@ It must not contain restaurant-specific, job-specific or customer-support-specif
 
 ## **3.2 Modules**
 
-| Module                | Responsibilities                            |
-| --------------------- | ------------------------------------------- |
-| Detection             | Language identification and confidence      |
-| Normalization         | Unicode, whitespace, punctuation and casing |
-| Tokenization          | Token boundaries and source offsets         |
-| Segmentation          | Sentence boundaries                         |
-| Linguistic processing | Lemmatization and stemming                  |
-| Vectorization         | TF-IDF and vocabulary transformation        |
-| Model management      | Language model loading and versioning       |
+| Module        | Implementation                            | Responsibilities                                                                                                       |
+| ------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Detection     | `app.language.detection.FastTextDetector` | Masked FastText prediction, relative confidence, `detected` / `unsupported` / `uncertain`                              |
+| Normalization | `app.language.processing.normalization`   | NFC per grapheme cluster, straight quotes, whitespace and `!`/`?` collapsing, lowercase copy, per-character offset map |
+| Tokenization  | `app.language.processing.tokenization`    | spaCy tokens with original and normalized offsets and word features                                                    |
+| Capabilities  | `app.language.capabilities`               | Which language supports detection, normalization, tokenization                                                         |
+| Model loading | `app.language_services`                   | Loads FastText and the spaCy models at startup; failures are reported by `/ready`, never fatal                         |
+
+Sentence segmentation, lemmatization and stemming are not used by any layer and are not implemented. TF-IDF vectorization belongs to the intent classifier (`app.classification.model`).
 
 ## **3.3 Implementation structure**
 
 ```
 language/
+├── capabilities.py          capability registry (en, fr)
 ├── detection/
-│   ├── detector.py
-│   ├── fasttext_detector.py
-│   └── language_registry.py
-│
-├── normalization/
-│   ├── unicode.py
-│   ├── punctuation.py
-│   ├── whitespace.py
-│   └── locale.py
-│
-├── tokenization/
-│   ├── tokenizer.py
-│   ├── sentence_segmenter.py
-│   └── offset_mapping.py
-│
-├── linguistic/
-│   ├── lemmatization.py
-│   └── stemming.py
-│
-├── vectorization/
-│   ├── tfidf.py
-│   └── vocabulary.py
-│
-├── models/
-│   └── model_registry.py
-│
-└── service.py
+│   └── fasttext_detector.py FastTextDetector, mask_for_detection
+└── processing/
+    ├── normalization.py     normalize() → NormalizedText (text, lowered, spans)
+    ├── tokenization.py      spaCy tokens → Token contracts
+    └── processor.py         LanguageProcessor: normalize + tokenize for one language
 ```
 
 ## **3.4 Initial implementation decisions**
 
 - FastText `lid.176.ftz` for language detection, via `fasttext-numpy2-wheel` (Python 3.12).
-- spaCy for tokenization and linguistic processing (`en`, `fr`). The medium models (`en_core_web_md`, `fr_core_news_md`) provide the word vectors used for word-vector cluster features.
+- spaCy for tokenization and linguistic processing (`en`, `fr`). The medium models (`en_core_web_md`, `fr_core_news_md`) also provide the tokenizer and the 300-dim static word vectors used by the slot tagger.
 - Scikit-learn for TF-IDF.
 - SentencePiece as a future extension.
 - NLTK is optional, not a required dependency.
 
-**Language policy:**
-1. If the request specifies `language`, use it.
-2. Otherwise detect it.
-3. If the language is unsupported, or detection confidence is below the configured threshold, return an explicit unsupported/uncertain-language result. Never fall back to a guessed language.
+**Language policy** (the language is always detected; requests cannot name one):
+
+1. Drop whitespace tokens that contain a digit or `@` (references, phones, emails carry no language signal). An empty result is `uncertain`.
+2. Predict the top `k` FastText labels.
+3. Top raw score below `LANGUAGE_FLOOR` (default 0.30) → `uncertain`.
+4. Top label not a supported language → `unsupported`.
+5. Confidence = top score ÷ summed scores of the supported languages among the candidates. Below `LANGUAGE_THRESHOLD` (default 0.80) → `uncertain`; otherwise `detected`.
+
+Never fall back to a guessed language: `unsupported` and `uncertain` are `200` answers.
 
 Language support must be capability-based. Detecting Arabic does not mean that the engine automatically supports Arabic lemmatization, Darija tokenization or Arabic intent classification.
 
 ## **3.5 API contracts**
 
-| Endpoint        | Method | Responsibility            |
-| --------------- | ------ | ------------------------- |
-| `/v1/detect`    | POST   | Detect language           |
-| `/v1/normalize` | POST   | Normalize input           |
-| `/v1/tokenize`  | POST   | Return tokens and offsets |
-| `/v1/process`   | POST   | Execute language pipeline |
-| `/v1/languages` | GET    | List supported languages  |
-| `/v1/models`    | GET    | List servable models as `<use_case>:<version>` with `active`/`loaded` flags |
-| `/v1/parse?model=<use_case>[:<version>]` | POST | Run full NLU inference for one use case (active or requested version) |
-| `/v1/evaluate?model=<use_case>[:<version>]`  | POST   | Evaluate a model version |
-| `/v1/use-cases` | GET    | Use cases available for training (datasets, trainable languages, models) |
-| `/v1/training`  | POST   | Queue training of a use case; `202` with the model reference |
-| `/v1/training/{model}` | GET | Training job status for `<use_case>:<version>` |
-| `/v1/models/{model}/metrics` | GET | Evaluation and training metrics of a model version |
-| `/health`       | GET    | Health check              |
+| Endpoint                                                   | Method | Responsibility                                                              |
+| ---------------------------------------------------------- | ------ | --------------------------------------------------------------------------- |
+| `/v1/detect`                                               | POST   | Detect language                                                             |
+| `/v1/normalize`                                            | POST   | Normalize input                                                             |
+| `/v1/tokenize`                                             | POST   | Return tokens and offsets                                                   |
+| `/v1/process`                                              | POST   | Execute language pipeline                                                   |
+| `/v1/languages`                                            | GET    | List supported languages                                                    |
+| `/v1/parse?model=<use_case>[:<version>]`                   | POST   | Run full NLU inference for one model                                        |
+| `/v1/models`                                               | GET    | List servable models as `<use_case>:<version>` with `active`/`loaded` flags |
+| `/v1/metrics?model=<use_case>[:<version>]`                 | GET    | Evaluation and training metrics of a model version                          |
+| `/v1/evaluate?model=<use_case>[:<version>]&calibrate=true` | POST   | Evaluate a model version now (synchronous)                                  |
+| `/v1/use-cases`                                            | GET    | Use cases available for training (datasets, trainable languages, models)    |
+| `/v1/training`                                             | POST   | Queue training of a use case; `202` with the model reference                |
+| `/v1/training/{model}`                                     | GET    | Training job and evaluation status for `<use_case>:<version>`               |
+| `/health`                                                  | GET    | Liveness                                                                    |
+| `/ready`                                                   | GET    | Postgres, Duckling and model-loading status; `503` if any failed            |
+
+Every route is documented in the OpenAPI schema (`/docs`, `/openapi.json`) with a tag (`health`, `language`, `inference`, `models`, `training`, `evaluation`), a summary, and its error responses. Errors raised by the API have the body `{"detail": "<message>"}`.
 
 `GET /v1/use-cases` lists every registered use case with `ontology_version`, `languages`,
 per-language `datasets` (`{"train": bool, "eval": bool}`), `trainable_languages` (both splits
@@ -274,7 +275,11 @@ fail to load appear with `valid: false` and `error`.
 `POST /v1/training` accepts a registered use case and optional language subset and version:
 
 ```json
-{"use_case": "reservation_management", "language": "all", "version": "20261202T134501123456Z"}
+{
+  "use_case": "reservation_management",
+  "language": "all",
+  "version": "20261202T134501123456Z"
+}
 ```
 
 `language` defaults to `all`; `version` is optional, generated when omitted, and may not be
@@ -284,7 +289,13 @@ version already bound to different inputs (trained or queued) returns `409`. Oth
 `202`:
 
 ```json
-{"accepted": true, "model": "reservation_management:20261202T134501123456Z", "status": "queued", "reused": false, "status_url": "/v1/training/reservation_management:20261202T134501123456Z"}
+{
+  "accepted": true,
+  "model": "reservation_management:20261202T134501123456Z",
+  "status": "queued",
+  "reused": false,
+  "status_url": "/v1/training/reservation_management:20261202T134501123456Z"
+}
 ```
 
 The use-case definition and selected `train.yaml` files are fingerprinted. When a trained
@@ -306,12 +317,12 @@ evaluations are queued again. Versions
 trained without a job (CLI, earlier releases) report `succeeded`. Unknown references return
 `404`; a reference without a version returns `422`.
 
-`GET /v1/models/{model}/metrics` (`latest` allowed) returns `{"model", "evaluation",
+`GET /v1/metrics?model=<use_case>[:<version>]` (bare name or `latest` = active version) returns `{"model", "evaluation",
 "evaluated_at", "training"}`: the end-to-end evaluation report (`null` until evaluated) and the
-per-language classifier and slot metrics written at training time. Unknown models return `404`.
+per-language classifier and slot metrics written at training time (`{"classifiers": {lang: …}, "slots": {lang: …}}`). `model` is the resolved reference. Unknown models return `404`; a missing or malformed `model` returns `422`.
 Design: `docs/superpowers/specs/2026-12-02-async-training-and-model-metrics-design.md`.
 
-`POST /v1/evaluate?model=<use_case>[:<version>]&calibrate=true` evaluates one model version. A bare name or `latest` uses the active served version, then the `MODEL_VERSIONS` pin, then the latest complete artifact version; `calibrate` defaults to `true`. The use-case name must resolve to a direct child of the configured `USE_CASES_DIR` (default `uses_cases`). The endpoint reads `def.yaml` and each configured language's `eval.yaml`, then evaluates with `ARTIFACTS_DIR` and the configured Duckling service. It runs synchronously and returns the same report shape as `python -m app.evaluation`. Missing use cases, ontology files, datasets, or model artifacts return `404`; invalid ontology YAML returns `422`.
+`POST /v1/evaluate?model=<use_case>[:<version>]&calibrate=true` evaluates one model version. A bare name or `latest` uses the active served version, then the `MODEL_VERSIONS` pin, then the latest complete artifact version; `calibrate` defaults to `true`. The use-case name must resolve to a direct child of the configured `USE_CASES_DIR` (default `uses_cases`). The endpoint reads `def.yaml` and each configured language's `eval.yaml`, then evaluates with `ARTIFACTS_DIR` and the configured Duckling service. It runs synchronously, returns the same report shape as `python -m app.evaluation`, and does not write `evaluation.json` (only the post-training evaluation does). Missing use cases, ontology files, datasets, or model versions return `404`; a malformed reference or invalid ontology YAML returns `422`.
 
 **Use case identity.** A use case is `USE_CASES_DIR/<name>/def.yaml` whose `name:` equals `<name>`. Folders that disagree are not served and are reported by `/ready` as `inference:<name>`.
 
@@ -331,12 +342,12 @@ It must support multiple independent extractors and aggregate their results into
 
 ## **4.2 Extractor types**
 
-| Extractor           | Entity types                                 | Technology              |
-| ------------------- | -------------------------------------------- | ----------------------- |
-| System entities     | `number`, `time` (split into `date` / `time`) | Duckling               |
-| Pattern entities    | `reference`, `email`, `phone`, `rating`      | Regex (+ `phonenumbers`) |
-| Dictionary entities | `status` and other closed lists              | Custom + RapidFuzz      |
-| Free spans          | `person`, `text`                             | None: found only by the trained slot tagger (§6) |
+| Extractor           | Entity types                                  | Technology                                       |
+| ------------------- | --------------------------------------------- | ------------------------------------------------ |
+| System entities     | `number`, `time` (split into `date` / `time`) | Duckling                                         |
+| Pattern entities    | `reference`, `email`, `phone`, `rating`       | Regex (+ `phonenumbers`)                         |
+| Dictionary entities | `status` and other closed lists               | Custom + RapidFuzz                               |
+| Free spans          | `person`, `text`                              | None: found only by the trained slot tagger (§6) |
 
 Statistical NER is not a separate extractor. Names are learned as slots by the slot tagger.
 
@@ -402,18 +413,18 @@ Never silently discard a candidate just because another extractor found an overl
 
 Every ontology entity declares a **type**. The type decides which extractor supplies candidates, what an annotated span covers ([`docs/annotation-guidelines.md`](docs/annotation-guidelines.md)), how the value is normalized, and which constraint keys are allowed.
 
-| Type        | Normalized value                    | Constraint keys                                   |
-| ----------- | ----------------------------------- | ------------------------------------------------- |
-| `number`    | integer (decimal where allowed)     | `min`, `max`, `integer`                           |
-| `date`      | `YYYY-MM-DD`                        | `not_before`, `not_after`, `max_days_ahead`       |
-| `time`      | `HH:MM` 24h (range: `{from, to}`)   | `between`, `step_minutes`                         |
-| `phone`     | E.164                               | `default_region`, `allowed_regions`               |
-| `email`     | lowercase                           | none                                              |
-| `reference` | uppercase                           | `pattern`                                         |
-| `status`    | canonical value                     | values from `allowed_values`                      |
-| `rating`    | `{value, scale}`                    | `scales`                                          |
-| `person`    | exact text                          | `min_tokens`, `max_tokens`, `max_length`          |
-| `text`      | exact text                          | `min_length`, `max_length`                        |
+| Type        | Normalized value                  | Constraint keys                             |
+| ----------- | --------------------------------- | ------------------------------------------- |
+| `number`    | integer (decimal where allowed)   | `min`, `max`, `integer`                     |
+| `date`      | `YYYY-MM-DD`                      | `not_before`, `not_after`, `max_days_ahead` |
+| `time`      | `HH:MM` 24h (range: `{from, to}`) | `between`, `step_minutes`                   |
+| `phone`     | E.164                             | `default_region`, `allowed_regions`         |
+| `email`     | lowercase                         | none                                        |
+| `reference` | uppercase                         | `pattern`                                   |
+| `status`    | canonical value                   | values from `allowed_values`                |
+| `rating`    | `{value, scale}`                  | `scales`                                    |
+| `person`    | exact text                        | `min_tokens`, `max_tokens`, `max_length`    |
+| `text`      | exact text                        | `min_length`, `max_length`                  |
 
 - **Entity-level constraints** state what an entity can ever be. A candidate that breaks one is never selected for a slot.
 - **Slot-level constraints** (per intent, §6.2) state business rules and may only tighten entity-level ones.
@@ -442,6 +453,19 @@ Start with:
 Why this combination?
 
 It is lightweight, interpretable, reproducible and an excellent baseline for relatively structured language.
+
+**Implemented configuration** (`app.classification.model`):
+
+| Part               | Setting                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Input              | `normalize(text).lowered`, every digit run replaced by `0` (not for `feedback_rating`, whose label _is_ the digits) |
+| Word features      | `TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)`                                                            |
+| Character features | `TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), sublinear_tf=True)`                                        |
+| Classifier         | `LogisticRegression(C=10, class_weight="balanced", max_iter=2000, random_state=0)`                                  |
+| Decision           | top 5 candidates; intent `null` if the best is `none` or scores below `thresholds.intent`                           |
+| Artifacts          | `classifiers/<lang>/intent.joblib`, `policy_topic.joblib`, `feedback_rating.joblib`, `metrics.json`                 |
+
+`C=10` instead of the default `C=1`: with 11 classes the default spread probability so thinly (median top probability 0.41) that a 0.5 threshold rejected 67% of in-scope messages.
 
 ## **5.3 Training contract**
 
@@ -520,16 +544,15 @@ NEEDS_CONFIRMATION
 
 ## **6.4 Slot tagging (trained)**
 
-- One **shared sequence tagger per language** (CRF, `python-crfsuite`), trained on span annotations converted to BIO tags whose labels are slot names, including role slots such as `previous_value` / `new_value`.
-- Token inputs:
-  - token, lowercase, prefixes and suffixes, shape
-  - neighbouring tokens (±2)
-  - overlapping entity types and whether those entities satisfy the constraints
-  - word-vector cluster IDs
-  - the predicted intent
-- After tagging, only slots defined for the predicted intent are kept.
-- Slot candidate confidence = the tagger's marginal probability, averaged over the span's tokens.
-- A per-intent tagger layout is benchmarked against the shared tagger (§15).
+- One **spaCy `spancat_singlelabel` pipeline per language** (`app.slots.tagger.SlotTagger`), built on the tokenizer and 300-dim static vectors of `en_core_web_md` / `fr_core_news_md`. Decided with the owner over a CRF (design: `docs/superpowers/specs/2026-11-30-slot-tagger-design.md`).
+- **Labels:** every slot name annotated as a span, including role slots such as `previous_value` / `new_value`. One label per span, spans never overlap.
+- **Candidate spans:** every 1–16-token n-gram (`spacy.ngram_suggester.v1`).
+- **Model:** `Tok2Vec.v2` = `MultiHashEmbed.v2` (width 96; `NORM`, `PREFIX`, `SUFFIX`, `SHAPE` + static vectors) → `MaxoutWindowEncoder.v2` (width 96, window 1, depth 4); `mean_max_reducer` (hidden 128); `Softmax.v2` scorer.
+- **Extractor clues:** tokens inside an extracted entity get the placeholder `NORM` `__<type>__` (`__time__`, `__reference__`, …), so values of one type look alike to the model while shape and vectors come from the words.
+- **The intent is not an input.** After tagging, only spans whose label is a slot of the predicted intent are kept.
+- **Confidence:** the span's spancat score, clipped to `[0, 1]`.
+- **Training:** seed 0, dropout 0.2, batches of 16, up to 40 epochs; early stopping on exact-span F1 of a dev split carved from training and grouped by base sentence (no stop before epoch 15, then after 8 stale epochs); the best epoch is kept. Training extracts entities with the runtime two-pass pipeline, so it needs Duckling.
+- **Artifacts:** `slots/<lang>/model/` (a spaCy pipeline directory) and `slots/<lang>/metrics.json`.
 
 ## **6.5 Slot resolution, selection and states**
 
@@ -539,8 +562,8 @@ NEEDS_CONFIRMATION
    - `filled`: a candidate qualifies
    - `needs_confirmation`: it qualifies but breaks a slot-level business constraint
    - `invalid`: every candidate breaks an entity constraint
-   - `missing` (required) or `empty` (optional): no candidate at or above the threshold
-   - `ambiguous`: two qualifying candidates with near-equal confidence
+   - `missing` (required) or `empty` (optional): no candidate (`reason: "not mentioned"`) or none at or above the threshold (`reason: "below threshold (best …)"`)
+   - `ambiguous`: another qualifying candidate with a **different value** scores within `0.10` of the best (`AMBIGUITY_MARGIN`); the value is `null` and both are listed in `rejected`
 4. Every slot reports `confidence`, a `reason` when not `filled`, and its `rejected` candidates. Nothing is silently discarded.
 
 # **7. Training and model management**
@@ -683,50 +706,62 @@ Requirements:
 
 ## **7.4 Training responsibilities**
 
-| Component                         | Training required?                 |
-| --------------------------------- | ---------------------------------- |
-| Intent classifier (+ `none`)      | Yes                                |
-| Label classifiers                 | Yes                                |
-| Slot tagger                       | Yes                                |
-| Word-vector clusters              | Yes (k-means, fixed seed)          |
-| Duckling                          | No                                 |
-| Dictionary extractor              | No                                 |
-| Pattern extractor                 | No                                 |
-| Slot resolution and constraints   | No (configuration)                 |
-| Language detection                | Pretrained model                   |
+| Component                       | Training required?                            |
+| ------------------------------- | --------------------------------------------- |
+| Intent classifier (+ `none`)    | Yes                                           |
+| Label classifiers               | Yes                                           |
+| Slot tagger                     | Yes                                           |
+| Static word vectors             | No (pretrained, from the spaCy medium models) |
+| Duckling                        | No                                            |
+| Dictionary extractor            | No                                            |
+| Pattern extractor               | No                                            |
+| Slot resolution and constraints | No (configuration)                            |
+| Language detection              | Pretrained model                              |
 
-Training artifacts are stored separately from immutable packages at
-`ARTIFACTS_DIR/<use_case>/<model_version>/classifiers/<language>/` and
-`ARTIFACTS_DIR/<use_case>/<model_version>/slots/<language>/`. The REST training endpoint writes
-both model families into one version directory only after both complete successfully. The package
-builder reads the exact artifact version named by its `--version` argument. Inference serves
-every registered use case; a version trained for a subset of languages serves only those
-languages (see §3.5 for active-version resolution).
+Training artifacts are stored separately from immutable packages:
+
+```
+ARTIFACTS_DIR/
+├── .training.lock                         serializes training across processes
+├── .jobs/<use_case>/<version>.json        job records (atomic writes)
+└── <use_case>/<version>/
+    ├── training.json                      model_version, use_case, ontology_version, languages,
+    │                                      training_fingerprint, input_checksums, created_at
+    ├── evaluation.json                    {model, evaluated_at, report} (async evaluation)
+    ├── classifiers/<lang>/{intent,policy_topic,feedback_rating}.joblib, metrics.json
+    └── slots/<lang>/model/, metrics.json
+```
+
+The REST training endpoint (`app.training.service.execute_training`) trains classifiers, then slots, into a staging directory under `ARTIFACTS_DIR`, writes `training.json`, and renames the staged version into place: a version directory is either complete or absent. The training fingerprint is the SHA-256 of `def.yaml` plus the selected `train.yaml` files; eval files are excluded. The package builder reads the exact artifact version named by its `--version` argument. A version is servable for the languages `training.json` declares that have both `intent.joblib` and `slots/<lang>/model/`; a version trained for a subset of languages serves only those (see §3.5 for active-version resolution).
 
 ## **7.5 Model package**
 
-Each published model version should contain:
+`python -m app.packaging build --version <v>` (`app.packaging.build_package`) assembles `PACKAGES_DIR/<use_case>/<version>/`:
 
 ```
-model-package/
-├── manifest.json
-├── ontology.json
-├── preprocessing.json
-├── extraction-rules.json
-├── intent-model/
-│   ├── classifier.joblib
-│   └── vectorizer.joblib
+<use_case>/<version>/
+├── manifest.json            version, use_case, ontology_version, languages, created_at,
+│                            files: {relative path: {sha256, size_bytes}}
+├── ontology.json            the UseCase snapshot
+├── preprocessing.json       languages, language threshold
+├── extraction-rules.json    overlap precedence, blanked types, entity definitions
+├── metadata.json            version, use case, ontology version, thresholds
+│                            (calibrated `recommended_thresholds` when an evaluation is given)
 ├── evaluation.json
-└── metadata.json
+├── intent-model/<lang>/{intent,policy_topic,feedback_rating}.joblib
+└── slot-model/<lang>/model/
 ```
 
-Model artifacts live outside PostgreSQL, in the filesystem or object storage. PostgreSQL stores metadata, checksums, versions and references.
-
-Packages must be immutable after publication.
+- Building refuses an existing package directory and removes a partial one on failure: packages are immutable.
+- `verify` (and every load by the inference server) recomputes each file's SHA-256 against the manifest.
+- A package is served in preference to artifacts of the same version, and its `metadata.json` thresholds override the ontology's.
+- Model binaries stay on the filesystem; PostgreSQL stores versions, checksums and deployment references (§9).
 
 # **8. Unified inference contract**
 
 ## **8.1 Request**
+
+`POST /v1/parse?model=<use_case>[:<version>]`. `reference_time` must carry a UTC offset; `timezone` is an IANA name; `text` is 1–10,000 characters and not blank. There is no `language` field: the language is always detected.
 
 ```
 {
@@ -773,13 +808,22 @@ Packages must be immutable after publication.
       "rejected": []
     }
   },
+  "labels": [],
   "missing_slots": [],
   "metadata": {
-    "model_version": "1.0.0",
-    "processing_time_ms": 18
+    "model": "reservation_management:v1.0.0",
+    "use_case": "reservation_management",
+    "model_version": "v1.0.0",
+    "processing_time_ms": 16.11
   }
 }
 ```
+
+- `intents` holds the top 5 candidates (including `none`); `intent` is `null` when the best is `none` or under the threshold.
+- `entities` are the resolved layer 1–2 candidates; their `metadata` carries provenance (`duckling_dim`, the raw Duckling value, `part`, `grain`) and `fits` (per entity name, the constraint violations).
+- `slots` has one entry per slot of the predicted intent; `labels` holds message labels (`policy_topic`, `feedback_rating`, `modification_field`).
+- `metadata.model` is the resolved reference (never `latest`).
+- `options.include_*: false` empties the corresponding fields.
 
 This is the public contract. Internal engine outputs should have their own typed schemas and must not be coupled directly to HTTP response serialization.
 
@@ -787,29 +831,21 @@ This is the public contract. Internal engine outputs should have their own typed
 
 ## **9.1 Core tables**
 
-| Table                | Responsibility                  |
-| -------------------- | ------------------------------- |
-| `use_cases`          | Domain definitions              |
-| `intents`            | Intent ontology                 |
-| `entities`           | Entity ontology                 |
-| `entity_values`      | Dictionary values               |
-| `entity_patterns`    | Regex and pattern configuration |
-| `slots`              | Slot definitions                |
-| `intent_slots`       | Intent-slot relationships       |
-| `datasets`           | Dataset identity                |
-| `dataset_versions`   | Immutable dataset versions      |
-| `training_examples`  | Annotated utterances            |
-| `entity_annotations` | Entity annotations              |
-| `training_jobs`      | Training execution history      |
-| `model_versions`     | Model version registry          |
-| `model_artifacts`    | Artifact metadata and checksums |
-| `evaluation_runs`    | Evaluation history              |
-| `evaluation_metrics` | Metrics by component            |
-| `deployments`        | Active model package references |
+Implemented (Alembic revisions `97c5a63859ca` baseline, `3b1f2a9c4d10` dataset versions, `7a8b9c0d1e2f` model registry):
+
+| Table              | Responsibility                              | Key columns                                                                                                                      |
+| ------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `datasets`         | Dataset identity                            | `name`, `language`, `split` (unique together)                                                                                    |
+| `dataset_versions` | Immutable dataset versions (insert-only)    | `dataset_id`, `version`, `checksum` (SHA-256), `example_count`, `entity_schema_version`, `report` (JSONB)                        |
+| `model_versions`   | Registered model packages                   | `use_case`, `version` (unique together), `ontology_version`, `package_path`, `checksum`, `metadata_json`, `evaluation_json`      |
+| `model_artifacts`  | Per-file checksums of a package             | `model_version_id`, `relative_path`, `checksum`, `size_bytes`                                                                    |
+| `deployments`      | Active package per use case and environment | `use_case`, `environment`, `model_version_id`, `previous_deployment_id` (rollback chain), `active`, `deployed_by`, `deployed_at` |
+
+Not implemented, by design for now: the ontology lives in `uses_cases/<name>/def.yaml` (not in `use_cases` / `intents` / `entities` / `slots` tables), training examples stay in the dataset YAML files, and training jobs and evaluation reports are JSON files under `ARTIFACTS_DIR` (§7.4). Postgres is optional at runtime: the server starts without it and only the registry deployment lookup and dataset/registry CLIs need it.
 
 ## **9.2 Database rules**
 
-- PostgreSQL is the source of truth for configuration and metadata.
+- PostgreSQL is the source of truth for dataset versions, the model registry and deployments. Use-case configuration is versioned in the repository (`def.yaml`).
 - Use relational columns for frequently queried attributes.
 - Use JSONB for flexible configuration and metadata.
 - Use foreign keys for ontology and dataset relationships.
@@ -830,35 +866,36 @@ A deployment must be reversible to a previous published version.
 
 This is the agreed initial stack, separated by responsibility.
 
-| Category          | Dependency        | Purpose                                   |
-| ----------------- | ----------------- | ----------------------------------------- |
-| Runtime           | Python 3.12+      | Application runtime                       |
-| API               | FastAPI           | HTTP API                                  |
-| API               | Uvicorn           | ASGI server                               |
-| Contracts         | Pydantic          | Data validation                           |
-| Configuration     | pydantic-settings | Environment configuration                 |
-| Database          | PostgreSQL 17+    | Persistent storage                        |
-| ORM               | SQLAlchemy 2.x    | Database access                           |
-| Driver            | psycopg 3         | PostgreSQL driver                         |
-| Migrations        | Alembic           | Schema migrations                         |
-| HTTP              | httpx             | Duckling communication                    |
-| Language          | fasttext-numpy2-wheel | FastText language detection (Python 3.12) |
-| Language          | spaCy             | Linguistic processing                     |
-| ML                | scikit-learn      | TF-IDF and classifiers                    |
-| Numerical         | NumPy             | Numerical operations                      |
-| Numerical         | SciPy             | Sparse matrices and scientific operations |
-| Serialization     | joblib            | Model serialization                       |
-| Matching          | RapidFuzz         | Fuzzy dictionary matching                 |
-| ML                | python-crfsuite   | Slot sequence tagger (CRF)                |
-| Validation        | phonenumbers      | Phone parsing and E.164 normalization     |
-| Configuration     | PyYAML            | Use-case and dataset files                |
-| Testing           | pytest            | Test framework                            |
-| Testing           | pytest-cov        | Coverage                                  |
-| Quality           | Ruff              | Linting and formatting                    |
-| Typing            | mypy              | Static type checking                      |
-| Environment       | uv                | Dependency management                     |
-| Entity extraction | Duckling          | System entity extraction                  |
-| Future            | SentencePiece     | Subword tokenization                      |
+| Category          | Dependency            | Purpose                                                                           |
+| ----------------- | --------------------- | --------------------------------------------------------------------------------- |
+| Runtime           | Python 3.12+          | Application runtime                                                               |
+| API               | FastAPI               | HTTP API                                                                          |
+| API               | Uvicorn               | ASGI server                                                                       |
+| Contracts         | Pydantic              | Data validation                                                                   |
+| Configuration     | pydantic-settings     | Environment configuration                                                         |
+| Database          | PostgreSQL 17+        | Persistent storage                                                                |
+| ORM               | SQLAlchemy 2.x        | Database access                                                                   |
+| Driver            | psycopg 3             | PostgreSQL driver                                                                 |
+| Migrations        | Alembic               | Schema migrations                                                                 |
+| HTTP              | httpx                 | Duckling communication                                                            |
+| Language          | fasttext-numpy2-wheel | FastText language detection (Python 3.12)                                         |
+| Language          | spaCy                 | Linguistic processing                                                             |
+| ML                | scikit-learn          | TF-IDF and classifiers                                                            |
+| Numerical         | NumPy                 | Numerical operations                                                              |
+| Numerical         | SciPy                 | Sparse matrices and scientific operations                                         |
+| Serialization     | joblib                | Model serialization                                                               |
+| Matching          | RapidFuzz             | Fuzzy dictionary matching                                                         |
+| ML                | spaCy (`spancat`)     | Slot span tagger (`en_core_web_md`, `fr_core_news_md` 3.8.0, pinned in `uv.lock`) |
+| ML                | python-crfsuite       | Declared but unused since the spancat decision; can be removed                    |
+| Validation        | phonenumbers          | Phone parsing and E.164 normalization                                             |
+| Configuration     | PyYAML                | Use-case and dataset files                                                        |
+| Testing           | pytest                | Test framework                                                                    |
+| Testing           | pytest-cov            | Coverage                                                                          |
+| Quality           | Ruff                  | Linting and formatting                                                            |
+| Typing            | mypy                  | Static type checking                                                              |
+| Environment       | uv                    | Dependency management                                                             |
+| Entity extraction | Duckling              | System entity extraction                                                          |
+| Future            | SentencePiece         | Subword tokenization                                                              |
 
 ### **Initial installation**
 
@@ -898,79 +935,44 @@ Do not add Redis, Kafka, Celery, Kubernetes or a vector database to the MVP. Non
 
 # **11. Source-code structure**
 
-The following is the proposed repository structure.
+The implemented structure (a module exists only when something uses it):
 
 ```
-nlu-engine/
-│
-├── pyproject.toml
-├── uv.lock
-├── alembic.ini
-├── README.md
-│
+pre-processor/
+├── pyproject.toml, uv.lock, alembic.ini, Dockerfile, docker-compose.yaml
 ├── src/
-│   └── nlu/
-│       │
-│       ├── api/
-│       │   ├── routes/
-│       │   ├── dependencies.py
-│       │   └── middleware.py
-│       │
-│       ├── core/
-│       │   ├── contracts/
-│       │   ├── domain/
-│       │   ├── exceptions/
-│       │   └── config/
-│       │
-│       ├── language/
-│       │   ├── detection/
-│       │   ├── normalization/
-│       │   ├── tokenization/
-│       │   ├── linguistic/
-│       │   ├── vectorization/
-│       │   ├── models/
-│       │   └── service.py
-│       │
-│       ├── extraction/
-│       │   ├── duckling/
-│       │   ├── dictionary/
-│       │   ├── patterns/
-│       │   └── aggregation/
-│       │
-│       ├── intent/
-│       │   ├── vectorization/
-│       │   ├── classifiers/
-│       │   └── ranking/
-│       │
-│       ├── slots/
-│       │   ├── mapping/
-│       │   └── validation/
-│       │
-│       ├── training/
-│       │   ├── datasets/
-│       │   ├── annotation/
-│       │   ├── pipelines/
-│       │   └── evaluation/
-│       │
-│       ├── registry/
-│       ├── persistence/
-│       └── main.py
-│
-├── migrations/
-│
-├── uses_cases/
-│   └── examples/
-│
-├── artifacts/
-│
+│   ├── app/
+│   │   ├── app.py               entry point (`uv run start`)
+│   │   ├── server.py            FastAPI factory, OpenAPI metadata, lifespan
+│   │   ├── routes.py            /health, /ready
+│   │   ├── readiness.py         dependency checks with a deadline
+│   │   ├── language_services.py loads FastText + spaCy
+│   │   ├── artifacts.py         artifact paths, fingerprints, manifests, metrics
+│   │   ├── api/                 v1.py, training.py (routers), schemas.py, docs.py (OpenAPI)
+│   │   ├── core/                contracts/ (Pydantic), interfaces.py (Protocols), exceptions.py
+│   │   ├── language/            detection/, processing/, capabilities.py
+│   │   ├── extraction/          duckling/, patterns/, dictionary/, candidates.py,
+│   │   │                        aggregation.py, constraints.py
+│   │   ├── classification/      model.py, intent.py, rating.py, training.py (CLI)
+│   │   ├── slots/               tagger.py, resolution.py, training.py (CLI)
+│   │   ├── evaluation/          end_to_end.py, calibration.py, entities.py (CLIs)
+│   │   ├── inference/           engine.py, reference.py, store.py
+│   │   ├── training/            service.py (plan + execute), jobs.py (async workers)
+│   │   ├── packaging/           package.py (build, verify; CLI)
+│   │   ├── registry/            service.py (register, publish, rollback; CLI)
+│   │   ├── datasets/            validation.py, report.py, registry.py (CLI)
+│   │   ├── use_cases/           loader.py, catalog.py
+│   │   └── persistence/         db.py, models.py
+│   └── settings/                envs.py (pydantic-settings)
+├── migrations/                  Alembic
+├── uses_cases/<name>/           def.yaml, <lang>/{train,eval}.yaml
+├── artifacts/                   trained versions + job records (git-ignored)
+├── packages/                    immutable packages (git-ignored)
+├── docs/                        annotation guidelines, data notes, specs, plans
 └── tests/
-    ├── unit/
-    ├── integration/
-    ├── contract/
-    └── fixtures/
+    ├── unit/                    mirrors src/app; run by default
+    └── integration/             Postgres + Duckling (`-m integration`)
 ```
-
-Important: directories should become modules when actual implementation exists. Do not create dozens of empty Python packages just to satisfy a diagram.
 
 # **12. Implementation roadmap**
 
@@ -1060,18 +1062,18 @@ These are global requirements, not optional suggestions.
 
 The architecture is sufficiently defined to begin implementation, but several technical choices should remain explicitly open rather than being treated as established facts.
 
-| Decision                                    | Current position                            | Validation needed                                 |
-| ------------------------------------------- | ------------------------------------------- | ------------------------------------------------- |
-| FastText vs alternative language detector   | FastText                                    | Test target languages and code-switching          |
-| spaCy model selection                       | spaCy                                       | Verify language/model coverage                    |
-| FastText vs Logistic Regression for intents | Logistic Regression baseline                | Benchmark on identical datasets                   |
-| Model artifact storage                      | Local filesystem initially                  | Define object storage migration                   |
-| Training execution                          | Synchronous initially                       | Introduce worker if training duration warrants it |
-| Multi-language intent models                | Separate language-specific models initially | Evaluate multilingual datasets                    |
-| Fuzzy dictionary matching                   | RapidFuzz                                   | Calibrate thresholds against false positives      |
-| Slot tagger layout                          | Shared CRF per language                     | Benchmark against per-intent CRFs                 |
-| Slot / intent / language thresholds         | Configured per use case                     | Calibrate on eval sets                            |
-| `modification_field`                        | Derived from role slots                     | Add a classifier if derivation fails              |
+| Decision                                    | Current position                                                                              | Validation needed                                                   |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| FastText vs alternative language detector   | FastText                                                                                      | Test target languages and code-switching                            |
+| spaCy model selection                       | spaCy                                                                                         | Verify language/model coverage                                      |
+| FastText vs Logistic Regression for intents | Logistic Regression baseline                                                                  | Benchmark on identical datasets                                     |
+| Model artifact storage                      | Local filesystem initially                                                                    | Define object storage migration                                     |
+| Training execution                          | **Decided:** async, one training worker + one evaluation worker per process, JSON job records | Revisit (queue service) only for multi-host training                |
+| Multi-language intent models                | Separate language-specific models initially                                                   | Evaluate multilingual datasets                                      |
+| Fuzzy dictionary matching                   | RapidFuzz                                                                                     | Calibrate thresholds against false positives                        |
+| Slot tagger layout                          | **Decided:** one spaCy spancat per language                                                   | Per-intent taggers not planned                                      |
+| Slot / intent / language thresholds         | Per use case in `def.yaml`; calibrated values recommended by evaluation                       | Apply calibrated thresholds to artifact versions, not only packages |
+| `modification_field`                        | Derived from role slots                                                                       | Add a classifier if derivation fails                                |
 
 This distinction matters: an architecture decision is not the same thing as an empirically validated model choice.
 
@@ -1081,37 +1083,22 @@ The MVP is complete when the following workflow works end to end:
 
 **MVP acceptance checklist**
 
-0 / 14 completed
-
-0%
-
-Create and configure a use case
-
-Define intents, entities and slots
-
-Upload and validate annotated training data
-
-Train an intent classifier
-
-Evaluate and publish a model package
-
-Load the published package in inference
-
-Detect language and normalize input
-
-Extract system, dictionary and pattern entities
-
-Classify intent and rank candidates
-
-Map entities into semantic slots
-
-Validate required and optional slots
-
-Return a unified structured response
-
-Reproduce results using the same model and reference time
-
-Roll back to a previous model version
+| Step                                                      | Status | Where                                                                                               |
+| --------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
+| Create and configure a use case                           | ✅     | `uses_cases/<name>/def.yaml`, `GET /v1/use-cases`                                                   |
+| Define intents, entities and slots                        | ✅     | ontology loader with cross-checks                                                                   |
+| Upload and validate annotated training data               | ✅     | dataset YAML files, `python -m app.datasets validate` (files are committed, not uploaded over HTTP) |
+| Train an intent classifier                                | ✅     | `POST /v1/training`, `python -m app.classification`                                                 |
+| Evaluate and publish a model package                      | ✅     | async evaluation, `python -m app.packaging`, `python -m app.registry publish`                       |
+| Load the published package in inference                   | ✅     | registry deployment → active version                                                                |
+| Detect language and normalize input                       | ✅     | layer 0, `/v1/detect`, `/v1/process`                                                                |
+| Extract system, dictionary and pattern entities           | ✅     | layers 1–2                                                                                          |
+| Classify intent and rank candidates                       | ✅     | layer 3                                                                                             |
+| Map entities into semantic slots                          | ✅     | layers 4–5                                                                                          |
+| Validate required and optional slots                      | ✅     | slot states, `missing_slots`                                                                        |
+| Return a unified structured response                      | ✅     | `POST /v1/parse`                                                                                    |
+| Reproduce results using the same model and reference time | ✅     | fixed seeds, explicit `reference_time`                                                              |
+| Roll back to a previous model version                     | ✅     | `python -m app.registry rollback`                                                                   |
 
 ## **Final architectural position**
 
@@ -1127,4 +1114,4 @@ The runtime should not care whether an intent classifier was trained with Logist
 
 That separation is what makes this a reusable NLU framework rather than a collection of NLP scripts.
 
-**Recommended next implementation milestone:** turn Sections 2–9 into concrete Python contracts and SQLAlchemy models, then implement the Language Server and Duckling adapter against those contracts. This gives the rest of the system stable interfaces to build on.
+**Next work:** see [`ROADMAP.md`](ROADMAP.md) (data targets, open decisions) and [`ARCHITECTURE.md`](ARCHITECTURE.md) §9 (known limitations).

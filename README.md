@@ -1,39 +1,64 @@
 # Pre-Processor
 
-A reusable, trainable **NLU engine** that turns a free-text message into structured, typed, validated data: the message's **language**, its **intent**, the **entities** it contains, and the **slots** those entities fill for the active use case.
+A reusable, trainable **NLU engine** that turns a free-text message into structured, typed, validated data: the message's **language**, its **intent**, the **entities** it contains, and the **slots** those entities fill for a use case.
 
-You configure and train it for one use case at a time. The first one is restaurant reservation messages in English and French. The engine is **extractive**: every value it returns is copied from the message or picked from a fixed list. It does **not** use LLMs, generate text, or manage conversations (see [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md) §1.3).
+Each use case is a YAML ontology plus annotated datasets, trained into versioned models; one server serves every registered use case at once. The engine is **extractive**: every value it returns is copied from the message or picked from a fixed list. It does **not** use LLMs, generate text, or manage conversations.
 
-> **Status:** Phase 1 (Foundation) is complete. Language processing, extraction and classification are **not implemented yet**. See [Roadmap](#roadmap).
+> **Status:** all eight build phases are implemented (language, entities, intents, slots, evaluation, packaging, registry, inference API, asynchronous training). Two use cases are registered: `reservation_management` (EN/FR) and `complaint_management` (EN). Open work is in [`ROADMAP.md`](ROADMAP.md).
 
 ---
 
 ## Example
 
-**Target output (not implemented yet).** This is the public contract the engine is being built towards. The contract types already exist in `app.core.contracts`.
+Real output of `reservation_management:v1.0.0` (entity `metadata` and some empty slots trimmed):
 
-```text
-EN: "Book a table for 3 people tomorrow at 8 PM"
-FR: "Je voudrais réserver une table pour 4 personnes demain à 20h"
+```bash
+curl -s 'localhost:3000/v1/parse?model=reservation_management:v1.0.0' \
+  -H 'content-type: application/json' \
+  -d '{"text": "Book a table for 3 people tomorrow at 8 PM, name John Smith",
+       "reference_time": "2026-12-02T08:00:00Z", "timezone": "Africa/Casablanca"}'
 ```
 
 ```json
 {
-  "text": "Book a table for 3 people tomorrow at 8 PM",
-  "language": { "code": "en", "confidence": 0.99 },
-  "intent": { "name": "reservation.create", "confidence": 0.96 },
-  "intents": [{ "name": "reservation.create", "confidence": 0.96 }],
+  "text": "Book a table for 3 people tomorrow at 8 PM, name John Smith",
+  "language": { "code": "en", "confidence": 1.0 },
+  "intent": { "name": "reservation.create", "confidence": 0.887 },
+  "intents": [
+    { "name": "reservation.create", "confidence": 0.887 },
+    { "name": "reservation.availability", "confidence": 0.059 },
+    { "name": "none", "confidence": 0.013 }
+  ],
   "entities": [
     {
-      "type": "party_size",
+      "type": "number",
       "raw": "3",
       "value": 3,
       "start": 17,
       "end": 18,
       "extractor": "duckling",
       "confidence": null,
-      "role": null,
-      "metadata": {}
+      "role": null
+    },
+    {
+      "type": "date",
+      "raw": "tomorrow at 8 PM",
+      "value": "2026-12-03",
+      "start": 26,
+      "end": 42,
+      "extractor": "duckling",
+      "confidence": null,
+      "role": null
+    },
+    {
+      "type": "time",
+      "raw": "tomorrow at 8 PM",
+      "value": "20:00",
+      "start": 26,
+      "end": 42,
+      "extractor": "duckling",
+      "confidence": null,
+      "role": null
     }
   ],
   "slots": {
@@ -42,69 +67,83 @@ FR: "Je voudrais réserver une table pour 4 personnes demain à 20h"
       "type": "number",
       "required": true,
       "status": "filled",
-      "source": "entity"
+      "source": "entity",
+      "confidence": 0.999,
+      "reason": null,
+      "rejected": []
     },
     "booking_date": {
-      "value": "2026-12-01",
+      "value": "2026-12-03",
       "type": "date",
       "required": true,
       "status": "filled",
-      "source": "entity"
+      "source": "entity",
+      "confidence": 0.999,
+      "reason": null,
+      "rejected": []
     },
     "booking_time": {
       "value": "20:00",
       "type": "time",
       "required": true,
       "status": "filled",
-      "source": "entity"
+      "source": "entity",
+      "confidence": 0.992,
+      "reason": null,
+      "rejected": []
     },
     "customer_name": {
-      "value": null,
+      "value": "John Smith",
       "type": "person",
       "required": true,
-      "status": "missing",
-      "source": null
+      "status": "filled",
+      "source": "entity",
+      "confidence": 0.999,
+      "reason": null,
+      "rejected": []
+    },
+    "phone": {
+      "value": null,
+      "type": "phone",
+      "required": false,
+      "status": "empty",
+      "source": null,
+      "confidence": null,
+      "reason": "not mentioned",
+      "rejected": []
     }
   },
   "labels": [],
-  "missing_slots": ["customer_name"],
-  "metadata": { "model_version": "1.0.0", "processing_time_ms": 18 }
+  "missing_slots": [],
+  "metadata": {
+    "model": "reservation_management:v1.0.0",
+    "use_case": "reservation_management",
+    "model_version": "v1.0.0",
+    "processing_time_ms": 16.11
+  }
 }
 ```
 
-Relative dates such as "tomorrow" are always resolved against the request's explicit `reference_time` and `timezone`. The engine never reads the server clock.
+"tomorrow" is resolved against the request's `reference_time` and `timezone`, never the server clock. Offsets are zero-based Unicode code points with an exclusive `end`, in the original text.
 
 ## How it works
 
 ```text
-text ─► Language Server ─► ┬─► Intent Engine ──────────────┐
-        (detect, normalize, │   (TF-IDF + LogReg, ranking)  │
-         tokenize, offsets) └─► Entity Engine ──────────────┤
-                                (Duckling, dictionaries,    ├─► Slot Engine ─► structured response
-                                 patterns, spaCy NER)       │   (mapping, validation)
-                                                            ┘
+text ─► 0 Language ─► 1 Entity recognition ─► 2 Normalization ─► 3 Intent ─► 4 Slot tagging ─► 5 Slot resolution ─► response
+        FastText       patterns · status dict   typed values        TF-IDF +     spaCy spancat     value · constraints ·
+        normalize      Duckling (2nd pass)      constraint flags    LogReg       (trained)         threshold · state
+        spaCy tokens   overlap resolution                           (trained)
 ```
 
-The design keeps three concerns apart, each with its own contracts and tests:
+| Layer         | Implementation                                                                                                                                                                                                                                              | Trained?   |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 0. Language   | FastText `lid.176.ftz` with digit/email masking and relative EN/FR confidence; normalization with an offset map; spaCy tokenizer                                                                                                                            | pretrained |
+| 1–2. Entities | regex patterns (`reference`, `email`, `phone`, `rating`), a RapidFuzz status dictionary, then Duckling (`number`, `date`, `time`) on the text with pattern spans blanked; precedence-based overlap resolution; per-type normalization and constraint checks | no         |
+| 3. Intent     | TF-IDF (word 1–2 + char 2–5 n-grams) + Logistic Regression per language, a built-in `none` class and a threshold; label classifiers                                                                                                                         | yes        |
+| 4. Slots      | spaCy `spancat_singlelabel` per language over 1–16-token spans, with entity placeholders as features                                                                                                                                                        | yes        |
+| 5. Resolution | best candidate passing the entity constraints and the slot threshold; states `filled`, `needs_confirmation`, `invalid`, `ambiguous`, `missing`, `empty`                                                                                                     | no         |
 
-1. **Language intelligence:** the structure of the text (language detection with FastText, normalization, tokenization with spaCy).
-2. **Domain intelligence:** the use case's intents, entities, labels and slots, declared in YAML.
-3. **Training intelligence:** datasets, training, evaluation, versioned model packages.
-
-The full architecture is in [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md).
-
-## Roadmap
-
-Full roadmap with deliverables and open decisions: [`ROADMAP.md`](ROADMAP.md). The MVP is done when the checklist in `TECHNICAL_SPECS.md` §16 passes end to end.
-
-- [x] **Phase 1: Foundation.** Python 3.12 toolchain, settings, typed contracts, use-case ontology + loader, Postgres + Alembic, `/health` and `/ready`, test conventions.
-- [x] **Phase 2: Language Server.** FastText detection, normalization with offset mapping, spaCy tokenization, capability registry, `/v1` endpoints.
-- [ ] **Phase 3: Entity extraction.** Duckling adapter, dictionary and pattern extractors, aggregation and overlap resolution.
-- [ ] **Phase 4: Dataset and annotation management.** Dataset loading, validation, versioning, splits.
-- [ ] **Phase 5: Intent classification.** TF-IDF + Logistic Regression, ranking, unknown-intent threshold.
-- [ ] **Phase 6: Slot engine.** Entity-to-slot mapping, roles, required and ambiguous slots, validation.
-- [ ] **Phase 7: Evaluation and packaging.** Metrics, threshold calibration, immutable model packages, registry.
-- [ ] **Phase 8: Inference API.** Unified prediction endpoint wiring all engines.
+Details, including the runtime, the model store and the training lifecycle: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Quickstart
 
@@ -114,98 +153,82 @@ Full roadmap with deliverables and open decisions: [`ROADMAP.md`](ROADMAP.md). T
 cp .env.example .env
 docker compose up --build
 curl localhost:3000/health   # {"status":"ok"}
-curl localhost:3000/ready    # 200 when Postgres, Duckling and the language models are OK, 503 otherwise
+curl localhost:3000/ready    # 200 when Postgres, Duckling and the models are OK, 503 otherwise
+open http://localhost:3000/docs   # Swagger UI
 ```
 
-This starts three services: `app` (FastAPI on port 3000, with `src/` mounted and auto-reload), `postgres` (17) and `duckling` (`rasa/duckling:0.2.0.2-r4`).
+This starts `app` (FastAPI on port 3000, `src/` mounted with auto-reload), `postgres` (17) and `duckling` (`rasa/duckling:0.2.0.2-r4`). The image bundles the spaCy models and the FastText model.
 
 ### Locally with uv
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.12.
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 (pinned `>=3.12,<3.13`: FastText has no build for newer Pythons).
 
 ```bash
-uv sync    # also installs the spaCy models en_core_web_md and fr_core_news_md
+uv sync    # also installs en_core_web_md and fr_core_news_md 3.8.0
 mkdir -p models && curl -fsSL -o models/lid.176.ftz \
   https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz
 docker compose up -d postgres duckling
+DATABASE_HOST=localhost uv run alembic upgrade head
 DATABASE_HOST=localhost DUCKLING_URL=http://localhost:8000 uv run start
 ```
 
-`.env` points at the Docker service names (`postgres`, `duckling`). When you run on the host, override them with `localhost` as shown above.
+`.env` points at the Docker service names (`postgres`, `duckling`); on the host, override them with `localhost` as shown. The FastText model is pinned by SHA-256 in the `Dockerfile`; `models/`, `artifacts/` and `packages/` are git-ignored.
 
-The language models are pinned: the spaCy models in `uv.lock` (version 3.8.0), and FastText `lid.176.ftz` by its SHA-256 in the `Dockerfile`. The Docker image includes all three. `models/` is git-ignored.
+> **Apple Silicon:** `fasttext-numpy2-wheel` has no prebuilt macOS arm64 wheel, so `uv sync` compiles it. Install the Xcode Command Line Tools first (`xcode-select --install`).
 
-> **Apple Silicon:** `fasttext-numpy2-wheel` has no prebuilt macOS arm64 wheel, so `uv sync` compiles it from source. You need the Xcode Command Line Tools (`xcode-select --install`). The Docker image is unaffected.
+### Train and query a model
+
+```bash
+curl -s localhost:3000/v1/use-cases                                   # what can be trained
+curl -s -X POST localhost:3000/v1/training -H 'content-type: application/json' \
+  -d '{"use_case": "reservation_management", "language": "all"}'      # 202 + model reference
+curl -s localhost:3000/v1/training/reservation_management:<version>   # poll status + evaluation
+curl -s 'localhost:3000/v1/metrics?model=reservation_management:<version>'
+curl -s 'localhost:3000/v1/parse?model=reservation_management' ...    # bare name = active version
+```
 
 ## API
 
-Layer 0 (language) is served under `/v1`. Every `POST` takes `{"text": "..."}` (1 to 10,000 characters). Interactive docs: `localhost:3000/docs`.
+Interactive docs at `/docs` (Swagger UI) and `/openapi.json`, grouped by tag: `health`, `language`, `inference`, `models`, `training`, `evaluation`. Errors raised by the API are `{"detail": "<message>"}`; validation errors are FastAPI's `422` body.
 
-| Endpoint             | Returns                                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `GET /health`        | `{"status": "ok"}` when the process is up                                                                    |
-| `GET /ready`         | Postgres, Duckling, FastText and spaCy status; 503 if any failed                                             |
-| `POST /v1/detect`    | `status` (`detected` / `unsupported` / `uncertain`), `language`, `confidence`, FastText `candidates`         |
-| `POST /v1/normalize` | `original`, normalized `text`, `lowered`, and `spans` mapping each normalized character back to the original |
-| `POST /v1/tokenize`  | `detection` plus `tokens` (original and normalized offsets, word features)                                   |
-| `POST /v1/process`   | `detection`, `normalized` and `tokens` in one call                                                           |
-| `GET /v1/languages`  | supported languages and their capabilities                                                                   |
+### Model references
 
-Inference (all layers) is served per use case and model version:
+Every endpoint that takes a model uses the Docker-style reference **`<use_case>[:<version>]`**: the model name is the use case name. A bare name means `<use_case>:latest`, and `latest` resolves to the use case's **active version**: the `MODEL_VERSIONS` pin → the active registry deployment → the newest package → the artifact version covering the most languages, newest first. `latest` is reserved and cannot be a trained version. Malformed references (`:v1`, `name:`, `a:b:c`) are `422`.
 
-| Endpoint                                  | Returns                                                                                   |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `POST /v1/parse?model=<use_case>[:<version>]` | intent, entities, slots, labels; `metadata.use_case` and `metadata.model_version` say which model answered |
-| `GET /v1/models`                          | flat list of models: `model` (`<use_case>:<version>`), `use_case`, `version`, `active`, `loaded`; active first per use case |
-| `GET /v1/use-cases`                       | use cases available for training: datasets per language, `trainable_languages`, `models` |
-| `POST /v1/training`                       | queues training, answers `202` with `{"accepted": true, "model": "<use_case>:<version>"}` |
-| `GET /v1/training/{model}`                | job status: `queued` / `training` / `succeeded` / `failed`, plus the async `evaluation` status |
-| `GET /v1/models/metrics?model=<use_case>[:<version>]`| end-to-end evaluation report and training metrics of a model version |
-| `POST /v1/evaluate?model=<use_case>[:<version>]` | runs the end-to-end evaluation of a model version now (`&calibrate=false` to skip calibration) |
+### Endpoints
 
-Every use case under `USE_CASES_DIR` is served at once. Its folder name must equal the `name:` in its `def.yaml`; that name is the model name in `/v1/parse?model=<use_case>[:<version>]` (like a Docker image tag) and the `use_case` field in training and evaluation requests. References are normalized Docker-style: a bare name means `<use_case>:latest`, and `latest` (a reserved tag that training refuses as a version) resolves to the active version. `model=reservation_management:v1.0.0` pins a version; `model=reservation_management` and `model=reservation_management:latest` use the active version (`MODEL_VERSIONS` pin, then the registry deployment, then the newest package or the artifact version covering the most languages). Only active versions load at startup; others load on first use. Unknown use case or version gives 404; a use case with no trained model gives 503. The response `metadata.model` gives the resolved reference (e.g. `reservation_management:v1.1.0`). The request never names a language: it is always detected, and the detected language is returned in `language`. A version trained for one language only answers that language; other detected languages get an empty result. See `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`.
+| Endpoint                              | Tag        | Purpose                                                                                                                                             | Status codes       |
+| ------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `GET /health`                         | health     | Liveness: the process is up                                                                                                                         | 200                |
+| `GET /ready`                          | health     | Postgres + Duckling (live, 3 s deadline) and model loading per language and use case                                                                | 200, 503           |
+| `POST /v1/detect`                     | language   | `status` (`detected` / `unsupported` / `uncertain`), `language`, `confidence`, FastText `candidates`                                                | 200, 422, 503      |
+| `POST /v1/normalize`                  | language   | `original`, `text`, `lowered`, `spans` (normalized char → original range)                                                                           | 200, 422           |
+| `POST /v1/tokenize`                   | language   | `detection` + `tokens` (original and normalized offsets, word features); `tokens: null` unless detected                                             | 200, 422, 503      |
+| `POST /v1/process`                    | language   | `detection`, `normalized` and `tokens` in one call                                                                                                  | 200, 422, 503      |
+| `GET /v1/languages`                   | language   | Supported languages and their capabilities                                                                                                          | 200                |
+| `POST /v1/parse?model=`               | inference  | Full pipeline (layers 0–5) for one model                                                                                                            | 200, 404, 422, 503 |
+| `GET /v1/models`                      | models     | Every servable model: `model`, `use_case`, `version`, `active`, `loaded`; active first, then newest                                                 | 200, 503           |
+| `GET /v1/metrics?model=`              | models     | `{model, evaluation, evaluated_at, training}` of a version                                                                                          | 200, 404, 422, 503 |
+| `GET /v1/use-cases`                   | training   | Registered use cases: `ontology_version`, `languages`, `datasets`, `trainable_languages`, `models`; invalid folders with `valid: false` and `error` | 200                |
+| `POST /v1/training`                   | training   | Queue training; `202` with the model reference                                                                                                      | 202, 404, 409, 422 |
+| `GET /v1/training/{model}`            | training   | Job status of `<use_case>:<version>`                                                                                                                | 200, 404, 422      |
+| `POST /v1/evaluate?model=&calibrate=` | evaluation | Run the end-to-end evaluation of a version now (synchronous)                                                                                        | 200, 404, 422      |
 
-```bash
-curl -s 'localhost:3000/v1/parse?model=reservation_management:v1.0.0' -H 'content-type: application/json' \
-  -d '{"text": "Book a table for 4 tomorrow at 8pm", "reference_time": "2026-12-02T08:00:00Z", "timezone": "Africa/Casablanca"}'
-```
+The `/v1` language endpoints take `{"text": "..."}` (1–10,000 characters).
 
-The engine detects the language itself and never guesses: `unsupported` and `uncertain` are 200 answers with `tokens: null`. A model that failed to load gives 503 on the endpoints that need it.
+### `POST /v1/parse`
 
-```bash
-curl -s localhost:3000/v1/process -H 'content-type: application/json' \
-  -d '{"text": "Je voudrais réserver une table pour 4 personnes"}'
-```
+Body: `text` (1–10,000 characters, not blank), `reference_time` (ISO 8601 **with** offset), `timezone` (IANA name), and optional `options` (`include_entities`, `include_slots`, `include_intents`, all `true` by default). The request never names a language: it is always detected. `unsupported` / `uncertain` languages, or a language the version was not trained for, return `200` with an empty result.
 
-### Dataset tooling
+| Code | When                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------- |
+| 404  | unknown use case or version                                                                           |
+| 422  | invalid body or malformed reference                                                                   |
+| 503  | the use case has no servable model, the model failed to load, or the language detector is unavailable |
 
-```bash
-uv run python -m app.datasets validate                 # errors exit 1; run before training
-uv run python -m app.datasets report --split train     # examples per intent, slot shortfalls
-DATABASE_HOST=localhost uv run alembic upgrade head
-DATABASE_HOST=localhost uv run python -m app.datasets register   # validate, then record versions
-```
+### Training
 
-`register` records each file's version and SHA-256 in Postgres. Registering the same content again is a no-op; changed content needs a new `version` in the file header.
-
-### Intent and label classifiers
-
-```bash
-uv run python -m app.classification --version local-1
-uv run python -m app.slots --version local-1    # Duckling must be running
-```
-
-The API trains classifiers and slots together, asynchronously:
-
-```bash
-curl -s localhost:3000/v1/use-cases            # what can be trained, datasets per language, models
-curl -s -X POST localhost:3000/v1/training -H 'content-type: application/json' \
-  -d '{"use_case": "reservation_management", "language": "all"}'
-```
-
-`use_case` is a name from `GET /v1/use-cases`. `language` defaults to `all` and can be `en` or
-`fr`; the optional `version` is generated as a timestamped version when omitted (`latest` is
-reserved). The request is validated at once and answers `202`:
+`POST /v1/training` body: `use_case` (a name from `/v1/use-cases`), `language` (`all` default, `en`, `fr`), optional `version` (`[A-Za-z0-9][A-Za-z0-9._+-]{0,99}`, not `latest`; generated as a UTC timestamp such as `20261202T134501123456Z` when omitted). It is validated synchronously and answers:
 
 ```json
 {
@@ -217,158 +240,134 @@ reserved). The request is validated at once and answers `202`:
 }
 ```
 
-Poll `GET /v1/training/<model>`: `status` goes `queued` → `training` → `succeeded` (or
-`failed` with `error`). The model is served as soon as training ends, and its evaluation is then
-triggered asynchronously on a separate worker, so the next training does not wait for it.
-`evaluation.status` goes `pending` → `running` → `succeeded` (or `failed`), with `started_at` and
-`finished_at`. Each trained language is evaluated on its `eval.yaml` (Duckling required), and
-`GET /v1/models/metrics?model=<model>` returns that evaluation report plus the training-time
-classifier and slot metrics (`<use_case>:latest` works too). An evaluation failure keeps the
-model `succeeded` with `evaluation.status: "failed"`. Evaluations interrupted by a restart are
-queued again at startup.
+- **Reuse:** the inputs are fingerprinted (SHA-256 of `def.yaml` and the selected `train.yaml` files). If a trained version or a queued/running job has the same fingerprint, no job is created and that model is returned with `reused: true`, even if another version was requested. Eval data never creates a version.
+- **Errors:** `404` unknown use case or missing dataset · `422` invalid ontology, dataset, language or version · `409` the version is already bound to different inputs.
+- **Lifecycle** (`GET /v1/training/{model}`): `status` goes `queued` → `training` → `succeeded` (or `failed` with `error`). As soon as training succeeds the model is **served** (no restart) and its **evaluation is triggered asynchronously** on a separate worker, so the next training never waits for it. `evaluation.status` goes `pending` → `running` → `succeeded` / `failed`, with `started_at`, `finished_at` and `error`. A failed evaluation (e.g. Duckling down) does not fail the job.
+- **Persistence:** job records live in `artifacts/.jobs/<use_case>/<version>.json` and survive restarts. At startup, interrupted training is marked `failed` (`interrupted`) and unfinished evaluations are queued again.
 
-If the selected train splits and use-case definition have not changed, the API returns the
-existing version (or the job already running for those inputs) with `reused: true` and does not
-retrain, even if a different version was requested. Changes to eval data alone do not trigger
-training. A supplied version already used for different training inputs returns `409`; invalid
-data returns `422`; an unknown use case or missing dataset returns `404`. Job records are kept in
-`artifacts/.jobs/` and survive restarts; jobs interrupted by a restart are marked `failed`.
-See `docs/superpowers/specs/2026-12-02-async-training-and-model-metrics-design.md`.
-
-Artifacts go to `artifacts/<use_case>/<model_version>/` (git-ignored):
-
-```text
-artifacts/reservation_management/<model_version>/
-  classifiers/en/intent.joblib
-  slots/en/model/
+```json
+{
+  "model": "reservation_management:20261202T134501123456Z",
+  "use_case": "reservation_management",
+  "version": "20261202T134501123456Z",
+  "status": "succeeded",
+  "languages": ["en", "fr"],
+  "training_fingerprint": "9c1e…",
+  "submitted_at": "2026-12-02T13:45:01Z",
+  "started_at": "2026-12-02T13:45:01Z",
+  "finished_at": "2026-12-02T13:49:40Z",
+  "error": null,
+  "evaluation": {
+    "status": "running",
+    "error": null,
+    "started_at": "2026-12-02T13:49:41Z",
+    "finished_at": null
+  }
+}
 ```
 
-For local per-model training, pass the same `--version` to both CLIs so their outputs share that
-directory. Packaging uses the same value with `python -m app.packaging build --version <version>`.
-Training refuses datasets that fail validation; the classifier report includes a threshold sweep
-for the `none` decision.
+### Metrics and evaluation
 
-### Entity scorecard
+- `GET /v1/metrics?model=<use_case>[:<version>]` returns the resolved `model`, the end-to-end `evaluation` report (`null` until evaluated), `evaluated_at`, and `training`: the per-language metrics written at training time (`{"classifiers": {lang: …}, "slots": {lang: …}}`).
+- `POST /v1/evaluate?model=<use_case>[:<version>]&calibrate=true` evaluates a version on each language's `eval.yaml` and returns the report directly (it does not write `evaluation.json`). `latest` resolves to the served active version, then the `MODEL_VERSIONS` pin, then the newest complete artifact version. `404`: unknown use case, missing eval dataset, or no such trained version.
 
-Measures layers 1–2 against the annotated datasets. Duckling must be running:
+The report has, per language: `intent` and `intent_base` (base sentences only) accuracy / macro F1 / per-intent precision-recall, `labels`, `slots_span` (exact span match), `slots_value` (normalized value match) and, with `calibrate`, threshold sweeps; at the top, `recommended_thresholds`.
 
-```bash
-docker compose up -d duckling
-DUCKLING_URL=http://localhost:8000 uv run python -m app.evaluation.entities            # eval sets
-DUCKLING_URL=http://localhost:8000 uv run python -m app.evaluation.entities --split all
-```
+## Command-line tools
 
-`.env` points `DUCKLING_URL` at the Docker service name `duckling`, which only resolves inside Docker Compose. On your machine, override it as shown (or pass `--duckling-url`).
+| Command                                                                                             | Purpose                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `uv run start`                                                                                      | Run the API (`app.app:main`, Uvicorn on `HOST:PORT`)                                                                                                                  |
+| `uv run python -m app.datasets validate\|report\|register`                                          | Validate datasets against the ontology (errors exit 1) · per-intent / per-slot counts, duplicates, train/eval overlap · record dataset versions + SHA-256 in Postgres |
+| `uv run python -m app.classification --version <v>`                                                 | Train intent + label classifiers into `artifacts/<use_case>/<v>/classifiers/`                                                                                         |
+| `uv run python -m app.slots --version <v>`                                                          | Train the slot tagger into `artifacts/<use_case>/<v>/slots/` (needs Duckling)                                                                                         |
+| `uv run evaluation --version <v> [--no-calibrate] [--output f.json]`                                | End-to-end evaluation report (needs Duckling)                                                                                                                         |
+| `uv run python -m app.evaluation.entities [--split all]`                                            | Layer 1–2 scorecard: recall per entity type (needs Duckling)                                                                                                          |
+| `uv run python -m app.packaging build --version <v>` · `verify <dir>`                               | Build an immutable package in `packages/<use_case>/<v>/` · re-check its checksums                                                                                     |
+| `uv run python -m app.registry register <dir>` · `publish <uc> <v>` · `rollback <uc>` · `list <uc>` | Model registry in Postgres; the published version becomes `latest`                                                                                                    |
+
+The CLIs default to `USE_CASE_PATH` (`--use-case` to change) and accept `--language en|fr|all`. Pass the same `--version` to both training CLIs so they share one version directory; the API does both in one job. On the host, set `DUCKLING_URL=http://localhost:8000` (or `--duckling-url`) and `DATABASE_HOST=localhost`.
 
 ## Configuration
 
-All settings are read from environment variables, then from `.env` (see `src/settings/envs.py`).
+Settings are read from environment variables, then `.env` (`src/settings/envs.py`).
 
-| Variable                   | Default                                             | Purpose                                                   |
-| -------------------------- | --------------------------------------------------- | --------------------------------------------------------- |
-| `HOST`                     | `0.0.0.0`                                           | Address the API binds to                                  |
-| `PORT`                     | `3000`                                              | API port                                                  |
-| `DATABASE_HOST`            | `localhost`                                         | Postgres host (`postgres` inside compose)                 |
-| `DATABASE_PORT`            | `5432`                                              | Postgres port                                             |
-| `DATABASE_USERNAME`        | `postgres`                                          | Postgres user                                             |
-| `DATABASE_PASSWORD`        | `postgres`                                          | Postgres password. Special characters are safe            |
-| `DATABASE_DB`              | `app_db`                                            | Database name                                             |
-| `DUCKLING_PORT`            | `8000`                                              | Host port compose publishes Duckling on                   |
-| `DUCKLING_URL`             | `http://localhost:8000`                             | Duckling base URL (`http://duckling:8000` inside compose) |
-| `DUCKLING_TIMEOUT_SECONDS` | `5`                                                 | HTTP timeout for Duckling calls                           |
-| `USE_CASE_PATH`            | `uses_cases/reservation_management/def.yaml`        | Default ontology for the offline CLIs (the server serves every use case) |
-| `USE_CASES_DIR`            | `uses_cases`                                        | Filesystem registry of available use cases                |
-| `ARTIFACTS_DIR`            | `artifacts`                                         | Root for versioned model artifacts and packages          |
-| `MODEL_VERSIONS`           | `{}`                                                | Per-use-case version pins (JSON), e.g. `{"reservation_management": "v1.0.0"}` |
-| `MAX_LOADED_VERSIONS`      | `4`                                                 | Non-active model versions kept in memory (least recently used evicted) |
-| `FASTTEXT_MODEL_PATH`      | `models/lid.176.ftz`                                | FastText language identification model                    |
-| `SPACY_MODELS`             | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy model package per language (JSON)                   |
-| `LANGUAGE_THRESHOLD`       | `0.80`                                              | Minimum relative EN/FR confidence for `detected`          |
-| `LANGUAGE_FLOOR`           | `0.30`                                              | Minimum raw FastText score of the top language            |
+| Variable                                  | Default                                             | Purpose                                                                       |
+| ----------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `HOST` / `PORT`                           | `0.0.0.0` / `3000`                                  | API bind address and port                                                     |
+| `DATABASE_HOST`                           | `localhost`                                         | Postgres host (`postgres` inside compose)                                     |
+| `DATABASE_PORT`                           | `5432`                                              | Postgres port                                                                 |
+| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | `postgres` / `postgres`                             | Credentials (special characters are escaped)                                  |
+| `DATABASE_DB`                             | `app_db`                                            | Database name                                                                 |
+| `DUCKLING_URL`                            | `http://localhost:8000`                             | Duckling base URL (`http://duckling:8000` inside compose)                     |
+| `DUCKLING_TIMEOUT_SECONDS`                | `5`                                                 | HTTP timeout per Duckling call                                                |
+| `DUCKLING_PORT`                           | `8000`                                              | Host port compose publishes Duckling on                                       |
+| `USE_CASES_DIR`                           | `uses_cases`                                        | Use-case registry; every valid folder is served                               |
+| `USE_CASE_PATH`                           | `uses_cases/reservation_management/def.yaml`        | Default ontology for the CLIs                                                 |
+| `ARTIFACTS_DIR`                           | `artifacts`                                         | Trained versions, job records, training lock                                  |
+| `PACKAGES_DIR`                            | `packages`                                          | Immutable model packages                                                      |
+| `MODEL_VERSIONS`                          | `{}`                                                | Per-use-case version pins (JSON), e.g. `{"reservation_management": "v1.0.0"}` |
+| `MAX_LOADED_VERSIONS`                     | `4`                                                 | Non-active versions kept in memory (LRU)                                      |
+| `FASTTEXT_MODEL_PATH`                     | `models/lid.176.ftz`                                | FastText language identification model                                        |
+| `SPACY_MODELS`                            | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy package per language (JSON)                                             |
+| `LANGUAGE_THRESHOLD`                      | `0.80`                                              | Minimum relative EN/FR confidence for `detected`                              |
+| `LANGUAGE_FLOOR`                          | `0.30`                                              | Minimum raw FastText score of the top language                                |
+
+## Use cases & datasets
+
+A **use case** is a folder `uses_cases/<name>/` whose `def.yaml` declares `name: <name>` (folders that disagree are not served and are reported by `/ready`):
+
+```text
+uses_cases/reservation_management/
+  def.yaml           intents, entities (typed, with constraints), labels, slots per intent, thresholds
+  en/train.yaml      annotated training set
+  en/eval.yaml       annotated evaluation set
+  fr/…
+```
+
+| Use case                      | Languages  | Intents                                                                                                                                                                      | Highlights                                                                                                  |
+| ----------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `reservation_management` (v4) | `en`, `fr` | `reservation.create`, `.check_in`, `.modify`, `.cancel`, `.status`, `.availability`, `policy.inquiry`, `policy.cancellation`, `feedback.submit`, `feedback.inquiry` + `none` | role slots (`previous_value` / `new_value`), labels `policy_topic`, `feedback_rating`, `modification_field` |
+| `complaint_management` (v1)   | `en`       | `complaint.submit` + `none`                                                                                                                                                  | free-text slots (`happened_at`, `location`, `feedback`…), `complaint_type` status dictionary                |
+
+Datasets declare a fixed `reference_time` and timezone, so expected values for relative dates stay correct over time. Annotated values come in three kinds:
+
+| Kind             | Example                                                      | Offsets                                        |
+| ---------------- | ------------------------------------------------------------ | ---------------------------------------------- |
+| Span             | `customer_name: "John Smith"`, `feedback_text` (exact quote) | `start`/`end`, with `text[start:end] == value` |
+| Span with a role | `previous_value: "3"` / `new_value: "5"` in a modification   | yes                                            |
+| Label            | `policy_topic: dress_code`                                   | no                                             |
+
+How to annotate: [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md). To add a use case: create the folder and `def.yaml`, add `<lang>/train.yaml` and `eval.yaml`, run `python -m app.datasets validate --use-case uses_cases/<name>/def.yaml`, then `POST /v1/training`.
 
 ## Project layout
 
 ```text
-src/
-  app/
-    app.py              entry point (`uv run start`)
-    server.py           FastAPI app factory + lifespan
-    routes.py           /health, /ready
-    readiness.py        dependency checks (Postgres, Duckling, model loading)
-    language_services.py  loads the FastText detector and spaCy processor at startup
-    api/                /v1 router and its HTTP schemas
-    language/           layer 0: detection, processing (normalize + tokenize), capabilities
-    core/
-      contracts/        typed Pydantic contracts (entities, intents, slots, labels,
-                        inference request/response, use-case ontology, dataset examples)
-      interfaces.py     engine Protocols (LanguageDetector, LanguageProcessor, EntityExtractor,
-                        IntentClassifier)
-      exceptions.py
-    persistence/db.py   SQLAlchemy base, engine and session factories
-    use_cases/loader.py load + validate a use-case YAML
-  settings/             pydantic-settings configuration
-uses_cases/
-  <use-case>/
-    def.yaml                     use-case definitions: intents, entities, labels, slots
-    <language>/
-      train.yaml                 annotated training dataset
-      eval.yaml                  annotated evaluation dataset
-artifacts/
-  <use-case>/<model-version>/    versioned classifiers and slot models
-migrations/             Alembic migrations (baseline only)
-tests/
-  unit/                 fast tests, run by default
-  integration/          need docker compose services
-docs/superpowers/       design docs and implementation plans
-TECHNICAL_SPECS.md      full architecture specification
+src/app/          the application (layers, API, training, inference): see ARCHITECTURE.md §8
+src/settings/     pydantic-settings configuration
+uses_cases/       registered use cases: def.yaml + <lang>/{train,eval}.yaml
+migrations/       Alembic: baseline, dataset versions, model registry
+tests/unit/       fast tests, run by default
+tests/integration/  need docker compose services (marker `integration`)
+docs/             annotation guidelines, data notes, design specs and plans
 ```
-
-## Use cases & datasets
-
-A **use case** is one YAML ontology, for example `uses_cases/reservation_management/def.yaml`, declaring:
-
-- **intents**, for example `reservation.create`, `reservation.cancel`, `policy.inquiry`, `feedback.submit`
-- **entities**, the values copied from the message (customer name, phone, date, time, party size, booking reference, ...)
-- **labels**, message-level values from a fixed list (`policy_topic`, `modification_field`)
-- **slots**, which entities each intent needs, and which are required
-
-`load_use_case()` validates the cross-references: a slot can only accept declared entities, slots can only belong to declared intents, and names must be unique.
-
-**Datasets** live under each registered use case in language folders (`uses_cases/<use-case>/<language>/`), with files named `train.yaml` and `eval.yaml`. For example, reservation data lives in `uses_cases/reservation_management/en/`, `uses_cases/reservation_management/fr/`, and `uses_cases/reservation_management/ar/`. Annotated values come in three kinds:
-
-| Kind             | Example                                                         | Has offsets?                                       |
-| ---------------- | --------------------------------------------------------------- | -------------------------------------------------- |
-| Span             | `customer_name: "John Smith"`, `feedback_text` (an exact quote) | yes: `start`/`end`, and `text[start:end] == value` |
-| Span with a role | `previous_value: "3"` / `new_value: "5"` in a modification      | yes                                                |
-| Label            | `policy_topic: dress_code`                                      | no                                                 |
-
-Every dataset declares a fixed `reference_time` and timezone, so expected values for relative dates ("tomorrow") stay correct over time. Supported languages are **English and French**. The `ar/` data is kept for later.
-
-The evaluation CLI accepts an ontology path with `--use-case` and an optional `--version`; absent an explicit version it uses the use case's `MODEL_VERSIONS` pin or the latest complete artifact version. It reads each configured language's `eval.yaml` from the same use-case directory as that ontology. The synchronous `POST /v1/evaluate?model=<use_case>[:<version>]` endpoint evaluates one model version, addressed like `/v1/parse`: a bare name or `latest` means the active version. `calibrate` (query, default `true`) also calibrates thresholds:
-
-```bash
-curl -s -X POST 'localhost:3000/v1/evaluate?model=reservation_management:20261202T134501123456Z&calibrate=false'
-```
-
-It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. It returns `404` when the use case, dataset, or model version is missing, and `422` when the reference or the ontology is invalid. `GET /v1/models` lists every servable model as a `<use_case>:<version>` reference with its `active` and `loaded` flags; it is not a training-job registry.
 
 ## Development
 
 ```bash
-uv run pytest                     # unit tests
-docker compose up -d              # then the integration tests:
+uv run pytest                     # unit tests (integration tests deselected)
+docker compose up -d postgres duckling
 DATABASE_HOST=localhost DUCKLING_URL=http://localhost:8000 uv run pytest -m integration
-uv run ruff check src tests       # lint
+uv run ruff check src tests       # lint (line length 100)
 uv run mypy src                   # type-check (strict)
 uv run alembic revision -m "..."  # new migration
-uv run alembic upgrade head       # apply migrations (set DATABASE_HOST=localhost on the host)
+DATABASE_HOST=localhost uv run alembic upgrade head
 ```
 
 ## Docs
 
-- [`ARCHITECTURE.md`](ARCHITECTURE.md): the layers and how slots are learned
-- [`ROADMAP.md`](ROADMAP.md): build order, data targets, open decisions
-- [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md): contracts and requirements (v0.2)
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): the layers, runtime, model store, training lifecycle and storage
+- [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md): requirements, contracts and the HTTP reference
+- [`ROADMAP.md`](ROADMAP.md): build history, data targets, open decisions
 - [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md): how to annotate datasets
-- [`docs/superpowers/specs/`](docs/superpowers/specs/): design docs per piece of work
-- [`docs/superpowers/plans/`](docs/superpowers/plans/): implementation plans
+- [`docs/superpowers/specs/`](docs/superpowers/specs/) and [`plans/`](docs/superpowers/plans/): per-feature designs and plans

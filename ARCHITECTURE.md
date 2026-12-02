@@ -1,167 +1,189 @@
 # Architecture
 
-Pre-Processor is a trainable, **extractive** NLU engine inspired by Botpress V12's intent and slot extraction. It takes one message and returns its language, its intent, and the intent's slots, each slot with a typed value, a confidence and a state. It is trained for one use case at a time, from annotated examples. It only extracts what that use case's ontology defines, and it extracts reliably only after training.
+Pre-Processor is a trainable, **extractive** NLU engine inspired by Botpress V12's intent and slot extraction. It takes one message and returns its language, its intent, the entities it contains, and the intent's slots, each slot with a typed value, a confidence and a state. Each use case is trained from its own annotated examples, and one process serves every registered use case side by side.
 
-This document describes **how the system is built**. [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md) holds the detailed contracts and requirements, [`ROADMAP.md`](ROADMAP.md) the build order, and [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md) how training data is annotated.
+This document describes **how the system is built and how it runs**. [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md) holds the contracts and the HTTP reference, [`ROADMAP.md`](ROADMAP.md) the build history and open work, and [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md) how training data is annotated. Per-feature designs live in [`docs/superpowers/specs/`](docs/superpowers/specs/).
 
 ---
 
 ## 1. Principles
 
-| Principle | Meaning here |
-|---|---|
-| **Extractive only** | Every value is copied from the message or chosen from a fixed list. No generated or paraphrased text, and no LLMs. |
-| **Slots are learned** | Which part of a message fills which slot is decided by a **trained model**, not by rules. Extractors such as Duckling supply clues and typed values, not answers. |
-| **Layers with contracts** | Each layer has typed inputs and outputs (`app.core.contracts`) and its own tests. A layer never reaches into another layer's internals. |
-| **Types drive extraction** | Every entity has a type (`number`, `date`, `time`, `phone`, `email`, `reference`, `status`, `rating`, `person`, `text`). The type decides which extractor supplies candidates, what a span covers, how the value is normalized, and which constraints apply. |
-| **Nothing silently dropped** | A candidate that loses (an overlap, a constraint, low confidence) is kept with a reason, for diagnostics. |
-| **Deterministic** | The same text, model version, configuration, `reference_time` and timezone always produce the same output. The server clock is never read. |
-| **Stops at a structured result** | The engine does not reply to the user, keep conversation memory, or act on bookings. The calling system does that, using the slot states. |
+| Principle                        | Meaning here                                                                                                                                                                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Extractive only**              | Every value is copied from the message or chosen from a fixed list. No generated or paraphrased text, and no LLMs.                                                                                                                                           |
+| **Slots are learned**            | Which part of a message fills which slot is decided by a **trained span tagger**, not by rules. Extractors such as Duckling supply clues and typed values, not answers.                                                                                      |
+| **Layers with contracts**        | Each layer has typed inputs and outputs (`app.core.contracts`, frozen Pydantic models) and its own tests. HTTP schemas (`app.api.schemas`) are mapped from the contracts, never reused directly.                                                             |
+| **Types drive extraction**       | Every entity has a type (`number`, `date`, `time`, `phone`, `email`, `reference`, `status`, `rating`, `person`, `text`). The type decides which extractor supplies candidates, what a span covers, how the value is normalized, and which constraints apply. |
+| **Nothing silently dropped**     | A candidate that loses (an overlap, a constraint, low confidence, ambiguity) is kept with a reason in `rejected`.                                                                                                                                            |
+| **Deterministic**                | The same text, model version, configuration, `reference_time` and timezone produce the same output. The server clock is never read for relative dates; training uses fixed seeds.                                                                            |
+| **Never guesses**                | An unsupported or uncertain language, or an intent under the threshold, is an explicit answer, not a fallback guess.                                                                                                                                         |
+| **Stops at a structured result** | The engine does not reply to the user, keep conversation memory, or act on bookings. The caller does that, using the slot states.                                                                                                                            |
 
-## 2. The layers
+## 2. The inference pipeline
 
 ```text
- message + reference_time + timezone (+ optional language)
+ POST /v1/parse?model=<use_case>[:<version>]
+ body: text + reference_time + timezone (+ options)
    │
-   ▼  0. LANGUAGE IDENTIFICATION & PREPROCESSING
-   │      language policy → normalization (with offset map) → tokens → word features
-   ▼  1. ENTITY RECOGNITION
-   │      Duckling · patterns · dictionaries  →  candidates  →  overlap resolution
-   ▼  2. ENTITY NORMALIZATION
-   │      typed values per type · date/time parts · entity-level constraint checks
-   ▼  3. INTENT CLASSIFICATION  (trained)
-   │      intent + ranked candidates, or "none" (out of scope)
-   ▼  4. SLOT TAGGING  (trained)
-   │      sequence tagger labels word spans with slot names, with confidences
-   ▼  5. SLOT RESOLUTION & STATES
-   │      span + overlapping typed entity → value · constraints · confidence rule · states
-   ▼  structured response (intent, slots, labels, missing slots, diagnostics)
+   ▼  0. LANGUAGE IDENTIFICATION & PREPROCESSING            app.language
+   │      FastText (masked input) → detected | unsupported | uncertain
+   │      normalization with offset map · spaCy tokens
+   ▼  1. ENTITY RECOGNITION                                  app.extraction
+   │      pass 1: patterns + status dictionary
+   │      pass 2: Duckling on the text with pattern spans blanked
+   │      → overlap resolution by precedence (losers kept)
+   ▼  2. ENTITY NORMALIZATION & CONSTRAINTS                  app.extraction.constraints
+   │      typed values · date/time parts · per-slot "fits" flags
+   ▼  3. INTENT & LABEL CLASSIFICATION  (trained)            app.classification
+   │      TF-IDF + LogReg per language → intent or none; message labels
+   ▼  4. SLOT TAGGING  (trained)                             app.slots.tagger
+   │      spaCy spancat → (slot, span, score), filtered to the intent's slots
+   ▼  5. SLOT RESOLUTION & STATES                            app.slots.resolution
+   │      span + overlapping typed entity → value · constraints · threshold · states
+   ▼  ParseResponse: language, intent, intents, entities, slots, labels,
+                     missing_slots, metadata {model, use_case, model_version, processing_time_ms}
 ```
 
-Layers 0–2 know nothing about intents or slots. Layers 3–5 read the use-case ontology.
+Layers 0–2 know nothing about intents or slots. Layers 3–5 read the use-case ontology and the trained models of the selected version. The orchestration is `app.inference.engine.InferenceEngine.parse`.
+
+**Early exits.** If layer 0 does not return `detected`, or the version has no models for the detected language (a version trained for `en` only, asked a French message), the response has `language` set and empty `intent`, `intents`, `entities`, `slots` and `labels`. It is still a `200`.
 
 ### Layer 0: Language identification & preprocessing
 
-- **Language policy:**
-  1. If the caller passes `language`, use it.
-  2. Otherwise detect with FastText (`lid.176.ftz`).
-  3. If the language is unsupported, or detection confidence is below the use case's threshold, stop and return a clear "unsupported / uncertain language" result. The engine never falls back to guessing.
-- **Supported languages:** `en`, `fr`. Support is per capability: a language can be detectable without being processable.
-- **Normalization:**
-  - Unicode NFC, whitespace and punctuation cleanup, a lowercased copy for matching.
-  - Accents are kept.
-  - The original text is never modified. An **offset map** turns every normalized position back into an original position.
-- **Tokenization:** spaCy (`en`, `fr`). Each token carries its original offsets.
-- **Word features:** a lowercase form, shape and word-vector cluster IDs (k-means over spaCy medium-model vectors), used by the trained models.
+- **Language policy.** The language is **always detected**; requests cannot name one.
+  1. Tokens containing a digit or `@` are dropped before prediction (`mask_for_detection`): references, phones and emails carry no language signal and dilute FastText's scores. An empty masked text is `uncertain`.
+  2. FastText `lid.176.ftz` predicts the top `k` labels.
+  3. If the top raw score is below `LANGUAGE_FLOOR` (0.30) → `uncertain` (a weak guess is no evidence of any language).
+  4. If the top label is not a supported language → `unsupported`.
+  5. Confidence is **relative**: top score ÷ the summed scores of the supported languages among the candidates. Below `LANGUAGE_THRESHOLD` (0.80) → `uncertain`. Otherwise `detected`.
+- **Supported languages:** `en`, `fr`, declared per capability (`app.language.capabilities`: detection, normalization, tokenization). `ar` data exists but is not served.
+- **Normalization** (`app.language.processing.normalization`): NFC per grapheme cluster → curly quotes to straight → whitespace runs to one space (stripped) → `!`/`?` runs to one character → a per-character lowercase copy. Accents are kept. The original text is never modified; `spans[i]` maps normalized character `i` back to its `[start, end)` range in the original.
+- **Tokenization:** the spaCy tokenizer of `en_core_web_md` / `fr_core_news_md`. Each token carries original **and** normalized offsets plus word features (`lower`, `shape`, `prefix`, `suffix`, `is_alpha`, `is_digit`, `is_punct`, `like_num`, `has_vector`).
 
 ### Layer 1: Entity recognition
 
-Extractors run independently on the processed text, and each returns typed **candidates** with original offsets and provenance.
+Extractors implement `EntityExtractor` (`app.core.interfaces`) and return `Entity` candidates with original offsets and provenance (`extractor`). They run in **two passes** (`app.extraction.candidates.extract_candidates`):
 
-| Extractor | Types | Notes |
-|---|---|---|
-| **Duckling** (HTTP service) | `number`, and `time` (which normalization splits into `date` and `time`) | Only the needed dimensions, per locale. The reference time and timezone are always passed. |
-| **Patterns** (regex) | `reference`, `email`, `phone`, `rating` | Phones are validated and formatted with `phonenumbers`. `rating` covers "4/5", "5 stars", "5 étoiles", "10/10". |
-| **Dictionaries** | `status` (and future list entities) | EN/FR surface forms map to canonical values. Exact, normalized and fuzzy (RapidFuzz) matching. |
+1. **Patterns and dictionary** on the original text.
+2. **Duckling** on a copy where every `reference`, `email`, `phone` and `rating` span is blanked out, so Duckling never reads a number inside `BK-2026-1042` or a phone.
 
-There is no extractor for `person` or `text`. These are found only by the slot tagger (Botpress's `any` type).
+| Extractor           | Types                    | Notes                                                                                                                                                                                                                                                          |
+| ------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pattern.reference` | `reference`              | `REF-33214`, `BK-2026-1042` (2–4 letter prefix + digit groups), or plain digits after a cue word ("reference", "n°"); normalized uppercase                                                                                                                     |
+| `pattern.email`     | `email`                  | Normalized lowercase                                                                                                                                                                                                                                           |
+| `pattern.phone`     | `phone`                  | `phonenumbers`, default region `MA` for numbers without a country code, normalized to E.164                                                                                                                                                                    |
+| `pattern.rating`    | `rating`                 | "4/5", "5 stars", "5 étoiles", "10/10" → `{value, scale}`                                                                                                                                                                                                      |
+| `dictionary.status` | `status`                 | The use case's `status` entity: per-language `aliases` → canonical `allowed_values`. Exact, then normalized, then fuzzy (RapidFuzz `ratio` ≥ 93, only for surface forms of 5+ characters)                                                                      |
+| `duckling`          | `number`, `date`, `time` | HTTP, one request per dimension (`number`, `time`), locale `en_US` / `fr_FR`, the request's `reference_time` and timezone, `DUCKLING_TIMEOUT_SECONDS`. A datetime is split into `date` and `time` parts pointing at the same span; intervals give `{from, to}` |
 
-**Overlap resolution:**
-- Duplicates are merged.
-- Conflicting overlaps are resolved by configurable precedence, e.g. a `reference` pattern beats Duckling's `number` inside `BK-2026-1042`.
-- Losing candidates stay attached, with a reason.
+There is no extractor for `person` or `text`: those are found only by the slot tagger (Botpress's `any` type).
 
-### Layer 2: Entity normalization
+**Overlap resolution** (`app.extraction.aggregation.resolve`):
 
-Every candidate gets a typed value:
+- Exact duplicates are merged, keeping both provenances.
+- A candidate overlapping a kept candidate from a **different** extractor of strictly better rank loses and goes to `rejected` with the reason. Precedence, best first: `pattern.reference` > `pattern.email` > `pattern.phone` > `pattern.rating` > `dictionary.status` > `duckling.date` = `duckling.time` > `duckling.number`.
+- Candidates of the **same** extractor never compete (Duckling's date and time parts, a range and its ends), so the tagger still sees every reading.
 
-| Type | Normalized value |
-|---|---|
-| `number` | int (or decimal where allowed) |
-| `date` | `YYYY-MM-DD` |
-| `time` | `HH:MM` 24h, with grain; ranges give `{from, to}` |
-| `phone` | E.164 |
-| `email` | lowercase |
-| `reference` | uppercase |
-| `status` | canonical value |
-| `rating` | `{value, scale}` |
-| `person`, `text` | the exact text |
+### Layer 2: Entity normalization & constraints
 
-- A Duckling datetime becomes **date and time parts** that both point back to its span. A `date` slot takes the date part and a `time` slot takes the time part.
-- **Entity-level constraints** (section 4) are checked here, and each candidate records whether it fits them. That flag is also an input for the slot tagger.
+| Type             | Normalized value                                                    |
+| ---------------- | ------------------------------------------------------------------- |
+| `number`         | int (decimal where allowed); open-ended counts (">6") as `{min: 7}` |
+| `date`           | `YYYY-MM-DD`                                                        |
+| `time`           | `HH:MM` 24h, with grain; ranges `{from, to}`                        |
+| `phone`          | E.164                                                               |
+| `email`          | lowercase                                                           |
+| `reference`      | uppercase                                                           |
+| `status`         | canonical value                                                     |
+| `rating`         | `{value, scale}`                                                    |
+| `person`, `text` | the exact text                                                      |
 
-### Layer 3: Intent classification (trained)
+`app.extraction.constraints.check` evaluates each candidate against the **entity-level constraints** (section 4) of every entity of a compatible type and records the result in `entity.metadata["fits"]` (entity name → list of violations). Layer 5 reads those flags; a candidate that breaks an entity constraint is never selected.
 
-- **Baseline:** TF-IDF (word and character n-grams) with Logistic Regression, **one model per language**.
-- **Output:** a ranked list of candidates with scores.
-- **A `none` intent,** trained on out-of-scope examples, plus a score threshold: messages that fit no intent are rejected instead of being forced into one.
-- **Message-level labels** that aren't spans (`policy_topic`, `modification_field`) get small text classifiers trained the same way. `modification_field` may instead be derived from the slots that received `previous` / `new` values.
+### Layer 3: Intent & label classification (trained)
+
+- **Model** (`app.classification.model.TextClassifier`), one per language and task:
+  - input: the normalized, lowercased text with every digit run replaced by `0` (so `REF-33291` and `REF-55912`, or "4 people" and "6 people", look alike). The rating classifier keeps digits;
+  - features: a `FeatureUnion` of word TF-IDF (1–2-grams) and character TF-IDF (`char_wb`, 2–5-grams), both `sublinear_tf`;
+  - classifier: `LogisticRegression(C=10, class_weight="balanced", max_iter=2000, random_state=0)`. `C=10` sharpens probabilities across 11 intents; with the default `C=1` the median top probability was 0.41.
+- **Intent decision** (`IntentClassifier`): the top 5 candidates are returned; the intent is `null` when the best candidate is the built-in `none` class (trained on out-of-scope examples) **or** scores below `thresholds.intent`.
+- **Message labels:** `policy_topic` (trained on 11 topic groups) and `feedback_rating` (1–5). An explicit rating written in the message (`explicit_rating`) wins over the rating classifier. `modification_field` is derived from the role slots in layer 5.
 
 ### Layer 4: Slot tagging (trained)
 
-**Approach: one shared CRF per language**, using `python-crfsuite`. The tagger labels each token `B-<slot>`, `I-<slot>` or `O`. The labels are the slot names from the ontology, including role slots such as `previous_value` / `new_value`. The predicted intent is an input, and afterwards only slots defined for that intent are kept.
+**Model:** one spaCy **`spancat_singlelabel`** pipeline per language (`app.slots.tagger.SlotTagger`), chosen over a CRF with the owner (design: `docs/superpowers/specs/2026-11-30-slot-tagger-design.md`).
 
-Inputs per token, as in Botpress:
-- the token, its lowercase form, prefixes and suffixes, shape (capitalization, digits)
-- the neighbouring tokens (±2)
-- the entity types overlapping the token, and whether those entities fit each slot's constraints
-- word-vector cluster IDs
-- the predicted intent
+| Part             | Setting                                                                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Candidate spans  | every n-gram of 1–16 tokens (`spacy.ngram_suggester.v1`); the longest annotated span is 16 tokens                                      |
+| Overlap          | `allow_overlap = false`: one slot per span, spans never overlap                                                                        |
+| Embedding        | `MultiHashEmbed.v2`, width 96, over `NORM`, `PREFIX`, `SUFFIX`, `SHAPE`, **plus the 300-dim static vectors** of the medium spaCy model |
+| Encoder          | `MaxoutWindowEncoder.v2`, width 96, window 1, depth 4, 3 maxout pieces                                                                 |
+| Reducer / scorer | `mean_max_reducer` (hidden 128), `Softmax.v2`                                                                                          |
+| Labels           | every slot name annotated as a span, including role slots (`previous_value`, `new_value`)                                              |
 
-Why one shared model rather than one per intent: slots such as `booking_date`, `customer_name` and `phone` appear under many intents, so a shared model learns each of them from all their examples (about 7× more data per common slot at the current dataset size). A per-intent tagger (Botpress's exact layout) remains a benchmark to run on the same eval sets (see [`TECHNICAL_SPECS.md`](TECHNICAL_SPECS.md) §15).
-
-**Confidence:** a slot candidate's confidence is the tagger's marginal probability, averaged over the span's tokens.
+- **Extractor clues without a custom architecture:** before tagging, the tokens of each extracted entity get a placeholder `NORM` (`__time__`, `__reference__`, `__number__`, …). "7 PM" and "8:30 PM" look alike to the model, while shape and word vectors still come from the words.
+- **The intent is not a model input** (a window encoder cannot see a marker at the start of a long message). Predicted spans are **filtered** to the slots the predicted intent defines (`allowed_labels`).
+- **Confidence** of a span is its spancat score, clipped to `[0, 1]`.
+- **Training:** fixed seed (0), dropout 0.2, minibatches of 16, up to 40 epochs. Early stopping on exact-span F1 of a **dev split carved from training, grouped by base sentence** (no variant of a dev sentence is trained on); never before epoch 15, then after 8 epochs without improvement. The best epoch is kept. Training needs Duckling, because the entity clues come from the same two-pass extraction as at runtime.
 
 ### Layer 5: Slot resolution & states
 
-For each slot defined for the predicted intent:
+For each slot the predicted intent defines (`app.slots.resolution.resolve_slots`):
 
-1. Collect the tagged span candidates, ranked by confidence.
-2. **Resolve each candidate's value.** A typed slot takes the normalized value of the overlapping entity of a compatible type. A `text` or `person` slot takes the exact span text.
-3. **Pick the value:** the **highest-confidence candidate that satisfies the constraints and is at or above the confidence threshold** (configured per use case).
-4. **Set the state:**
+1. **Candidates:** the tagged spans labelled with the slot.
+2. **Value:** a typed slot takes the normalized value of the overlapping entity of a compatible type (`no <type> value in "…"` otherwise). A `text` or `person` slot takes the exact span text.
+3. **Selection:** candidates are sorted by confidence. Below `thresholds.slot` they are rejected; among the rest, those breaking an entity constraint are rejected; the best remaining one wins.
+4. **State:**
 
-| Situation | `value` | `status` |
-|---|---|---|
-| A candidate qualifies | its value | `filled` |
-| It qualifies but breaks a per-intent **business** constraint (e.g. party of 25 when max is 20) | the value | `needs_confirmation` |
-| Candidates exist, but every one breaks an **entity** constraint | `null` | `invalid` |
-| Only candidates below the threshold, or none at all | `null` | `missing` if required, else `empty` |
-| Two qualifying candidates with near-equal confidence | best value | `ambiguous` |
+| Situation                                                                    | `value`   | `status`                                                        |
+| ---------------------------------------------------------------------------- | --------- | --------------------------------------------------------------- |
+| No candidate at all                                                          | `null`    | `missing` if required, else `empty` (`reason: "not mentioned"`) |
+| Candidates exist, all below the threshold                                    | `null`    | `missing` / `empty` (`reason: "below threshold (best 0.42)"`)   |
+| Above the threshold, but every one breaks an **entity** constraint           | `null`    | `invalid`                                                       |
+| Another valid candidate with a **different value** within `0.10` of the best | `null`    | `ambiguous` (both listed in `rejected`)                         |
+| The best candidate breaks a per-intent **slot (business)** constraint        | its value | `needs_confirmation`                                            |
+| Otherwise                                                                    | its value | `filled`                                                        |
 
-Every slot reports `confidence`, a `reason` when it isn't `filled`, and the `rejected` candidates (raw text, offsets, confidence, reason).
+Every slot reports `confidence`, a `reason` when it is not `filled`, and the `rejected` candidates (value, offsets, confidence, reason). Required slots that end `missing` are listed in `missing_slots`.
 
 ## 3. The ontology (domain configuration)
 
-One YAML file per use case, e.g. `uses_cases/reservation_management/def.yaml`, declares:
+One YAML file per use case at `uses_cases/<name>/def.yaml`, loaded and cross-checked by `app.use_cases.loader.load_use_case` into the `UseCase` contract:
 
-- **intents**, including `none`
-- **entities**: name, **type**, extractor hint, allowed values, **entity-level constraints**
-- **labels**: message-level classifications with a fixed value list
-- **slots per intent**: accepted entities, required flag, accepted roles, **slot-level (business) constraints**
-- thresholds: language confidence, intent `none` threshold, slot confidence threshold
+- `name` (must equal the folder name), `version` (ontology version, an integer), `languages`
+- `thresholds`: `language`, `intent`, `slot`
+- **intents** (the `none` intent is built in and never declared)
+- **entities**: name, **type**, description, `allowed_values` and per-language `aliases` for `status`, **entity-level constraints**
+- **labels**: message-level classifications with a fixed value list (optionally grouped, as `policy_topic`)
+- **slots per intent**: `accepted_entities` (or `accepted_labels`), `required`, accepted roles, **slot-level constraints**
 
-The loader validates all cross-references and rejects unknown constraint keys for each type.
+The loader rejects unknown references (a slot accepting an undeclared entity, slots under an undeclared intent), duplicate names, and unknown constraint keys for a type.
 
-## 4. Constraints (metadata)
+| Use case                 | Ontology version | Languages                               | Intents                     | Data per language (train / eval) |
+| ------------------------ | ---------------- | --------------------------------------- | --------------------------- | -------------------------------- |
+| `reservation_management` | 4                | `en`, `fr` (`ar` data kept, not served) | 10 + `none`                 | ~440–460 / 221                   |
+| `complaint_management`   | 1                | `en`                                    | `complaint.submit` + `none` | 220 / 50                         |
+
+## 4. Constraints
 
 There are two levels, and slot constraints may only **tighten** entity constraints.
 
-| Type | Allowed keys |
-|---|---|
-| `number` | `min`, `max`, `integer` |
-| `date` | `not_before`, `not_after` (literal date or `reference_date`), `max_days_ahead` |
-| `time` | `between: [from, to]`, `step_minutes` |
-| `phone` | `default_region`, `allowed_regions` |
-| `reference` | `pattern` |
-| `rating` | `scales` |
-| `person` | `min_tokens`, `max_tokens`, `max_length` |
-| `text` | `min_length`, `max_length` |
-| `status` | (allowed values come from the entity definition) |
+| Type        | Allowed keys                                                                   |
+| ----------- | ------------------------------------------------------------------------------ |
+| `number`    | `min`, `max`, `integer`                                                        |
+| `date`      | `not_before`, `not_after` (literal date or `reference_date`), `max_days_ahead` |
+| `time`      | `between: [from, to]`, `step_minutes`                                          |
+| `phone`     | `default_region`, `allowed_regions`                                            |
+| `reference` | `pattern`                                                                      |
+| `rating`    | `scales`                                                                       |
+| `person`    | `min_tokens`, `max_tokens`, `max_length`                                       |
+| `text`      | `min_length`, `max_length`                                                     |
+| `status`    | (allowed values come from the entity definition)                               |
 
-- **Entity constraints** describe what the entity can ever be. A candidate that breaks one is never chosen.
+- **Entity constraints** describe what the entity can ever be. A candidate that breaks one is never chosen (`invalid`).
 - **Slot constraints** are business rules for one intent. Breaking one keeps the value with `needs_confirmation`.
-- Relative constraints use `reference_date`, never the server clock.
+- Relative constraints use `reference_date` (the request's `reference_time` in its timezone), never the server clock.
 
 ```yaml
 entities:
@@ -173,69 +195,144 @@ slots:
     - name: party_size
       accepted_entities: [party_size]
       required: true
-      constraints: { max: 20 }
+      constraints: { max: 20 } # 25 people → needs_confirmation
   feedback.submit:
     - name: booking_date
       accepted_entities: [booking_date]
       constraints: { not_after: reference_date }
 ```
 
-## 5. Training & model packages
+## 5. Runtime: one process, many models
 
-| Model | Trained from |
-|---|---|
-| Intent classifier (per language) | example texts + intents, plus `none` examples |
-| Label classifiers (per language) | example texts + labels |
-| Slot tagger (per language) | example texts + span annotations, using layer 0–2 inputs |
-| Word-vector clusters | spaCy medium-model vectors (k-means, fixed seed) |
-| Language detection | pretrained FastText `lid.176.ftz` |
+```text
+uvicorn app.server:app
+ └─ lifespan (app.server)
+     ├─ SQLAlchemy engine (lazy: startup never needs Postgres up)
+     ├─ httpx.Client for Duckling (shared)
+     ├─ language services: FastText detector + spaCy processors   → app.state
+     ├─ ModelStore: every use case under USE_CASES_DIR             → app.state.model_store
+     ├─ ReadinessService: Postgres + Duckling live, model loading static
+     └─ TrainingJobs: training worker + evaluation worker          → app.state.training_jobs
+         └─ recover_interrupted(): fail stopped training, re-queue unfinished evaluations
+```
 
-A training run produces an **immutable model package**: models, the ontology snapshot, the preprocessing and extractor configuration, evaluation results and checksums. Inference loads one published package, and a deployment can roll back to a previous one.
+- **Routes are sync** (`def`), so FastText, spaCy and scikit-learn run in FastAPI's thread pool, off the event loop.
+- **A failed model is reported, never fatal.** A language model or use case that fails to load is recorded and reported by `/ready`; endpoints that need it return `503`.
+- **`/ready`** runs `SELECT 1` and a Duckling probe concurrently under a 3 s deadline, and merges the static load results (`language:*`, `inference:<use_case>`). Errors report the exception class only, never URLs or credentials.
 
-## 6. Evaluation
+### Model references and the model store
 
-Evaluation runs per layer and end to end, on each language's eval set, using the dataset's fixed `reference_time` and timezone.
+A model is addressed Docker-style as **`<use_case>[:<version>]`** (`app.inference.reference`). A bare name means `<use_case>:latest`; `latest` is reserved (training refuses it as a version) and resolves to the use case's **active version**.
 
-| Layer | Measured |
-|---|---|
-| 0 | language accuracy, and the share of messages rejected as unsupported or uncertain |
-| 1–2 | per type: gold spans covered by a candidate of a compatible type; normalized-value accuracy |
-| 3 | intent accuracy and **macro F1** per language, per-intent precision and recall, `none` handling |
-| 4–5 | per slot: exact span match (type + start + end) and normalized-value match, reported separately; label accuracy |
-| End to end | messages where intent and all slots are correct |
+`app.inference.store.ModelStore` keys engines by `(use_case, version)`:
 
-Spans use zero-based Unicode code-point offsets, with exclusive `end`.
+1. **Discovery** (`scan_models`): a version is servable if it is a package under `PACKAGES_DIR/<use_case>/<version>/` with a `manifest.json`, or an artifact directory under `ARTIFACTS_DIR/<use_case>/<version>/` whose `training.json` declares languages that have both `classifiers/<lang>/intent.joblib` and `slots/<lang>/model/`. A package wins over artifacts of the same version.
+2. **Active version** (`resolve_active_version`): the `MODEL_VERSIONS` pin → the active registry deployment in Postgres (if that version is servable) → the newest package → the artifact version covering the most languages, newest first.
+3. **Loading:** active versions load at startup and are never evicted. Other versions load on first request; at most `MAX_LOADED_VERSIONS` of them stay in memory (LRU). Packages are checksum-verified on load.
+4. **Refresh:** after a training job succeeds, only that use case is rescanned (`refresh_use_case`), so the new version is served without a restart.
 
-## 7. Code layout (target)
+**Thresholds at inference** come from `def.yaml`. A **package** overrides them with the calibrated values in its `metadata.json` (`recommended_thresholds` from evaluation); an artifact version uses the ontology's thresholds.
+
+## 6. Training, evaluation & model lifecycle
+
+```text
+ POST /v1/training                    TrainingJobs (app.training.jobs)
+   │ plan_training (sync, under a file lock)
+   │   validate use case + datasets · fingerprint inputs · pick version
+   │   unchanged fingerprint → reuse version or running job (reused: true)
+   ▼ 202 {model, status_url}
+ ── training worker (1 thread) ─────────────────────────────────────────
+   queued → training ─┬─ execute_training: classifiers, then slots (Duckling),
+                      │  in a staging dir, then an atomic rename into
+                      │  ARTIFACTS_DIR/<use_case>/<version>/   → succeeded
+                      └─ any error → failed (evaluation: skipped)
+   on success: refresh the ModelStore (served now), queue the evaluation
+ ── evaluation worker (1 thread) ───────────────────────────────────────
+   evaluation: pending → running → succeeded | failed
+   evaluate_version: each trained language's eval.yaml, with calibration
+   → <version>/evaluation.json  (read by GET /v1/metrics)
+```
+
+- **Fingerprint** (`app.artifacts.training_fingerprint`): SHA-256 over the bytes of `def.yaml` and the selected languages' `train.yaml`. Eval data is deliberately excluded, so editing eval sets never creates a version.
+- **Versions** are chosen at submit time: requested, or generated as a sortable UTC timestamp (`20261202T134501123456Z`). A requested version already bound to different inputs → `409`.
+- **Concurrency:** one training worker per process, and a file lock (`ARTIFACTS_DIR/.training.lock`) serializes training across processes (API and CLI). Evaluation runs on its own worker, so a slow evaluation never delays the next training.
+- **Job records** are JSON files at `ARTIFACTS_DIR/.jobs/<use_case>/<version>.json`, written atomically (temp file + `os.replace`). They survive restarts and are shared by every process using the same artifacts directory. Versions trained without a job (CLI, older releases) report a synthesized `succeeded` record.
+- **Restart recovery:** training left `queued`/`training` is marked `failed` (`interrupted`); trained versions whose evaluation was `pending`/`running` stay `succeeded` and their evaluation is queued again.
+
+### Storage layout
+
+```text
+uses_cases/<use_case>/                     the registry (committed)
+  def.yaml
+  <lang>/train.yaml, <lang>/eval.yaml
+artifacts/                                 ARTIFACTS_DIR (git-ignored)
+  .training.lock
+  .jobs/<use_case>/<version>.json          job records
+  <use_case>/<version>/
+    training.json                          manifest: languages, fingerprint, input checksums, created_at
+    evaluation.json                        {model, evaluated_at, report}
+    classifiers/<lang>/intent.joblib
+                       policy_topic.joblib, feedback_rating.joblib
+                       metrics.json
+    slots/<lang>/model/                    spaCy pipeline (spancat)
+    slots/<lang>/metrics.json
+packages/                                  PACKAGES_DIR: immutable packages
+  <use_case>/<version>/
+    manifest.json                          SHA-256 + size of every file
+    ontology.json, preprocessing.json, extraction-rules.json, metadata.json, evaluation.json
+    intent-model/<lang>/*.joblib
+    slot-model/<lang>/model/
+```
+
+### Packages and the registry
+
+- `python -m app.packaging build --version <v>` copies a complete artifact version into an immutable package with a checksum manifest; it refuses to overwrite. `verify` re-checks every file.
+- `python -m app.registry register | publish | rollback | list` records packages in Postgres (`model_versions`, `model_artifacts`) and moves the active deployment (`deployments`, with `previous_deployment_id` for rollback). The active deployment is the second step of active-version resolution.
+- Dataset files are versioned separately: `python -m app.datasets register` records each file's version and SHA-256 (`datasets`, `dataset_versions`, insert-only).
+
+## 7. Evaluation
+
+`app.evaluation.end_to_end.evaluate_all` runs per language on `eval.yaml`, using each example's fixed `reference_time` and timezone:
+
+| Report key    | Measured                                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `intent`      | accuracy, macro F1, per-intent precision / recall, `none` handling                                                            |
+| `intent_base` | the same on **base sentences** only (eval sets contain wrapped variants of the same sentence)                                 |
+| `labels`      | `policy_topic` and `feedback_rating` accuracy                                                                                 |
+| `slots_span`  | per slot: exact span match (slot + start + end) precision / recall / F1                                                       |
+| `slots_value` | per slot: normalized-value match, separately from span boundaries                                                             |
+| `calibration` | threshold sweeps (0.20–0.90, step 0.05): intent threshold maximizing macro F1 (ties: fewest false rejections), slot threshold |
+
+The top level carries `recommended_thresholds` (the mean of the per-language calibrated values). Layer 1–2 recall per type is measured separately by `python -m app.evaluation.entities`. Spans use zero-based Unicode code-point offsets with an exclusive `end`.
+
+## 8. Code layout
 
 ```text
 src/app/
-  core/            contracts, interfaces, exceptions (exists)
-  language/        detection, normalization + offset map, tokenization, word features
-  extraction/      duckling/, patterns/, dictionary/, aggregation/
-  normalization/   per-type normalizers, constraint checks
-  intent/          features, classifier, none handling, label classifiers
-  slots/           tagger features, CRF training/inference, resolution, states
-  training/        dataset loading/validation, training pipelines, evaluation
-  registry/        model packages, publication, rollback
-  persistence/     database (exists)
-  use_cases/       ontology loader (exists)
+  app.py, server.py        entry point; FastAPI factory + lifespan
+  routes.py, readiness.py  /health, /ready and dependency checks
+  language_services.py     loads FastText + spaCy at startup
+  api/                     /v1 routers (v1.py, training.py), HTTP schemas, OpenAPI metadata (docs.py)
+  core/                    contracts/, interfaces.py (Protocols), exceptions.py
+  language/                detection/, processing/ (normalization, tokenization), capabilities
+  extraction/              duckling/, patterns/, dictionary/, candidates, aggregation, constraints
+  classification/          TF-IDF + LogReg model, intent decision, rating, training CLI
+  slots/                   spancat tagger, resolution, training CLI
+  evaluation/              end-to-end report, calibration, entity scorecard
+  inference/               engine (layers 0–5), model references, model store
+  training/                service (plan + execute), jobs (async workers, records)
+  packaging/               immutable packages
+  registry/                model registry: register, publish, rollback
+  datasets/                validation, reports, dataset version registry
+  use_cases/               ontology loader, use-case catalog
+  persistence/             SQLAlchemy engine, ORM models
+  artifacts.py             artifact paths, fingerprints, manifests, metrics
+src/settings/              pydantic-settings configuration
 ```
 
-A directory is created only when its phase builds it.
+## 9. Known limitations
 
-Use-case data is registered in the repository filesystem under `uses_cases/<name>/`, where `<name>` must equal the `name:` declared in `def.yaml` (one identifier for training, evaluation and inference). Each directory contains `def.yaml` and one directory per language, with `train.yaml` and `eval.yaml` datasets in each language directory.
-
-`GET /v1/use-cases` lists the use cases that can be trained. `POST /v1/training` is asynchronous: `app.training.service.plan_training` validates the request and fixes the version synchronously, the response is `202` with the model reference `<use_case>:<version>`, and `app.training.jobs.TrainingJobs` runs training on one background worker, then evaluates the version (`<version>/evaluation.json`). Progress is read from `GET /v1/training/{model}`; job records are JSON files under `artifacts/.jobs/`. It accepts an optional language (`all`, `en`, or `fr`) and model version. When the version is omitted, the service generates a timestamped version. Training inputs are fingerprinted from the use-case definition and selected train splits; an unchanged fingerprint reuses the prior version (or the running job) without retraining. Evaluation data alone does not create a new model version. `GET /v1/models/{model}/metrics` serves a version's evaluation and training metrics. Design: `docs/superpowers/specs/2026-12-02-async-training-and-model-metrics-design.md`.
-
-Training artifacts are namespaced by use case and model version:
-
-```text
-artifacts/<use_case>/<model_version>/
-  classifiers/<language>/
-  slots/<language>/
-```
-
-The API publishes both model families together after training succeeds. Package building, evaluation, and inference resolve the same versioned directory.
-
-Inference serves all registered use cases from one process. `app.inference.store.ModelStore` keys engines by `(use_case, version)`: each use case's active version is loaded at startup, other versions load on first request and are kept in a bounded LRU cache. `POST /v1/training` rescans only the trained use case, so new versions are served without a restart. Requests go to `POST /v1/parse?model=<use_case>[:<version>]`. Design: `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`.
+- **Label wiring is use-case specific.** The engine attaches `policy_topic` only for `policy.inquiry` and `feedback_rating` only for `feedback.submit`, and the classification trainer looks for those label names. Other use cases get no message labels until this is driven by the ontology.
+- **Calibrated thresholds apply to packages only.** Artifact versions (what `POST /v1/training` produces) are served with the `def.yaml` thresholds; build a package to serve calibrated ones.
+- **Workers are per process.** Several API processes sharing one artifacts directory share job records and the training lock, but each runs its own workers.
+- **`ar`** has datasets but no language support (detection only).
