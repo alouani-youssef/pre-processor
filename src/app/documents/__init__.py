@@ -9,8 +9,11 @@ from .dataset import (
     load_document_dataset,
     split_issues,
 )
+from .segmentation import Segment, segment
 
 __all__ = [
+    "Segment",
+    "segment",
     "DocDataset",
     "DocEntity",
     "DocExample",

@@ -61,9 +61,7 @@ def test_entity_value_must_match_its_field() -> None:
 
 
 def test_title_entity_checks_title() -> None:
-    ex = _example(
-        entities=[DocEntity(type="skills", field="title", start=0, end=4, value="Rust")]
-    )
+    ex = _example(entities=[DocEntity(type="skills", field="title", start=0, end=4, value="Rust")])
     assert ex.entities[0].field == "title"
 
 
