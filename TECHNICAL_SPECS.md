@@ -261,7 +261,7 @@ Language support must be capability-based. Detecting Arabic does not mean that t
 | `/v1/evaluate?model=<use_case>[:<version>]&calibrate=true` | POST   | Evaluate a model version now (synchronous)                                  |
 | `/v1/use-cases`                                            | GET    | Use cases available for training (datasets, trainable languages, models)    |
 | `/v1/use-cases/{name}`                                     | GET    | Ontology, revision and datasets of one use case (Studio)                    |
-| `/v1/use-cases/{name}/datasets/{lang}/{split}`             | GET    | Parsed dataset with validation issues (Studio)                              |
+| `/v1/use-cases/{name}/datasets/{lang}/{split}`             | GET    | One page of a dataset, filtered, with facets and issues (Studio)            |
 | `/v1/use-cases/{name}/versions`                            | GET    | Versions of a use case with job, artifact and serving state (Studio)        |
 | `/v1/models/{model}/training`                              | GET    | Training record of a model version (Studio)                                 |
 | `/v1/training`                                             | POST   | Queue training of a use case; `202` with the model reference                |
@@ -280,7 +280,13 @@ human-readable load message, where `error` is the error kind) on `UseCaseInfo`.
 **Studio endpoints** (read-only, used by the UI):
 
 - `GET /v1/use-cases/{name}` returns `{name, ontology_version, revision, ontology, datasets}`. `404` for an unknown use case.
-- `GET /v1/use-cases/{name}/datasets/{lang}/{split}` returns `{use_case, language, split, header, examples, issues, revision}`. Each example is `{id, text, intent, spans, labels}`; a span is `{type, value, start, end, normalized, role, invalid}` and a label `{type, value, normalized}`; each issue is `{severity, code, example_id, message}`. `404` for an unknown use case, an undeclared language or a missing file; `422` for unparseable YAML or a file without a `dataset` mapping. Validation issues are reported in `issues` and never fail the call.
+- `GET /v1/use-cases/{name}/datasets/{lang}/{split}` returns one page of a dataset file. Query params, all optional and combined with AND: `offset` (≥ 0, default 0), `limit` (1–200, default 50), `q` (case-insensitive substring of `text` or `id`), `intent`, `entity` (has a valid span of that type), `role` (has a valid span with that role), `label` (has a label of that type), `issues` (`any` \| `error` \| `warning`). The response is `{use_case, language, split, header, examples, total, total_all, offset, limit, facets, issue_totals, file_issues, revision}`:
+  - `examples` is the requested page in file order. Each example is `{id, text, intent, spans, labels, issues}`; a span is `{type, value, start, end, normalized, role, invalid}`, a label `{type, value, normalized}` and an issue `{severity, code, example_id, message}`. An issue is attached to every example whose `id` equals its `example_id`.
+  - `total` counts the examples matching the filters; `total_all` the examples in the file.
+  - `facets` = `{intents, entities, roles, labels, issues}` maps each value to a count of examples, computed over every filter except the facet's own dimension. Spans flagged `invalid` never count. `facets.issues` always has `any`, `error` and `warning`.
+  - `issue_totals` = `{error, warning}` counts the issues in the whole file; `file_issues` lists those whose `example_id` is empty or matches no example in the file. Both are independent of the page.
+
+  The parsed file is cached in process (LRU of 16), keyed by the dataset path, `mtime_ns` and size plus those of `def.yaml`, so editing either invalidates it. `404` for an unknown use case, an undeclared language or a missing file; `422` for unparseable YAML, non-UTF-8 content, a file without a `dataset` mapping, or invalid query params. Validation issues never fail the call.
 - `GET /v1/use-cases/{name}/versions` returns `{use_case, versions}` built from job records and artifact folders, numeric version newest first. Each version is `{model, version, status, error, submitted_at, started_at, finished_at, evaluation, has_artifacts, has_training_record, has_evaluation, active, loaded}`; `active` and `loaded` are `null` when there is no model store. It never returns `503`.
 - `GET /v1/models/{model}/training` returns the version's `training.json`. `404` when the reference has no explicit version or the file is missing.
 

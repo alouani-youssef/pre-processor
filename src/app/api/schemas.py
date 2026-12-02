@@ -386,13 +386,35 @@ class StudioIssue(_Schema):
     message: str
 
 
+class StudioPageExample(StudioExample):
+    issues: list[StudioIssue] = Field(description="Validation issues whose id is this example's")
+
+
+class DatasetFacets(_Schema):
+    """Example counts per value, each over every filter except its own dimension."""
+
+    intents: dict[str, int]
+    entities: dict[str, int]
+    roles: dict[str, int]
+    labels: dict[str, int]
+    issues: dict[str, int] = Field(description="`any`, `error` and `warning` example counts")
+
+
 class DatasetResponse(_Schema):
     use_case: str
     language: str
     split: Literal["train", "eval"]
     header: dict[str, Any] = Field(description="The `dataset` mapping without `examples`")
-    examples: list[StudioExample]
-    issues: list[StudioIssue]
+    examples: list[StudioPageExample] = Field(description="The requested page, in file order")
+    total: int = Field(description="Examples matching the filters")
+    total_all: int = Field(description="Examples in the file")
+    offset: int
+    limit: int
+    facets: DatasetFacets
+    issue_totals: dict[str, int] = Field(description="`error` / `warning` issues in the file")
+    file_issues: list[StudioIssue] = Field(
+        description="Issues with no example id, or an id matching no example in the file"
+    )
     revision: str = Field(description="SHA-256 of the dataset file")
 
 

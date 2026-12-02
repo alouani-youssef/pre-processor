@@ -1,17 +1,23 @@
 """Read-only Studio endpoints: use-case ontology and datasets."""
 
 import re
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-import yaml
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
 
-from app.api.dataset_index import _to_example
+from app.api.dataset_index import (
+    DatasetFilters,
+    DatasetNotFound,
+    DatasetUnreadable,
+    load_dataset_index,
+    query_dataset,
+)
 from app.api.docs import error_responses
 from app.api.schemas import (
+    DatasetFacets,
     DatasetResponse,
     EvaluationStatusSchema,
-    StudioIssue,
+    StudioPageExample,
     UseCaseDetailResponse,
     VersionInfo,
     VersionsResponse,
@@ -21,7 +27,6 @@ from app.artifacts import artifact_version_dir, read_training_manifest
 from app.core.contracts import UseCase
 from app.core.exceptions import UseCaseValidationError
 from app.datasets.registry import file_checksum
-from app.datasets.validation import dataset_header, examples_of, validate
 from app.inference.reference import format_reference, parse_reference
 from app.training.jobs import EVALUATION_FILE, JobStore
 from app.use_cases.catalog import (
@@ -67,37 +72,56 @@ def use_case_detail(name: str) -> UseCaseDetailResponse:
 
 @router.get(
     "/use-cases/{name}/datasets/{lang}/{split}",
-    summary="Get an annotated dataset with its validation issues",
+    summary="Get one page of an annotated dataset, filtered, with facets and issues",
     responses=error_responses(404),
 )
-def dataset_detail(name: str, lang: str, split: Literal["train", "eval"]) -> DatasetResponse:
-    """The examples of one dataset file, plus every validation issue found in it."""
+def dataset_detail(
+    name: str,
+    lang: str,
+    split: Literal["train", "eval"],
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    q: str | None = None,
+    intent: str | None = None,
+    entity: str | None = None,
+    role: str | None = None,
+    label: str | None = None,
+    issues: Literal["any", "error", "warning"] | None = None,
+) -> DatasetResponse:
+    """One page of a dataset file. Filters combine with AND; validation issues never fail
+    the call (they are attached to examples, or reported in `file_issues`)."""
     use_case = _load_use_case(name)
     if lang not in use_case.languages:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "language not declared by the use case")
-    path = get_settings().use_cases_dir / use_case.name / lang / f"{split}.yaml"
+    use_cases_dir = get_settings().use_cases_dir
+    path = use_cases_dir / use_case.name / lang / f"{split}.yaml"
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except OSError as exc:
+        index = load_dataset_index(path, use_case_def_path(use_cases_dir, name), use_case)
+    except DatasetNotFound as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "dataset not found") from exc
-    except UnicodeDecodeError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "dataset is not UTF-8") from exc
-    except yaml.YAMLError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "invalid dataset YAML") from exc
-    header = dataset_header(raw)
-    if header is None:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, "the file must contain a `dataset:` mapping"
-        )
-    examples = [e for e in map(_to_example, examples_of(raw)) if e is not None]
+    except DatasetUnreadable as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    filters = DatasetFilters(
+        q=q, intent=intent, entity=entity, role=role, label=label, issues=issues
+    )
+    page = query_dataset(index, filters, offset, limit)
     return DatasetResponse(
         use_case=use_case.name,
         language=lang,
         split=split,
-        header={k: v for k, v in header.items() if k != "examples"},
-        examples=examples,
-        issues=[StudioIssue(**vars(i)) for i in validate(raw, use_case)],
-        revision=file_checksum(path),
+        header=index.header,
+        examples=[
+            StudioPageExample(**ex.model_dump(), issues=list(ex_issues))
+            for ex, ex_issues in page.examples
+        ],
+        total=page.total,
+        total_all=page.total_all,
+        offset=offset,
+        limit=limit,
+        facets=DatasetFacets(**page.facets),
+        issue_totals=index.issue_totals,
+        file_issues=list(index.file_issues),
+        revision=index.revision,
     )
 
 

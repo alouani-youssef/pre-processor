@@ -79,6 +79,9 @@ def test_dataset_train_en(client: TestClient) -> None:
     b = r.json()
     assert b["split"] == "train" and b["language"] == "en" and len(b["revision"]) == 64
     assert "examples" not in b["header"] and b["header"]["language"] == "en"
+    assert b["limit"] == 50 and b["offset"] == 0 and len(b["examples"]) == 50
+    assert b["total"] == b["total_all"] and b["total_all"] > 50
+    assert "issues" not in b
     res001 = next(e for e in b["examples"] if e["id"] == "RES001")
     assert res001["intent"] == "reservation.create"
     span = next(s for s in res001["spans"] if s["type"] == "customer_name")
@@ -90,7 +93,7 @@ def test_dataset_train_en(client: TestClient) -> None:
     )
     assert all("start" not in label for e in b["examples"] for label in e["labels"])
     assert any(e["labels"] for e in b["examples"])
-    assert not [i for i in b["issues"] if i["severity"] == "error"]
+    assert b["issue_totals"]["error"] == 0
 
 
 def test_dataset_undeclared_language_404(client: TestClient) -> None:
@@ -142,7 +145,45 @@ def test_dataset_serves_examples_with_issues(
     assert [e["id"] for e in b["examples"]] == ["A", "B"]
     assert b["examples"][0]["spans"][0]["invalid"] is False
     assert b["examples"][1]["spans"][0]["invalid"] is True
-    assert any(i["severity"] == "error" and i["example_id"] == "B" for i in b["issues"])
+    assert any(i["severity"] == "error" for i in b["examples"][1]["issues"])
+    assert b["issue_totals"]["error"] >= 1
+    assert b["facets"]["issues"]["error"] == 1
+
+
+def test_dataset_filters_via_query(client: TestClient) -> None:
+    r = client.get(
+        "/v1/use-cases/reservation_management/datasets/en/train",
+        params={"intent": "reservation.create", "limit": 5},
+    )
+    assert r.status_code == 200
+    b = r.json()
+    assert b["limit"] == 5 and len(b["examples"]) == 5
+    assert b["total"] == b["facets"]["intents"]["reservation.create"]
+    assert b["total"] < b["total_all"]
+    assert all(e["intent"] == "reservation.create" for e in b["examples"])
+    assert len(b["facets"]["intents"]) > 1  # own dimension not applied
+
+
+def test_dataset_limit_bounds(client: TestClient) -> None:
+    url = "/v1/use-cases/reservation_management/datasets/en/train"
+    assert client.get(url, params={"limit": 201}).status_code == 422
+    assert client.get(url, params={"limit": 0}).status_code == 422
+    assert client.get(url, params={"offset": -1}).status_code == 422
+    assert client.get(url, params={"issues": "bogus"}).status_code == 422
+    past = client.get(url, params={"offset": 100000}).json()
+    assert past["examples"] == [] and past["total"] == past["total_all"]
+
+
+def test_dataset_file_issues_on_every_page(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    client = _tmp_client(tmp_path, monkeypatch, "complaint_management")
+    rows = "".join(
+        f"  - id: E{i}\n    intent: complaint.submit\n    text: cold soup {i}\n" for i in range(60)
+    )
+    _write_train(tmp_path, "complaint_management", f"dataset:\n  name: t\n  examples:\n{rows}")
+    url = "/v1/use-cases/complaint_management/datasets/en/train"
+    for offset in (0, 50):
+        b = client.get(url, params={"offset": offset}).json()
+        assert any(i["example_id"] is None for i in b["file_issues"])
 
 
 def test_dataset_unparseable_yaml_422(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
