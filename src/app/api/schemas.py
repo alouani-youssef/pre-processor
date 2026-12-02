@@ -354,6 +354,49 @@ class UseCaseDetailResponse(_Schema):
     datasets: dict[str, dict[str, bool]]
 
 
+class StudioSpan(_Schema):
+    type: str
+    value: str
+    start: int
+    end: int
+    normalized: Any = None
+    role: str | None = None
+    invalid: bool = Field(
+        default=False, description="True when the offsets do not select exactly `value`"
+    )
+
+
+class StudioLabel(_Schema):
+    type: str
+    value: str
+    normalized: Any = None
+
+
+class StudioExample(_Schema):
+    id: str
+    text: str
+    intent: str
+    spans: list[StudioSpan]
+    labels: list[StudioLabel]
+
+
+class StudioIssue(_Schema):
+    severity: Literal["error", "warning"]
+    code: str
+    example_id: str | None
+    message: str
+
+
+class DatasetResponse(_Schema):
+    use_case: str
+    language: str
+    split: Literal["train", "eval"]
+    header: dict[str, Any] = Field(description="The `dataset` mapping without `examples`")
+    examples: list[StudioExample]
+    issues: list[StudioIssue]
+    revision: str = Field(description="SHA-256 of the dataset file")
+
+
 class ModelMetricsResponse(_Schema):
     model: str = Field(
         description="Resolved reference `<use_case>:<version>` (`latest` is never returned)",
