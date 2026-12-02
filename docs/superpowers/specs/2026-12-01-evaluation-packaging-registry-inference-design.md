@@ -78,7 +78,9 @@ Phase 7 closes the training-to-deployment loop (end-to-end evaluation, threshold
 
 ### 3. HTTP Endpoints (`app.api.v1` & `app.api.schemas`)
 
-- `POST /v1/training` trains a use case's classifier and slot models together. The request selects a use case and optional language subset, with an optional model version; omitted versions are generated. A fingerprint of train splits and the use-case definition makes repeated unchanged requests return the existing version without retraining.
+Development artifact fallback resolves `artifacts_dir/<use_case>/<model_version>/`. It prefers the configured model version, otherwise selecting the latest complete artifact version for the active use case.
+
+- `POST /v1/training` synchronously trains a registered use case's classifier and slot models together. The body accepts `use_case`, optional `language` (`all`, `en`, or `fr`, default `all`), and optional model `version`. An omitted version is generated. The service fingerprints the use-case definition and selected train splits; an unchanged fingerprint returns the existing version with `trained: false`, even if a different version was requested. Eval data changes alone do not trigger training. Success returns `model_version`, `trained`, and `training_fingerprint`. Slot training requires Duckling.
 
 - `POST /v1/parse`:
   - Accepts `ParseRequest` (public schema matching `TECHNICAL_SPECS.md` §8.1: `text`, optional `language`, `reference_time`, `timezone`, `options`, and optional `model_version` in body or `?model_version=` query parameter).

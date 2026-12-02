@@ -1,5 +1,7 @@
 # Versioned Use-Case Training Implementation Plan
 
+**Status:** Implemented
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Isolate artifacts by use case and model version, expose idempotent training through REST, and make all model consumers resolve the matching version.
@@ -44,10 +46,10 @@
 - `find_artifact_version(artifacts_dir: Path, use_case_name: str, fingerprint: str) -> str | None`
 - Generated training output is rooted at `artifact_version_dir(...)/classifiers` and `/slots`.
 
-- [ ] Add a small shared artifact module and route each trainer's target directory through it.
-- [ ] Persist the training fingerprint and generated model version in each completed version's metadata.
-- [ ] Preserve per-language atomic staging while preventing replacement of a completed version directory.
-- [ ] Update command help and path descriptions for `--out` to mean the artifacts root.
+- [x] Add a shared artifact module and route each trainer's target directory through it.
+- [x] Persist the training fingerprint and generated model version in each completed REST-trained version's metadata.
+- [x] Preserve per-language atomic staging and publish a completed REST-trained version directory only after both model families succeed.
+- [x] Update command help and path descriptions for `--out` to mean the artifacts root.
 
 ### Task 2: Idempotent combined training service and REST endpoint
 
@@ -64,11 +66,11 @@
 - `POST /v1/training` accepts optional `version` and language (`en`, `fr`, `all`); use case and dataset roots come from settings and the configured use-case directory.
 - Response includes the reused/generated `model_version` and whether training ran.
 
-- [ ] Extract callable classifier and slot training operations from CLI-only `main` functions while keeping the CLI usable.
-- [ ] Validate dataset splits and compute the train-data/use-case fingerprint before running training.
-- [ ] Reuse the existing version for a matching fingerprint; reject a requested version already bound to different inputs.
-- [ ] Generate a safe unique model version when omitted and write both model families atomically into that version directory.
-- [ ] Add and mount `POST /v1/training`; map validation, missing data, and version conflicts to appropriate HTTP errors.
+- [x] Invoke the existing classifier and slot training entry points from a coordinated service while keeping both CLIs usable.
+- [x] Validate dataset splits and compute the train-data/use-case fingerprint before running training.
+- [x] Reuse the existing version for a matching fingerprint; reject a requested version already bound to different inputs.
+- [x] Generate a timestamped model version when omitted and write both model families atomically into that version directory.
+- [x] Add and mount `POST /v1/training`; map validation, missing data, and version conflicts to appropriate HTTP errors.
 
 ### Task 3: Version-aware package, evaluation, and inference consumers
 
@@ -86,10 +88,10 @@
 - Evaluation accepts an optional `--version`, defaulting to `settings.model_version` or latest available artifact version.
 - Direct artifact inference loads a specified version; store fallback selects configured version or latest valid artifact version.
 
-- [ ] Update package source paths to include both `use_case.name` and the package version.
-- [ ] Update end-to-end evaluation paths and add version selection to its CLI.
-- [ ] Update direct inference artifact paths and fallback version discovery.
-- [ ] Keep package-based inference behavior unchanged.
+- [x] Update package source paths to include both `use_case.name` and the package version.
+- [x] Update end-to-end evaluation paths and add version selection to its CLI.
+- [x] Update direct inference artifact paths and fallback version discovery.
+- [x] Keep package-based inference behavior unchanged.
 
 ### Task 4: Documentation and path references
 
@@ -99,6 +101,8 @@
 - Modify: `docs/superpowers/specs/2026-11-30-slot-tagger-design.md`
 - Modify: `docs/superpowers/specs/2026-12-01-evaluation-packaging-registry-inference-design.md`
 
-- [ ] Document `POST /v1/training`, optional/generated versions, and unchanged-input reuse.
-- [ ] Replace stale shared artifact paths and document versioned artifact paths.
-- [ ] Record the package build and evaluation commands with version selection.
+- [x] Document `POST /v1/training`, optional/generated versions, and unchanged-input reuse.
+- [x] Replace stale shared artifact paths and document versioned artifact paths.
+- [x] Record the package build and evaluation commands with version selection.
+
+Verification: affected Python modules compile and `git diff --check` passes. Unit and integration tests were not run.

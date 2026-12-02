@@ -171,12 +171,13 @@ class InferenceEngine:
         client: httpx.Client | None = None,
         duckling_url: str | None = None,
         detector: LanguageDetector | None = None,
+        languages: list[LanguageCode] | None = None,
     ) -> "InferenceEngine":
         version_dir = artifact_version_dir(
             artifacts_dir, use_case.name, artifact_version or version
         )
         models: dict[LanguageCode, LanguageModels] = {}
-        for lang in use_case.languages:
+        for lang in languages if languages is not None else use_case.languages:
             cls_dir = version_dir / "classifiers" / lang
             slot_dir = version_dir / "slots" / lang / "model"
             models[lang] = LanguageModels(

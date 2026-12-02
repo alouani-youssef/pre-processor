@@ -12,7 +12,7 @@ Make end-to-end evaluation reusable for any use case and expose it over HTTP. Us
 - Treat `uses_cases/` as the filesystem registry root. Each registered use case is `uses_cases/<name>/def.yaml` plus language directories containing `train.yaml` and `eval.yaml`.
 - The existing reservation tree is at `uses_cases/reservation/`; active defaults and references use the new root.
 - Derive each evaluation dataset from the selected ontology: `<ontology-parent>/<language>/eval.yaml`. The CLI selects a use case under the registry root while retaining an explicit ontology-path override for compatibility.
-- Add `POST /v1/evaluate`, taking a registered use-case identifier and optional calibration flag. Resolve the identifier only within `uses_cases/`, use configured artifacts and Duckling settings, and return the same report as the CLI. Reject identifiers that escape that directory; return clear client errors for missing ontologies, datasets, or artifacts.
+- Add `POST /v1/evaluate`, taking a registered use-case identifier, optional model version, and optional calibration flag. Resolve the identifier only within `uses_cases/`, use configured artifacts and Duckling settings, and return the same report as the CLI. If no version is supplied, use `MODEL_VERSION` or the latest complete version for that use case. Reject identifiers that escape that directory; return clear client errors for missing ontologies, datasets, or artifacts.
 - Keep evaluation separate from `/v1/models`; evaluation runs are not loaded model versions or training jobs.
 - Preserve existing CLI options and output format; make its dataset lookup derive from the ontology path.
 
@@ -24,7 +24,7 @@ Make end-to-end evaluation reusable for any use case and expose it over HTTP. Us
 
 ## Scope and constraints
 
-Evaluation is synchronous and uses the process-configured artifacts and Duckling service. This endpoint does not queue training/evaluation jobs, change inference loading, or expand `/v1/models` to include every use case. `uses_cases/` is the registry root and identifiers are immediate child directory names.
+Evaluation is synchronous and uses the process-configured artifacts and Duckling service. The evaluation endpoint does not queue jobs or change inference loading; `/v1/models` continues to list loaded models only. `POST /v1/training` is a separate synchronous endpoint. `uses_cases/` is the registry root and identifiers are immediate child directory names.
 
 ## Acceptance
 

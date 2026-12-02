@@ -278,17 +278,17 @@ requested; changes to eval datasets alone do not retrain or create a version. Su
 `404`, invalid ontology or datasets return `422`, a requested version already bound to different
 inputs returns `409`, and training/dependency failures return `503`.
 
+Example response:
+
+```json
+{"model_version": "20261202T134501123456Z", "trained": true, "training_fingerprint": "<sha256>"}
+```
+
 `POST /v1/evaluate` accepts `{"use_case": "<directory-name>", "version": "<model-version>", "calibrate": true}`. `version` is optional; absent it uses `MODEL_VERSION` or the latest complete artifact version. The use-case name must resolve to a direct child of the configured `USE_CASES_DIR` (default `uses_cases`). The endpoint reads `def.yaml` and each configured language's `eval.yaml`, then evaluates with `ARTIFACTS_DIR` and the configured Duckling service. It runs synchronously and returns the same report shape as `python -m app.evaluation`. Missing use cases, ontology files, datasets, or model artifacts return `404`; invalid ontology YAML returns `422`.
 
 `GET /v1/models` describes only model versions loaded by the current inference process. It does not list use cases, evaluation runs, or training jobs.
 
 **Critical requirement:** Always preserve original input and source offsets. If normalization changes character positions, maintain an explicit mapping between normalized and original text.
-
-Classifier and slot artifacts are stored separately from immutable packages at
-`ARTIFACTS_DIR/<use_case>/<model_version>/classifiers/<language>/` and
-`ARTIFACTS_DIR/<use_case>/<model_version>/slots/<language>/`. The package builder reads the exact
-artifact version named by its `--version` argument. Development inference uses `MODEL_VERSION`
-when configured, or the latest complete version for the active use case.
 
 # **4. Entity extraction specification**
 
@@ -663,6 +663,14 @@ Requirements:
 | Pattern extractor                 | No                                 |
 | Slot resolution and constraints   | No (configuration)                 |
 | Language detection                | Pretrained model                   |
+
+Training artifacts are stored separately from immutable packages at
+`ARTIFACTS_DIR/<use_case>/<model_version>/classifiers/<language>/` and
+`ARTIFACTS_DIR/<use_case>/<model_version>/slots/<language>/`. The REST training endpoint writes
+both model families into one version directory only after both complete successfully. The package
+builder reads the exact artifact version named by its `--version` argument. Development
+inference uses `MODEL_VERSION` when configured, or the latest complete version for the active use
+case.
 
 ## **7.5 Model package**
 

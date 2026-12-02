@@ -5,7 +5,11 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.artifacts import latest_artifact_version
+from app.artifacts import (
+    artifact_version_dir,
+    best_servable_artifact_version,
+    servable_languages,
+)
 from app.core.interfaces import LanguageDetector
 from app.readiness import DependencyStatus
 from app.registry import get_active_deployment
@@ -113,11 +117,18 @@ def load_model_store(
 
     # Development fallback: select a complete use-case/version artifact set.
     try:
-        artifact_version = settings.model_version or latest_artifact_version(
-            settings.artifacts_dir, use_case.name, list(use_case.languages)
-        )
-        if artifact_version is None:
-            raise FileNotFoundError("no complete versioned artifacts found")
+        wanted = list(use_case.languages)
+        if settings.model_version:
+            artifact_version = settings.model_version
+            languages = servable_languages(
+                artifact_version_dir(settings.artifacts_dir, use_case.name, artifact_version),
+                wanted,
+            )
+        else:
+            selected = best_servable_artifact_version(settings.artifacts_dir, use_case.name, wanted)
+            artifact_version, languages = selected if selected else (None, [])
+        if artifact_version is None or not languages:
+            raise FileNotFoundError("no servable versioned artifacts found")
         engine = InferenceEngine.from_artifacts(
             use_case,
             settings.artifacts_dir,
@@ -126,6 +137,7 @@ def load_model_store(
             client=client,
             duckling_url=settings.duckling_url,
             detector=detector,
+            languages=languages,  # type: ignore[arg-type]
         )
         store.register(engine, activate=True)
         statuses["inference"] = DependencyStatus(ok=True)

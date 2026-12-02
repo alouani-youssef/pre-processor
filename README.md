@@ -276,6 +276,8 @@ uses_cases/
     <language>/
       train.yaml                 annotated training dataset
       eval.yaml                  annotated evaluation dataset
+artifacts/
+  <use-case>/<model-version>/    versioned classifiers and slot models
 migrations/             Alembic migrations (baseline only)
 tests/
   unit/                 fast tests, run by default

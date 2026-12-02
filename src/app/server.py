@@ -27,6 +27,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings, client=client, detector=language.detector, db_engine=engine
     )
     app.state.model_store = model_store
+    # Kept so POST /v1/training can reload the store without a restart.
+    app.state.http_client = client
+    app.state.db_engine = engine
+    app.state.language_statuses = language.statuses
     readiness = ReadinessService(
         engine,
         client,
