@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +13,7 @@ from app.core.contracts import (
 )
 from app.language.processing import normalize
 from app.server import create_app
+from settings import Settings
 
 DETECTED = LanguageDetection(
     status="detected",
@@ -176,3 +178,16 @@ def test_languages() -> None:
         "en": ["detection", "normalization", "tokenization"],
         "fr": ["detection", "normalization", "tokenization"],
     }
+
+
+def test_metrics_reads_disk_without_store(monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = Path(__file__).resolve().parents[3]
+    settings = Settings(use_cases_dir=repo / "uses_cases", artifacts_dir=repo / "artifacts")
+    monkeypatch.setattr("app.api.v1.get_settings", lambda: settings)
+    app = create_app()
+    app.state.model_store = None
+    http = TestClient(app)
+    r = http.get("/v1/metrics", params={"model": "reservation_management:v1.0.0"})
+    assert r.status_code == 200
+    assert "en" in r.json()["evaluation"]["languages"]
+    assert http.get("/v1/metrics", params={"model": "reservation_management"}).status_code == 503

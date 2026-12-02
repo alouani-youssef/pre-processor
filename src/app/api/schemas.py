@@ -274,8 +274,7 @@ def _to_intent_schema(candidate: IntentCandidate) -> ParseIntentSchema:
 
 class ModelInfo(_Schema):
     model: str = Field(
-        description="`<use_case>:<version>`, usable as `?model=` on `/v1/parse` and "
-        "`/v1/metrics`"
+        description="`<use_case>:<version>`, usable as `?model=` on `/v1/parse` and `/v1/metrics`"
     )
     use_case: str
     version: str
@@ -395,6 +394,27 @@ class DatasetResponse(_Schema):
     examples: list[StudioExample]
     issues: list[StudioIssue]
     revision: str = Field(description="SHA-256 of the dataset file")
+
+
+class VersionInfo(_Schema):
+    model: str = Field(examples=["reservation_management:v1.0.0"])
+    version: str
+    status: str | None = Field(description="Training job status; null without a job record")
+    error: str | None
+    submitted_at: str | None
+    started_at: str | None
+    finished_at: str | None
+    evaluation: EvaluationStatusSchema | None
+    has_artifacts: bool = Field(description="The version's artifact folder exists")
+    has_training_record: bool = Field(description="`training.json` exists")
+    has_evaluation: bool = Field(description="`evaluation.json` exists")
+    active: bool | None = Field(description="Null when no model store is running")
+    loaded: bool | None = Field(description="Null when no model store is running")
+
+
+class VersionsResponse(_Schema):
+    use_case: str
+    versions: list[VersionInfo] = Field(description="Newest version first")
 
 
 class ModelMetricsResponse(_Schema):

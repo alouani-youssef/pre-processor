@@ -12,7 +12,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
-from app.artifacts import latest_artifact_version, read_model_metrics
+from app.artifacts import artifact_version_dir, latest_artifact_version, read_model_metrics
 from app.core.contracts import SUPPORTED_LANGUAGES
 from app.core.exceptions import UseCaseValidationError
 from app.core.interfaces import LanguageDetector, LanguageProcessor
@@ -81,7 +81,12 @@ def get_model_store(request: Request) -> ModelStore:
     return store
 
 
+def get_optional_model_store(request: Request) -> ModelStore | None:
+    return getattr(request.app.state, "model_store", None)
+
+
 Store = Annotated[ModelStore, Depends(get_model_store)]
+OptionalStore = Annotated[ModelStore | None, Depends(get_optional_model_store)]
 # `<model_name>[:<model_version>]`; the model name is the use case name.
 ModelQuery = Annotated[
     str,
@@ -197,13 +202,27 @@ def models(store: Store) -> ModelsResponse:
     summary="Get a model's metrics",
     responses=error_responses(404, 503),
 )
-def model_metrics(store: Store, model: ModelQuery) -> ModelMetricsResponse:
+def model_metrics(store: OptionalStore, model: ModelQuery) -> ModelMetricsResponse:
     """Evaluation report and training metrics of `?model=<use_case>[:<version>]`.
 
     A bare name or the `latest` tag selects the use case's active version; the response's
-    `model` is the resolved reference.
+    `model` is the resolved reference. An explicit version not served by the store (or with
+    no store running) is read from its artifact folder.
     """
     use_case, version = parse_reference(model)
+    if version:
+        ref = store.ref(use_case, version) if store is not None else None
+        path = (
+            ref.path
+            if ref is not None
+            else artifact_version_dir(get_settings().artifacts_dir, use_case, version)
+        )
+        if ref is not None or path.is_dir():
+            return ModelMetricsResponse(
+                model=format_reference(use_case, version), **read_model_metrics(path)
+            )
+    if store is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "inference model unavailable")
     if use_case not in store.use_cases():
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown use case: {use_case}")
     version = version or store.active_version(use_case)

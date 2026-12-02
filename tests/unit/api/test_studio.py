@@ -39,9 +39,7 @@ def test_use_case_detail_unknown_is_404(client: TestClient) -> None:
     assert client.get("/v1/use-cases/nope").status_code == 404
 
 
-def test_invalid_use_case_reports_message(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_invalid_use_case_reports_message(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (tmp_path / "broken").mkdir()
     (tmp_path / "broken" / "def.yaml").write_text("name: broken\nversion: x\n")
     settings = Settings(use_cases_dir=tmp_path, artifacts_dir=tmp_path / "artifacts")
@@ -152,3 +150,49 @@ def test_dataset_unparseable_yaml_422(tmp_path: Path, monkeypatch: pytest.Monkey
     _write_train(tmp_path, "complaint_management", "dataset: [unclosed")
     r = client.get("/v1/use-cases/complaint_management/datasets/en/train")
     assert r.status_code == 422
+
+
+def _settings_for(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    settings = Settings(use_cases_dir=REPO_ROOT / "uses_cases", artifacts_dir=tmp_path)
+    monkeypatch.setattr("app.api.studio.get_settings", lambda: settings)
+    return TestClient(create_app())
+
+
+def test_versions_real_artifacts_no_store(client: TestClient) -> None:
+    r = client.get("/v1/use-cases/complaint_management/versions")
+    assert r.status_code == 200
+    vs = r.json()["versions"]
+    assert [v["version"] for v in vs] == ["v1.1.0", "v1.0.0"]
+    assert vs[0]["status"] == "succeeded" and vs[0]["evaluation"]["status"] == "succeeded"
+    assert vs[0]["has_training_record"] and vs[0]["has_evaluation"] and vs[0]["active"] is None
+
+
+def test_versions_sorted_numerically(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for v in ("v1.9.0", "v1.10.0", ".hidden"):
+        (tmp_path / "complaint_management" / v).mkdir(parents=True)
+    client = _settings_for(tmp_path, monkeypatch)
+    vs = client.get("/v1/use-cases/complaint_management/versions").json()["versions"]
+    assert [v["version"] for v in vs] == ["v1.10.0", "v1.9.0"]
+
+
+def test_versions_include_failed_job_without_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    jobs = tmp_path / ".jobs" / "complaint_management"
+    jobs.mkdir(parents=True)
+    (jobs / "v2.json").write_text(
+        '{"use_case": "complaint_management", "version": "v2", "status": "failed",'
+        ' "error": "boom", "submitted_at": "2026-01-01T00:00:00+00:00"}'
+    )
+    client = _settings_for(tmp_path, monkeypatch)
+    (v,) = client.get("/v1/use-cases/complaint_management/versions").json()["versions"]
+    assert v["status"] == "failed" and v["error"] == "boom"
+    assert v["has_artifacts"] is False and v["has_evaluation"] is False
+    assert v["has_training_record"] is False
+
+
+def test_training_record(client: TestClient) -> None:
+    r = client.get("/v1/models/reservation_management:v1.0.0/training")
+    assert r.status_code == 200 and r.json()["ontology_version"] == 4
+    assert client.get("/v1/models/reservation_management:v9.9.9/training").status_code == 404
+    assert client.get("/v1/models/reservation_management/training").status_code == 404

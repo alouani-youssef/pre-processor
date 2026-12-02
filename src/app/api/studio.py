@@ -1,23 +1,31 @@
 """Read-only Studio endpoints: use-case ontology and datasets."""
 
+import re
 from typing import Any, Literal
 
 import yaml
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.docs import error_responses
 from app.api.schemas import (
     DatasetResponse,
+    EvaluationStatusSchema,
     StudioExample,
     StudioIssue,
     StudioLabel,
     StudioSpan,
     UseCaseDetailResponse,
+    VersionInfo,
+    VersionsResponse,
 )
+from app.api.training import ModelPath
+from app.artifacts import artifact_version_dir, read_training_manifest
 from app.core.contracts import UseCase
 from app.core.exceptions import UseCaseValidationError
 from app.datasets.registry import file_checksum
 from app.datasets.validation import dataset_header, examples_of, validate
+from app.inference.reference import format_reference, parse_reference
+from app.training.jobs import EVALUATION_FILE, JobStore
 from app.use_cases.catalog import (
     UseCaseNameMismatchError,
     UseCaseNotFoundError,
@@ -138,3 +146,71 @@ def dataset_detail(name: str, lang: str, split: Literal["train", "eval"]) -> Dat
         issues=[StudioIssue(**vars(i)) for i in validate(raw, use_case)],
         revision=file_checksum(path),
     )
+
+
+def version_sort_key(version: str) -> tuple[tuple[int, ...], str]:
+    return tuple(int(n) for n in re.findall(r"\d+", version)), version
+
+
+@router.get(
+    "/use-cases/{name}/versions",
+    summary="List a use case's model versions",
+    responses=error_responses(404),
+)
+def use_case_versions(name: str, request: Request) -> VersionsResponse:
+    """Versions known from training job records and artifact folders, newest first."""
+    use_case = _load_use_case(name)
+    artifacts_dir = get_settings().artifacts_dir
+    records = {str(r["version"]): r for r in JobStore(artifacts_dir).records(use_case.name)}
+    use_case_dir = artifacts_dir / use_case.name
+    folders = (
+        {p.name for p in use_case_dir.iterdir() if p.is_dir() and not p.name.startswith(".")}
+        if use_case_dir.is_dir()
+        else set()
+    )
+    store = getattr(request.app.state, "model_store", None)
+    active = store.active_version(use_case.name) if store is not None else None
+    loaded = set(store.loaded(use_case.name)) if store is not None else set()
+    versions: list[VersionInfo] = []
+    for version in sorted(set(records) | folders, key=version_sort_key, reverse=True):
+        record = records.get(version, {})
+        version_dir = artifact_version_dir(artifacts_dir, use_case.name, version)
+        evaluation = record.get("evaluation")
+        versions.append(
+            VersionInfo(
+                model=format_reference(use_case.name, version),
+                version=version,
+                status=record.get("status"),
+                error=record.get("error"),
+                submitted_at=record.get("submitted_at"),
+                started_at=record.get("started_at"),
+                finished_at=record.get("finished_at"),
+                evaluation=(
+                    EvaluationStatusSchema(**evaluation) if isinstance(evaluation, dict) else None
+                ),
+                has_artifacts=version in folders,
+                has_training_record=(version_dir / "training.json").is_file(),
+                has_evaluation=(version_dir / EVALUATION_FILE).is_file(),
+                active=None if store is None else version == active,
+                loaded=None if store is None else version in loaded,
+            )
+        )
+    return VersionsResponse(use_case=use_case.name, versions=versions)
+
+
+@router.get(
+    "/models/{model}/training",
+    summary="Get a version's training record",
+    responses=error_responses(404),
+)
+def training_record(model: ModelPath) -> dict[str, Any]:
+    """The `training.json` manifest of an explicit `<use_case>:<version>`."""
+    use_case, version = parse_reference(model)
+    record = None
+    if version:
+        record = read_training_manifest(
+            artifact_version_dir(get_settings().artifacts_dir, use_case, version)
+        )
+    if record is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "training record not found")
+    return record
