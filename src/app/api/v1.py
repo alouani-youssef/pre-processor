@@ -8,17 +8,14 @@ produced for a detected language. A model that failed to load at startup gives 5
 Routes are sync so FastText and spaCy run in the thread pool, off the event loop.
 """
 
-from typing import Annotated, Any
+from typing import Annotated
 
-import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from app.artifacts import latest_artifact_version, read_model_metrics
 from app.core.contracts import SUPPORTED_LANGUAGES
 from app.core.exceptions import UseCaseValidationError
 from app.core.interfaces import LanguageDetector, LanguageProcessor
-from app.evaluation.end_to_end import evaluate_all
-from app.inference.engine import default_extractor
 from app.inference.reference import REFERENCE_PATTERN, format_reference, parse_reference
 from app.inference.store import (
     ModelStore,
@@ -50,7 +47,9 @@ from .schemas import (
     TextRequest,
     TokenizeResponse,
     TokenResponse,
+    TrainingStatusResponse,
 )
+from .training import Jobs
 
 router = APIRouter(prefix="/v1")
 
@@ -220,18 +219,17 @@ def model_metrics(store: Store, model: ModelQuery) -> ModelMetricsResponse:
     "/evaluate",
     tags=["evaluation"],
     summary="Evaluate a model version",
+    status_code=status.HTTP_202_ACCEPTED,
     responses=error_responses(404),
 )
-def evaluate(
-    request: Request,
-    model: ModelQuery,
-    calibrate: Annotated[
-        bool, Query(description="Also calibrate the intent and slot thresholds")
-    ] = True,
-) -> dict[str, Any]:
-    """Evaluate `?model=<use_case>[:<version>]` against its language-specific eval datasets.
+def evaluate(request: Request, model: ModelQuery, jobs: Jobs) -> TrainingStatusResponse:
+    """Queue the end-to-end evaluation of `?model=<use_case>[:<version>]` (with threshold
+    calibration) on its language-specific eval datasets.
 
-    A bare name or the `latest` tag selects the use case's active version.
+    Answers 202 with the version's job record; follow `evaluation.status` on
+    `GET /v1/training/{model}`. The report is saved and served by `GET /v1/metrics`. An
+    evaluation already queued or running is not queued twice. A bare name or the `latest`
+    tag selects the use case's active version.
     """
     use_case_name, version = parse_reference(model)
     settings = get_settings()
@@ -244,11 +242,10 @@ def evaluate(
     use_case_dir = settings.use_cases_dir / use_case_name
 
     eval_paths = {lang: use_case_dir / lang / "eval.yaml" for lang in use_case.languages}
-    missing_datasets = [str(path) for path in eval_paths.values() if not path.is_file()]
-    if missing_datasets:
+    if not any(path.is_file() for path in eval_paths.values()):
         raise HTTPException(
             status.HTTP_404_NOT_FOUND,
-            f"evaluation dataset not found: {', '.join(missing_datasets)}",
+            f"evaluation dataset not found: {', '.join(str(p) for p in eval_paths.values())}",
         )
 
     if version is None:  # `latest`: the version /v1/parse serves, else the newest on disk
@@ -265,23 +262,13 @@ def evaluate(
             status.HTTP_404_NOT_FOUND, f"no trained model for use case: {use_case_name}"
         )
 
-    try:
-        with httpx.Client(timeout=settings.duckling_timeout_seconds) as client:
-            extract_fn = default_extractor(use_case, client, settings.duckling_url)
-            return evaluate_all(
-                use_case=use_case,
-                artifacts_dir=settings.artifacts_dir,
-                version=version,
-                eval_paths=eval_paths,
-                extract_fn=extract_fn,
-                calibrate=calibrate,
-            )
-    except FileNotFoundError as exc:
+    record = jobs.schedule_evaluation(use_case.name, version, use_case)
+    if record is None:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND,
-            f"unknown model: {format_reference(use_case_name, version)} "
-            f"(missing {exc.filename or exc})",
-        ) from exc
+            f"unknown model: {format_reference(use_case_name, version)} (not trained)",
+        )
+    return TrainingStatusResponse.model_validate(record)
 
 
 @router.post(

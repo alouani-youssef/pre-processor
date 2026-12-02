@@ -9,6 +9,11 @@ shared by every process using the same artifacts directory.
 Evaluation is its own asynchronous step: once a version is trained (and served) the job is
 `succeeded` and the version's evaluation is queued on a separate worker, so the next
 training never waits behind an evaluation. Its progress is the record's `evaluation`.
+
+Invariant: every trained version (one with a `training.json` manifest) has an
+`evaluation.json` report, or an evaluation queued for it. Training queues one; startup
+queues one for every trained version without a report (interrupted, failed or never run);
+`POST /v1/evaluate` and the evaluation CLI go through the same path and save the report.
 """
 
 import json
@@ -136,6 +141,28 @@ class JobStore:
                 continue
             self.write(record)
         return to_evaluate
+
+
+def save_evaluation_report(
+    artifacts_dir: Path, use_case: str, version: str, report: dict[str, Any]
+) -> Path:
+    """Write the version's `evaluation.json`, the report `/v1/metrics` serves."""
+    path = artifact_version_dir(artifacts_dir, use_case, version) / EVALUATION_FILE
+    model = format_reference(use_case, version)
+    _write_json_atomic(path, {"model": model, "evaluated_at": _now(), "report": report})
+    return path
+
+
+def trained_versions(artifacts_dir: Path) -> Iterator[tuple[str, str]]:
+    """`(use_case, version)` of every version with a training manifest."""
+    if not artifacts_dir.is_dir():
+        return
+    for use_case_dir in sorted(p for p in artifacts_dir.iterdir() if p.is_dir()):
+        if use_case_dir.name.startswith("."):
+            continue
+        for version_dir in sorted(p for p in use_case_dir.iterdir() if p.is_dir()):
+            if read_training_manifest(version_dir) is not None:
+                yield use_case_dir.name, version_dir.name
 
 
 def evaluate_version(
@@ -279,35 +306,66 @@ class TrainingJobs:
             except Exception:
                 pass
         self.store.update(uc, version, status="succeeded", finished_at=_now())
-        self.schedule_evaluation(uc, version, plan.use_case)
+        self._queue_evaluation(uc, version, plan.use_case)  # every trained version is evaluated
 
     def schedule_evaluation(
         self, use_case_name: str, version: str, use_case: UseCase | None = None
-    ) -> None:
-        """Queue the end-to-end evaluation of a trained version."""
+    ) -> dict[str, Any] | None:
+        """Queue the end-to-end evaluation of a trained version and return its record.
+
+        The single way to evaluate a version: the report always lands in `evaluation.json`.
+        A version trained without a job (CLI, older versions) gets a record from its manifest.
+        Returns None if the version is not trained; an evaluation already queued or running
+        is not queued twice.
+        """
+        record = self.status(use_case_name, version)
+        if record is None or record.get("status") != "succeeded":
+            return None
+        if (record.get("evaluation") or {}).get("status") in UNFINISHED_EVALUATIONS:
+            return record
+        return self._queue_evaluation(use_case_name, version, use_case)
+
+    def _queue_evaluation(
+        self, use_case_name: str, version: str, use_case: UseCase | None = None
+    ) -> dict[str, Any]:
+        record = self.status(use_case_name, version) or {}
+        record = self.store.write({**record, "evaluation": _evaluation("pending")})
         self._evaluation_executor.submit(self._run_evaluation, use_case_name, version, use_case)
+        return record
 
     def recover_interrupted(self) -> int:
-        """On startup: fail interrupted training and queue unfinished evaluations again."""
-        to_evaluate = self.store.recover_interrupted()
-        for use_case_name, version in to_evaluate:
-            self.schedule_evaluation(use_case_name, version)
-        return len(to_evaluate)
+        """On startup: fail interrupted training, then queue an evaluation for every trained
+        version without a report (interrupted, failed after a since-fixed bug, or never run).
+
+        Returns the number of evaluations queued.
+        """
+        interrupted = self.store.recover_interrupted()
+        artifacts = self.settings.artifacts_dir
+        unreported = [
+            (uc, version)
+            for uc, version in trained_versions(artifacts)
+            if not (artifact_version_dir(artifacts, uc, version) / EVALUATION_FILE).is_file()
+        ]
+        queued = 0
+        for use_case_name, version in dict.fromkeys([*interrupted, *unreported]):
+            record = self.status(use_case_name, version)
+            if record is None or record.get("status") != "succeeded":
+                continue  # failed training: nothing to evaluate
+            self._queue_evaluation(use_case_name, version)  # a pending one died with the process
+            queued += 1
+        return queued
 
     def _run_evaluation(
         self, uc: str, version: str, use_case: UseCase | None = None
     ) -> None:
-        record = self.store.read(uc, version) or {}
+        record = self.status(uc, version) or {}
         started = _now()
         self.store.update(uc, version, evaluation=_evaluation("running", started_at=started))
         try:
             if use_case is None:
                 use_case = load_registered_use_case(self.settings.use_cases_dir, uc)
-            report = self._evaluate(self.settings, use_case, version, record["languages"])
-            _write_json_atomic(
-                artifact_version_dir(self.settings.artifacts_dir, uc, version) / EVALUATION_FILE,
-                {"model": format_reference(uc, version), "evaluated_at": _now(), "report": report},
-            )
+            report = self._evaluate(self.settings, use_case, version, list(record["languages"]))
+            save_evaluation_report(self.settings.artifacts_dir, uc, version, report)
             evaluation = _evaluation("succeeded", started_at=started, finished_at=_now())
         except Exception as exc:
             evaluation = _evaluation(
