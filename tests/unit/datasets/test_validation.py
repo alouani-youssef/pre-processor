@@ -9,7 +9,7 @@ from app.datasets.validation import Issue, validate, validate_split
 from app.use_cases.loader import load_use_case
 
 ROOT = Path(__file__).resolve().parents[3]
-USE_CASE = load_use_case(ROOT / "use_cases/reservation_management.yaml")
+USE_CASE = load_use_case(ROOT / "use_cases/reservation/def.yaml")
 
 BASE: dict[str, Any] = {
     "dataset": {

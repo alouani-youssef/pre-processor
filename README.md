@@ -205,7 +205,7 @@ All settings are read from environment variables, then from `.env` (see `src/set
 | `DUCKLING_PORT`            | `8000`                                              | Host port compose publishes Duckling on                   |
 | `DUCKLING_URL`             | `http://localhost:8000`                             | Duckling base URL (`http://duckling:8000` inside compose) |
 | `DUCKLING_TIMEOUT_SECONDS` | `5`                                                 | HTTP timeout for Duckling calls                           |
-| `USE_CASE_PATH`            | `use_cases/reservation_management.yaml`             | Active use-case ontology                                  |
+| `USE_CASE_PATH`            | `use_cases/reservation/def.yaml`             | Active use-case ontology                                  |
 | `ARTIFACTS_DIR`            | `artifacts`                                         | Where model packages will be written (later phases)       |
 | `FASTTEXT_MODEL_PATH`      | `models/lid.176.ftz`                                | FastText language identification model                    |
 | `SPACY_MODELS`             | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy model package per language (JSON)                   |
@@ -234,9 +234,10 @@ src/
     use_cases/loader.py load + validate a use-case YAML
   settings/             pydantic-settings configuration
 use_cases/
-  reservation_management.yaml   ontology: intents, entities, labels, slots
-  en/  fr/                      annotated train/eval datasets
-  ar/                           Arabic datasets (out of scope for now)
+  reservation/
+    def.yaml                     use-case definitions: intents, entities, labels, slots
+    en/  fr/                    annotated train/eval datasets
+    ar/                         Arabic datasets (out of scope for now)
 migrations/             Alembic migrations (baseline only)
 tests/
   unit/                 fast tests, run by default
@@ -247,7 +248,7 @@ TECHNICAL_SPECS.md      full architecture specification
 
 ## Use cases & datasets
 
-A **use case** is one YAML ontology, for example `use_cases/reservation_management.yaml`, declaring:
+A **use case** is one YAML ontology, for example `use_cases/reservation/def.yaml`, declaring:
 
 - **intents**, for example `reservation.create`, `reservation.cancel`, `policy.inquiry`, `feedback.submit`
 - **entities**, the values copied from the message (customer name, phone, date, time, party size, booking reference, ...)
@@ -256,7 +257,7 @@ A **use case** is one YAML ontology, for example `use_cases/reservation_manageme
 
 `load_use_case()` validates the cross-references: a slot can only accept declared entities, slots can only belong to declared intents, and names must be unique.
 
-**Datasets** live in one folder per language (`use_cases/reservation/en/`, `use_cases/reservation/fr/`), with a train and an eval file each. Annotated values come in three kinds:
+**Datasets** live in one folder per language (`use_cases/reservation/en/`, `use_cases/reservation/fr/`), with files named `train.yaml` and `eval.yaml` in each folder. Annotated values come in three kinds:
 
 | Kind             | Example                                                         | Has offsets?                                       |
 | ---------------- | --------------------------------------------------------------- | -------------------------------------------------- |

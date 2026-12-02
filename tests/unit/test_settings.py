@@ -27,7 +27,7 @@ def test_defaults() -> None:
     s = make()
     assert s.port == 3000
     assert s.duckling_timeout_seconds == 5.0
-    assert s.use_case_path == Path("use_cases/reservation_management.yaml")
+    assert s.use_case_path == Path("use_cases/reservation/def.yaml")
     assert s.dataset_root == Path("use_cases/reservation")
     assert s.artifacts_dir == Path("artifacts")
 

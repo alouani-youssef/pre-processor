@@ -33,7 +33,7 @@ SPAN_TYPE = {
 
 
 def test_annotated_spans_are_found() -> None:
-    use_case = load_use_case(ROOT / "use_cases/reservation_management.yaml")
+    use_case = load_use_case(ROOT / "use_cases/reservation/def.yaml")
     status = next(e for e in use_case.entities if e.type == "status")
     extractors: list[EntityExtractor] = [
         ReferenceExtractor(),

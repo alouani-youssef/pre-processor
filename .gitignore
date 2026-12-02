@@ -20,3 +20,4 @@ models/
 
 # Trained models and metrics (Phase 7 packages them)
 artifacts/
+jobs/

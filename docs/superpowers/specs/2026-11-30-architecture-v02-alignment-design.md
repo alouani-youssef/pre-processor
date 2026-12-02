@@ -4,7 +4,7 @@
 
 ## Intent
 
-Bring the ontology schema, the contracts and `use_cases/reservation_management.yaml` in line with ARCHITECTURE.md / TECHNICAL_SPECS v0.2, so later phases (extractors, classifiers, tagger) build on one validated ontology. It also repairs `main`: commit `8e1348c` rewrote the YAML in a shape the schema rejects, so the file no longer loads and 3 loader tests fail.
+Bring the ontology schema, the contracts and `use_cases/reservation/def.yaml` in line with ARCHITECTURE.md / TECHNICAL_SPECS v0.2, so later phases (extractors, classifiers, tagger) build on one validated ontology. It also repairs `main`: commit `8e1348c` rewrote the YAML in a shape the schema rejects, so the file no longer loads and 3 loader tests fail.
 
 ## Goals
 

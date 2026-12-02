@@ -44,7 +44,7 @@
 | `src/app/core/contracts/{language,entities,intents,slots,labels,context,inference}.py` | Runtime contracts (Task 3)                                |
 | `src/app/core/interfaces.py`, `src/app/core/exceptions.py`                             | Engine Protocols, exception hierarchy (Task 3)            |
 | `src/app/core/contracts/{use_case,dataset}.py`                                         | Ontology + dataset-example schemas (Task 4)               |
-| `use_cases/reservation_management.yaml`, `src/app/use_cases/loader.py`                 | Reservation ontology + loader (Task 5)                    |
+| `use_cases/reservation/def.yaml`, `src/app/use_cases/loader.py`                 | Reservation ontology + loader (Task 5)                    |
 | `src/app/persistence/db.py`, `alembic.ini`, `migrations/`                              | DB wiring + baseline migration (Task 6)                   |
 | `src/app/readiness.py`, `src/app/routes.py`, `src/app/server.py`                       | Readiness service + `/ready` (Task 7)                     |
 | `README.md`                                                                            | Docs (Task 8)                                             |
@@ -157,7 +157,7 @@ git commit -m "build: move to Python 3.12 and install the spec dependency set"
 
 - Consumes: Task 1 environment.
 - Produces: `settings.Settings` (a `BaseSettings`) and `settings.get_settings() -> Settings` (`functools.lru_cache`d). There is no module-level `settings` instance any more, and `src/app/app.py` calls `get_settings()`.
-  - Fields (env var = upper-cased name, default): `host: str = "0.0.0.0"`, `port: int = 3000`, `database_host: str = "localhost"`, `database_port: int = 5432`, `database_username: str = "postgres"`, `database_password: SecretStr = SecretStr("postgres")`, `database_db: str = "app_db"`, `duckling_url: str = "http://localhost:8000"`, `duckling_timeout_seconds: float = 5.0` (`gt=0`), `use_case_path: Path = Path("use_cases/reservation_management.yaml")`, `artifacts_dir: Path = Path("artifacts")`.
+  - Fields (env var = upper-cased name, default): `host: str = "0.0.0.0"`, `port: int = 3000`, `database_host: str = "localhost"`, `database_port: int = 5432`, `database_username: str = "postgres"`, `database_password: SecretStr = SecretStr("postgres")`, `database_db: str = "app_db"`, `duckling_url: str = "http://localhost:8000"`, `duckling_timeout_seconds: float = 5.0` (`gt=0`), `use_case_path: Path = Path("use_cases/reservation/def.yaml")`, `artifacts_dir: Path = Path("artifacts")`.
   - `model_config = SettingsConfigDict(env_file=".env", extra="ignore")`
   - Property `database_url -> sqlalchemy.engine.URL`, built with `URL.create("postgresql+psycopg", ...)`. Returning a `URL` object, not a string, is what makes passwords with special characters safe.
 
@@ -168,7 +168,7 @@ Use `monkeypatch.setenv` and `Settings(_env_file=None)` so the local `.env` neve
 ```python
 def test_defaults(monkeypatch): ...
     # s.port == 3000, s.duckling_timeout_seconds == 5.0,
-    # s.use_case_path == Path("use_cases/reservation_management.yaml")
+    # s.use_case_path == Path("use_cases/reservation/def.yaml")
 def test_reads_env_vars(monkeypatch):
     # PORT=8080, DATABASE_HOST=db, DUCKLING_URL=http://duck:8000 -> fields match
 def test_database_url_uses_psycopg3(monkeypatch):
@@ -190,7 +190,7 @@ def test_get_settings_is_cached():
 Run: `uv run pytest tests/unit/test_settings.py -q`
 Expected: FAIL (the dataclass has no `duckling_timeout_seconds`, `database_url` is a str, etc.).
 
-- [ ] **Step 3: Rewrite `src/settings/envs.py`** per the Interfaces block. Export `Settings` and `get_settings` from `src/settings/__init__.py`. Update `src/app/app.py` `main()` to `s = get_settings()`. Add `DUCKLING_TIMEOUT_SECONDS=5`, `USE_CASE_PATH=use_cases/reservation_management.yaml` and `ARTIFACTS_DIR=artifacts` to `.env.example`, under the existing section style.
+- [ ] **Step 3: Rewrite `src/settings/envs.py`** per the Interfaces block. Export `Settings` and `get_settings` from `src/settings/__init__.py`. Update `src/app/app.py` `main()` to `s = get_settings()`. Add `DUCKLING_TIMEOUT_SECONDS=5`, `USE_CASE_PATH=use_cases/reservation/def.yaml` and `ARTIFACTS_DIR=artifacts` to `.env.example`, under the existing section style.
 
 - [ ] **Step 4: Run the tests**
 
@@ -321,7 +321,7 @@ def test_span_beyond_text_is_rejected():
 def test_label_without_offsets_is_accepted():     # {"type": "policy_topic", "value": "dress_code"}
 def test_span_and_label_discriminated():          # entities[0] is AnnotatedSpan, entities[1] is AnnotatedLabel
 def test_real_en_train_spans_parse():
-    # load use_cases/reservation/en/reservation_management_train.yaml with yaml.safe_load; for every example whose
+    # load use_cases/reservation/en/train.yaml with yaml.safe_load; for every example whose
     # entities all carry start/end, DatasetExample.model_validate succeeds. Mark xfail(strict=False) with
     # reason="owner is still fixing datasets" if any fail; print the count.
 ```
@@ -351,7 +351,7 @@ git commit -m "feat(core): add use-case ontology and dataset example schemas"
 
 **Files:**
 
-- Create: `use_cases/reservation_management.yaml`, `src/app/use_cases/__init__.py`, `src/app/use_cases/loader.py`
+- Create: `use_cases/reservation/def.yaml`, `src/app/use_cases/__init__.py`, `src/app/use_cases/loader.py`
 - Test: `tests/unit/use_cases/test_loader.py`
 
 **Interfaces:**
@@ -385,7 +385,7 @@ Each slot named after an entity accepts exactly that entity. Put a YAML comment 
 
 ```python
 def test_loads_reservation_ontology():
-    uc = load_use_case(Path("use_cases/reservation_management.yaml"))
+    uc = load_use_case(Path("use_cases/reservation/def.yaml"))
     assert uc.name == "reservation_management" and uc.languages == ["en", "fr"]
     assert len(uc.intents) == 10
     assert {s.name for s in uc.slots_for("reservation.create") if s.required} == \
@@ -416,7 +416,7 @@ Expected: all pass.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add use_cases/reservation_management.yaml src/app/use_cases tests/unit/use_cases
+git add use_cases/reservation/def.yaml src/app/use_cases tests/unit/use_cases
 git commit -m "feat(use-cases): add reservation ontology and validating loader"
 ```
 

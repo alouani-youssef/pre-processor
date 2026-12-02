@@ -272,7 +272,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.slots")
     parser.add_argument("--language", choices=["en", "fr", "all"], default="all")
     parser.add_argument(
-        "--use-case", type=Path, default=Path("use_cases/reservation_management.yaml")
+        "--use-case", type=Path, default=Path("use_cases/reservation/def.yaml")
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path("use_cases/reservation"),
+        help="dataset folder (default: use_cases/reservation)",
     )
     parser.add_argument("--out", type=Path, default=Path("artifacts/slots"))
     parser.add_argument("--duckling-url", help="defaults to DUCKLING_URL")
@@ -287,7 +293,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     for lang in languages:
         raw = {}
         for split in ("train", "eval"):
-            path = args.use_case.parent / lang / f"{use_case.name}_{split}.yaml"
+            path = args.root / lang / f"{split}.yaml"
             if not path.exists():
                 print(f"{lang}: missing {path}", file=sys.stderr)
                 return 1

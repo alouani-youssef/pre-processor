@@ -122,7 +122,7 @@ Exceptions (`src/app/core/exceptions.py`): `PreProcessorError` base, plus `Confi
 
 ### 5.4 Reservation ontology
 
-`use_cases/reservation_management.yaml`. It sits beside the owner's `en/ fr/ ar/` dataset folders, which are not moved. Its content is derived from the dataset files:
+`use_cases/reservation/def.yaml`. It sits beside the owner's `en/ fr/ ar/` dataset folders, which are not moved. Its content is derived from the dataset files:
 - 10 intents (§2)
 - span entities: `customer_name`, `phone`, `email`, `party_size`, `booking_date`, `booking_time`, `booking_reference`, `special_request`, `cancellation_reason`, `feedback_text`, `feedback_rating`, `reservation_status`
 - roles `previous`/`new`
@@ -182,7 +182,7 @@ tests/
 1. `uv sync` succeeds locally, and `docker compose up` brings up app + postgres + duckling healthy.
 2. `GET /health` → 200. `GET /ready` → 200 with all deps up, and 503 when Duckling is stopped.
 3. `uv run alembic upgrade head` succeeds against compose Postgres.
-4. `use_cases/reservation_management.yaml` loads into `UseCase`, and invalid variants fail with clear errors.
+4. `use_cases/reservation/def.yaml` loads into `UseCase`, and invalid variants fail with clear errors.
 5. `uv run pytest`, `uv run ruff check`, `uv run mypy src` are all green.
 6. The README follows §5.1 and accurately reflects the repo state.
 

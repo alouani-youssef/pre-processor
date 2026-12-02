@@ -8,7 +8,7 @@ from app.core.contracts import PhoneConstraints, RatingConstraints
 from app.core.exceptions import UseCaseValidationError
 from app.use_cases.loader import load_use_case
 
-ONTOLOGY = Path("use_cases/reservation_management.yaml")
+ONTOLOGY = Path("use_cases/reservation/def.yaml")
 
 
 def test_loads_reservation_ontology() -> None:

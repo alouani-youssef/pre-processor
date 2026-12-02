@@ -187,7 +187,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             ex
             for lang in languages
             for split in splits
-            for ex in _load(root / lang / f"{use_case.name}_{split}.yaml", lang)
+            for ex in _load(root / lang / f"{split}.yaml", lang)
         ]
     except FileNotFoundError as exc:
         print(f"Dataset file not found: {exc.filename}", file=sys.stderr)

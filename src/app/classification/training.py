@@ -245,7 +245,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.classification")
     parser.add_argument("--language", choices=["en", "fr", "all"], default="all")
     parser.add_argument(
-        "--use-case", type=Path, default=Path("use_cases/reservation_management.yaml")
+        "--use-case", type=Path, default=Path("use_cases/reservation/def.yaml")
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path("use_cases/reservation"),
+        help="dataset folder (default: use_cases/reservation)",
     )
     parser.add_argument("--out", type=Path, default=Path("artifacts/classifiers"))
     args = parser.parse_args(argv)
@@ -257,7 +263,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     loaded: dict[LanguageCode, tuple[dict[str, Path], dict[str, Any]]] = {}
     for lang in languages:  # validate every language before training any
         paths = {
-            s: args.use_case.parent / lang / f"{use_case.name}_{s}.yaml" for s in ("train", "eval")
+            s: args.root / lang / f"{s}.yaml" for s in ("train", "eval")
         }
         missing = [str(p) for p in paths.values() if not p.exists()]
         if missing:
