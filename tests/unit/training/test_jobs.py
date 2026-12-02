@@ -160,3 +160,81 @@ def test_status_for_version_trained_without_job(make_training_jobs: Any) -> None
     assert (record["status"], record["finished_at"]) == ("succeeded", "t0")
     assert record["evaluation"]["status"] == "skipped"
     assert jobs.status(UC, "missing") is None
+
+
+# Invariant: every trained version has an evaluation.json, or an evaluation queued for it.
+
+
+def _report(jobs: Any, version: str) -> Path:
+    return jobs.settings.artifacts_dir / UC / version / "evaluation.json"
+
+
+def test_failed_evaluation_is_retried_on_startup(make_training_jobs: Any) -> None:
+    """A bug fixed after an evaluation failed: the next start evaluates the version again."""
+
+    def broken(*_: Any) -> dict[str, Any]:
+        raise FileNotFoundError("policy_topic.joblib")
+
+    make_training_jobs(evaluate=broken).submit(UC, "v1", "en")
+    restarted = make_training_jobs()  # fixed code, same artifacts dir
+    assert restarted.recover_interrupted() == 1
+    record = restarted.status(UC, "v1")
+    assert record is not None
+    assert record["evaluation"]["status"] == "succeeded"
+    assert _report(restarted, "v1").is_file()
+
+
+def test_version_trained_without_job_is_evaluated_on_startup(make_training_jobs: Any) -> None:
+    jobs = make_training_jobs()
+    version_dir = jobs.settings.artifacts_dir / UC / "cli"
+    version_dir.mkdir(parents=True)
+    (version_dir / "training.json").write_text(
+        json.dumps({"languages": ["en"], "training_fingerprint": "abc", "created_at": "t0"})
+    )
+    assert jobs.recover_interrupted() == 1
+    record = jobs.store.read(UC, "cli")  # a record now exists
+    assert record is not None
+    assert (record["status"], record["evaluation"]["status"]) == ("succeeded", "succeeded")
+    assert _report(jobs, "cli").is_file()
+
+
+def test_startup_skips_evaluated_and_failed_training(make_training_jobs: Any) -> None:
+    def broken(settings: Settings, plan: TrainingPlan) -> None:
+        raise TrainingError("boom", 500)
+
+    calls: list[str] = []
+
+    def counting(settings: Settings, use_case: Any, version: str, langs: list[str]) -> Any:
+        calls.append(version)
+        return {}
+
+    make_training_jobs().submit(UC, "v1", "en")  # evaluated
+    make_training_jobs(train=broken).submit(UC, "v2", "fr")  # never trained
+    assert make_training_jobs(evaluate=counting).recover_interrupted() == 0
+    assert calls == []
+
+
+class CountingParkedExecutor(ParkedExecutor):
+    def __init__(self) -> None:
+        self.submitted = 0
+
+    def submit(self, fn: Any, /, *args: Any, **kwargs: Any) -> Future[Any]:
+        self.submitted += 1
+        return super().submit(fn, *args, **kwargs)
+
+
+def test_schedule_evaluation(make_training_jobs: Any) -> None:
+    parked = CountingParkedExecutor()
+    jobs = make_training_jobs(evaluation_executor=parked)
+    assert jobs.schedule_evaluation(UC, "missing") is None  # not trained
+    jobs.submit(UC, "v1", "en")  # evaluation queued, parked
+    again = jobs.schedule_evaluation(UC, "v1")
+    assert again is not None and again["evaluation"]["status"] == "pending"
+    assert parked.submitted == 1  # not queued twice
+
+    inline = make_training_jobs()  # same artifacts dir; evaluations run at once
+    inline.store.update(UC, "v1", evaluation={"status": "failed"})
+    record = inline.schedule_evaluation(UC, "v1")
+    assert record is not None
+    assert inline.status(UC, "v1")["evaluation"]["status"] == "succeeded"  # type: ignore[index]
+    assert _report(inline, "v1").is_file()

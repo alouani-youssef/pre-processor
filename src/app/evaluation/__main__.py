@@ -23,7 +23,7 @@ from app.extraction.patterns import (
     RatingExtractor,
     ReferenceExtractor,
 )
-from app.training.jobs import JobStore, save_evaluation_report
+from app.training.jobs import JobStore, evaluation_state, save_evaluation_report
 from app.use_cases.loader import load_use_case
 from settings import get_settings
 
@@ -94,9 +94,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         store = JobStore(args.artifacts)
         if store.read(use_case.name, version) is not None:
             now = datetime.now(UTC).isoformat()
-            evaluation = {"status": "succeeded", "error": None}
-            evaluation.update(started_at=now, finished_at=now)
-            store.update(use_case.name, version, evaluation=evaluation)
+            evaluated = evaluation_state("succeeded", started_at=now, finished_at=now)
+            store.update(use_case.name, version, evaluation=evaluated)
         print(f"saved {saved}", file=sys.stderr)
 
     rendered = json.dumps(report, indent=2)

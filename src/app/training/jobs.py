@@ -50,7 +50,7 @@ def _now() -> str:
     return datetime.now(UTC).isoformat()
 
 
-def _evaluation(status: str, **fields: Any) -> dict[str, Any]:
+def evaluation_state(status: str, **fields: Any) -> dict[str, Any]:
     return {"status": status, "error": None, "started_at": None, "finished_at": None, **fields}
 
 
@@ -129,13 +129,13 @@ class JobStore:
             evaluation = record.get("evaluation") or {}
             if status in ACTIVE_STATUSES:
                 record.update(status="failed", error="interrupted", finished_at=_now())
-                record["evaluation"] = _evaluation("skipped")
+                record["evaluation"] = evaluation_state("skipped")
             elif status == "evaluating" or (
                 status == "succeeded" and evaluation.get("status") in UNFINISHED_EVALUATIONS
             ):
                 record["status"] = "succeeded"
                 record["finished_at"] = record.get("finished_at") or _now()
-                record["evaluation"] = _evaluation("pending")
+                record["evaluation"] = evaluation_state("pending")
                 to_evaluate.append((record["use_case"], record["version"]))
             else:
                 continue
@@ -253,7 +253,7 @@ class TrainingJobs:
                     "started_at": None,
                     "finished_at": None,
                     "error": None,
-                    "evaluation": _evaluation("pending"),
+                    "evaluation": evaluation_state("pending"),
                 }
             )
         self._executor.submit(self._run, plan)
@@ -280,7 +280,7 @@ class TrainingJobs:
             "started_at": None,
             "finished_at": manifest.get("created_at"),
             "error": None,
-            "evaluation": _evaluation("succeeded" if evaluated else "skipped"),
+            "evaluation": evaluation_state("succeeded" if evaluated else "skipped"),
         }
 
     def _run(self, plan: TrainingPlan) -> None:
@@ -296,7 +296,7 @@ class TrainingJobs:
                 status="failed",
                 error=detail,
                 finished_at=_now(),
-                evaluation=_evaluation("skipped"),
+                evaluation=evaluation_state("skipped"),
             )
             return
 
@@ -329,7 +329,7 @@ class TrainingJobs:
         self, use_case_name: str, version: str, use_case: UseCase | None = None
     ) -> dict[str, Any]:
         record = self.status(use_case_name, version) or {}
-        record = self.store.write({**record, "evaluation": _evaluation("pending")})
+        record = self.store.write({**record, "evaluation": evaluation_state("pending")})
         self._evaluation_executor.submit(self._run_evaluation, use_case_name, version, use_case)
         return record
 
@@ -360,15 +360,15 @@ class TrainingJobs:
     ) -> None:
         record = self.status(uc, version) or {}
         started = _now()
-        self.store.update(uc, version, evaluation=_evaluation("running", started_at=started))
+        self.store.update(uc, version, evaluation=evaluation_state("running", started_at=started))
         try:
             if use_case is None:
                 use_case = load_registered_use_case(self.settings.use_cases_dir, uc)
             report = self._evaluate(self.settings, use_case, version, list(record["languages"]))
             save_evaluation_report(self.settings.artifacts_dir, uc, version, report)
-            evaluation = _evaluation("succeeded", started_at=started, finished_at=_now())
+            evaluation = evaluation_state("succeeded", started_at=started, finished_at=_now())
         except Exception as exc:
-            evaluation = _evaluation(
+            evaluation = evaluation_state(
                 "failed",
                 error=f"{type(exc).__name__}: {exc}",
                 started_at=started,
