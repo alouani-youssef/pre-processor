@@ -49,3 +49,16 @@ def write_cases(directory: Path, cases: Iterable[JobCase]) -> None:
             "expected": c.expected,
         }
         (directory / f"{c.id}.json").write_text(json.dumps(payload), encoding="utf-8")
+
+
+WORDS = (
+    "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november "
+    "oscar papa quebec romeo sierra tango uniform victor whiskey xray yankee zulu amber basil "
+    "cedar dune ember fjord grove heath iris jade kelp lotus maple nectar opal pine quartz "
+    "reef sage thyme umber vine willow yarrow zinnia"
+).split()
+
+
+def distinct_words(i: int, n: int) -> str:
+    """`n` words that differ enough between two values of `i` to never look near-duplicate."""
+    return " ".join(WORDS[(i * 7 + k * (i + 3)) % len(WORDS)] + str(i) for k in range(n))

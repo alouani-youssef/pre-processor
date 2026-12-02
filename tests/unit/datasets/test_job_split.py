@@ -1,7 +1,7 @@
 from collections import Counter
 from pathlib import Path
 
-from job_cases import make_case, write_cases
+from job_cases import distinct_words, make_case, write_cases
 
 from app.datasets.jobs import load_cases, near_duplicate_groups, split_cases
 
@@ -9,24 +9,12 @@ SENIORITY = ["senior", "unstated", "mid", "staff", "junior"]
 ROLES = ["fullstack_engineer", "backend_engineer", "ai_engineer", "devrel", "qa_manual"]
 
 
-WORDS = (
-    "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november "
-    "oscar papa quebec romeo sierra tango uniform victor whiskey xray yankee zulu amber basil "
-    "cedar dune ember fjord grove heath iris jade kelp lotus maple nectar opal pine quartz "
-    "reef sage thyme umber vine willow yarrow zinnia"
-).split()
-
-
-def _words(i: int, n: int) -> str:
-    return " ".join(WORDS[(i * 7 + k * (i + 3)) % len(WORDS)] + str(i) for k in range(n))
-
-
 def _varied(n: int) -> list:
     return [
         make_case(
             f"{i:03d}",
-            title=_words(i, 3),
-            description=_words(i + 1000, 20),
+            title=distinct_words(i, 3),
+            description=distinct_words(i + 1000, 20),
             seniority=SENIORITY[i % 2] if i % 5 else SENIORITY[i % 5],
             roleKind=ROLES[0] if i % 3 else ROLES[i % 5],
         )
