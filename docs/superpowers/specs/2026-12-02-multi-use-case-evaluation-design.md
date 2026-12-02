@@ -5,12 +5,12 @@
 
 ## Intent
 
-Make end-to-end evaluation reusable for any use case and expose it over HTTP. Use cases are registered in the repository filesystem under `uses_cases/<name>/`, with a shared `def.yaml` and per-language `train.yaml` and `eval.yaml` files. The reservation directory has been moved to `uses_cases/reservation/`. The CLI derives each evaluation dataset path from the selected ontology. `/v1/models` reports models loaded by the inference process and keeps that meaning.
+Make end-to-end evaluation reusable for any use case and expose it over HTTP. Use cases are registered in the repository filesystem under `uses_cases/<name>/`, with a shared `def.yaml` and per-language `train.yaml` and `eval.yaml` files. The reservation directory has been moved to `uses_cases/reservation_management/`. The CLI derives each evaluation dataset path from the selected ontology. `/v1/models` reports models loaded by the inference process and keeps that meaning.
 
 ## Design
 
 - Treat `uses_cases/` as the filesystem registry root. Each registered use case is `uses_cases/<name>/def.yaml` plus language directories containing `train.yaml` and `eval.yaml`.
-- The existing reservation tree is at `uses_cases/reservation/`; active defaults and references use the new root.
+- The existing reservation tree is at `uses_cases/reservation_management/`; active defaults and references use the new root.
 - Derive each evaluation dataset from the selected ontology: `<ontology-parent>/<language>/eval.yaml`. The CLI selects a use case under the registry root while retaining an explicit ontology-path override for compatibility.
 - Add `POST /v1/evaluate`, taking a registered use-case identifier, optional model version, and optional calibration flag. Resolve the identifier only within `uses_cases/`, use configured artifacts and Duckling settings, and return the same report as the CLI. If no version is supplied, use `MODEL_VERSION` or the latest complete version for that use case. Reject identifiers that escape that directory; return clear client errors for missing ontologies, datasets, or artifacts.
 - Keep evaluation separate from `/v1/models`; evaluation runs are not loaded model versions or training jobs.

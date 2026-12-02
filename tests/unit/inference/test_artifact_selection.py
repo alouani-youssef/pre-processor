@@ -63,7 +63,7 @@ def test_store_loads_partial_language_version(
         store_module.InferenceEngine, "from_artifacts", staticmethod(fake_from_artifacts)
     )
     settings = Settings(
-        use_case_path=REPO_ROOT / "uses_cases/reservation/def.yaml",
+        use_case_path=REPO_ROOT / "uses_cases/reservation_management/def.yaml",
         artifacts_dir=tmp_path,
         packages_dir=tmp_path / "no-packages",
         model_version=None,

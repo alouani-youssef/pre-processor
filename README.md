@@ -241,7 +241,7 @@ All settings are read from environment variables, then from `.env` (see `src/set
 | `DUCKLING_PORT`            | `8000`                                              | Host port compose publishes Duckling on                   |
 | `DUCKLING_URL`             | `http://localhost:8000`                             | Duckling base URL (`http://duckling:8000` inside compose) |
 | `DUCKLING_TIMEOUT_SECONDS` | `5`                                                 | HTTP timeout for Duckling calls                           |
-| `USE_CASE_PATH`            | `uses_cases/reservation/def.yaml`             | Active use-case ontology                                  |
+| `USE_CASE_PATH`            | `uses_cases/reservation_management/def.yaml`             | Active use-case ontology                                  |
 | `USE_CASES_DIR`            | `uses_cases`                                        | Filesystem registry of available use cases                |
 | `ARTIFACTS_DIR`            | `artifacts`                                         | Root for versioned model artifacts and packages          |
 | `FASTTEXT_MODEL_PATH`      | `models/lid.176.ftz`                                | FastText language identification model                    |
@@ -288,7 +288,7 @@ TECHNICAL_SPECS.md      full architecture specification
 
 ## Use cases & datasets
 
-A **use case** is one YAML ontology, for example `uses_cases/reservation/def.yaml`, declaring:
+A **use case** is one YAML ontology, for example `uses_cases/reservation_management/def.yaml`, declaring:
 
 - **intents**, for example `reservation.create`, `reservation.cancel`, `policy.inquiry`, `feedback.submit`
 - **entities**, the values copied from the message (customer name, phone, date, time, party size, booking reference, ...)
@@ -297,7 +297,7 @@ A **use case** is one YAML ontology, for example `uses_cases/reservation/def.yam
 
 `load_use_case()` validates the cross-references: a slot can only accept declared entities, slots can only belong to declared intents, and names must be unique.
 
-**Datasets** live under each registered use case in language folders (`uses_cases/<use-case>/<language>/`), with files named `train.yaml` and `eval.yaml`. For example, reservation data lives in `uses_cases/reservation/en/`, `uses_cases/reservation/fr/`, and `uses_cases/reservation/ar/`. Annotated values come in three kinds:
+**Datasets** live under each registered use case in language folders (`uses_cases/<use-case>/<language>/`), with files named `train.yaml` and `eval.yaml`. For example, reservation data lives in `uses_cases/reservation_management/en/`, `uses_cases/reservation_management/fr/`, and `uses_cases/reservation_management/ar/`. Annotated values come in three kinds:
 
 | Kind             | Example                                                         | Has offsets?                                       |
 | ---------------- | --------------------------------------------------------------- | -------------------------------------------------- |

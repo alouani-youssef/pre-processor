@@ -29,7 +29,7 @@ def test_training_reloads_served_model_store(monkeypatch: pytest.MonkeyPatch) ->
     )
     settings = training_api.get_settings()
     monkeypatch.setattr(settings, "use_cases_dir", REPO_ROOT / "uses_cases")
-    monkeypatch.setattr(settings, "use_case_path", REPO_ROOT / "uses_cases/reservation/def.yaml")
+    monkeypatch.setattr(settings, "use_case_path", REPO_ROOT / "uses_cases/reservation_management/def.yaml")
 
     app = create_app()
     app.state.model_store = ModelStore()  # empty: inference unavailable before training
@@ -51,7 +51,7 @@ def test_training_other_use_case_does_not_touch_store(monkeypatch: pytest.Monkey
     monkeypatch.setattr(training_api, "load_model_store", fail)
     settings = training_api.get_settings()
     monkeypatch.setattr(settings, "use_cases_dir", REPO_ROOT / "uses_cases")
-    monkeypatch.setattr(settings, "use_case_path", REPO_ROOT / "uses_cases/reservation/def.yaml")
+    monkeypatch.setattr(settings, "use_case_path", REPO_ROOT / "uses_cases/reservation_management/def.yaml")
 
     app = create_app()
     original = ModelStore()

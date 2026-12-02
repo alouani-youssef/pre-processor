@@ -15,7 +15,7 @@ def test_validate_real_data_passes(capsys: Any) -> None:
 
 
 def test_validate_fails_on_errors(tmp_path: Path, capsys: Any) -> None:
-    src = ROOT / "uses_cases/reservation/en/eval.yaml"
+    src = ROOT / "uses_cases/reservation_management/en/eval.yaml"
     data = yaml.safe_load(src.read_text())
     data["dataset"]["examples"][0]["intent"] = "reservation.fly"
     (tmp_path / "en").mkdir()
@@ -33,7 +33,7 @@ def test_report_shows_counts_and_shortfalls(capsys: Any) -> None:
 
 def test_missing_file_is_an_error(tmp_path: Path, capsys: Any) -> None:
     (tmp_path / "en").mkdir()
-    src = ROOT / "uses_cases/reservation/en/train.yaml"
+    src = ROOT / "uses_cases/reservation_management/en/train.yaml"
     (tmp_path / "/en/train.yaml").write_text(src.read_text())
     code = main(["validate", "--language", "en", "--root", str(tmp_path)])
     out = capsys.readouterr().out

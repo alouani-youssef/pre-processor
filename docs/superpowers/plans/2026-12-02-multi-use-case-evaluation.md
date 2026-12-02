@@ -30,7 +30,7 @@
 ### Task 1: Move use-case registry and update references
 
 **Files:**
-- Move: `use_cases/reservation/` to `uses_cases/reservation/`
+- Move: `use_cases/reservation/` to `uses_cases/reservation_management/`
 - Modify: `src/settings/envs.py`, CLI defaults in datasets/classification/slots/packaging, README and current architecture/spec references, and tests/helpers that point at the old root
 
 - [x] Move the existing registry tree to `uses_cases/` and update active defaults and documentation to the new path.
