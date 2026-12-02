@@ -38,4 +38,13 @@ describe('MetricTable', () => {
     expect(cells[3].textContent).toBe('—')
     expect(screen.getByText('gamma').closest('tr')).not.toHaveAttribute('data-low')
   })
+
+  it('filters rows by name', async () => {
+    render(<MetricTable label="Intent" rows={rows} />)
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Filter rows' }), 'ALP')
+    expect(names()).toEqual(['alpha'])
+    await userEvent.clear(screen.getByRole('searchbox', { name: 'Filter rows' }))
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Filter rows' }), 'zzz')
+    expect(screen.getByText('No row matches.')).toBeInTheDocument()
+  })
 })

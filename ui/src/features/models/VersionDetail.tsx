@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useMetrics, useOntology, useTrainingRecord } from '../../api/queries'
 import type { VersionInfo } from '../../api/types'
 import { StateView } from '../../components/StateView'
-import { EvaluationReport } from './EvaluationReport'
+import { Badge } from '../../components/Badge'
+import { EvaluationReport, LanguageSwitch, reportLanguages } from './EvaluationReport'
 import { TrainingPanel } from './TrainingPanel'
 import { text } from './format'
 
@@ -10,10 +12,19 @@ export function VersionDetail({ useCase, version }: { useCase: string; version: 
   const record = useTrainingRecord(version.model, version.has_training_record)
   const ontology = useOntology(useCase)
   const report = metrics.data?.evaluation ?? null
+  const languages = reportLanguages(report)
+  const [picked, setPicked] = useState<string | null>(null)
+  const lang = picked && languages.includes(picked) ? picked : languages[0]
 
   return (
     <div>
-      <h2>{version.version}</h2>
+      <header className="detail-header">
+        <h2>{version.version}</h2>
+        {version.active === true && <Badge tone="success">active</Badge>}
+        {version.loaded === true && <Badge tone="info">loaded</Badge>}
+        <span className="detail-header-spacer" />
+        {lang && <LanguageSwitch languages={languages} value={lang} onChange={setPicked} />}
+      </header>
       {version.status === 'failed' && (
         <div className="error-box" role="alert">
           {version.error ?? 'Training failed'}
@@ -46,7 +57,7 @@ export function VersionDetail({ useCase, version }: { useCase: string; version: 
           <h3>Evaluation</h3>
           <StateView loading={metrics.isPending} error={metrics.error} empty={!report} emptyMessage="Not evaluated yet">
             {report && (
-              <EvaluationReport report={report} configuredIntentThreshold={ontology.data?.ontology.thresholds?.intent} />
+              <EvaluationReport report={report} lang={lang} configuredIntentThreshold={ontology.data?.ontology.thresholds?.intent} />
             )}
           </StateView>
         </>

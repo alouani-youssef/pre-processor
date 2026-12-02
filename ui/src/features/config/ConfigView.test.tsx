@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ConfigView } from './ConfigView'
@@ -6,7 +7,7 @@ import { ConfigView } from './ConfigView'
 const ontology = {
   name: 'demo',
   version: 3,
-  languages: ['en'],
+  languages: ['en', 'fr'],
   thresholds: { language: 0.5, intent: 0.5, slot: 0.5 },
   intents: [{ name: 'reservation.create', description: 'Create a booking' }],
   entities: [
@@ -21,7 +22,13 @@ const ontology = {
   labels: [{ name: 'tone', allowed_values: ['polite', 'rude'], groups: { nice: ['polite'] } }],
   slots: { 'reservation.create': [{ name: 'size', accepted_entities: ['party_size'], required: true }] },
 }
-const detail = { name: 'demo', ontology_version: 3, revision: 'abcdef0123456789', ontology, datasets: {} }
+const detail = {
+  name: 'demo',
+  ontology_version: 3,
+  revision: 'abcdef0123456789',
+  ontology,
+  datasets: { en: { train: true, eval: true }, fr: { train: true, eval: false } },
+}
 const version = (over: object) => ({ model: 'demo:v1', version: 'v1', active: null, has_artifacts: true, has_evaluation: false, ...over })
 const metrics = { model: 'demo:v1', evaluation: { recommended_thresholds: { language: 0.4, intent: 0.2, slot: 0.3 } } }
 
@@ -89,5 +96,50 @@ describe('ConfigView', () => {
     renderView([version({})])
     const row = await screen.findByRole('row', { name: /^intent/ })
     expect(within(row).getByText('—')).toBeInTheDocument()
+  })
+
+  it('indexes the sections with anchors', async () => {
+    renderView([])
+    const index = await screen.findByRole('navigation', { name: 'Sections' })
+    for (const [name, id] of [
+      ['Thresholds', 'cfg-thresholds'],
+      ['Languages', 'cfg-languages'],
+      ['Intents', 'cfg-intents'],
+      ['Entities', 'cfg-entities'],
+      ['Labels', 'cfg-labels'],
+      ['Slots', 'cfg-slots'],
+    ]) {
+      expect(within(index).getByRole('link', { name })).toHaveAttribute('href', `#${id}`)
+      expect(document.getElementById(id)).not.toBeNull()
+    }
+  })
+
+  it('lists languages with their datasets', async () => {
+    renderView([])
+    const section = (await screen.findByRole('heading', { name: 'Languages', level: 2 })).closest('section')!
+    const fr = within(section).getByRole('row', { name: /^fr/ })
+    expect(within(fr).getByText('train')).toBeInTheDocument()
+    expect(within(fr).getByText('no eval')).toBeInTheDocument()
+    expect(within(section).getByRole('row', { name: /^en/ })).toHaveTextContent('eval')
+  })
+
+  it('filters entities by name or type', async () => {
+    renderView([])
+    const box = await screen.findByRole('searchbox', { name: 'Filter entities' })
+    await userEvent.type(box, 'ROOM')
+    expect(screen.getByRole('row', { name: /room/ })).toBeInTheDocument()
+    expect(screen.queryByRole('row', { name: /party_size/ })).not.toBeInTheDocument()
+    await userEvent.clear(box)
+    await userEvent.type(box, 'number')
+    expect(screen.getByRole('row', { name: /party_size/ })).toBeInTheDocument()
+    expect(screen.queryByRole('row', { name: /room/ })).not.toBeInTheDocument()
+  })
+
+  it('filters slot groups by intent', async () => {
+    renderView([])
+    const box = await screen.findByRole('searchbox', { name: 'Filter intents' })
+    await userEvent.type(box, 'cancel')
+    expect(screen.queryByRole('heading', { name: 'reservation.create', level: 3 })).not.toBeInTheDocument()
+    expect(screen.getByText('No intent matches.')).toBeInTheDocument()
   })
 })

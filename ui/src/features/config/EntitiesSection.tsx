@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Ontology, OntologyEntity } from '../../api/types'
 import { Table } from '../../components/Table'
 import { entityColor } from '../../theme/palette'
@@ -24,11 +25,25 @@ function Aliases({ aliases }: { aliases: OntologyEntity['aliases'] }) {
 }
 
 export function EntitiesSection({ ontology }: { ontology: Ontology }) {
+  const [filter, setFilter] = useState('')
+  const q = filter.trim().toLowerCase()
+  const rows = ontology.entities.filter((e) => e.name.toLowerCase().includes(q) || e.type.toLowerCase().includes(q))
   return (
     <section className={styles.section}>
-      <h2>Entities</h2>
+      <div className={styles.sectionHead}>
+        <h2>Entities</h2>
+        <input
+          type="search"
+          className={styles.filter}
+          placeholder="Filter by name or type…"
+          aria-label="Filter entities"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+      </div>
+      {rows.length === 0 && <p className="muted">No entity matches.</p>}
       <Table
-        rows={ontology.entities}
+        rows={rows}
         rowKey={(e) => e.name}
         columns={[
           {

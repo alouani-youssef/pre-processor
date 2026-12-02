@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Stat } from '../../components/Stat'
 import type {
   EvaluationReport as Report,
@@ -115,31 +114,40 @@ function LanguageReport({
   )
 }
 
+/** Language codes present in an evaluation report, in report order. */
+export function reportLanguages(report: Report | null | undefined): string[] {
+  return Object.keys(report?.languages ?? {})
+}
+
+/** The language picker; the caller places it (the version header). */
+export function LanguageSwitch({ languages, value, onChange }: { languages: string[]; value: string; onChange: (lang: string) => void }) {
+  return (
+    <div className="lang-switch seg" role="group" aria-label="Language">
+      {languages.map((l) => (
+        <button key={l} type="button" aria-pressed={l === value} onClick={() => onChange(l)}>
+          {l}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function EvaluationReport({
   report,
+  lang,
   configuredIntentThreshold,
 }: {
   report: Report
+  /** One of `reportLanguages(report)`. */
+  lang: string | undefined
   configuredIntentThreshold: number | undefined
 }) {
-  const languages = Object.keys(report.languages ?? {})
-  const [picked, setPicked] = useState<string | null>(null)
-  const lang = picked && languages.includes(picked) ? picked : languages[0]
-  if (!lang) return <p className="muted">No languages in this report</p>
+  if (!lang || !report.languages?.[lang]) return <p className="muted">No languages in this report</p>
   return (
-    <div>
-      <div className="lang-switch" role="group" aria-label="Language">
-        {languages.map((l) => (
-          <button key={l} type="button" aria-pressed={l === lang} onClick={() => setPicked(l)}>
-            {l}
-          </button>
-        ))}
-      </div>
-      <LanguageReport
-        lang={report.languages[lang]}
-        configuredThreshold={configuredIntentThreshold}
-        recommended={report.recommended_thresholds}
-      />
-    </div>
+    <LanguageReport
+      lang={report.languages[lang]}
+      configuredThreshold={configuredIntentThreshold}
+      recommended={report.recommended_thresholds}
+    />
   )
 }

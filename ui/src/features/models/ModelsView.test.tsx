@@ -172,4 +172,13 @@ describe('VersionDetail', () => {
     rerender(ui({ ...base, has_evaluation: true }))
     await waitFor(() => expect(urls().filter((u) => u.includes('/v1/metrics'))).toHaveLength(2))
   })
+
+  it('puts the language switch in the version header', async () => {
+    renderView([base])
+    const heading = await screen.findByRole('heading', { name: base.version })
+    const header = heading.closest('header')!
+    const group = await within(header).findByRole('group', { name: 'Language' })
+    await userEvent.click(within(group).getByRole('button', { name: 'fr' }))
+    expect(within(await headline()).getByText('92.3%')).toBeInTheDocument()
+  })
 })

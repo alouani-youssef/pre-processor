@@ -35,7 +35,10 @@ export function MetricTable({
   columns?: MetricColumn[]
 }) {
   const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(null)
-  const entries = Object.entries((rows ?? {}) as Record<string, Row>)
+  const [filter, setFilter] = useState('')
+  const all = Object.entries((rows ?? {}) as Record<string, Row>)
+  const q = filter.trim().toLowerCase()
+  const entries = all.filter(([name]) => name.toLowerCase().includes(q))
   const num = (row: Row, key: string) => (typeof row[key] === 'number' ? (row[key] as number) : null)
 
   if (sort) {
@@ -60,29 +63,43 @@ export function MetricTable({
     </th>
   )
 
-  if (entries.length === 0) return <p className="muted">No data</p>
+  if (all.length === 0) return <p className="muted">No data</p>
   return (
-    <table className="table">
-      <thead>
-        <tr>
-          {head('', label)}
-          {columns.map((c) => head(c.key, c.header))}
-        </tr>
-      </thead>
-      <tbody>
-        {entries.map(([name, row]) => {
-          const f1 = num(row, 'f1')
-          const low = f1 !== null && f1 < LOW_F1
-          return (
-            <tr key={name} data-low={low ? 'true' : undefined} className={low ? 'row-low' : undefined}>
-              <td>{name}</td>
-              {columns.map((c) => (
-                <td key={c.key}>{c.format(row[c.key])}</td>
-              ))}
+    <div className="metric-table">
+      <input
+        type="search"
+        className="table-filter"
+        placeholder={`Filter ${label.toLowerCase()}…`}
+        aria-label="Filter rows"
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      {entries.length === 0 ? (
+        <p className="muted">No row matches.</p>
+      ) : (
+        <table className="table">
+          <thead>
+            <tr>
+              {head('', label)}
+              {columns.map((c) => head(c.key, c.header))}
             </tr>
-          )
-        })}
-      </tbody>
-    </table>
+          </thead>
+          <tbody>
+            {entries.map(([name, row]) => {
+              const f1 = num(row, 'f1')
+              const low = f1 !== null && f1 < LOW_F1
+              return (
+                <tr key={name} data-low={low ? 'true' : undefined} className={low ? 'row-low' : undefined}>
+                  <td>{name}</td>
+                  {columns.map((c) => (
+                    <td key={c.key}>{c.format(row[c.key])}</td>
+                  ))}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      )}
+    </div>
   )
 }
