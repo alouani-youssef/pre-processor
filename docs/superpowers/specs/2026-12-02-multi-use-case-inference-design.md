@@ -47,7 +47,7 @@ A package wins over an artifact directory with the same version.
 
 | Route | Behaviour |
 |---|---|
-| `POST /v1/parse?model=<use_case>[:<version>]` | Body as before minus `model_version`. 422 when `model` is missing or malformed; 404 unknown use case or version; 503 when the use case has no servable model. |
+| `POST /v1/parse?model=<use_case>[:<version>]` | Body: `text`, `reference_time`, `timezone`, `options`. No `model_version` and no `language`: the language is always detected (503 without a detector). 422 when `model` is missing or malformed; 404 unknown use case or version; 503 when the use case has no servable model. |
 | `GET /v1/models` | `{"use_cases": [{"use_case", "active_version", "versions", "loaded"}]}` |
 | `POST /v1/training` | After training, the use case is rescanned in the running store; if its active version came from step 3 it moves to the new best version. Other use cases are untouched. No restart needed. |
 

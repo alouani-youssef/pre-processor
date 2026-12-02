@@ -241,7 +241,7 @@ def parse(
         ) from exc
 
     detector: LanguageDetector | None = getattr(request.app.state, "language_detector", None)
-    if body.language is None and detector is None:
+    if detector is None:  # the language is always detected
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "language model unavailable")
 
     return ParseResponse.from_inference(engine.parse(body.to_contract(), detector=detector))

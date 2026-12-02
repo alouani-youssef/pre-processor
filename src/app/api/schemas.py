@@ -134,8 +134,9 @@ class ParseOptionsSchema(_Schema):
 
 
 class ParseRequest(_Schema):
+    """Parse input. The language is always detected, so it is not part of the request."""
+
     text: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
-    language: LanguageCode | None = None
     reference_time: AwareDatetime
     timezone: str
     options: ParseOptionsSchema = Field(default_factory=ParseOptionsSchema)
@@ -152,7 +153,6 @@ class ParseRequest(_Schema):
     def to_contract(self) -> InferenceRequest:
         return InferenceRequest(
             text=self.text,
-            language=self.language,
             reference_time=self.reference_time,
             timezone=self.timezone,
             options=InferenceOptions(

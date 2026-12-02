@@ -289,7 +289,7 @@ Example response:
 
 **Use case identity.** A use case is `USE_CASES_DIR/<name>/def.yaml` whose `name:` equals `<name>`. Folders that disagree are not served and are reported by `/ready` as `inference:<name>`.
 
-**Multi-use-case inference.** `POST /v1/parse?model=<use_case>[:<version>]` selects the model with one required query parameter: the model name is the use case name, and the optional `:<version>` suffix pins a version (e.g. `reservation_management:v1.0.0`); without it the active version answers. A missing or malformed reference (`:v1`, `name:`, `a:b:c`) returns `422`. The body is the parse request (`text`, `language`, `reference_time`, `timezone`, `options`). Models are keyed by `(use_case, version)`. Each use case's active version is resolved as: `MODEL_VERSIONS` pin → active registry deployment → newest package → artifact version covering the most languages (newest first). Active versions load at startup and are never evicted; other versions load on first request and at most `MAX_LOADED_VERSIONS` of them stay in memory (LRU). Unknown use case or version: `404`; use case without a servable model, or a model that fails to load: `503`. The response `metadata` carries `use_case` and `model_version`.
+**Multi-use-case inference.** `POST /v1/parse?model=<use_case>[:<version>]` selects the model with one required query parameter: the model name is the use case name, and the optional `:<version>` suffix pins a version (e.g. `reservation_management:v1.0.0`); without it the active version answers. A missing or malformed reference (`:v1`, `name:`, `a:b:c`) returns `422`. The body is the parse request (`text`, `reference_time`, `timezone`, `options`). The language is always detected (layer 0) and cannot be supplied; without a working language detector `/v1/parse` returns `503`. Models are keyed by `(use_case, version)`. Each use case's active version is resolved as: `MODEL_VERSIONS` pin → active registry deployment → newest package → artifact version covering the most languages (newest first). Active versions load at startup and are never evicted; other versions load on first request and at most `MAX_LOADED_VERSIONS` of them stay in memory (LRU). Unknown use case or version: `404`; use case without a servable model, or a model that fails to load: `503`. The response `metadata` carries `use_case` and `model_version`.
 
 `GET /v1/models` returns `{"use_cases": [{"use_case", "active_version", "versions", "loaded"}]}`. It does not list evaluation runs or training jobs. `/ready` reports `inference` ok when at least one use case is served. Design: `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`.
 
@@ -705,7 +705,6 @@ Packages must be immutable after publication.
 ```
 {
   "text": "Book a table for 3 people tomorrow at 8 PM",
-  "language": "en",
   "reference_time": "2026-11-30T08:00:00Z",
   "timezone": "Africa/Casablanca",
   "options": {

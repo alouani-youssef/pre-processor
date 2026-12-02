@@ -190,4 +190,10 @@ def test_http_parse_and_models_endpoints(tmp_path: Path) -> None:
     assert client.post("/v1/parse", json=payload).status_code == 422  # model is required
     for bad in ("", ":1.0.0", "reservation_management:", "a:b:c", "../x"):
         assert client.post("/v1/parse", params={"model": bad}, json=payload).status_code == 422
+    # the language is always detected; it cannot be supplied
+    assert client.post(base, json={**payload, "language": "en"}).status_code == 422
+    app.state.language_detector = None
+    unavailable = client.post(base, json=payload)
+    assert unavailable.status_code == 503
+    assert unavailable.json() == {"detail": "language model unavailable"}
     assert client.post(base, json={**payload, "model_version": "1.0.0"}).status_code == 422
