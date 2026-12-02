@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import type { StudioSpan } from '../api/types'
+import { segment, spanEndsAt } from './annotations'
+
+const sp = (type: string, start: number, end: number, extra: Partial<StudioSpan> = {}): StudioSpan => ({
+  type,
+  value: '',
+  start,
+  end,
+  ...extra,
+})
+const join = (segs: { text: string }[]) => segs.map((s) => s.text).join('')
+
+describe('segment', () => {
+  it('no spans', () => {
+    const segs = segment('hello world', [])
+    expect(segs).toHaveLength(1)
+    expect(segs[0].text).toBe('hello world')
+    expect(segs[0].spans).toEqual([])
+    expect(join(segs)).toBe('hello world')
+  })
+
+  it('single span', () => {
+    const text = 'go to paris now'
+    const segs = segment(text, [sp('destination', 6, 11)])
+    expect(segs.map((s) => s.text)).toEqual(['go to ', 'paris', ' now'])
+    expect(segs[1].grouped).toBe(false)
+    expect(segs[1].spans).toHaveLength(1)
+    expect(join(segs)).toBe(text)
+  })
+
+  it('adjacent spans are not grouped', () => {
+    const text = 'abcd'
+    const segs = segment(text, [sp('a', 0, 2), sp('b', 2, 4)])
+    expect(segs).toHaveLength(2)
+    expect(segs.every((s) => !s.grouped)).toBe(true)
+    expect(join(segs)).toBe(text)
+  })
+
+  it('overlap', () => {
+    const text = 'a'.repeat(26) + 'tomorrow at 8 PM'
+    const segs = segment(text, [sp('date', 26, 42), sp('time', 26, 42)])
+    expect(segs).toHaveLength(2)
+    expect(segs[1].spans).toHaveLength(2)
+    expect(segs[1].grouped).toBe(true)
+    expect(segs[0].grouped).toBe(false)
+    expect(join(segs)).toBe(text)
+  })
+
+  it('nested', () => {
+    const text = '0123456789'
+    const segs = segment(text, [sp('outer', 0, 10), sp('inner', 3, 5)])
+    expect(segs.map((s) => s.text)).toEqual(['012', '34', '56789'])
+    expect(segs.every((s) => s.grouped)).toBe(true)
+    expect(join(segs)).toBe(text)
+  })
+
+  it('span at end of text', () => {
+    const text = 'go to paris'
+    const segs = segment(text, [sp('destination', 6, 11)])
+    expect(segs.map((s) => s.text)).toEqual(['go to ', 'paris'])
+    expect(segs[1].spans).toHaveLength(1)
+    expect(join(segs)).toBe(text)
+  })
+
+  it('astral', () => {
+    const text = '😀 book for Zoé'
+    const segs = segment(text, [sp('person', 11, 14)])
+    expect(segs[segs.length - 1].text).toBe('Zoé')
+    expect(segs[segs.length - 1].spans).toHaveLength(1)
+    expect(join(segs)).toBe(text)
+  })
+
+  it('invalid spans are skipped', () => {
+    const text = 'go to paris'
+    const segs = segment(text, [sp('destination', 6, 11, { invalid: true })])
+    expect(segs).toHaveLength(1)
+    expect(segs[0].spans).toEqual([])
+    expect(join(segs)).toBe(text)
+  })
+})
+
+describe('spanEndsAt', () => {
+  it('returns spans ending at the segment end', () => {
+    const segs = segment('0123456789', [sp('outer', 0, 10), sp('inner', 3, 5)])
+    expect(spanEndsAt(segs[1]).map((s) => s.type)).toEqual(['inner'])
+    expect(spanEndsAt(segs[2]).map((s) => s.type)).toEqual(['outer'])
+    expect(spanEndsAt(segs[0])).toEqual([])
+  })
+})
