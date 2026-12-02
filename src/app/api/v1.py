@@ -1,4 +1,5 @@
-"""`/v1` layer-0 endpoints: detect, normalize, tokenize, process, languages.
+"""`/v1` endpoints: layer 0 (detect, normalize, tokenize, process, languages), models,
+model metrics, evaluation and parse.
 
 Design: docs/superpowers/specs/2026-11-30-api-endpoints-design.md
 
@@ -11,7 +12,6 @@ from typing import Annotated, Any
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from fastapi import Path as PathParam
 
 from app.artifacts import latest_artifact_version, read_model_metrics
 from app.core.contracts import SUPPORTED_LANGUAGES
@@ -35,9 +35,9 @@ from app.use_cases.catalog import (
 )
 from settings import get_settings
 
+from .docs import error_responses
 from .schemas import (
     DetectResponse,
-    EvaluationRequest,
     LanguageInfo,
     LanguagesResponse,
     ModelInfo,
@@ -52,7 +52,7 @@ from .schemas import (
     TokenResponse,
 )
 
-router = APIRouter(prefix="/v1", tags=["language"])
+router = APIRouter(prefix="/v1")
 
 _CAPABILITY_ORDER: tuple[Capability, ...] = ("detection", "normalization", "tokenization")
 
@@ -96,19 +96,29 @@ ModelQuery = Annotated[
 ]
 
 
-@router.post("/detect")
+@router.post(
+    "/detect",
+    tags=["language"],
+    summary="Detect the language",
+    responses=error_responses(503),
+)
 def detect(body: TextRequest, detector: Detector) -> DetectResponse:
     """Identify the message language. Never guesses: `unsupported` or `uncertain` instead."""
     return DetectResponse.from_detection(detector.detect(body.text))
 
 
-@router.post("/normalize")
+@router.post("/normalize", tags=["language"], summary="Normalize text")
 def normalize_text(body: TextRequest) -> NormalizeResponse:
     """Normalize the text, with a per-character map back to the original. Language-independent."""
     return NormalizeResponse.from_normalized(normalize(body.text))
 
 
-@router.post("/tokenize")
+@router.post(
+    "/tokenize",
+    tags=["language"],
+    summary="Detect the language and tokenize",
+    responses=error_responses(503),
+)
 def tokenize(body: TextRequest, detector: Detector, processor: Processor) -> TokenizeResponse:
     """Detect the language, then tokenize in original offsets if it was detected."""
     detection = detector.detect(body.text)
@@ -119,7 +129,12 @@ def tokenize(body: TextRequest, detector: Detector, processor: Processor) -> Tok
     return TokenizeResponse(detection=DetectResponse.from_detection(detection), tokens=tokens)
 
 
-@router.post("/process")
+@router.post(
+    "/process",
+    tags=["language"],
+    summary="Run layer 0",
+    responses=error_responses(503),
+)
 def process(body: TextRequest, detector: Detector, processor: Processor) -> ProcessResponse:
     """Run layer 0: detection, normalization, and tokenization for a detected language."""
     detection = detector.detect(body.text)
@@ -136,7 +151,7 @@ def process(body: TextRequest, detector: Detector, processor: Processor) -> Proc
     )
 
 
-@router.get("/languages")
+@router.get("/languages", tags=["language"], summary="List supported languages")
 def languages() -> LanguagesResponse:
     """Supported languages and what layer 0 can do for each."""
     return LanguagesResponse(
@@ -150,7 +165,12 @@ def languages() -> LanguagesResponse:
     )
 
 
-@router.get("/models")
+@router.get(
+    "/models",
+    tags=["models"],
+    summary="List servable models",
+    responses=error_responses(503),
+)
 def models(store: Store) -> ModelsResponse:
     """Every servable model as `<use_case>:<version>`; per use case the active one first."""
     entries: list[ModelInfo] = []
@@ -171,14 +191,18 @@ def models(store: Store) -> ModelsResponse:
         )
     return ModelsResponse(models=entries)
 
+@router.get(
+    "/models/metrics",
+    tags=["models"],
+    summary="Get a model's metrics",
+    responses=error_responses(404, 503),
+)
+def model_metrics(store: Store, model: ModelQuery) -> ModelMetricsResponse:
+    """Evaluation report and training metrics of `?model=<use_case>[:<version>]`.
 
-
-@router.get("/models/{model}/metrics")
-def model_metrics(
-    model: Annotated[str, PathParam(max_length=201, pattern=REFERENCE_PATTERN)],
-    store: Store,
-) -> ModelMetricsResponse:
-    """Evaluation and training metrics of `<use_case>:<version>` (`latest` = active)."""
+    A bare name or the `latest` tag selects the use case's active version; the response's
+    `model` is the resolved reference.
+    """
     use_case, version = parse_reference(model)
     if use_case not in store.use_cases():
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown use case: {use_case}")
@@ -191,17 +215,32 @@ def model_metrics(
     )
 
 
-@router.post("/evaluate")
-def evaluate(body: EvaluationRequest) -> dict[str, Any]:
-    """Evaluate a registered use case against its language-specific eval datasets."""
+@router.post(
+    "/evaluate",
+    tags=["evaluation"],
+    summary="Evaluate a model version",
+    responses=error_responses(404),
+)
+def evaluate(
+    request: Request,
+    model: ModelQuery,
+    calibrate: Annotated[
+        bool, Query(description="Also calibrate the intent and slot thresholds")
+    ] = True,
+) -> dict[str, Any]:
+    """Evaluate `?model=<use_case>[:<version>]` against its language-specific eval datasets.
+
+    A bare name or the `latest` tag selects the use case's active version.
+    """
+    use_case_name, version = parse_reference(model)
     settings = get_settings()
     try:
-        use_case = load_registered_use_case(settings.use_cases_dir, body.use_case)
+        use_case = load_registered_use_case(settings.use_cases_dir, use_case_name)
     except UseCaseNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "registered use case not found") from exc
     except (UseCaseValidationError, UseCaseNameMismatchError) as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
-    use_case_dir = settings.use_cases_dir / body.use_case
+    use_case_dir = settings.use_cases_dir / use_case_name
 
     eval_paths = {lang: use_case_dir / lang / "eval.yaml" for lang in use_case.languages}
     missing_datasets = [str(path) for path in eval_paths.values() if not path.is_file()]
@@ -211,19 +250,21 @@ def evaluate(body: EvaluationRequest) -> dict[str, Any]:
             f"evaluation dataset not found: {', '.join(missing_datasets)}",
         )
 
-    try:
+    if version is None:  # `latest`: the version /v1/parse serves, else the newest on disk
+        store: ModelStore | None = getattr(request.app.state, "model_store", None)
         version = (
-            body.version
+            (store.active_version(use_case.name) if store is not None else None)
             or settings.model_versions.get(use_case.name)
             or latest_artifact_version(
                 settings.artifacts_dir, use_case.name, list(use_case.languages)
             )
         )
-        if version is None:
-            raise HTTPException(
-                status.HTTP_404_NOT_FOUND,
-                "no complete versioned artifacts found for this use case",
-            )
+    if version is None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, f"no trained model for use case: {use_case_name}"
+        )
+
+    try:
         with httpx.Client(timeout=settings.duckling_timeout_seconds) as client:
             extract_fn = default_extractor(use_case, client, settings.duckling_url)
             return evaluate_all(
@@ -232,15 +273,22 @@ def evaluate(body: EvaluationRequest) -> dict[str, Any]:
                 version=version,
                 eval_paths=eval_paths,
                 extract_fn=extract_fn,
-                calibrate=body.calibrate,
+                calibrate=calibrate,
             )
     except FileNotFoundError as exc:
         raise HTTPException(
-            status.HTTP_404_NOT_FOUND, f"evaluation artifact not found: {exc.filename or exc}"
+            status.HTTP_404_NOT_FOUND,
+            f"unknown model: {format_reference(use_case_name, version)} "
+            f"(missing {exc.filename or exc})",
         ) from exc
 
 
-@router.post("/parse")
+@router.post(
+    "/parse",
+    tags=["inference"],
+    summary="Parse a message",
+    responses=error_responses(404, 503),
+)
 def parse(
     body: ParseRequest,
     request: Request,

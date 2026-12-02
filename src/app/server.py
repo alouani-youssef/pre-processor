@@ -1,11 +1,13 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from importlib.metadata import version
 
 import httpx
 from fastapi import FastAPI
 
 from settings import get_settings
 
+from .api.docs import API_DESCRIPTION, OPENAPI_TAGS
 from .api.training import refresh_served_models
 from .api.training import router as training_router
 from .api.v1 import router as v1_router
@@ -56,7 +58,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
-    application = FastAPI(title="pre-processor", lifespan=lifespan)
+    application = FastAPI(
+        title="pre-processor",
+        version=version("app"),
+        description=API_DESCRIPTION,
+        openapi_tags=OPENAPI_TAGS,
+        lifespan=lifespan,
+    )
     application.include_router(router)
     application.include_router(v1_router)
     application.include_router(training_router)

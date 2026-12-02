@@ -19,6 +19,7 @@ from app.training.service import TrainingError
 from app.use_cases.catalog import dataset_availability, discover_use_cases, load_registered_use_case
 from settings import Settings, get_settings
 
+from .docs import error_responses
 from .schemas import (
     TrainingAcceptedResponse,
     TrainingRequest,
@@ -68,7 +69,7 @@ def get_training_jobs(request: Request) -> TrainingJobs:
 Jobs = Annotated[TrainingJobs, Depends(get_training_jobs)]
 
 
-@router.get("/use-cases")
+@router.get("/use-cases", summary="List use cases")
 def list_use_cases(request: Request) -> UseCasesResponse:
     """Registered use cases, their datasets, which languages can be trained, and their models."""
     settings = get_settings()
@@ -96,7 +97,10 @@ def list_use_cases(request: Request) -> UseCasesResponse:
 
 
 @router.post(
-    "/training", status_code=status.HTTP_202_ACCEPTED, response_model=TrainingAcceptedResponse
+    "/training",
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Queue training",
+    responses=error_responses(404, 409),
 )
 def train(body: TrainingRequest, jobs: Jobs) -> TrainingAcceptedResponse:
     """Queue training and return the model reference at once; poll `status_url` for progress.
@@ -117,7 +121,9 @@ def train(body: TrainingRequest, jobs: Jobs) -> TrainingAcceptedResponse:
     )
 
 
-@router.get("/training/{model}")
+@router.get(
+    "/training/{model}", summary="Get a training job's status", responses=error_responses(404)
+)
 def training_status(model: ModelPath, jobs: Jobs) -> TrainingStatusResponse:
     """Status of the training job (or trained version) for `<use_case>:<version>`."""
     use_case, version = parse_reference(model)

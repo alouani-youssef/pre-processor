@@ -222,7 +222,10 @@ class ParseLabelSchema(_Schema):
 
 
 class ParseMetadataSchema(_Schema):
-    model: str | None  # resolved reference, e.g. `reservation_management:v1.1.0`
+    model: str | None = Field(
+        description="Resolved reference of the model that answered",
+        examples=["reservation_management:v1.1.0"],
+    )
     use_case: str | None
     model_version: str | None
     processing_time_ms: float
@@ -270,23 +273,18 @@ def _to_intent_schema(candidate: IntentCandidate) -> ParseIntentSchema:
 
 
 class ModelInfo(_Schema):
-    model: str  # `<use_case>:<version>`, usable as `/v1/parse?model=`
+    model: str = Field(
+        description="`<use_case>:<version>`, usable as `?model=` on `/v1/parse` and "
+        "`/v1/models/metrics`"
+    )
     use_case: str
     version: str
-    active: bool  # what `<use_case>:latest` resolves to
-    loaded: bool
+    active: bool = Field(description="Whether `<use_case>:latest` resolves to this version")
+    loaded: bool = Field(description="Whether the version is loaded in memory")
 
 
 class ModelsResponse(_Schema):
     models: list[ModelInfo]
-
-
-class EvaluationRequest(_Schema):
-    use_case: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
-    version: str | None = Field(
-        default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$"
-    )
-    calibrate: bool = True
 
 
 class TrainingRequest(_Schema):
@@ -303,7 +301,7 @@ class EvaluationStatusSchema(_Schema):
 
 
 class TrainingStatusResponse(_Schema):
-    model: str  # `<use_case>:<version>`; also the job id
+    model: str = Field(description="`<use_case>:<version>`; also the job id")
     use_case: str
     version: str
     status: Literal["queued", "training", "evaluating", "succeeded", "failed"]
@@ -320,8 +318,10 @@ class TrainingAcceptedResponse(_Schema):
     accepted: bool
     model: str
     status: str
-    reused: bool  # true when these training inputs already have a version or a running job
-    status_url: str
+    reused: bool = Field(
+        description="True when these training inputs already have a version or a running job"
+    )
+    status_url: str = Field(description="Poll this for the job status")
 
 
 class UseCaseInfo(_Schema):
@@ -340,7 +340,14 @@ class UseCasesResponse(_Schema):
 
 
 class ModelMetricsResponse(_Schema):
-    model: str
-    evaluation: dict[str, Any] | None  # end-to-end evaluation report, null until evaluated
-    evaluated_at: str | None
-    training: dict[str, dict[str, Any]]  # {"classifiers": {lang: ...}, "slots": {lang: ...}}
+    model: str = Field(
+        description="Resolved reference `<use_case>:<version>` (`latest` is never returned)",
+        examples=["reservation_management:v1.0.0"],
+    )
+    evaluation: dict[str, Any] | None = Field(
+        description="End-to-end evaluation report; null until the version has been evaluated"
+    )
+    evaluated_at: str | None = Field(description="When the evaluation report was written")
+    training: dict[str, dict[str, Any]] = Field(
+        description='Training-time metrics: `{"classifiers": {lang: ...}, "slots": {lang: ...}}`'
+    )

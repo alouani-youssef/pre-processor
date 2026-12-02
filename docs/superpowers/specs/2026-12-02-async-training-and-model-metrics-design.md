@@ -18,7 +18,7 @@ Builds on: `2026-12-02-multi-use-case-inference-design.md` (model references `<u
 | `GET /v1/use-cases` | Registered use cases: `name`, `ontology_version`, `languages`, per-language `datasets` (`train`/`eval` present), `trainable_languages` (both present), and `models` (servable references). Folders that fail to load are listed with `valid: false` and `error`. |
 | `POST /v1/training` | Validates synchronously (404 unknown use case or dataset, 422 invalid ontology, datasets, language or version, 409 version bound to other inputs), then answers `202` with `{"accepted": true, "model": "<use_case>:<version>", "status", "reused", "status_url"}`. |
 | `GET /v1/training/{model}` | Job status for a `<use_case>:<version>` reference. 404 when neither a job nor a trained version exists. |
-| `GET /v1/models/{model}/metrics` | `{"model", "evaluation", "evaluated_at", "training"}` for a servable reference (`latest` allowed). `evaluation` is the end-to-end report, `null` until it exists; `training` holds the per-language classifier and slot metrics written at training time. |
+| `GET /v1/models/metrics?model=<use_case>[:<version>]` | `{"model", "evaluation", "evaluated_at", "training"}` for a servable reference (bare name or `latest` = active version). `evaluation` is the end-to-end report, `null` until it exists; `training` holds the per-language classifier and slot metrics written at training time. |
 
 ## Training job lifecycle
 

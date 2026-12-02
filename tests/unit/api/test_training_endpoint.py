@@ -62,7 +62,7 @@ def test_training_is_accepted_then_status_and_metrics(
     # served without restart, and its metrics are readable by reference or `latest`
     assert client.get("/v1/models").json()["models"][0]["model"] == f"{UC}:v1"
     for ref in (f"{UC}:v1", f"{UC}:latest", UC):
-        metrics = client.get(f"/v1/models/{ref}/metrics")
+        metrics = client.get("/v1/models/metrics", params={"model": ref})
         assert metrics.status_code == 200
         data = metrics.json()
         assert data["model"] == f"{UC}:v1"
@@ -89,9 +89,28 @@ def test_training_errors(setup: tuple[TestClient, Settings]) -> None:
 
 def test_metrics_unknown_model(setup: tuple[TestClient, Settings]) -> None:
     client, _ = setup
-    assert client.get(f"/v1/models/{UC}:nope/metrics").status_code == 404
-    assert client.get(f"/v1/models/{UC}/metrics").status_code == 404  # nothing trained yet
-    assert client.get("/v1/models/unknown/metrics").status_code == 404
+    def get(model: str) -> int:
+        return client.get("/v1/models/metrics", params={"model": model}).status_code
+
+    assert get(f"{UC}:nope") == 404
+    assert get(UC) == 404  # nothing trained yet
+    assert get("unknown") == 404
+    assert get("bad:ref:x") == 422
+    assert client.get("/v1/models/metrics").status_code == 422  # `model` is required
+
+
+def test_openapi_documents_metrics_query_and_errors(setup: tuple[TestClient, Settings]) -> None:
+    client, _ = setup
+    spec = client.get("/openapi.json").json()
+    assert "/v1/models/{model}/metrics" not in spec["paths"]
+    op = spec["paths"]["/v1/models/metrics"]["get"]
+    assert op["tags"] == ["models"]
+    assert [(p["name"], p["in"], p["required"]) for p in op["parameters"]] == [
+        ("model", "query", True)
+    ]
+    assert {"200", "404", "422", "503"} <= set(op["responses"])
+    assert spec["paths"]["/v1/parse"]["post"]["tags"] == ["inference"]
+    assert {t["name"] for t in spec["tags"]} >= {"language", "inference", "models", "training"}
 
 
 def test_list_use_cases(setup: tuple[TestClient, Settings]) -> None:
