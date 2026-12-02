@@ -1,0 +1,18 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { Placeholder } from './features/use-case/Placeholder'
+import { UseCaseShell } from './features/use-case/UseCaseShell'
+import { UseCaseList } from './features/use-cases/UseCaseList'
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<UseCaseList />} />
+      <Route path="/:useCase" element={<UseCaseShell />}>
+        <Route index element={<Navigate to="data" replace />} />
+        <Route path="data" element={<Placeholder title="Data" />} />
+        <Route path="config" element={<Placeholder title="Config" />} />
+        <Route path="models/:version?" element={<Placeholder title="Models" />} />
+      </Route>
+    </Routes>
+  )
+}

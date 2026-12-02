@@ -1,0 +1,85 @@
+import { useQuery } from '@tanstack/react-query'
+import { getJson } from './client'
+import type {
+  DatasetResponse,
+  ModelMetricsResponse,
+  ModelsResponse,
+  TrainingRecord,
+  TrainingStatusResponse,
+  UseCaseDetailResponse,
+  UseCasesResponse,
+  VersionsResponse,
+} from './types'
+
+const enc = encodeURIComponent
+
+export function useUseCases() {
+  return useQuery({
+    queryKey: ['use-cases'],
+    queryFn: () => getJson<UseCasesResponse>('/v1/use-cases'),
+  })
+}
+
+export function useModels() {
+  return useQuery({
+    queryKey: ['models'],
+    queryFn: () => getJson<ModelsResponse>('/v1/models'),
+    retry: false,
+  })
+}
+
+export function useOntology(name: string) {
+  return useQuery({
+    queryKey: ['use-case', name],
+    queryFn: () => getJson<UseCaseDetailResponse>(`/v1/use-cases/${enc(name)}`),
+  })
+}
+
+export function useDataset(name: string, lang: string, split: string) {
+  return useQuery({
+    queryKey: ['dataset', name, lang, split],
+    queryFn: () =>
+      getJson<DatasetResponse>(`/v1/use-cases/${enc(name)}/datasets/${enc(lang)}/${enc(split)}`),
+  })
+}
+
+const ACTIVE_JOB = new Set(['queued', 'running', 'training'])
+
+export function useVersions(name: string, { poll }: { poll: boolean }) {
+  return useQuery({
+    queryKey: ['versions', name],
+    queryFn: () => getJson<VersionsResponse>(`/v1/use-cases/${enc(name)}/versions`),
+    refetchInterval: (query) => {
+      if (!poll) return false
+      const versions = query.state.data?.versions ?? []
+      const busy = versions.some(
+        (v) =>
+          (v.status != null && ACTIVE_JOB.has(v.status)) ||
+          (v.evaluation?.status != null && ACTIVE_JOB.has(v.evaluation.status)),
+      )
+      return busy ? 3000 : false
+    },
+  })
+}
+
+export function useTrainingRecord(model: string) {
+  return useQuery({
+    queryKey: ['training-record', model],
+    queryFn: () => getJson<TrainingRecord>(`/v1/models/${enc(model)}/training`),
+  })
+}
+
+export function useMetrics(model: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['metrics', model],
+    queryFn: () => getJson<ModelMetricsResponse>(`/v1/metrics?model=${enc(model)}`),
+    enabled,
+  })
+}
+
+export function useJobStatus(model: string) {
+  return useQuery({
+    queryKey: ['job-status', model],
+    queryFn: () => getJson<TrainingStatusResponse>(`/v1/training/${enc(model)}`),
+  })
+}

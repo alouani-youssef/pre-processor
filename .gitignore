@@ -21,3 +21,6 @@ models/
 # Trained models and metrics (Phase 7 packages them)
 artifacts/
 jobs/
+# Studio UI
+ui/node_modules
+ui/dist
