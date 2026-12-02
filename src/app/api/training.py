@@ -2,8 +2,9 @@
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 
-from app.inference.store import load_model_store
+from app.inference.store import ModelStore, refresh_use_case
 from app.training.service import TrainingError, run_training
+from app.use_cases.catalog import load_registered_use_case
 from settings import Settings, get_settings
 
 from .schemas import TrainingRequest, TrainingResponse
@@ -11,23 +12,18 @@ from .schemas import TrainingRequest, TrainingResponse
 router = APIRouter(prefix="/v1", tags=["training"])
 
 
-def _serves_use_case(settings: Settings, use_case_dir_name: str) -> bool:
-    trained = (settings.use_cases_dir / use_case_dir_name / "def.yaml").resolve()
-    return trained == settings.use_case_path.resolve()
-
-
-def _reload_model_store(app: FastAPI, settings: Settings) -> None:
-    """Swap in a freshly loaded store so new artifacts are served without a restart."""
-    store, statuses = load_model_store(
-        settings,
-        client=getattr(app.state, "http_client", None),  # type: ignore[arg-type]
-        detector=getattr(app.state, "language_detector", None),
-        db_engine=getattr(app.state, "db_engine", None),
-    )
-    app.state.model_store = store
+def _refresh_served_models(app: FastAPI, settings: Settings, use_case_name: str) -> None:
+    """Rescan the trained use case so new versions are served without a restart."""
+    store: ModelStore | None = getattr(app.state, "model_store", None)
+    if store is None:
+        return
+    use_case = load_registered_use_case(settings.use_cases_dir, use_case_name)
+    refresh_use_case(store, settings, use_case, getattr(app.state, "db_engine", None))
     readiness = getattr(app.state, "readiness", None)
     if readiness is not None and hasattr(readiness, "update_static"):
-        readiness.update_static({**getattr(app.state, "language_statuses", {}), **statuses})
+        readiness.update_static(
+            {**getattr(app.state, "language_statuses", {}), **store.statuses()}
+        )
 
 
 @router.post("/training", response_model=TrainingResponse)
@@ -43,8 +39,7 @@ def train(body: TrainingRequest, request: Request) -> TrainingResponse:
         )
     except TrainingError as exc:
         raise HTTPException(exc.status_code, str(exc)) from exc
-    if _serves_use_case(settings, body.use_case):
-        _reload_model_store(request.app, settings)
+    _refresh_served_models(request.app, settings, body.use_case)
     return TrainingResponse(
         model_version=result.version,
         trained=result.trained,

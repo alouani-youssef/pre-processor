@@ -1,5 +1,7 @@
 # Multi Use Case Evaluation Implementation Plan
 
+> **Superseded in part (2026-12-02):** inference is now multi-use-case — `POST /v1/parse?model=<use_case>[:<version>]`, a `(use_case, version)` model store and per-use-case `/v1/models`. See `2026-12-02-multi-use-case-inference-design.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Register use cases under `uses_cases/`, make eval dataset lookup follow the selected use case, and expose a synchronous evaluation endpoint.

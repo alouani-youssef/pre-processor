@@ -224,7 +224,7 @@ src/app/
 
 A directory is created only when its phase builds it.
 
-Use-case data is registered in the repository filesystem under `uses_cases/<name>/`. Each directory contains `def.yaml` and one directory per language, with `train.yaml` and `eval.yaml` datasets in each language directory.
+Use-case data is registered in the repository filesystem under `uses_cases/<name>/`, where `<name>` must equal the `name:` declared in `def.yaml` (one identifier for training, evaluation and inference). Each directory contains `def.yaml` and one directory per language, with `train.yaml` and `eval.yaml` datasets in each language directory.
 
 The synchronous `POST /v1/training` endpoint trains classifiers and slot taggers for a registered use case. It accepts an optional language (`all`, `en`, or `fr`) and model version. When the version is omitted, the service generates a timestamped version. Training inputs are fingerprinted from the use-case definition and selected train splits; an unchanged fingerprint reuses the prior version without retraining. Evaluation data alone does not create a new model version.
 
@@ -236,4 +236,6 @@ artifacts/<use_case>/<model_version>/
   slots/<language>/
 ```
 
-The API publishes both model families together after training succeeds. Package building, evaluation, and the development inference fallback resolve the same versioned directory.
+The API publishes both model families together after training succeeds. Package building, evaluation, and inference resolve the same versioned directory.
+
+Inference serves all registered use cases from one process. `app.inference.store.ModelStore` keys engines by `(use_case, version)`: each use case's active version is loaded at startup, other versions load on first request and are kept in a bounded LRU cache. `POST /v1/training` rescans only the trained use case, so new versions are served without a restart. Requests go to `POST /v1/parse?model=<use_case>[:<version>]`. Design: `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`.

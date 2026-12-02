@@ -151,6 +151,21 @@ Layer 0 (language) is served under `/v1`. Every `POST` takes `{"text": "..."}` (
 | `POST /v1/process`   | `detection`, `normalized` and `tokens` in one call                                                           |
 | `GET /v1/languages`  | supported languages and their capabilities                                                                   |
 
+Inference (all layers) is served per use case and model version:
+
+| Endpoint                                  | Returns                                                                                   |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `POST /v1/parse?model=<use_case>[:<version>]` | intent, entities, slots, labels; `metadata.use_case` and `metadata.model_version` say which model answered |
+| `GET /v1/models`                          | every registered use case with its `active_version`, available `versions` and `loaded` versions |
+| `POST /v1/training`                       | trains a use case; the running server picks up the new version without a restart         |
+
+Every use case under `USE_CASES_DIR` is served at once. Its folder name must equal the `name:` in its `def.yaml`; that name is the model name in `/v1/parse?model=<use_case>[:<version>]` (like a Docker image tag) and the `use_case` field in training and evaluation requests. `model=reservation_management:v1.0.0` pins a version; `model=reservation_management` uses the use case's active version (`MODEL_VERSIONS` pin, then the registry deployment, then the newest package or the artifact version covering the most languages). Only active versions load at startup; others load on first use. Unknown use case or version gives 404; a use case with no trained model gives 503. A version trained for one language only answers that language; other languages get an empty result. See `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`.
+
+```bash
+curl -s 'localhost:3000/v1/parse?model=reservation_management:v1.0.0' -H 'content-type: application/json' \
+  -d '{"text": "Book a table for 4 tomorrow at 8pm", "reference_time": "2026-12-02T08:00:00Z", "timezone": "Africa/Casablanca"}'
+```
+
 The engine detects the language itself and never guesses: `unsupported` and `uncertain` are 200 answers with `tokens: null`. A model that failed to load gives 503 on the endpoints that need it.
 
 ```bash
@@ -241,9 +256,11 @@ All settings are read from environment variables, then from `.env` (see `src/set
 | `DUCKLING_PORT`            | `8000`                                              | Host port compose publishes Duckling on                   |
 | `DUCKLING_URL`             | `http://localhost:8000`                             | Duckling base URL (`http://duckling:8000` inside compose) |
 | `DUCKLING_TIMEOUT_SECONDS` | `5`                                                 | HTTP timeout for Duckling calls                           |
-| `USE_CASE_PATH`            | `uses_cases/reservation_management/def.yaml`             | Active use-case ontology                                  |
+| `USE_CASE_PATH`            | `uses_cases/reservation_management/def.yaml`        | Default ontology for the offline CLIs (the server serves every use case) |
 | `USE_CASES_DIR`            | `uses_cases`                                        | Filesystem registry of available use cases                |
 | `ARTIFACTS_DIR`            | `artifacts`                                         | Root for versioned model artifacts and packages          |
+| `MODEL_VERSIONS`           | `{}`                                                | Per-use-case version pins (JSON), e.g. `{"reservation_management": "v1.0.0"}` |
+| `MAX_LOADED_VERSIONS`      | `4`                                                 | Non-active model versions kept in memory (least recently used evicted) |
 | `FASTTEXT_MODEL_PATH`      | `models/lid.176.ftz`                                | FastText language identification model                    |
 | `SPACY_MODELS`             | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy model package per language (JSON)                   |
 | `LANGUAGE_THRESHOLD`       | `0.80`                                              | Minimum relative EN/FR confidence for `detected`          |
@@ -307,13 +324,13 @@ A **use case** is one YAML ontology, for example `uses_cases/reservation_managem
 
 Every dataset declares a fixed `reference_time` and timezone, so expected values for relative dates ("tomorrow") stay correct over time. Supported languages are **English and French**. The `ar/` data is kept for later.
 
-The evaluation CLI accepts an ontology path with `--use-case` and an optional `--version`; absent an explicit version it uses `MODEL_VERSION` or the latest complete artifact version. It reads each configured language's `eval.yaml` from the same use-case directory as that ontology. The synchronous `POST /v1/evaluate` endpoint accepts a registered use-case directory name, an optional model `version`, and an optional `calibrate` flag (default `true`):
+The evaluation CLI accepts an ontology path with `--use-case` and an optional `--version`; absent an explicit version it uses the use case's `MODEL_VERSIONS` pin or the latest complete artifact version. It reads each configured language's `eval.yaml` from the same use-case directory as that ontology. The synchronous `POST /v1/evaluate` endpoint accepts a registered use-case name (folder name = `def.yaml` `name:`), an optional model `version`, and an optional `calibrate` flag (default `true`):
 
 ```json
 {"use_case": "reservation", "version": "20261202T134501123456Z", "calibrate": false}
 ```
 
-It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. It returns `404` when the use case, ontology, dataset, or required artifact is missing, and `422` when the ontology is invalid. `GET /v1/models` continues to list model versions loaded by the inference process; it is not a use-case or training-job registry.
+It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. It returns `404` when the use case, ontology, dataset, or required artifact is missing, and `422` when the ontology is invalid. `GET /v1/models` lists, per registered use case, the active version, the servable versions and the versions currently loaded; it is not a training-job registry.
 
 ## Development
 

@@ -1,5 +1,7 @@
 # Multi use case evaluation and API
 
+> **Superseded in part (2026-12-02):** inference is now multi-use-case — `POST /v1/parse?model=<use_case>[:<version>]`, a `(use_case, version)` model store and per-use-case `/v1/models`. See `2026-12-02-multi-use-case-inference-design.md`.
+
 **Date:** 2026-12-02  
 **Status:** Implemented
 

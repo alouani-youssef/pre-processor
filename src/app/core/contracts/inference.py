@@ -38,6 +38,7 @@ class InferenceRequest(BaseModel):
 
 class ResponseMetadata(FrozenModel):
     model_version: str | None
+    use_case: str | None = None
     processing_time_ms: float = Field(ge=0)
 
 

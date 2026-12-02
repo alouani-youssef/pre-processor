@@ -53,14 +53,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="End-to-end evaluation & calibration")
     parser.add_argument("--use-case", type=Path, default=settings.use_case_path)
     parser.add_argument("--artifacts", type=Path, default=settings.artifacts_dir)
-    parser.add_argument("--version", default=settings.model_version)
+    parser.add_argument("--version", default=None)
     parser.add_argument("--duckling-url", default=settings.duckling_url)
     parser.add_argument("--no-calibrate", action="store_true")
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
 
     use_case = load_use_case(args.use_case)
-    version = args.version or latest_artifact_version(
+    version = args.version or settings.model_versions.get(use_case.name) or latest_artifact_version(
         args.artifacts, use_case.name, list(use_case.languages)
     )
     if version is None:

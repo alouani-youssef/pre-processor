@@ -101,9 +101,9 @@ Delivered as `python -m app.classification` (design: `docs/superpowers/specs/202
 
 ## ✅ Phase 8: Inference API
 
-- `/v1/parse`: all layers, using the active model package (`app.inference`)
+- `/v1/parse?model=<use_case>[:<version>]`: all layers, for every registered use case at once (`app.inference`)
 - the unified response (see TECHNICAL_SPECS §8) with diagnostics and timing
-- choosing which model version to use (`model_version` parameter and `/v1/models`)
+- choosing which model version to use per use case (`model=<use_case>:<version>` reference, `MODEL_VERSIONS` pins and `/v1/models`); non-active versions load lazily with an LRU bound
 
 ---
 

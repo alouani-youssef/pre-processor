@@ -69,31 +69,6 @@ def servable_languages(version_dir: Path, languages: list[str]) -> list[str]:
     ]
 
 
-def best_servable_artifact_version(
-    artifacts_dir: Path, use_case_name: str, languages: list[str]
-) -> tuple[str, list[str]] | None:
-    """Pick the version covering the most languages, newest first among equals.
-
-    A version trained for a subset of languages (e.g. `language="en"`) is still servable;
-    preferring coverage keeps a newer partial retrain from silently dropping a language.
-    """
-    use_case_dir = artifacts_dir / use_case_name
-    if not use_case_dir.is_dir():
-        return None
-    candidates = []
-    for version_dir in use_case_dir.iterdir():
-        if not version_dir.is_dir():
-            continue
-        served = servable_languages(version_dir, languages)
-        if served:
-            created = str((read_training_manifest(version_dir) or {}).get("created_at", ""))
-            candidates.append((len(served), created, version_dir.name, served))
-    if not candidates:
-        return None
-    _, _, version, served = max(candidates)
-    return version, served
-
-
 def latest_artifact_version(
     artifacts_dir: Path, use_case_name: str, languages: list[str]
 ) -> str | None:

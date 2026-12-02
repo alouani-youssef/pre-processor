@@ -18,8 +18,10 @@ trained but never served, and a newly trained version only appeared after a rest
    `name:` in its `def.yaml` (e.g. `uses_cases/reservation_management/def.yaml`).
    Folders whose name differs, or that have no `def.yaml`, are not discovered. Training,
    evaluation and inference all take that same name.
-3. **Use case in the URL.** Inference is `POST /v1/use-cases/{use_case}/parse`. The old
-   `POST /v1/parse` is removed; `use_case` is required.
+3. **One model reference.** Inference is `POST /v1/parse?model=<use_case>[:<version>]`,
+   like a Docker image tag: the model name is the use case name and `:<version>` is
+   optional (active version when omitted). `model` is required; `model_version` is no
+   longer accepted in the body, so there is a single way to select a model.
 4. **Lazy loading with a bound.** At startup each discovered use case loads only its
    *active* version. Any other version is loaded on first request and kept in an LRU cache
    of `MAX_LOADED_VERSIONS` inactive engines (default 4). Active engines are never evicted.
@@ -45,7 +47,7 @@ A package wins over an artifact directory with the same version.
 
 | Route | Behaviour |
 |---|---|
-| `POST /v1/use-cases/{use_case}/parse` | Body as before (`model_version` optional, also accepted as query param). 404 unknown use case or version; 503 when the use case has no servable model. |
+| `POST /v1/parse?model=<use_case>[:<version>]` | Body as before minus `model_version`. 422 when `model` is missing or malformed; 404 unknown use case or version; 503 when the use case has no servable model. |
 | `GET /v1/models` | `{"use_cases": [{"use_case", "active_version", "versions", "loaded"}]}` |
 | `POST /v1/training` | After training, the use case is rescanned in the running store; if its active version came from step 3 it moves to the new best version. Other use cases are untouched. No restart needed. |
 

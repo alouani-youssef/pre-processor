@@ -23,7 +23,11 @@ from app.classification.training import main as train_classifiers
 from app.core.contracts import LanguageCode, UseCase
 from app.datasets.validation import validate, validate_split
 from app.slots.training import main as train_slots
-from app.use_cases.loader import load_use_case
+from app.use_cases.catalog import (
+    UseCaseNotFoundError,
+    load_registered_use_case,
+    use_case_def_path,
+)
 from settings import Settings
 
 
@@ -78,22 +82,14 @@ def run_training(
     language: Literal["en", "fr", "all"] = "all",
 ) -> TrainingResult:
     """Train classifiers and slots once per unique train-data/use-case fingerprint."""
-    registry_root = settings.use_cases_dir.resolve()
-    use_case_dir = settings.use_cases_dir / use_case_name
-    resolved_dir = use_case_dir.resolve()
-    if (
-        not use_case_dir.is_dir()
-        or resolved_dir.parent != registry_root
-        or not resolved_dir.is_relative_to(registry_root)
-    ):
-        raise TrainingError(f"use case not found: {use_case_name}", 404)
-    use_case_path = use_case_dir / "def.yaml"
-    if not use_case_path.is_file():
-        raise TrainingError(f"use case not found: {use_case_name}", 404)
     try:
-        use_case = load_use_case(use_case_path)
+        use_case_path = use_case_def_path(settings.use_cases_dir, use_case_name)
+        use_case = load_registered_use_case(settings.use_cases_dir, use_case_name)
+    except UseCaseNotFoundError as exc:
+        raise TrainingError(f"use case not found: {use_case_name}", 404) from exc
     except Exception as exc:
-        raise TrainingError(f"invalid use case: {use_case_name}", 422) from exc
+        raise TrainingError(f"invalid use case: {use_case_name}: {exc}", 422) from exc
+    use_case_dir = use_case_path.parent
 
     languages: list[LanguageCode] = (
         list(use_case.languages)

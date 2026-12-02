@@ -219,6 +219,7 @@ class InferenceEngine:
             missing_slots=[],
             metadata=ResponseMetadata(
                 model_version=self.version,
+                use_case=self.use_case.name,
                 processing_time_ms=self._elapsed_ms(started),
             ),
         )
@@ -307,6 +308,7 @@ class InferenceEngine:
             missing_slots=missing_slots if request.options.include_slots else [],
             metadata=ResponseMetadata(
                 model_version=self.version,
+                use_case=self.use_case.name,
                 processing_time_ms=self._elapsed_ms(started),
             ),
         )

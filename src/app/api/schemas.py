@@ -139,7 +139,6 @@ class ParseRequest(_Schema):
     reference_time: AwareDatetime
     timezone: str
     options: ParseOptionsSchema = Field(default_factory=ParseOptionsSchema)
-    model_version: str | None = None
 
     _check_timezone = field_validator("timezone")(validate_timezone)
 
@@ -223,6 +222,7 @@ class ParseLabelSchema(_Schema):
 
 
 class ParseMetadataSchema(_Schema):
+    use_case: str | None
     model_version: str | None
     processing_time_ms: float
 
@@ -252,6 +252,7 @@ class ParseResponse(_Schema):
             labels=[ParseLabelSchema.from_label(lb) for lb in resp.labels],
             missing_slots=list(resp.missing_slots),
             metadata=ParseMetadataSchema(
+                use_case=resp.metadata.use_case,
                 model_version=resp.metadata.model_version,
                 processing_time_ms=resp.metadata.processing_time_ms,
             ),
@@ -262,9 +263,15 @@ def _to_intent_schema(candidate: IntentCandidate) -> ParseIntentSchema:
     return ParseIntentSchema(name=candidate.name, confidence=candidate.confidence)
 
 
-class ModelsResponse(_Schema):
+class UseCaseModels(_Schema):
+    use_case: str
     active_version: str | None
     versions: list[str]
+    loaded: list[str]
+
+
+class ModelsResponse(_Schema):
+    use_cases: list[UseCaseModels]
 
 
 class EvaluationRequest(_Schema):

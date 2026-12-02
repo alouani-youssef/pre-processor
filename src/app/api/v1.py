@@ -9,7 +9,7 @@ Routes are sync so FastText and spaCy run in the thread pool, off the event loop
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 import httpx
 
 from app.artifacts import latest_artifact_version
@@ -18,10 +18,19 @@ from app.core.exceptions import UseCaseValidationError
 from app.core.interfaces import LanguageDetector, LanguageProcessor
 from app.evaluation.end_to_end import evaluate_all
 from app.inference.engine import default_extractor
-from app.inference.store import ModelStore, UnknownModelVersionError
+from app.inference.store import (
+    ModelStore,
+    ModelUnavailableError,
+    UnknownModelVersionError,
+    UnknownUseCaseError,
+)
 from app.language.capabilities import LANGUAGE_CAPABILITIES, Capability
 from app.language.processing import normalize
-from app.use_cases.loader import load_use_case
+from app.use_cases.catalog import (
+    UseCaseNameMismatchError,
+    UseCaseNotFoundError,
+    load_registered_use_case,
+)
 from settings import get_settings
 
 from .schemas import (
@@ -37,6 +46,7 @@ from .schemas import (
     TextRequest,
     TokenizeResponse,
     TokenResponse,
+    UseCaseModels,
 )
 
 router = APIRouter(prefix="/v1", tags=["language"])
@@ -64,12 +74,28 @@ Processor = Annotated[LanguageProcessor, Depends(get_processor)]
 
 def get_model_store(request: Request) -> ModelStore:
     store: ModelStore | None = getattr(request.app.state, "model_store", None)
-    if store is None or not store.versions():
+    if store is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "inference model unavailable")
     return store
 
 
 Store = Annotated[ModelStore, Depends(get_model_store)]
+# `<model_name>[:<model_version>]`; the model name is the use case name.
+ModelQuery = Annotated[
+    str,
+    Query(
+        max_length=201,
+        pattern=r"^[A-Za-z0-9_-]{1,100}(:[A-Za-z0-9][A-Za-z0-9._+-]{0,99})?$",
+        description="`<use_case>[:<version>]`; without a version the active one answers",
+        examples=["reservation_management", "reservation_management:v1.0.0"],
+    ),
+]
+
+
+def split_model_ref(model: str) -> tuple[str, str | None]:
+    """`"name:version"` -> `("name", "version")`; `"name"` -> `("name", None)`."""
+    name, _, version = model.partition(":")
+    return name, version or None
 
 
 @router.post("/detect")
@@ -128,31 +154,31 @@ def languages() -> LanguagesResponse:
 
 @router.get("/models")
 def models(store: Store) -> ModelsResponse:
-    """List loaded model versions and the active default version."""
-    return ModelsResponse(active_version=store.active_version, versions=store.versions())
+    """List every registered use case with its versions, active version and loaded versions."""
+    return ModelsResponse(
+        use_cases=[
+            UseCaseModels(
+                use_case=name,
+                active_version=store.active_version(name),
+                versions=store.versions(name),
+                loaded=store.loaded(name),
+            )
+            for name in store.use_cases()
+        ]
+    )
 
 
 @router.post("/evaluate")
 def evaluate(body: EvaluationRequest) -> dict[str, Any]:
     """Evaluate a registered use case against its language-specific eval datasets."""
     settings = get_settings()
-    registry_root = settings.use_cases_dir.resolve()
-    use_case_dir = settings.use_cases_dir / body.use_case
-    resolved_dir = use_case_dir.resolve()
-    if (
-        not use_case_dir.is_dir()
-        or use_case_dir.parent.resolve() != registry_root
-        or not resolved_dir.is_relative_to(registry_root)
-    ):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "registered use case not found")
-
-    ontology_path = use_case_dir / "def.yaml"
-    if not ontology_path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "use case ontology not found")
     try:
-        use_case = load_use_case(ontology_path)
-    except UseCaseValidationError as exc:
+        use_case = load_registered_use_case(settings.use_cases_dir, body.use_case)
+    except UseCaseNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "registered use case not found") from exc
+    except (UseCaseValidationError, UseCaseNameMismatchError) as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    use_case_dir = settings.use_cases_dir / body.use_case
 
     eval_paths = {lang: use_case_dir / lang / "eval.yaml" for lang in use_case.languages}
     missing_datasets = [str(path) for path in eval_paths.values() if not path.is_file()]
@@ -163,8 +189,12 @@ def evaluate(body: EvaluationRequest) -> dict[str, Any]:
         )
 
     try:
-        version = body.version or settings.model_version or latest_artifact_version(
-            settings.artifacts_dir, use_case.name, list(use_case.languages)
+        version = (
+            body.version
+            or settings.model_versions.get(use_case.name)
+            or latest_artifact_version(
+                settings.artifacts_dir, use_case.name, list(use_case.languages)
+            )
         )
         if version is None:
             raise HTTPException(
@@ -192,16 +222,23 @@ def parse(
     body: ParseRequest,
     request: Request,
     store: Store,
-    model_version: str | None = None,
+    model: ModelQuery,
 ) -> ParseResponse:
-    """Run the full 6-layer NLU pipeline using the active or requested model version."""
-    target_version = body.model_version or model_version
+    """Run the full NLU pipeline: `?model=<use_case>[:<version>]`.
+
+    Without a version the use case's active version answers.
+    """
+    use_case, model_version = split_model_ref(model)
     try:
-        engine = store.get(target_version)
-    except UnknownModelVersionError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
-    if engine is None:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "inference model unavailable")
+        engine = store.get(use_case, model_version)
+    except (UnknownUseCaseError, UnknownModelVersionError) as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, exc.args[0]) from exc
+    except ModelUnavailableError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+    except Exception as exc:  # a version that fails to load from disk
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, f"model failed to load: {type(exc).__name__}"
+        ) from exc
 
     detector: LanguageDetector | None = getattr(request.app.state, "language_detector", None)
     if body.language is None and detector is None:
