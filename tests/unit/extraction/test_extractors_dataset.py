@@ -33,7 +33,7 @@ SPAN_TYPE = {
 
 
 def test_annotated_spans_are_found() -> None:
-    use_case = load_use_case(ROOT / "use_cases/reservation/def.yaml")
+    use_case = load_use_case(ROOT / "uses_cases/reservation/def.yaml")
     status = next(e for e in use_case.entities if e.type == "status")
     extractors: list[EntityExtractor] = [
         ReferenceExtractor(),
@@ -51,7 +51,7 @@ def test_annotated_spans_are_found() -> None:
     for lang in languages:
         ctx = make_ctx(lang)
         for split in ("train", "eval"):
-            path = ROOT / f"use_cases/reservation/{lang}/reservation_management_{split}.yaml"
+            path = ROOT / f"uses_cases/reservation/{lang}/reservation_management_{split}.yaml"
             for example in yaml.safe_load(path.read_text())["dataset"]["examples"]:
                 annotations = [
                     s

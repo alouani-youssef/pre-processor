@@ -21,7 +21,7 @@ from app.use_cases.loader import load_use_case
 from .report import coverage
 from .validation import Issue, validate, validate_split
 
-DEFAULT_USE_CASE = Path("use_cases/reservation/def.yaml")
+DEFAULT_USE_CASE = Path("uses_cases/reservation/def.yaml")
 
 
 def _expected(

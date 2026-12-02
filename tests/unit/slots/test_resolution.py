@@ -9,7 +9,7 @@ from app.slots.resolution import resolve_slots
 from app.use_cases.loader import load_use_case
 
 ROOT = Path(__file__).resolve().parents[3]
-UC = load_use_case(ROOT / "use_cases/reservation/def.yaml")
+UC = load_use_case(ROOT / "uses_cases/reservation/def.yaml")
 
 
 def span(text: str, piece: str, slot: str, score: float = 0.9, nth: int = 0) -> TaggedSpan:

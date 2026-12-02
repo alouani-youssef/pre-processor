@@ -891,7 +891,7 @@ nlu-engine/
 │
 ├── migrations/
 │
-├── use_cases/
+├── uses_cases/
 │   └── examples/
 │
 ├── artifacts/

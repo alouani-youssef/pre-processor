@@ -13,7 +13,7 @@ Delivered on `main`:
 - pydantic-settings configuration
 - typed contracts (`app.core.contracts`)
 - use-case ontology schema and loader
-- `use_cases/reservation/def.yaml`
+- `uses_cases/reservation/def.yaml`
 - Postgres with SQLAlchemy and an Alembic baseline
 - `/health` and `/ready` (bounded by a deadline)
 - tests, lint and type checks; the README

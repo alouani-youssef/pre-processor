@@ -265,3 +265,8 @@ def _to_intent_schema(candidate: IntentCandidate) -> ParseIntentSchema:
 class ModelsResponse(_Schema):
     active_version: str | None
     versions: list[str]
+
+
+class EvaluationRequest(_Schema):
+    use_case: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+    calibrate: bool = True

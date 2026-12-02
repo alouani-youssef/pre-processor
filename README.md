@@ -205,7 +205,8 @@ All settings are read from environment variables, then from `.env` (see `src/set
 | `DUCKLING_PORT`            | `8000`                                              | Host port compose publishes Duckling on                   |
 | `DUCKLING_URL`             | `http://localhost:8000`                             | Duckling base URL (`http://duckling:8000` inside compose) |
 | `DUCKLING_TIMEOUT_SECONDS` | `5`                                                 | HTTP timeout for Duckling calls                           |
-| `USE_CASE_PATH`            | `use_cases/reservation/def.yaml`             | Active use-case ontology                                  |
+| `USE_CASE_PATH`            | `uses_cases/reservation/def.yaml`             | Active use-case ontology                                  |
+| `USE_CASES_DIR`            | `uses_cases`                                        | Filesystem registry of available use cases                |
 | `ARTIFACTS_DIR`            | `artifacts`                                         | Where model packages will be written (later phases)       |
 | `FASTTEXT_MODEL_PATH`      | `models/lid.176.ftz`                                | FastText language identification model                    |
 | `SPACY_MODELS`             | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy model package per language (JSON)                   |
@@ -233,7 +234,7 @@ src/
     persistence/db.py   SQLAlchemy base, engine and session factories
     use_cases/loader.py load + validate a use-case YAML
   settings/             pydantic-settings configuration
-use_cases/
+uses_cases/
   reservation/
     def.yaml                     use-case definitions: intents, entities, labels, slots
     en/  fr/                    annotated train/eval datasets
@@ -248,7 +249,7 @@ TECHNICAL_SPECS.md      full architecture specification
 
 ## Use cases & datasets
 
-A **use case** is one YAML ontology, for example `use_cases/reservation/def.yaml`, declaring:
+A **use case** is one YAML ontology, for example `uses_cases/reservation/def.yaml`, declaring:
 
 - **intents**, for example `reservation.create`, `reservation.cancel`, `policy.inquiry`, `feedback.submit`
 - **entities**, the values copied from the message (customer name, phone, date, time, party size, booking reference, ...)
@@ -257,7 +258,7 @@ A **use case** is one YAML ontology, for example `use_cases/reservation/def.yaml
 
 `load_use_case()` validates the cross-references: a slot can only accept declared entities, slots can only belong to declared intents, and names must be unique.
 
-**Datasets** live in one folder per language (`use_cases/reservation/en/`, `use_cases/reservation/fr/`), with files named `train.yaml` and `eval.yaml` in each folder. Annotated values come in three kinds:
+**Datasets** live in one folder per language (`uses_cases/reservation/en/`, `uses_cases/reservation/fr/`), with files named `train.yaml` and `eval.yaml` in each folder. Annotated values come in three kinds:
 
 | Kind             | Example                                                         | Has offsets?                                       |
 | ---------------- | --------------------------------------------------------------- | -------------------------------------------------- |
@@ -266,6 +267,14 @@ A **use case** is one YAML ontology, for example `use_cases/reservation/def.yaml
 | Label            | `policy_topic: dress_code`                                      | no                                                 |
 
 Every dataset declares a fixed `reference_time` and timezone, so expected values for relative dates ("tomorrow") stay correct over time. Supported languages are **English and French**. The `ar/` data is kept for later.
+
+The evaluation CLI accepts an ontology path with `--use-case`; it reads each language's `eval.yaml` beside that ontology. The synchronous `POST /v1/evaluate` endpoint accepts a registered use-case directory name and an optional `calibrate` flag:
+
+```json
+{"use_case": "reservation", "calibrate": false}
+```
+
+It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. `GET /v1/models` continues to list model versions loaded by the inference process.
 
 ## Development
 

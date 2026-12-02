@@ -9,7 +9,7 @@ from app.slots.training import allowed_labels, evaluate, examples_from, split_de
 from app.use_cases.loader import load_use_case
 
 ROOT = Path(__file__).resolve().parents[3]
-USE_CASE = load_use_case(ROOT / "use_cases/reservation/def.yaml")
+USE_CASE = load_use_case(ROOT / "uses_cases/reservation/def.yaml")
 
 
 def test_allowed_labels_use_entity_names_and_role_slots() -> None:

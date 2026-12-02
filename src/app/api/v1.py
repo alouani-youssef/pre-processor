@@ -7,18 +7,25 @@ produced for a detected language. A model that failed to load at startup gives 5
 Routes are sync so FastText and spaCy run in the thread pool, off the event loop.
 """
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+import httpx
 
 from app.core.contracts import SUPPORTED_LANGUAGES
+from app.core.exceptions import UseCaseValidationError
 from app.core.interfaces import LanguageDetector, LanguageProcessor
+from app.evaluation.end_to_end import evaluate_all
+from app.inference.engine import default_extractor
 from app.inference.store import ModelStore, UnknownModelVersionError
 from app.language.capabilities import LANGUAGE_CAPABILITIES, Capability
 from app.language.processing import normalize
+from app.use_cases.loader import load_use_case
+from settings import get_settings
 
 from .schemas import (
     DetectResponse,
+    EvaluationRequest,
     LanguageInfo,
     LanguagesResponse,
     ModelsResponse,
@@ -122,6 +129,52 @@ def languages() -> LanguagesResponse:
 def models(store: Store) -> ModelsResponse:
     """List loaded model versions and the active default version."""
     return ModelsResponse(active_version=store.active_version, versions=store.versions())
+
+
+@router.post("/evaluate")
+def evaluate(body: EvaluationRequest) -> dict[str, Any]:
+    """Evaluate a registered use case against its language-specific eval datasets."""
+    settings = get_settings()
+    registry_root = settings.use_cases_dir.resolve()
+    use_case_dir = settings.use_cases_dir / body.use_case
+    resolved_dir = use_case_dir.resolve()
+    if (
+        not use_case_dir.is_dir()
+        or use_case_dir.parent.resolve() != registry_root
+        or not resolved_dir.is_relative_to(registry_root)
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "registered use case not found")
+
+    ontology_path = use_case_dir / "def.yaml"
+    if not ontology_path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "use case ontology not found")
+    try:
+        use_case = load_use_case(ontology_path)
+    except UseCaseValidationError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+
+    eval_paths = {lang: use_case_dir / lang / "eval.yaml" for lang in use_case.languages}
+    missing_datasets = [str(path) for path in eval_paths.values() if not path.is_file()]
+    if missing_datasets:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            f"evaluation dataset not found: {', '.join(missing_datasets)}",
+        )
+
+    try:
+        with httpx.Client(timeout=settings.duckling_timeout_seconds) as client:
+            extract_fn = default_extractor(use_case, client, settings.duckling_url)
+            return evaluate_all(
+                use_case=use_case,
+                artifacts_dir=settings.artifacts_dir,
+                eval_paths=eval_paths,
+                extract_fn=extract_fn,
+                calibrate=body.calibrate,
+            )
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, f"evaluation artifact not found: {exc.filename or exc}"
+        ) from exc
 
 
 @router.post("/parse")

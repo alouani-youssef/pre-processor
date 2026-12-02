@@ -245,13 +245,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.classification")
     parser.add_argument("--language", choices=["en", "fr", "all"], default="all")
     parser.add_argument(
-        "--use-case", type=Path, default=Path("use_cases/reservation/def.yaml")
+        "--use-case", type=Path, default=Path("uses_cases/reservation/def.yaml")
     )
     parser.add_argument(
         "--root",
         type=Path,
-        default=Path("use_cases/reservation"),
-        help="dataset folder (default: use_cases/reservation)",
+        default=Path("uses_cases/reservation"),
+        help="dataset folder (default: uses_cases/reservation)",
     )
     parser.add_argument("--out", type=Path, default=Path("artifacts/classifiers"))
     args = parser.parse_args(argv)

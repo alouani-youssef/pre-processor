@@ -5,7 +5,7 @@ from app.datasets.report import coverage
 from app.use_cases.loader import load_use_case
 
 ROOT = Path(__file__).resolve().parents[3]
-USE_CASE = load_use_case(ROOT / "use_cases/reservation/def.yaml")
+USE_CASE = load_use_case(ROOT / "uses_cases/reservation/def.yaml")
 
 
 def dataset(examples: list[dict[str, Any]]) -> dict[str, Any]:

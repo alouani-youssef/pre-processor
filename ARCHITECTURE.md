@@ -133,7 +133,7 @@ Every slot reports `confidence`, a `reason` when it isn't `filled`, and the `rej
 
 ## 3. The ontology (domain configuration)
 
-One YAML file per use case, e.g. `use_cases/reservation/def.yaml`, declares:
+One YAML file per use case, e.g. `uses_cases/reservation/def.yaml`, declares:
 
 - **intents**, including `none`
 - **entities**: name, **type**, extractor hint, allowed values, **entity-level constraints**
@@ -219,7 +219,7 @@ src/app/
   training/        dataset loading/validation, training pipelines, evaluation
   registry/        model packages, publication, rollback
   persistence/     database (exists)
-  use_cases/       ontology loader (exists)
+  uses_cases/       ontology loader (exists)
 ```
 
 A directory is created only when its phase builds it.

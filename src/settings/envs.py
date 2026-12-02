@@ -23,7 +23,8 @@ class Settings(BaseSettings):
     duckling_url: str = "http://localhost:8000"
     duckling_timeout_seconds: float = Field(default=5.0, gt=0)
 
-    use_case_path: Path = Path("use_cases/reservation/def.yaml")
+    use_case_path: Path = Path("uses_cases/reservation/def.yaml")
+    use_cases_dir: Path = Path("uses_cases")
     artifacts_dir: Path = Path("artifacts")
     packages_dir: Path = Path("packages")
     model_version: str | None = None

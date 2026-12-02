@@ -40,7 +40,7 @@ class _FakeTagger:
 
 
 def _make_engine(version: str = "1.0.0", spans: list[TaggedSpan] | None = None) -> InferenceEngine:
-    use_case = load_use_case(Path("use_cases/reservation/def.yaml"))
+    use_case = load_use_case(Path("uses_cases/reservation/def.yaml"))
     clf = TextClassifier().fit(
         [
             "Book a table for 4 people",

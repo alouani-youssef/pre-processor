@@ -1,6 +1,6 @@
 # Annotation Guidelines
 
-How to annotate training and evaluation examples for a use case. The trained intent classifier and slot tagger learn **exactly** what is annotated, so consistency matters more than volume. These rules apply to every file under `use_cases/<language>/`.
+How to annotate training and evaluation examples for a use case. The trained intent classifier and slot tagger learn **exactly** what is annotated, so consistency matters more than volume. These rules apply to every file under `uses_cases/<use-case>/<language>/`.
 
 Each entity's **type** (declared in the ontology) decides what its span covers and how its value is normalized. See [`ARCHITECTURE.md`](../ARCHITECTURE.md).
 
