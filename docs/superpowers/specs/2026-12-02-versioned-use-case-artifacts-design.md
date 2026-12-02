@@ -4,7 +4,7 @@
 
 Training artifacts must be isolated by both use case and model version so training one use case or release cannot replace another. The artifact tree will be `artifacts/<use_case>/<model_version>/classifiers/<language>/` and `artifacts/<use_case>/<model_version>/slots/<language>/`. Training both classifier and slot models will be exposed through `POST /v1/training`; callers may supply a version, otherwise the service generates one. Before training, the service compares a stable fingerprint of the training inputs with prior artifacts for that use case. If the inputs are unchanged, it returns the existing version without training or creating a version, even if the request supplied a different version. Package building will read the matching version directory. Evaluation and direct artifact loading will use the selected model version, with the existing configured model version taking precedence and the latest available artifact version as the development fallback.
 
-The change adds the REST training entry point, updates artifact path construction and the README/spec references that describe the old shared paths. It does not change the immutable package layout or model format. The existing CLI remains available for local development and follows the same version and unchanged-input behavior.
+The change adds the REST training entry point, updates artifact path construction and the README/spec references that describe the old shared paths. It does not change the immutable package layout or model format. The existing per-model CLIs remain available for local development; use the same explicit version with both commands to produce a complete artifact set. The REST endpoint is the combined and idempotent training path.
 
 ## Approaches
 
@@ -21,7 +21,7 @@ The change adds the REST training entry point, updates artifact path constructio
 - The package builder's existing `--version` selects the matching source artifact directory.
 - Runtime development fallback uses `settings.model_version` when set; otherwise it selects the latest versioned artifact directory for the configured use case.
 - Evaluation must resolve the same use-case/version paths as packaging and inference.
-- Legacy shared artifact directories are not migrated or implicitly selected. The CLI remains a local entry point and uses the same idempotency rules.
+- Legacy shared artifact directories are not migrated or implicitly selected. The local per-model CLIs do not perform the REST endpoint's cross-model fingerprint reuse.
 
 ## Success criteria
 

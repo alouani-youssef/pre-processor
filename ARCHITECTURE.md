@@ -219,7 +219,21 @@ src/app/
   training/        dataset loading/validation, training pipelines, evaluation
   registry/        model packages, publication, rollback
   persistence/     database (exists)
-  uses_cases/       ontology loader (exists)
+  use_cases/       ontology loader (exists)
 ```
 
 A directory is created only when its phase builds it.
+
+Use-case data is registered in the repository filesystem under `uses_cases/<name>/`. Each directory contains `def.yaml` and one directory per language, with `train.yaml` and `eval.yaml` datasets in each language directory.
+
+The synchronous `POST /v1/training` endpoint trains classifiers and slot taggers for a registered use case. It accepts an optional language (`all`, `en`, or `fr`) and model version. When the version is omitted, the service generates a timestamped version. Training inputs are fingerprinted from the use-case definition and selected train splits; an unchanged fingerprint reuses the prior version without retraining. Evaluation data alone does not create a new model version.
+
+Training artifacts are namespaced by use case and model version:
+
+```text
+artifacts/<use_case>/<model_version>/
+  classifiers/<language>/
+  slots/<language>/
+```
+
+The API publishes both model families together after training succeeds. Package building, evaluation, and the development inference fallback resolve the same versioned directory.

@@ -43,7 +43,7 @@ class TrainingResult:
 
 
 def _version_is_valid(version: str) -> bool:
-    return bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", version))
+    return bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,99}", version))
 
 
 def _validate_datasets(
@@ -78,7 +78,15 @@ def run_training(
     language: Literal["en", "fr", "all"] = "all",
 ) -> TrainingResult:
     """Train classifiers and slots once per unique train-data/use-case fingerprint."""
+    registry_root = settings.use_cases_dir.resolve()
     use_case_dir = settings.use_cases_dir / use_case_name
+    resolved_dir = use_case_dir.resolve()
+    if (
+        not use_case_dir.is_dir()
+        or resolved_dir.parent != registry_root
+        or not resolved_dir.is_relative_to(registry_root)
+    ):
+        raise TrainingError(f"use case not found: {use_case_name}", 404)
     use_case_path = use_case_dir / "def.yaml"
     if not use_case_path.is_file():
         raise TrainingError(f"use case not found: {use_case_name}", 404)

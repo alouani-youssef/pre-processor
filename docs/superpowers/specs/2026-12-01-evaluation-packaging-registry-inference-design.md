@@ -78,6 +78,8 @@ Phase 7 closes the training-to-deployment loop (end-to-end evaluation, threshold
 
 ### 3. HTTP Endpoints (`app.api.v1` & `app.api.schemas`)
 
+- `POST /v1/training` trains a use case's classifier and slot models together. The request selects a use case and optional language subset, with an optional model version; omitted versions are generated. A fingerprint of train splits and the use-case definition makes repeated unchanged requests return the existing version without retraining.
+
 - `POST /v1/parse`:
   - Accepts `ParseRequest` (public schema matching `TECHNICAL_SPECS.md` §8.1: `text`, optional `language`, `reference_time`, `timezone`, `options`, and optional `model_version` in body or `?model_version=` query parameter).
   - Returns `ParseResponse` (public schema matching `TECHNICAL_SPECS.md` §8.2: `text`, `language`, `intent`, `intents`, `entities`, `slots`, `labels`, `missing_slots`, `metadata`).

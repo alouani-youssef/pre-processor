@@ -257,9 +257,38 @@ Language support must be capability-based. Detecting Arabic does not mean that t
 | `/v1/tokenize`  | POST   | Return tokens and offsets |
 | `/v1/process`   | POST   | Execute language pipeline |
 | `/v1/languages` | GET    | List supported languages  |
+| `/v1/models`    | GET    | List model versions loaded in this process |
+| `/v1/parse`     | POST   | Run full NLU inference with a loaded model |
+| `/v1/evaluate`  | POST   | Evaluate a registered filesystem use case |
+| `/v1/training`  | POST   | Train or reuse a versioned use-case model |
 | `/health`       | GET    | Health check              |
 
+`POST /v1/training` accepts a registered use-case directory and optional language subset:
+
+```json
+{"use_case": "reservation", "language": "all", "version": "20261202T134501123456Z"}
+```
+
+`language` defaults to `all`; `version` is optional and generated when omitted. The synchronous
+endpoint trains classifiers and slots together and requires Duckling for slot training. It
+fingerprints the use-case definition and selected `train.yaml` files. An unchanged fingerprint
+returns the existing model version with `trained: false`, even when another version was
+requested; changes to eval datasets alone do not retrain or create a version. Success returns
+`model_version`, `trained`, and `training_fingerprint`. Missing use cases or datasets return
+`404`, invalid ontology or datasets return `422`, a requested version already bound to different
+inputs returns `409`, and training/dependency failures return `503`.
+
+`POST /v1/evaluate` accepts `{"use_case": "<directory-name>", "version": "<model-version>", "calibrate": true}`. `version` is optional; absent it uses `MODEL_VERSION` or the latest complete artifact version. The use-case name must resolve to a direct child of the configured `USE_CASES_DIR` (default `uses_cases`). The endpoint reads `def.yaml` and each configured language's `eval.yaml`, then evaluates with `ARTIFACTS_DIR` and the configured Duckling service. It runs synchronously and returns the same report shape as `python -m app.evaluation`. Missing use cases, ontology files, datasets, or model artifacts return `404`; invalid ontology YAML returns `422`.
+
+`GET /v1/models` describes only model versions loaded by the current inference process. It does not list use cases, evaluation runs, or training jobs.
+
 **Critical requirement:** Always preserve original input and source offsets. If normalization changes character positions, maintain an explicit mapping between normalized and original text.
+
+Classifier and slot artifacts are stored separately from immutable packages at
+`ARTIFACTS_DIR/<use_case>/<model_version>/classifiers/<language>/` and
+`ARTIFACTS_DIR/<use_case>/<model_version>/slots/<language>/`. The package builder reads the exact
+artifact version named by its `--version` argument. Development inference uses `MODEL_VERSION`
+when configured, or the latest complete version for the active use case.
 
 # **4. Entity extraction specification**
 

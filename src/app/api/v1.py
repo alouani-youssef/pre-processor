@@ -21,7 +21,6 @@ from app.inference.engine import default_extractor
 from app.inference.store import ModelStore, UnknownModelVersionError
 from app.language.capabilities import LANGUAGE_CAPABILITIES, Capability
 from app.language.processing import normalize
-from app.training.service import TrainingError, run_training
 from app.use_cases.loader import load_use_case
 from settings import get_settings
 
@@ -38,8 +37,6 @@ from .schemas import (
     TextRequest,
     TokenizeResponse,
     TokenResponse,
-    TrainingRequest,
-    TrainingResponse,
 )
 
 router = APIRouter(prefix="/v1", tags=["language"])
@@ -133,25 +130,6 @@ def languages() -> LanguagesResponse:
 def models(store: Store) -> ModelsResponse:
     """List loaded model versions and the active default version."""
     return ModelsResponse(active_version=store.active_version, versions=store.versions())
-
-
-@router.post("/training", response_model=TrainingResponse)
-def training(body: TrainingRequest) -> TrainingResponse:
-    """Train both model families, reusing the version when train inputs are unchanged."""
-    try:
-        result = run_training(
-            settings=get_settings(),
-            use_case_name=body.use_case,
-            version=body.version,
-            language=body.language,
-        )
-    except TrainingError as exc:
-        raise HTTPException(exc.status_code, str(exc)) from exc
-    return TrainingResponse(
-        model_version=result.version,
-        trained=result.trained,
-        training_fingerprint=result.fingerprint,
-    )
 
 
 @router.post("/evaluate")

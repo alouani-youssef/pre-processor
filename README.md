@@ -172,8 +172,8 @@ DATABASE_HOST=localhost uv run python -m app.datasets register   # validate, the
 ### Intent and label classifiers
 
 ```bash
-uv run python -m app.classification             # train EN + FR, evaluate on eval, print metrics
-uv run python -m app.slots                      # train slot taggers (Duckling must be running)
+uv run python -m app.classification --version local-1
+uv run python -m app.slots --version local-1    # Duckling must be running
 ```
 
 The API trains classifiers and slots together with `POST /v1/training`, for example:
@@ -182,11 +182,36 @@ The API trains classifiers and slots together with `POST /v1/training`, for exam
 {"use_case":"reservation","language":"all"}
 ```
 
-The optional `version` is generated when omitted. If the train splits and use-case definition
-have not changed, the API returns the existing model version without retraining. Artifacts go to
-`artifacts/<use_case>/<model_version>/` (git-ignored). The local training CLIs also accept
-`--version` and write into that namespace. Training refuses datasets that fail validation; the
-classifier report includes a threshold sweep for the `none` decision.
+`use_case` is a directory name under `USE_CASES_DIR`. `language` defaults to `all` and can be
+`en` or `fr`; the optional `version` is generated as a timestamped model version when omitted.
+The request is synchronous and requires Duckling to be running for slot training. For example,
+the response is:
+
+```json
+{
+  "model_version": "20261202T134501123456Z",
+  "trained": true,
+  "training_fingerprint": "<sha256>"
+}
+```
+
+If the selected train splits and use-case definition have not changed, the API returns the prior
+version with `trained: false` and does not retrain or create a version, even if a different
+version was requested. Changes to eval data alone do not trigger training. A supplied version
+already used for different training inputs returns `409`; invalid data returns `422`.
+
+Artifacts go to `artifacts/<use_case>/<model_version>/` (git-ignored):
+
+```text
+artifacts/reservation/<model_version>/
+  classifiers/en/intent.joblib
+  slots/en/model/
+```
+
+For local per-model training, pass the same `--version` to both CLIs so their outputs share that
+directory. Packaging uses the same value with `python -m app.packaging build --version <version>`.
+Training refuses datasets that fail validation; the classifier report includes a threshold sweep
+for the `none` decision.
 
 ### Entity scorecard
 
@@ -218,7 +243,7 @@ All settings are read from environment variables, then from `.env` (see `src/set
 | `DUCKLING_TIMEOUT_SECONDS` | `5`                                                 | HTTP timeout for Duckling calls                           |
 | `USE_CASE_PATH`            | `uses_cases/reservation/def.yaml`             | Active use-case ontology                                  |
 | `USE_CASES_DIR`            | `uses_cases`                                        | Filesystem registry of available use cases                |
-| `ARTIFACTS_DIR`            | `artifacts`                                         | Where model packages will be written (later phases)       |
+| `ARTIFACTS_DIR`            | `artifacts`                                         | Root for versioned model artifacts and packages          |
 | `FASTTEXT_MODEL_PATH`      | `models/lid.176.ftz`                                | FastText language identification model                    |
 | `SPACY_MODELS`             | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy model package per language (JSON)                   |
 | `LANGUAGE_THRESHOLD`       | `0.80`                                              | Minimum relative EN/FR confidence for `detected`          |
@@ -246,10 +271,11 @@ src/
     use_cases/loader.py load + validate a use-case YAML
   settings/             pydantic-settings configuration
 uses_cases/
-  reservation/
+  <use-case>/
     def.yaml                     use-case definitions: intents, entities, labels, slots
-    en/  fr/                    annotated train/eval datasets
-    ar/                         Arabic datasets (out of scope for now)
+    <language>/
+      train.yaml                 annotated training dataset
+      eval.yaml                  annotated evaluation dataset
 migrations/             Alembic migrations (baseline only)
 tests/
   unit/                 fast tests, run by default
@@ -269,7 +295,7 @@ A **use case** is one YAML ontology, for example `uses_cases/reservation/def.yam
 
 `load_use_case()` validates the cross-references: a slot can only accept declared entities, slots can only belong to declared intents, and names must be unique.
 
-**Datasets** live in one folder per language (`uses_cases/reservation/en/`, `uses_cases/reservation/fr/`), with files named `train.yaml` and `eval.yaml` in each folder. Annotated values come in three kinds:
+**Datasets** live under each registered use case in language folders (`uses_cases/<use-case>/<language>/`), with files named `train.yaml` and `eval.yaml`. For example, reservation data lives in `uses_cases/reservation/en/`, `uses_cases/reservation/fr/`, and `uses_cases/reservation/ar/`. Annotated values come in three kinds:
 
 | Kind             | Example                                                         | Has offsets?                                       |
 | ---------------- | --------------------------------------------------------------- | -------------------------------------------------- |
@@ -279,13 +305,13 @@ A **use case** is one YAML ontology, for example `uses_cases/reservation/def.yam
 
 Every dataset declares a fixed `reference_time` and timezone, so expected values for relative dates ("tomorrow") stay correct over time. Supported languages are **English and French**. The `ar/` data is kept for later.
 
-The evaluation CLI accepts an ontology path with `--use-case`; it reads each language's `eval.yaml` beside that ontology. The synchronous `POST /v1/evaluate` endpoint accepts a registered use-case directory name and an optional `calibrate` flag:
+The evaluation CLI accepts an ontology path with `--use-case` and an optional `--version`; absent an explicit version it uses `MODEL_VERSION` or the latest complete artifact version. It reads each configured language's `eval.yaml` from the same use-case directory as that ontology. The synchronous `POST /v1/evaluate` endpoint accepts a registered use-case directory name, an optional model `version`, and an optional `calibrate` flag (default `true`):
 
 ```json
-{"use_case": "reservation", "calibrate": false}
+{"use_case": "reservation", "version": "20261202T134501123456Z", "calibrate": false}
 ```
 
-It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. `GET /v1/models` continues to list model versions loaded by the inference process.
+It returns the same report as the CLI and uses the configured `ARTIFACTS_DIR` and Duckling service. It returns `404` when the use case, ontology, dataset, or required artifact is missing, and `422` when the ontology is invalid. `GET /v1/models` continues to list model versions loaded by the inference process; it is not a use-case or training-job registry.
 
 ## Development
 

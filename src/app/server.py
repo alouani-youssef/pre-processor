@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from settings import get_settings
 
 from .api.v1 import router as v1_router
+from .api.training import router as training_router
 from .inference import load_model_store
 from .language_services import load_language_services
 from .persistence.db import create_db_engine
@@ -46,6 +47,7 @@ def create_app() -> FastAPI:
     application = FastAPI(title="pre-processor", lifespan=lifespan)
     application.include_router(router)
     application.include_router(v1_router)
+    application.include_router(training_router)
     return application
 
 

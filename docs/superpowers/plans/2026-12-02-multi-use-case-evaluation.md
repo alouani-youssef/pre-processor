@@ -33,9 +33,9 @@
 - Move: `use_cases/reservation/` to `uses_cases/reservation/`
 - Modify: `src/settings/envs.py`, CLI defaults in datasets/classification/slots/packaging, README and current architecture/spec references, and tests/helpers that point at the old root
 
-- [ ] Move the existing registry tree to `uses_cases/` and update active defaults and documentation to the new path.
-- [ ] Search for remaining active `use_cases/` filesystem references; update them to `uses_cases/` while retaining references that describe the Python package `app.use_cases`.
-- [ ] Confirm file contents in the moved tree are unchanged.
+- [x] Move the existing registry tree to `uses_cases/` and update active defaults and documentation to the new path.
+- [x] Search for remaining active `use_cases/` filesystem references; update them to `uses_cases/` while retaining references that describe the Python package `app.use_cases`.
+- [x] Confirm file contents in the moved tree are unchanged.
 
 ### Task 2: Derive eval datasets from the selected ontology
 
@@ -43,8 +43,8 @@
 - Modify: `src/app/evaluation/__main__.py`
 - Modify: `src/app/evaluation/end_to_end.py` only if a shared path helper belongs there
 
-- [ ] Replace the reservation-specific path with `args.use_case.parent / lang / "eval.yaml"`.
-- [ ] Keep report output and CLI flags unchanged.
+- [x] Replace the reservation-specific path with `args.use_case.parent / lang / "eval.yaml"`.
+- [x] Keep report output and CLI flags unchanged.
 
 ### Task 3: Add the evaluation API
 
@@ -53,16 +53,18 @@
 - Modify: `src/app/api/v1.py`
 - Modify: `src/app/app.py` lifespan only if shared Duckling/client dependencies need to be exposed
 
-- [ ] Add request fields for registered use-case name and optional calibration flag.
-- [ ] Add `POST /v1/evaluate`; validate the identifier as a direct child name, load `<registry>/<name>/def.yaml`, derive eval paths from it, build the extractor with configured Duckling settings, and return the standard report.
-- [ ] Map expected invalid input, missing files, and model loading failures to useful 4xx responses.
-- [ ] Keep `/v1/models` unchanged.
+- [x] Add request fields for registered use-case name and optional calibration flag.
+- [x] Add `POST /v1/evaluate`; validate the identifier as a direct child name, load `<registry>/<name>/def.yaml`, derive eval paths from it, build the extractor with configured Duckling settings, and return the standard report.
+- [x] Map expected invalid input, missing files, and model loading failures to useful 4xx responses.
+- [x] Keep `/v1/models` unchanged.
 
 ### Task 4: Review behavior and documentation
 
 **Files:**
 - Modify: `README.md` and API docs if present
 
-- [ ] Document the registry tree, eval CLI behavior, and `POST /v1/evaluate` request/response shape.
-- [ ] Review changed references and implementation against the approved spec.
+- [x] Document the registry tree, eval CLI behavior, and `POST /v1/evaluate` request/response shape.
+- [x] Review changed references and implementation against the approved spec.
+
+Verification note: source compilation and `git diff --check` passed. Tests were not run per workspace instructions.
 
