@@ -55,8 +55,8 @@ function json(body: unknown) {
   return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }))
 }
 
-function renderView(path = '/demo/data') {
-  vi.stubGlobal('fetch', (url: string) => (url.includes('/datasets/') ? json(dataset) : json(detail)))
+function renderView(path = '/demo/data', det: unknown = detail) {
+  vi.stubGlobal('fetch', vi.fn((url: string) => (url.includes('/datasets/') ? json(dataset) : json(det))))
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
@@ -75,7 +75,7 @@ describe('DataView', () => {
   it('lists intents with counts and filters utterances on click', async () => {
     renderView()
     const create = await screen.findByRole('button', { name: /reservation\.create/ })
-    expect(within(create).getByText('2')).toBeInTheDocument()
+    await waitFor(() => expect(within(create).getByText('2')).toBeInTheDocument())
     expect(screen.getByText('book a table')).toBeInTheDocument()
     expect(screen.queryByText(/cancel ABC123/)).not.toBeInTheDocument()
 
@@ -119,5 +119,13 @@ describe('DataView', () => {
   it('shows the below-target hint', async () => {
     renderView()
     expect(await screen.findByText('Add 38 more utterances to reach the train target.')).toBeInTheDocument()
+  })
+
+  it('shows the empty state without fetching when no language has the split', async () => {
+    const noEval = { ...detail, datasets: { en: { train: true, eval: false } } }
+    renderView('/demo/data?split=eval', noEval)
+    expect(await screen.findByText(/No eval data/)).toBeInTheDocument()
+    const urls = (fetch as unknown as { mock: { calls: string[][] } }).mock.calls.map((c) => c[0])
+    expect(urls.some((u) => u.includes('/datasets/'))).toBe(false)
   })
 })

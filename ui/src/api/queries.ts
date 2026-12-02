@@ -37,6 +37,7 @@ export function useOntology(name: string) {
 
 export function useDataset(name: string, lang: string, split: string) {
   return useQuery({
+    enabled: lang !== '',
     queryKey: ['dataset', name, lang, split],
     queryFn: () =>
       getJson<DatasetResponse>(`/v1/use-cases/${enc(name)}/datasets/${enc(lang)}/${enc(split)}`),

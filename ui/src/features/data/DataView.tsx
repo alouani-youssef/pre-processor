@@ -134,7 +134,7 @@ export function DataView() {
             </div>
             <StateView
               loading={dataset.isPending && lang !== ''}
-              error={dataset.error}
+              error={lang === '' ? null : dataset.error}
               empty={lang === ''}
               emptyMessage={`No ${split} data for this use case.`}
             >
