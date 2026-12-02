@@ -335,6 +335,10 @@ ui/                        Studio UI (Vite + React)
 
 `ui/` is a Vite + React app (base path `/ui/`) with Data, Config and Models views over the read-only Studio endpoints (`app/api/studio.py`). In development the Vite server on port 5173 proxies `/v1`, `/health` and `/ready` to the API on port 3000. In production the Docker image builds it in a Node stage and `app/ui.py` (`mount_ui`) serves `ui_dist_dir` (default `ui/dist`) at `/ui` with an SPA fallback (missing `/ui/assets/*` return `404`) and redirects `GET /` to `/ui/`. The mount is skipped when `ui/dist/index.html` does not exist.
 
+The shell (`features/use-case/UseCaseShell.tsx`) is a full-viewport grid: a top bar, then the view. `App.tsx` loads the Data, Config and Models views with `React.lazy`, inside a `Suspense` fallback and an `ErrorBoundary` reset on navigation, so Recharts ships only in the Models chunk (`ui/scripts/check-bundle.mjs` guards the entry chunk). Each view lays out its panels with `components/SplitPane.tsx` (resizable, collapsible, sizes in `localStorage` under `studio.split.<view>`).
+
+The Data view pages and filters utterances on the server. `app/api/dataset_index.py` parses and validates a dataset file once (`load_dataset_index`, an in-process LRU of 16 keyed by the dataset path, `mtime_ns` and size plus those of `def.yaml`), then `query_dataset` answers each request: filters combined with AND, the page in file order, and facet counts computed over every filter except their own dimension. The UI keeps the filter state in the URL (`useDataUrlState`), shows the previous page while the next loads (`keepPreviousData`) and prefetches the next page.
+
 ## 9. Known limitations
 
 - **Label wiring is use-case specific.** The engine attaches `policy_topic` only for `policy.inquiry` and `feedback_rating` only for `feedback.submit`, and the classification trainer looks for those label names. Other use cases get no message labels until this is driven by the ontology.

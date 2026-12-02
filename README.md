@@ -195,6 +195,22 @@ A read-only web UI (Data, Config and Models views) is served at `/ui`; `GET /` r
 - **Development:** `uv run start` (API on port 3000), then `cd ui && npm install && npm run dev` and open `http://localhost:5173/ui/`. The Vite dev server proxies `/v1`, `/health` and `/ready` to `localhost:3000`.
 - Locally without Docker, run `cd ui && npm run build` once so the API serves `ui/dist` (setting `UI_DIST_DIR`, default `ui/dist`). Without a build, `/ui` is not mounted.
 
+The Studio fills the window: a top bar (use-case switcher, Data · Config · Models tabs, language and split toggles on the Data view, the active model), then resizable side panels. Drag a panel edge, or focus it and use ←/→, to resize it; the arrow button collapses it. Sizes are remembered per view.
+
+**Data view.** Utterances are paged, searched and filtered **on the server**. Page sizes are 25, 50, 100 and 200. The sidebar's intent and entity counts, and the counts in the dropdowns, show what clicking that value would return given the other filters. Issue totals and file-level issues always cover the whole file. The state lives in the URL, so a link reproduces the view:
+
+| Param | Meaning |
+|---|---|
+| `lang`, `split` | language and `train` / `eval` |
+| `q` | text or id contains (case-insensitive); matches are highlighted |
+| `intent`, `entity`, `role`, `label` | exact values; combined with AND |
+| `issues` | `any`, `error` or `warning` |
+| `page`, `size` | page number (a page past the end shows the last page) and page size |
+
+Keyboard: `/` focuses the search; `[` and `]` go to the previous and next page (ignored while typing).
+
+**Bundle check.** The views load lazily, and Recharts only with Models. After `npm run build`, `node scripts/check-bundle.mjs` (from `ui/`) fails if the entry chunk contains Recharts or exceeds 400 KB.
+
 ## API
 
 Interactive docs at `/docs` (Swagger UI) and `/openapi.json`, grouped by tag: `health`, `language`, `inference`, `models`, `training`, `evaluation`. Errors raised by the API are `{"detail": "<message>"}`; validation errors are FastAPI's `422` body.

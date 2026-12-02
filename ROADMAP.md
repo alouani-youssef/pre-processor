@@ -122,6 +122,13 @@ Designs: `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`,
 - read endpoints for it: `GET /v1/use-cases/{name}`, `…/datasets/{lang}/{split}`, `…/versions` and `GET /v1/models/{model}/training`; `/v1/metrics` falls back to disk for an explicit version
 - bundled in the Docker image (Node build stage) and served by the API
 
+## ✅ Phase 9b: Studio UX pass
+
+- full-screen layout: top bar with a use-case switcher and the active model, resizable and collapsible panels in every view
+- lazily loaded views (Recharts only with Models) behind an error boundary; a bundle check for the entry chunk
+- the dataset endpoint pages, searches and filters on the server (`offset`, `limit`, `q`, `intent`, `entity`, `role`, `label`, `issues`) with facet counts, whole-file issue totals and file-level issues, from a cached parse
+- Data view: search with highlights, filter dropdowns, pagination and page size, URL state and keyboard shortcuts; Config section index, Languages section and table filters; Models tile grid and metric-table filters
+
 ---
 
 ## Data work (owner, in parallel)
