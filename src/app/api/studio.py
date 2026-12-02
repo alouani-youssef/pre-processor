@@ -6,14 +6,12 @@ from typing import Any, Literal
 import yaml
 from fastapi import APIRouter, HTTPException, Request, status
 
+from app.api.dataset_index import _to_example
 from app.api.docs import error_responses
 from app.api.schemas import (
     DatasetResponse,
     EvaluationStatusSchema,
-    StudioExample,
     StudioIssue,
-    StudioLabel,
-    StudioSpan,
     UseCaseDetailResponse,
     VersionInfo,
     VersionsResponse,
@@ -64,58 +62,6 @@ def use_case_detail(name: str) -> UseCaseDetailResponse:
         revision=revision,
         ontology=use_case.model_dump(mode="json"),
         datasets=dataset_availability(use_cases_dir, use_case),
-    )
-
-
-def _str(value: Any) -> str:
-    """`str(value)`, with YAML null as the empty string."""
-    return "" if value is None else str(value)
-
-
-def _is_offset(value: Any) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool)
-
-
-def _to_example(raw: dict[str, Any]) -> StudioExample | None:
-    """Map a raw example; malformed ones (no `text` / `intent`) are skipped, `validate`
-    reports them."""
-    if "text" not in raw or "intent" not in raw:
-        return None
-    text = _str(raw["text"])
-    spans: list[StudioSpan] = []
-    labels: list[StudioLabel] = []
-    annotations = raw.get("entities")
-    for a in annotations if isinstance(annotations, list) else []:
-        if not isinstance(a, dict):
-            continue
-        type_, value = _str(a.get("type")), _str(a.get("value"))
-        if "start" in a and "end" in a:
-            start, end = a["start"], a["end"]
-            valid = (
-                _is_offset(start)
-                and _is_offset(end)
-                and (0 <= start < end <= len(text) and text[start:end] == value)
-            )
-            role = a.get("role")
-            spans.append(
-                StudioSpan(
-                    type=type_,
-                    value=value,
-                    start=start if _is_offset(start) else 0,
-                    end=end if _is_offset(end) else 0,
-                    normalized=a.get("normalized"),
-                    role=None if role is None else str(role),
-                    invalid=not valid,
-                )
-            )
-        else:
-            labels.append(StudioLabel(type=type_, value=value, normalized=a.get("normalized")))
-    return StudioExample(
-        id=_str(raw.get("id")),
-        text=text,
-        intent=_str(raw["intent"]),
-        spans=spans,
-        labels=labels,
     )
 
 
