@@ -157,7 +157,10 @@ Inference (all layers) is served per use case and model version:
 | ----------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `POST /v1/parse?model=<use_case>[:<version>]` | intent, entities, slots, labels; `metadata.use_case` and `metadata.model_version` say which model answered |
 | `GET /v1/models`                          | flat list of models: `model` (`<use_case>:<version>`), `use_case`, `version`, `active`, `loaded`; active first per use case |
-| `POST /v1/training`                       | trains a use case; the running server picks up the new version without a restart         |
+| `GET /v1/use-cases`                       | use cases available for training: datasets per language, `trainable_languages`, `models` |
+| `POST /v1/training`                       | queues training, answers `202` with `{"accepted": true, "model": "<use_case>:<version>"}` |
+| `GET /v1/training/{model}`                | job status: `queued` / `training` / `evaluating` / `succeeded` / `failed`, plus evaluation status |
+| `GET /v1/models/{model}/metrics`          | end-to-end evaluation report and training metrics of a model version |
 
 Every use case under `USE_CASES_DIR` is served at once. Its folder name must equal the `name:` in its `def.yaml`; that name is the model name in `/v1/parse?model=<use_case>[:<version>]` (like a Docker image tag) and the `use_case` field in training and evaluation requests. References are normalized Docker-style: a bare name means `<use_case>:latest`, and `latest` (a reserved tag that training refuses as a version) resolves to the active version. `model=reservation_management:v1.0.0` pins a version; `model=reservation_management` and `model=reservation_management:latest` use the active version (`MODEL_VERSIONS` pin, then the registry deployment, then the newest package or the artifact version covering the most languages). Only active versions load at startup; others load on first use. Unknown use case or version gives 404; a use case with no trained model gives 503. The response `metadata.model` gives the resolved reference (e.g. `reservation_management:v1.1.0`). The request never names a language: it is always detected, and the detected language is returned in `language`. A version trained for one language only answers that language; other detected languages get an empty result. See `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`.
 
@@ -191,34 +194,47 @@ uv run python -m app.classification --version local-1
 uv run python -m app.slots --version local-1    # Duckling must be running
 ```
 
-The API trains classifiers and slots together with `POST /v1/training`, for example:
+The API trains classifiers and slots together, asynchronously:
 
-```json
-{"use_case":"reservation","language":"all"}
+```bash
+curl -s localhost:3000/v1/use-cases            # what can be trained, datasets per language, models
+curl -s -X POST localhost:3000/v1/training -H 'content-type: application/json' \
+  -d '{"use_case": "reservation_management", "language": "all"}'
 ```
 
-`use_case` is a directory name under `USE_CASES_DIR`. `language` defaults to `all` and can be
-`en` or `fr`; the optional `version` is generated as a timestamped model version when omitted.
-The request is synchronous and requires Duckling to be running for slot training. For example,
-the response is:
+`use_case` is a name from `GET /v1/use-cases`. `language` defaults to `all` and can be `en` or
+`fr`; the optional `version` is generated as a timestamped version when omitted (`latest` is
+reserved). The request is validated at once and answers `202`:
 
 ```json
 {
-  "model_version": "20261202T134501123456Z",
-  "trained": true,
-  "training_fingerprint": "<sha256>"
+  "accepted": true,
+  "model": "reservation_management:20261202T134501123456Z",
+  "status": "queued",
+  "reused": false,
+  "status_url": "/v1/training/reservation_management:20261202T134501123456Z"
 }
 ```
 
-If the selected train splits and use-case definition have not changed, the API returns the prior
-version with `trained: false` and does not retrain or create a version, even if a different
-version was requested. Changes to eval data alone do not trigger training. A supplied version
-already used for different training inputs returns `409`; invalid data returns `422`.
+Poll `GET /v1/training/<model>`: `status` goes `queued` → `training` → `evaluating` →
+`succeeded` (or `failed` with `error`). The model is served as soon as training ends; it is then
+evaluated on each trained language's `eval.yaml` (Duckling required), and
+`GET /v1/models/<model>/metrics` returns that evaluation report plus the training-time
+classifier and slot metrics (`<use_case>:latest` works too). An evaluation failure leaves the
+job `succeeded` with `evaluation.status: "failed"`.
+
+If the selected train splits and use-case definition have not changed, the API returns the
+existing version (or the job already running for those inputs) with `reused: true` and does not
+retrain, even if a different version was requested. Changes to eval data alone do not trigger
+training. A supplied version already used for different training inputs returns `409`; invalid
+data returns `422`; an unknown use case or missing dataset returns `404`. Job records are kept in
+`artifacts/.jobs/` and survive restarts; jobs interrupted by a restart are marked `failed`.
+See `docs/superpowers/specs/2026-12-02-async-training-and-model-metrics-design.md`.
 
 Artifacts go to `artifacts/<use_case>/<model_version>/` (git-ignored):
 
 ```text
-artifacts/reservation/<model_version>/
+artifacts/reservation_management/<model_version>/
   classifiers/en/intent.joblib
   slots/en/model/
 ```

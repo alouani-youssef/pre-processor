@@ -260,30 +260,54 @@ Language support must be capability-based. Detecting Arabic does not mean that t
 | `/v1/models`    | GET    | List servable models as `<use_case>:<version>` with `active`/`loaded` flags |
 | `/v1/parse?model=<use_case>[:<version>]` | POST | Run full NLU inference for one use case (active or requested version) |
 | `/v1/evaluate`  | POST   | Evaluate a registered filesystem use case |
-| `/v1/training`  | POST   | Train or reuse a versioned use-case model |
+| `/v1/use-cases` | GET    | Use cases available for training (datasets, trainable languages, models) |
+| `/v1/training`  | POST   | Queue training of a use case; `202` with the model reference |
+| `/v1/training/{model}` | GET | Training job status for `<use_case>:<version>` |
+| `/v1/models/{model}/metrics` | GET | Evaluation and training metrics of a model version |
 | `/health`       | GET    | Health check              |
 
-`POST /v1/training` accepts a registered use-case directory and optional language subset:
+`GET /v1/use-cases` lists every registered use case with `ontology_version`, `languages`,
+per-language `datasets` (`{"train": bool, "eval": bool}`), `trainable_languages` (both splits
+present) and `models` (servable `<use_case>:<version>` references, newest first). Folders that
+fail to load appear with `valid: false` and `error`.
+
+`POST /v1/training` accepts a registered use case and optional language subset and version:
 
 ```json
 {"use_case": "reservation_management", "language": "all", "version": "20261202T134501123456Z"}
 ```
 
-`language` defaults to `all`; `version` is optional and generated when omitted. The synchronous
-endpoint trains classifiers and slots together and requires Duckling for slot training. It
-fingerprints the use-case definition and selected `train.yaml` files. An unchanged fingerprint
-returns the existing model version with `trained: false`, even when another version was
-requested; changes to eval datasets alone do not retrain or create a version. Success returns
-`model_version`, `trained`, and `training_fingerprint`. Missing use cases or datasets return
-`404`, invalid ontology or datasets return `422`, a requested version already bound to different
-inputs returns `409`, and training/dependency failures return `503`. After success the running
-server rescans that use case only, so the new version can be served without a restart.
-
-Example response:
+`language` defaults to `all`; `version` is optional, generated when omitted, and may not be
+`latest`. Training is asynchronous. The request is validated synchronously: missing use cases or
+datasets return `404`, invalid ontology, datasets, language or version return `422`, and a
+version already bound to different inputs (trained or queued) returns `409`. Otherwise it answers
+`202`:
 
 ```json
-{"model_version": "20261202T134501123456Z", "trained": true, "training_fingerprint": "<sha256>"}
+{"accepted": true, "model": "reservation_management:20261202T134501123456Z", "status": "queued", "reused": false, "status_url": "/v1/training/reservation_management:20261202T134501123456Z"}
 ```
+
+The use-case definition and selected `train.yaml` files are fingerprinted. When a trained
+version or an in-flight job already has that fingerprint, no job is created: the response
+returns that model with `reused: true` and its current status. Eval data alone never creates a
+version.
+
+`GET /v1/training/{model}` returns the job record: `status` (`queued`, `training`,
+`evaluating`, `succeeded`, `failed`), `languages`, `training_fingerprint`, `submitted_at`,
+`started_at`, `finished_at`, `error`, and `evaluation` (`status`: `pending`, `running`,
+`succeeded`, `failed`, `skipped`; `error`). One background worker per process runs jobs; the
+artifacts file lock still serializes training across processes. When training succeeds the
+running server rescans that use case (served without a restart), then evaluates the version on
+each trained language's `eval.yaml` with calibration and writes `<version>/evaluation.json`.
+Evaluation failure does not fail the job. Records live in `ARTIFACTS_DIR/.jobs/<use_case>/<version>.json`;
+jobs left active by a stopped process are marked `failed` (`interrupted`) at startup. Versions
+trained without a job (CLI, earlier releases) report `succeeded`. Unknown references return
+`404`; a reference without a version returns `422`.
+
+`GET /v1/models/{model}/metrics` (`latest` allowed) returns `{"model", "evaluation",
+"evaluated_at", "training"}`: the end-to-end evaluation report (`null` until evaluated) and the
+per-language classifier and slot metrics written at training time. Unknown models return `404`.
+Design: `docs/superpowers/specs/2026-12-02-async-training-and-model-metrics-design.md`.
 
 `POST /v1/evaluate` accepts `{"use_case": "<use-case-name>", "version": "<model-version>", "calibrate": true}`. `version` is optional; absent it uses the use case's `MODEL_VERSIONS` pin or the latest complete artifact version. The use-case name must resolve to a direct child of the configured `USE_CASES_DIR` (default `uses_cases`). The endpoint reads `def.yaml` and each configured language's `eval.yaml`, then evaluates with `ARTIFACTS_DIR` and the configured Duckling service. It runs synchronously and returns the same report shape as `python -m app.evaluation`. Missing use cases, ontology files, datasets, or model artifacts return `404`; invalid ontology YAML returns `422`.
 
