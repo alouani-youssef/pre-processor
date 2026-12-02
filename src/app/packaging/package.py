@@ -9,6 +9,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
+from app.artifacts import artifact_version_dir
 from app.core.contracts import LanguageCode, UseCase
 from app.core.exceptions import PreProcessorError
 from app.extraction.aggregation import DEFAULT_PRECEDENCE
@@ -104,7 +105,8 @@ def build_package(
         )
 
         for lang in use_case.languages:
-            cls_src = artifacts_dir / "classifiers" / lang
+            version_dir = artifact_version_dir(artifacts_dir, use_case.name, version)
+            cls_src = version_dir / "classifiers" / lang
             cls_dst = package_dir / "intent-model" / lang
             cls_dst.mkdir(parents=True, exist_ok=True)
             for fname in CLASSIFIER_FILES:
@@ -113,7 +115,7 @@ def build_package(
                     raise PackageError(f"missing classifier artifact: {src_file}")
                 shutil.copy2(src_file, cls_dst / fname)
 
-            slot_src = artifacts_dir / "slots" / lang / "model"
+            slot_src = version_dir / "slots" / lang / "model"
             slot_dst = package_dir / "slot-model" / lang / "model"
             if not slot_src.is_dir():
                 raise PackageError(f"missing slot model directory: {slot_src}")

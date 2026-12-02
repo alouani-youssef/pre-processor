@@ -39,7 +39,7 @@ The tagger should know that "7 PM" is a Duckling time, or that `REF-44820` is a 
 - `SlotTagger.tag(text, entities, intent) -> list[TaggedSpan(slot, start, end, score)]`, in original-text offsets, filtered to the intent's slots.
 - **CLI:** `uv run python -m app.slots [--language en|fr|all]`.
   - It refuses invalid datasets.
-  - It writes `artifacts/slots/<lang>/model/` and `metrics.json` atomically.
+  - It writes `artifacts/<use_case>/<model_version>/slots/<lang>/model/` and `metrics.json` atomically.
   - It reports, per slot: precision, recall and F1 for **exact spans**; the same for base sentences only; and the overall micro F1.
 
 ## Non-goals (6b)

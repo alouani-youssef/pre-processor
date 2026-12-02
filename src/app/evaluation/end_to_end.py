@@ -8,6 +8,7 @@ from typing import Any
 import yaml
 
 from app.classification.model import TextClassifier
+from app.artifacts import artifact_version_dir
 from app.classification.rating import explicit_rating
 from app.classification.training import evaluate_intents, evaluate_labels, is_base
 from app.core.contracts import NONE_INTENT, Entity, LanguageCode, ProcessingContext, UseCase
@@ -42,15 +43,17 @@ def evaluate_language(
     eval_raw: Sequence[dict[str, Any]],
     use_case: UseCase,
     artifacts_dir: Path,
+    version: str,
     extract_fn: ExtractFn,
     calibrate: bool = True,
 ) -> dict[str, Any]:
     """Evaluate intent, label, and slot layers end-to-end for one language."""
-    cls_dir = artifacts_dir / "classifiers" / language
+    version_dir = artifact_version_dir(artifacts_dir, use_case.name, version)
+    cls_dir = version_dir / "classifiers" / language
     intent_clf = TextClassifier.load(cls_dir / "intent.joblib")
     policy_clf = TextClassifier.load(cls_dir / "policy_topic.joblib")
     rating_clf = TextClassifier.load(cls_dir / "feedback_rating.joblib")
-    slot_tagger = SlotTagger.load(artifacts_dir / "slots" / language / "model")
+    slot_tagger = SlotTagger.load(version_dir / "slots" / language / "model")
 
     # 1. Intent classification
     dataset = eval_raw["dataset"]
@@ -172,6 +175,7 @@ def evaluate_all(
     *,
     use_case: UseCase,
     artifacts_dir: Path,
+    version: str,
     eval_paths: dict[LanguageCode, Path],
     extract_fn: ExtractFn,
     calibrate: bool = True,
@@ -185,6 +189,7 @@ def evaluate_all(
             eval_raw=raw,
             use_case=use_case,
             artifacts_dir=artifacts_dir,
+            version=version,
             extract_fn=extract_fn,
             calibrate=calibrate,
         )

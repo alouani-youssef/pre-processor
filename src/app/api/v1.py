@@ -12,6 +12,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 import httpx
 
+from app.artifacts import latest_artifact_version
 from app.core.contracts import SUPPORTED_LANGUAGES
 from app.core.exceptions import UseCaseValidationError
 from app.core.interfaces import LanguageDetector, LanguageProcessor
@@ -20,6 +21,7 @@ from app.inference.engine import default_extractor
 from app.inference.store import ModelStore, UnknownModelVersionError
 from app.language.capabilities import LANGUAGE_CAPABILITIES, Capability
 from app.language.processing import normalize
+from app.training.service import TrainingError, run_training
 from app.use_cases.loader import load_use_case
 from settings import get_settings
 
@@ -36,6 +38,8 @@ from .schemas import (
     TextRequest,
     TokenizeResponse,
     TokenResponse,
+    TrainingRequest,
+    TrainingResponse,
 )
 
 router = APIRouter(prefix="/v1", tags=["language"])
@@ -131,6 +135,25 @@ def models(store: Store) -> ModelsResponse:
     return ModelsResponse(active_version=store.active_version, versions=store.versions())
 
 
+@router.post("/training", response_model=TrainingResponse)
+def training(body: TrainingRequest) -> TrainingResponse:
+    """Train both model families, reusing the version when train inputs are unchanged."""
+    try:
+        result = run_training(
+            settings=get_settings(),
+            use_case_name=body.use_case,
+            version=body.version,
+            language=body.language,
+        )
+    except TrainingError as exc:
+        raise HTTPException(exc.status_code, str(exc)) from exc
+    return TrainingResponse(
+        model_version=result.version,
+        trained=result.trained,
+        training_fingerprint=result.fingerprint,
+    )
+
+
 @router.post("/evaluate")
 def evaluate(body: EvaluationRequest) -> dict[str, Any]:
     """Evaluate a registered use case against its language-specific eval datasets."""
@@ -162,11 +185,20 @@ def evaluate(body: EvaluationRequest) -> dict[str, Any]:
         )
 
     try:
+        version = body.version or settings.model_version or latest_artifact_version(
+            settings.artifacts_dir, use_case.name, list(use_case.languages)
+        )
+        if version is None:
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND,
+                "no complete versioned artifacts found for this use case",
+            )
         with httpx.Client(timeout=settings.duckling_timeout_seconds) as client:
             extract_fn = default_extractor(use_case, client, settings.duckling_url)
             return evaluate_all(
                 use_case=use_case,
                 artifacts_dir=settings.artifacts_dir,
+                version=version,
                 eval_paths=eval_paths,
                 extract_fn=extract_fn,
                 calibrate=body.calibrate,

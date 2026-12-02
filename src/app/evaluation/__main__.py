@@ -7,6 +7,7 @@ from pathlib import Path
 
 import httpx
 
+from app.artifacts import latest_artifact_version
 from app.core.contracts import Entity, LanguageCode, ProcessingContext, UseCase
 from app.core.interfaces import EntityExtractor
 from app.extraction.aggregation import resolve
@@ -52,12 +53,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="End-to-end evaluation & calibration")
     parser.add_argument("--use-case", type=Path, default=settings.use_case_path)
     parser.add_argument("--artifacts", type=Path, default=settings.artifacts_dir)
+    parser.add_argument("--version", default=settings.model_version)
     parser.add_argument("--duckling-url", default=settings.duckling_url)
     parser.add_argument("--no-calibrate", action="store_true")
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
 
     use_case = load_use_case(args.use_case)
+    version = args.version or latest_artifact_version(
+        args.artifacts, use_case.name, list(use_case.languages)
+    )
+    if version is None:
+        parser.error("no complete versioned artifacts found for this use case")
     eval_paths: dict[LanguageCode, Path] = {
         lang: args.use_case.parent / lang / "eval.yaml"
         for lang in use_case.languages
@@ -68,6 +75,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         report = evaluate_all(
             use_case=use_case,
             artifacts_dir=args.artifacts,
+            version=version,
             eval_paths=eval_paths,
             extract_fn=extract_fn,
             calibrate=not args.no_calibrate,

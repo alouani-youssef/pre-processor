@@ -4,7 +4,7 @@ These are the public contract. They are mapped from the internal contracts in
 `app.core.contracts` and never reuse them directly (TECHNICAL_SPECS §8).
 """
 
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
@@ -269,4 +269,17 @@ class ModelsResponse(_Schema):
 
 class EvaluationRequest(_Schema):
     use_case: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+    version: str | None = Field(default=None, min_length=1, max_length=100)
     calibrate: bool = True
+
+
+class TrainingRequest(_Schema):
+    use_case: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+    version: str | None = Field(default=None, min_length=1, max_length=100)
+    language: Literal["en", "fr", "all"] = "all"
+
+
+class TrainingResponse(_Schema):
+    model_version: str
+    trained: bool
+    training_fingerprint: str

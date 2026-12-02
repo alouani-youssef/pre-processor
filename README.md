@@ -173,9 +173,20 @@ DATABASE_HOST=localhost uv run python -m app.datasets register   # validate, the
 
 ```bash
 uv run python -m app.classification             # train EN + FR, evaluate on eval, print metrics
+uv run python -m app.slots                      # train slot taggers (Duckling must be running)
 ```
 
-Models and `metrics.json` go to `artifacts/classifiers/<lang>/` (git-ignored). Training refuses a dataset that fails `python -m app.datasets validate`. The report includes a threshold sweep for the `none` decision.
+The API trains classifiers and slots together with `POST /v1/training`, for example:
+
+```json
+{"use_case":"reservation","language":"all"}
+```
+
+The optional `version` is generated when omitted. If the train splits and use-case definition
+have not changed, the API returns the existing model version without retraining. Artifacts go to
+`artifacts/<use_case>/<model_version>/` (git-ignored). The local training CLIs also accept
+`--version` and write into that namespace. Training refuses datasets that fail validation; the
+classifier report includes a threshold sweep for the `none` decision.
 
 ### Entity scorecard
 
