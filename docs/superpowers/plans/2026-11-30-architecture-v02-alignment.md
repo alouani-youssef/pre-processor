@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make the ontology schema, the slot contracts and `use_cases/reservation_management.yaml` match ARCHITECTURE.md / TECHNICAL_SPECS v0.2, and make `main`'s ontology load again.
+**Goal:** Make the ontology schema, the slot contracts and `use_cases/reservation/def.yaml` match ARCHITECTURE.md / TECHNICAL_SPECS v0.2, and make `main`'s ontology load again.
 
 **Architecture:**
 
@@ -402,7 +402,7 @@ git commit -m "feat(contracts): slot confidence, reason and rejected candidates;
 
 **Files:**
 
-- Modify: `use_cases/reservation_management.yaml`
+- Modify: `use_cases/reservation/def.yaml`
 - Modify: `tests/unit/use_cases/test_loader.py`
 - Modify: `ROADMAP.md`
 
@@ -465,7 +465,7 @@ Keep `test_ontology_covers_dataset_intents_and_types` and `test_loader_reports_u
 Run: `uv run pytest tests/unit/use_cases -q`
 Expected: FAIL. The current YAML has `ar`, extra keys and `typed_union`.
 
-- [ ] **Step 3: Rewrite `use_cases/reservation_management.yaml`** to the target shape above.
+- [ ] **Step 3: Rewrite `use_cases/reservation/def.yaml`** to the target shape above.
 
 - [ ] **Step 4: Update `ROADMAP.md`**
   - Phase 1.5 heading becomes `✅`, with `Design: docs/superpowers/specs/2026-11-30-architecture-v02-alignment-design.md`
@@ -485,6 +485,6 @@ Expected: all tests pass (0 failed) and the tools are clean.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add use_cases/reservation_management.yaml tests/unit/use_cases/test_loader.py ROADMAP.md
+git add use_cases/reservation/def.yaml tests/unit/use_cases/test_loader.py ROADMAP.md
 git commit -m "feat(ontology): rewrite reservation_management to the v0.2 schema"
 ```

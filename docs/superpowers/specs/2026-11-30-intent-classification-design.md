@@ -19,7 +19,7 @@
 - **Training and evaluation CLI:** `uv run python -m app.classification [--language en|fr|all] [--out …]`.
   - Every language is validated before any is trained. Each language is trained in a temporary folder and swapped in only on success. A task with fewer than 2 classes is skipped and recorded.
   - It trains on the train split and evaluates on the eval split.
-  - It writes `artifacts/classifiers/<lang>/{intent,policy_topic,feedback_rating}.joblib` and `metrics.json`.
+  - It writes `artifacts/<use_case>/<model_version>/classifiers/<lang>/{intent,policy_topic,feedback_rating}.joblib` and `metrics.json`.
   - It prints:
     - **intent:**
       - accuracy and macro F1 (11 classes, `none` included), with and without the `none` threshold

@@ -62,7 +62,7 @@ def test_span_and_label_discriminated() -> None:
 
 
 def test_real_en_train_spans_parse() -> None:
-    path = Path("use_cases/reservation/en/reservation_management_train.yaml")
+    path = Path("uses_cases/reservation_management/en/train.yaml")
     examples = yaml.safe_load(path.read_text())["dataset"]["examples"]
     span_only = [
         e for e in examples if all("start" in ent for ent in e.get("entities") or [])

@@ -1,10 +1,11 @@
 """Train and evaluate the message classifiers per language.
 
-    uv run python -m app.classification [--language en|fr|all] [--out artifacts/classifiers]
+    uv run python -m app.classification [--language en|fr|all] [--version VERSION]
 
-Trains on the train split, evaluates on the eval split, writes `<out>/<lang>/<task>.joblib`
-and `metrics.json`. Refuses to train on a dataset the validator rejects. Each language is
-written to a temporary folder and swapped in only when it fully succeeds.
+Trains on the train split, evaluates on the eval split, writes
+`<out>/<use_case>/<version>/classifiers/<lang>/<task>.joblib` and `metrics.json`. Refuses
+to train on a dataset the validator rejects. Each language is written to a temporary folder
+and swapped in only when it fully succeeds.
 """
 
 import argparse
@@ -19,6 +20,7 @@ from typing import Any
 import yaml
 from sklearn.metrics import accuracy_score, f1_score, precision_recall_fscore_support
 
+from app.artifacts import artifact_version_dir, new_model_version
 from app.core.contracts import NONE_INTENT, LanguageCode, UseCase
 from app.datasets.validation import examples_of, validate, validate_split
 
@@ -245,19 +247,27 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.classification")
     parser.add_argument("--language", choices=["en", "fr", "all"], default="all")
     parser.add_argument(
-        "--use-case", type=Path, default=Path("use_cases/reservation_management.yaml")
+        "--use-case", type=Path, default=Path("uses_cases/reservation_management/def.yaml")
     )
-    parser.add_argument("--out", type=Path, default=Path("artifacts/classifiers"))
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path("uses_cases/reservation_management"),
+        help="dataset folder (default: uses_cases/reservation_management)",
+    )
+    parser.add_argument("--version")
+    parser.add_argument("--out", type=Path, default=Path("artifacts"))
     args = parser.parse_args(argv)
 
     use_case = load_use_case(args.use_case)
+    version = args.version or new_model_version()
     languages: list[LanguageCode] = (
         list(use_case.languages) if args.language == "all" else [args.language]
     )
     loaded: dict[LanguageCode, tuple[dict[str, Path], dict[str, Any]]] = {}
     for lang in languages:  # validate every language before training any
         paths = {
-            s: args.use_case.parent / lang / f"{use_case.name}_{s}.yaml" for s in ("train", "eval")
+            s: args.root / lang / f"{s}.yaml" for s in ("train", "eval")
         }
         missing = [str(p) for p in paths.values() if not p.exists()]
         if missing:
@@ -279,7 +289,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         loaded[lang] = (paths, raw)
 
     for lang, (paths, raw) in loaded.items():
-        target = args.out / lang
+        target = artifact_version_dir(args.out, use_case.name, version) / "classifiers" / lang
         target.parent.mkdir(parents=True, exist_ok=True)
         staging = Path(tempfile.mkdtemp(prefix=f".{lang}-", dir=target.parent))
         try:
@@ -289,9 +299,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 for s, p in paths.items()
             }
             metrics["use_case"] = {"name": use_case.name, "version": use_case.version}
+            metrics["model_version"] = version
             (staging / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False))
             if target.exists():
-                shutil.rmtree(target)
+                print(f"{lang}: model artifacts already exist for version {version}", file=sys.stderr)
+                return 1
             staging.rename(target)
         finally:
             if staging.exists():

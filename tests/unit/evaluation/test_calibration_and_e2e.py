@@ -24,7 +24,7 @@ def test_calibrate_intent_threshold_picks_best_macro_f1() -> None:
 
 
 def test_calibrate_slot_threshold_picks_threshold_that_keeps_valid_span() -> None:
-    use_case = load_use_case(Path("use_cases/reservation_management.yaml"))
+    use_case = load_use_case(Path("uses_cases/reservation_management/def.yaml"))
     ctx = ProcessingContext(
         language="en",
         reference_time=datetime(2026, 11, 30, 8, 0, tzinfo=UTC),

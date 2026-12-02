@@ -1,9 +1,9 @@
 """Train and evaluate the slot tagger per language (Duckling must be running).
 
-    uv run python -m app.slots [--language en|fr|all] [--duckling-url http://localhost:8000]
+    uv run python -m app.slots [--language en|fr|all] [--version VERSION] [--duckling-url http://localhost:8000]
 
 Extractor entities come from the runtime two-pass extraction, so training sees the same clues
-as inference. Writes `artifacts/slots/<lang>/model/` and `metrics.json` atomically.
+as inference. Writes versioned artifacts atomically under `artifacts/<use_case>/<version>/slots/`.
 """
 
 import argparse
@@ -18,6 +18,7 @@ from typing import Any, Protocol
 
 import yaml
 
+from app.artifacts import artifact_version_dir, new_model_version
 from app.classification.model import prepare
 from app.classification.training import is_base
 from app.core.contracts import Entity, LanguageCode, UseCase
@@ -272,13 +273,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.slots")
     parser.add_argument("--language", choices=["en", "fr", "all"], default="all")
     parser.add_argument(
-        "--use-case", type=Path, default=Path("use_cases/reservation_management.yaml")
+        "--use-case", type=Path, default=Path("uses_cases/reservation_management/def.yaml")
     )
-    parser.add_argument("--out", type=Path, default=Path("artifacts/slots"))
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path("uses_cases/reservation_management"),
+        help="dataset folder (default: uses_cases/reservation_management)",
+    )
+    parser.add_argument("--version")
+    parser.add_argument("--out", type=Path, default=Path("artifacts"))
     parser.add_argument("--duckling-url", help="defaults to DUCKLING_URL")
     args = parser.parse_args(argv)
 
     use_case = load_use_case(args.use_case)
+    version = args.version or new_model_version()
     duckling_url = args.duckling_url or get_settings().duckling_url
     languages: list[LanguageCode] = (
         list(use_case.languages) if args.language == "all" else [args.language]
@@ -287,7 +296,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     for lang in languages:
         raw = {}
         for split in ("train", "eval"):
-            path = args.use_case.parent / lang / f"{use_case.name}_{split}.yaml"
+            path = args.root / lang / f"{split}.yaml"
             if not path.exists():
                 print(f"{lang}: missing {path}", file=sys.stderr)
                 return 1
@@ -349,16 +358,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             "values": evaluate_values(tagger, value_items, use_case, eval_ctx),
             "labels": tagger.labels,
             "use_case": {"name": use_case.name, "version": use_case.version},
+            "model_version": version,
             "dataset_versions": {s: raw[s]["dataset"]["version"] for s in ("train", "eval")},
         }
-        target = args.out / lang
+        target = artifact_version_dir(args.out, use_case.name, version) / "slots" / lang
         target.parent.mkdir(parents=True, exist_ok=True)
         staging = Path(tempfile.mkdtemp(prefix=f".{lang}-", dir=target.parent))
         try:
             tagger.save(staging / "model")
             (staging / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False))
             if target.exists():
-                shutil.rmtree(target)
+                print(f"{lang}: model artifacts already exist for version {version}", file=sys.stderr)
+                return 1
             staging.rename(target)
         finally:
             if staging.exists():

@@ -8,6 +8,7 @@ from typing import Any
 import yaml
 
 from app.classification.model import TextClassifier
+from app.artifacts import artifact_version_dir
 from app.classification.rating import explicit_rating
 from app.classification.training import evaluate_intents, evaluate_labels, is_base
 from app.core.contracts import NONE_INTENT, Entity, LanguageCode, ProcessingContext, UseCase
@@ -42,15 +43,19 @@ def evaluate_language(
     eval_raw: Sequence[dict[str, Any]],
     use_case: UseCase,
     artifacts_dir: Path,
+    version: str,
     extract_fn: ExtractFn,
     calibrate: bool = True,
 ) -> dict[str, Any]:
     """Evaluate intent, label, and slot layers end-to-end for one language."""
-    cls_dir = artifacts_dir / "classifiers" / language
+    version_dir = artifact_version_dir(artifacts_dir, use_case.name, version)
+    cls_dir = version_dir / "classifiers" / language
     intent_clf = TextClassifier.load(cls_dir / "intent.joblib")
-    policy_clf = TextClassifier.load(cls_dir / "policy_topic.joblib")
-    rating_clf = TextClassifier.load(cls_dir / "feedback_rating.joblib")
-    slot_tagger = SlotTagger.load(artifacts_dir / "slots" / language / "model")
+    # Label classifiers are optional: training skips them when a use case has no such label.
+    policy_path, rating_path = cls_dir / "policy_topic.joblib", cls_dir / "feedback_rating.joblib"
+    policy_clf = TextClassifier.load(policy_path) if policy_path.is_file() else None
+    rating_clf = TextClassifier.load(rating_path) if rating_path.is_file() else None
+    slot_tagger = SlotTagger.load(version_dir / "slots" / language / "model")
 
     # 1. Intent classification
     dataset = eval_raw["dataset"]
@@ -77,7 +82,7 @@ def evaluate_language(
         if ex["intent"] == "policy.inquiry"
         and "labels" in ex
     ]
-    if policy_ex:
+    if policy_ex and policy_clf is not None:
         p_def = next(lb for lb in use_case.labels if lb.name == "policy_topic")
         p_gold = [ex["labels"]["policy_topic"] for ex in policy_ex]
         p_pred = [policy_clf.predict_proba(ex["text"])[0][0] for ex in policy_ex]
@@ -88,7 +93,7 @@ def evaluate_language(
         if ex["intent"] == "feedback.submit"
         and "labels" in ex
     ]    
-    if rating_ex:
+    if rating_ex and rating_clf is not None:
         r_def = next(lb for lb in use_case.labels if lb.name == "feedback_rating")
         r_gold = [str(ex["labels"]["feedback_rating"]) for ex in rating_ex]
         r_pred = [
@@ -149,7 +154,7 @@ def evaluate_language(
 
     result: dict[str, Any] = {
         "language": language,
-        "examples": len(eval_raw),
+        "examples": len(eval_examples),
         "intent": intent_metrics,
         "intent_base": intent_base,
         "labels": labels_report,
@@ -172,6 +177,7 @@ def evaluate_all(
     *,
     use_case: UseCase,
     artifacts_dir: Path,
+    version: str,
     eval_paths: dict[LanguageCode, Path],
     extract_fn: ExtractFn,
     calibrate: bool = True,
@@ -185,6 +191,7 @@ def evaluate_all(
             eval_raw=raw,
             use_case=use_case,
             artifacts_dir=artifacts_dir,
+            version=version,
             extract_fn=extract_fn,
             calibrate=calibrate,
         )

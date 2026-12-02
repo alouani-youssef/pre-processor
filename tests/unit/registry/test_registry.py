@@ -38,7 +38,7 @@ def session() -> Session:
 
 
 def test_register_publish_and_rollback(tmp_path: Path, session: Session) -> None:
-    use_case = load_use_case(Path("use_cases/reservation_management.yaml"))
+    use_case = load_use_case(Path("uses_cases/reservation_management/def.yaml"))
     artifacts = tmp_path / "artifacts"
     packages = tmp_path / "packages"
     _make_artifacts(artifacts)

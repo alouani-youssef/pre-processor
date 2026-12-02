@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_migration_and_idempotent_registration() -> None:
     command.upgrade(Config(str(ROOT / "alembic.ini")), "head")
     name = f"test_{uuid.uuid4().hex[:12]}"
-    path = ROOT / "use_cases/reservation/en/reservation_management_eval.yaml"
+    path = ROOT / "uses_cases/reservation_management/en/eval.yaml"
     engine = create_db_engine(get_settings())
     with Session(engine) as session:
         try:

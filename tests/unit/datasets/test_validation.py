@@ -9,7 +9,7 @@ from app.datasets.validation import Issue, validate, validate_split
 from app.use_cases.loader import load_use_case
 
 ROOT = Path(__file__).resolve().parents[3]
-USE_CASE = load_use_case(ROOT / "use_cases/reservation_management.yaml")
+USE_CASE = load_use_case(ROOT / "uses_cases/reservation_management/def.yaml")
 
 BASE: dict[str, Any] = {
     "dataset": {
@@ -208,7 +208,7 @@ def test_real_datasets_are_clean() -> None:
     for lang in ("en", "fr"):
         files = {
             s: yaml.safe_load(
-                (ROOT / f"use_cases/reservation/{lang}/reservation_management_{s}.yaml").read_text()
+                (ROOT / f"uses_cases/reservation_management/{lang}/reservation_management_{s}.yaml").read_text()
             )
             for s in ("train", "eval")
         }

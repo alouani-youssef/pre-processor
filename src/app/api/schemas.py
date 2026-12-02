@@ -4,7 +4,7 @@ These are the public contract. They are mapped from the internal contracts in
 `app.core.contracts` and never reuse them directly (TECHNICAL_SPECS §8).
 """
 
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
@@ -134,12 +134,12 @@ class ParseOptionsSchema(_Schema):
 
 
 class ParseRequest(_Schema):
+    """Parse input. The language is always detected, so it is not part of the request."""
+
     text: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
-    language: LanguageCode | None = None
     reference_time: AwareDatetime
     timezone: str
     options: ParseOptionsSchema = Field(default_factory=ParseOptionsSchema)
-    model_version: str | None = None
 
     _check_timezone = field_validator("timezone")(validate_timezone)
 
@@ -153,7 +153,6 @@ class ParseRequest(_Schema):
     def to_contract(self) -> InferenceRequest:
         return InferenceRequest(
             text=self.text,
-            language=self.language,
             reference_time=self.reference_time,
             timezone=self.timezone,
             options=InferenceOptions(
@@ -223,6 +222,11 @@ class ParseLabelSchema(_Schema):
 
 
 class ParseMetadataSchema(_Schema):
+    model: str | None = Field(
+        description="Resolved reference of the model that answered",
+        examples=["reservation_management:v1.1.0"],
+    )
+    use_case: str | None
     model_version: str | None
     processing_time_ms: float
 
@@ -252,6 +256,12 @@ class ParseResponse(_Schema):
             labels=[ParseLabelSchema.from_label(lb) for lb in resp.labels],
             missing_slots=list(resp.missing_slots),
             metadata=ParseMetadataSchema(
+                model=(
+                    f"{resp.metadata.use_case}:{resp.metadata.model_version}"
+                    if resp.metadata.use_case and resp.metadata.model_version
+                    else None
+                ),
+                use_case=resp.metadata.use_case,
                 model_version=resp.metadata.model_version,
                 processing_time_ms=resp.metadata.processing_time_ms,
             ),
@@ -262,6 +272,88 @@ def _to_intent_schema(candidate: IntentCandidate) -> ParseIntentSchema:
     return ParseIntentSchema(name=candidate.name, confidence=candidate.confidence)
 
 
+class ModelInfo(_Schema):
+    model: str = Field(
+        description="`<use_case>:<version>`, usable as `?model=` on `/v1/parse` and "
+        "`/v1/metrics`"
+    )
+    use_case: str
+    version: str
+    active: bool = Field(description="Whether `<use_case>:latest` resolves to this version")
+    loaded: bool = Field(description="Whether the version is loaded in memory")
+
+
 class ModelsResponse(_Schema):
-    active_version: str | None
-    versions: list[str]
+    models: list[ModelInfo]
+
+
+class TrainingRequest(_Schema):
+    use_case: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+    version: str | None = Field(
+        default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$"
+    )
+    language: Literal["en", "fr", "all"] = "all"
+
+
+class EvaluationStatusSchema(_Schema):
+    """Asynchronous evaluation of the trained version, queued once training succeeds."""
+
+    status: Literal["pending", "running", "succeeded", "failed", "skipped"]
+    error: str | None = None
+    started_at: str | None = None
+    finished_at: str | None = None
+
+
+class TrainingStatusResponse(_Schema):
+    model: str = Field(description="`<use_case>:<version>`; also the job id")
+    use_case: str
+    version: str
+    status: Literal["queued", "training", "succeeded", "failed"] = Field(
+        description="Training status; evaluation progress is in `evaluation`"
+    )
+    languages: list[str]
+    training_fingerprint: str | None
+    submitted_at: str | None
+    started_at: str | None
+    finished_at: str | None
+    error: str | None
+    evaluation: EvaluationStatusSchema
+
+
+class TrainingAcceptedResponse(_Schema):
+    accepted: bool
+    model: str
+    status: str
+    reused: bool = Field(
+        description="True when these training inputs already have a version or a running job"
+    )
+    status_url: str = Field(description="Poll this for the job status")
+
+
+class UseCaseInfo(_Schema):
+    name: str
+    valid: bool
+    error: str | None = None
+    ontology_version: int | None = None
+    languages: list[str] = Field(default_factory=list)
+    datasets: dict[str, dict[str, bool]] = Field(default_factory=dict)
+    trainable_languages: list[str] = Field(default_factory=list)
+    models: list[str] = Field(default_factory=list)
+
+
+class UseCasesResponse(_Schema):
+    use_cases: list[UseCaseInfo]
+
+
+class ModelMetricsResponse(_Schema):
+    model: str = Field(
+        description="Resolved reference `<use_case>:<version>` (`latest` is never returned)",
+        examples=["reservation_management:v1.0.0"],
+    )
+    evaluation: dict[str, Any] | None = Field(
+        description="End-to-end evaluation report; null until the version has been evaluated"
+    )
+    evaluated_at: str | None = Field(description="When the evaluation report was written")
+    training: dict[str, dict[str, Any]] = Field(
+        description='Training-time metrics: `{"classifiers": {lang: ...}, "slots": {lang: ...}}`'
+    )

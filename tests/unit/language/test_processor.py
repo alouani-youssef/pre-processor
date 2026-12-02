@@ -41,7 +41,7 @@ def test_original_unchanged(processor: TextProcessor) -> None:
 def test_dataset_offsets_round_trip(processor: TextProcessor) -> None:
     for lang in ("en", "fr"):
         for split in ("train", "eval"):
-            path = REPO_ROOT / f"use_cases/reservation/{lang}/reservation_management_{split}.yaml"
+            path = REPO_ROOT / f"uses_cases/reservation_management/{lang}/reservation_management_{split}.yaml"
             for example in yaml.safe_load(path.read_text())["dataset"]["examples"]:
                 text = example["text"]
                 result = processor.process(text, lang)

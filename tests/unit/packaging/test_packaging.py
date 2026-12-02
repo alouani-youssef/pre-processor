@@ -23,7 +23,7 @@ def _make_fake_artifacts(root: Path) -> None:
 
 
 def test_build_and_verify_package(tmp_path: Path) -> None:
-    use_case = load_use_case(Path("use_cases/reservation_management.yaml"))
+    use_case = load_use_case(Path("uses_cases/reservation_management/def.yaml"))
     artifacts = tmp_path / "artifacts"
     packages = tmp_path / "packages"
     _make_fake_artifacts(artifacts)

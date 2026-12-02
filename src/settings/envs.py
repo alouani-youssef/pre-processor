@@ -23,10 +23,14 @@ class Settings(BaseSettings):
     duckling_url: str = "http://localhost:8000"
     duckling_timeout_seconds: float = Field(default=5.0, gt=0)
 
-    use_case_path: Path = Path("use_cases/reservation_management.yaml")
+    use_case_path: Path = Path("uses_cases/reservation_management/def.yaml")
+    use_cases_dir: Path = Path("uses_cases")
     artifacts_dir: Path = Path("artifacts")
     packages_dir: Path = Path("packages")
-    model_version: str | None = None
+    # Per-use-case version pins, e.g. MODEL_VERSIONS='{"reservation_management": "v1.0.0"}'.
+    model_versions: dict[str, str] = {}
+    # Inactive (non-default) versions kept loaded at once, least recently used evicted.
+    max_loaded_versions: int = Field(default=4, ge=0)
 
     fasttext_model_path: Path = Path("models/lid.176.ftz")
     spacy_models: dict[str, str] = {"en": "en_core_web_md", "fr": "fr_core_news_md"}

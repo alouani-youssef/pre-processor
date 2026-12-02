@@ -21,14 +21,14 @@ from app.use_cases.loader import load_use_case
 from .report import coverage
 from .validation import Issue, validate, validate_split
 
-DEFAULT_USE_CASE = Path("use_cases/reservation_management.yaml")
+DEFAULT_USE_CASE = Path("uses_cases/reservation_management/def.yaml")
 
 
 def _expected(
     root: Path, use_case: UseCase, languages: list[str], splits: list[str]
 ) -> list[tuple[str, str, Path]]:
     return [
-        (lang, split, root / lang / f"{use_case.name}_{split}.yaml")
+        (lang, split, root / lang / f"{split}.yaml")
         for lang in languages
         for split in splits
     ]

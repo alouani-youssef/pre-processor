@@ -1,5 +1,7 @@
 # Phase 7 & 8: Evaluation, Packaging, Registry & Inference API
 
+> **Superseded in part (2026-12-02):** inference is now multi-use-case — `POST /v1/parse?model=<use_case>[:<version>]`, a `(use_case, version)` model store and per-use-case `/v1/models`. See `2026-12-02-multi-use-case-inference-design.md`.
+
 **Date:** 2026-12-01  
 **Status:** Approved for implementation
 
@@ -77,6 +79,10 @@ Phase 7 closes the training-to-deployment loop (end-to-end evaluation, threshold
 - At FastAPI startup (`lifespan`), loads packages from `settings.packages_dir` (selecting `settings.model_version`, active DB deployment if available, or latest valid package; falling back to `artifacts_dir` + `use_case_path` as `"dev"` if no packages exist).
 
 ### 3. HTTP Endpoints (`app.api.v1` & `app.api.schemas`)
+
+Development artifact fallback resolves `artifacts_dir/<use_case>/<model_version>/`. It prefers the configured model version, otherwise selecting the latest complete artifact version for the active use case.
+
+- `POST /v1/training` synchronously trains a registered use case's classifier and slot models together. The body accepts `use_case`, optional `language` (`all`, `en`, or `fr`, default `all`), and optional model `version`. An omitted version is generated. The service fingerprints the use-case definition and selected train splits; an unchanged fingerprint returns the existing version with `trained: false`, even if a different version was requested. Eval data changes alone do not trigger training. Success returns `model_version`, `trained`, and `training_fingerprint`. Slot training requires Duckling.
 
 - `POST /v1/parse`:
   - Accepts `ParseRequest` (public schema matching `TECHNICAL_SPECS.md` §8.1: `text`, optional `language`, `reference_time`, `timezone`, `options`, and optional `model_version` in body or `?model_version=` query parameter).

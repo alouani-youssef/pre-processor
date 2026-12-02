@@ -11,6 +11,7 @@ import httpx
 
 from app.classification.intent import IntentClassifier
 from app.classification.model import TextClassifier
+from app.artifacts import artifact_version_dir
 from app.classification.rating import explicit_rating
 from app.core.contracts import (
     DetectedLanguage,
@@ -165,15 +166,20 @@ class InferenceEngine:
         artifacts_dir: Path,
         *,
         version: str = "dev",
+        artifact_version: str | None = None,
         extract_fn: ExtractFn | None = None,
         client: httpx.Client | None = None,
         duckling_url: str | None = None,
         detector: LanguageDetector | None = None,
+        languages: list[LanguageCode] | None = None,
     ) -> "InferenceEngine":
+        version_dir = artifact_version_dir(
+            artifacts_dir, use_case.name, artifact_version or version
+        )
         models: dict[LanguageCode, LanguageModels] = {}
-        for lang in use_case.languages:
-            cls_dir = artifacts_dir / "classifiers" / lang
-            slot_dir = artifacts_dir / "slots" / lang / "model"
+        for lang in languages if languages is not None else use_case.languages:
+            cls_dir = version_dir / "classifiers" / lang
+            slot_dir = version_dir / "slots" / lang / "model"
             models[lang] = LanguageModels(
                 intent_classifier=IntentClassifier(
                     TextClassifier.load(cls_dir / "intent.joblib"),
@@ -213,6 +219,7 @@ class InferenceEngine:
             missing_slots=[],
             metadata=ResponseMetadata(
                 model_version=self.version,
+                use_case=self.use_case.name,
                 processing_time_ms=self._elapsed_ms(started),
             ),
         )
@@ -301,6 +308,7 @@ class InferenceEngine:
             missing_slots=missing_slots if request.options.include_slots else [],
             metadata=ResponseMetadata(
                 model_version=self.version,
+                use_case=self.use_case.name,
                 processing_time_ms=self._elapsed_ms(started),
             ),
         )

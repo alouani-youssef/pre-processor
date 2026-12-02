@@ -89,6 +89,10 @@ class ReadinessService:
         ready = all(dep.ok for dep in dependencies.values())
         return ReadinessReport(status="ready" if ready else "not_ready", dependencies=dependencies)
 
+    def update_static(self, statuses: Mapping[str, DependencyStatus]) -> None:
+        """Replace static results, e.g. after the model store is reloaded."""
+        self._static = dict(statuses)
+
     def close(self) -> None:
         self._executor.shutdown(wait=False, cancel_futures=True)
 

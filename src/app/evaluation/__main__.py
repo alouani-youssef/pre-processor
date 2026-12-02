@@ -2,11 +2,14 @@
 
 import argparse
 import json
+import sys
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 
+from app.artifacts import latest_artifact_version
 from app.core.contracts import Entity, LanguageCode, ProcessingContext, UseCase
 from app.core.interfaces import EntityExtractor
 from app.extraction.aggregation import resolve
@@ -20,6 +23,7 @@ from app.extraction.patterns import (
     RatingExtractor,
     ReferenceExtractor,
 )
+from app.training.jobs import JobStore, evaluation_state, save_evaluation_report
 from app.use_cases.loader import load_use_case
 from settings import get_settings
 
@@ -52,14 +56,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="End-to-end evaluation & calibration")
     parser.add_argument("--use-case", type=Path, default=settings.use_case_path)
     parser.add_argument("--artifacts", type=Path, default=settings.artifacts_dir)
+    parser.add_argument("--version", default=None)
     parser.add_argument("--duckling-url", default=settings.duckling_url)
     parser.add_argument("--no-calibrate", action="store_true")
     parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument(
+        "--no-save",
+        action="store_true",
+        help="do not save the report as the version's evaluation.json (served by /v1/metrics)",
+    )
     args = parser.parse_args(argv)
 
     use_case = load_use_case(args.use_case)
+    version = args.version or settings.model_versions.get(use_case.name) or latest_artifact_version(
+        args.artifacts, use_case.name, list(use_case.languages)
+    )
+    if version is None:
+        parser.error("no complete versioned artifacts found for this use case")
     eval_paths: dict[LanguageCode, Path] = {
-        lang: Path("use_cases/reservation/") / lang / f"{use_case.name}_eval.yaml"
+        lang: args.use_case.parent / lang / "eval.yaml"
         for lang in use_case.languages
     }
 
@@ -68,10 +83,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         report = evaluate_all(
             use_case=use_case,
             artifacts_dir=args.artifacts,
+            version=version,
             eval_paths=eval_paths,
             extract_fn=extract_fn,
             calibrate=not args.no_calibrate,
         )
+
+    if not args.no_save:
+        saved = save_evaluation_report(args.artifacts, use_case.name, version, report)
+        store = JobStore(args.artifacts)
+        if store.read(use_case.name, version) is not None:
+            now = datetime.now(UTC).isoformat()
+            evaluated = evaluation_state("succeeded", started_at=now, finished_at=now)
+            store.update(use_case.name, version, evaluation=evaluated)
+        print(f"saved {saved}", file=sys.stderr)
 
     rendered = json.dumps(report, indent=2)
     if args.output is not None:

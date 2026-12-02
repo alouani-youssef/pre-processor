@@ -39,8 +39,14 @@ class _FakeTagger:
         return [s for s in self._spans if allowed is None or s.slot in allowed]
 
 
-def _make_engine(version: str = "1.0.0", spans: list[TaggedSpan] | None = None) -> InferenceEngine:
-    use_case = load_use_case(Path("use_cases/reservation_management.yaml"))
+def _make_engine(
+    version: str = "1.0.0",
+    spans: list[TaggedSpan] | None = None,
+    use_case_name: str | None = None,
+) -> InferenceEngine:
+    use_case = load_use_case(Path("uses_cases/reservation_management/def.yaml"))
+    if use_case_name is not None:
+        use_case = use_case.model_copy(update={"name": use_case_name})
     clf = TextClassifier().fit(
         [
             "Book a table for 4 people",
@@ -126,6 +132,8 @@ def test_http_parse_and_models_endpoints(tmp_path: Path) -> None:
     store = ModelStore()
     store.register(_make_engine("1.0.0"), activate=True)
     store.register(_make_engine("2.0.0"), activate=False)
+    store.register(_make_engine("0.1.0", use_case_name="complaint"), activate=True)
+    store.set_use_case("empty", {}, None)
     app.state.model_store = store
     app.state.language_detector = _FakeDetector(
         LanguageDetection(status="detected", language="en", confidence=0.99)
@@ -134,20 +142,71 @@ def test_http_parse_and_models_endpoints(tmp_path: Path) -> None:
 
     models_resp = client.get("/v1/models")
     assert models_resp.status_code == 200
-    assert models_resp.json() == {"active_version": "1.0.0", "versions": ["1.0.0", "2.0.0"]}
+    assert models_resp.json() == {
+        "models": [
+            {
+                "model": "complaint:0.1.0",
+                "use_case": "complaint",
+                "version": "0.1.0",
+                "active": True,
+                "loaded": True,
+            },
+            {
+                "model": "reservation_management:1.0.0",
+                "use_case": "reservation_management",
+                "version": "1.0.0",
+                "active": True,
+                "loaded": True,
+            },
+            {
+                "model": "reservation_management:2.0.0",
+                "use_case": "reservation_management",
+                "version": "2.0.0",
+                "active": False,
+                "loaded": True,
+            },
+        ]
+    }
 
     payload = {
         "text": "Book a table for 4 people",
         "reference_time": "2026-11-30T08:00:00Z",
         "timezone": "Africa/Casablanca",
     }
-    r1 = client.post("/v1/parse", json=payload)
+    base = "/v1/parse?model=reservation_management"
+    r1 = client.post(base, json=payload)
     assert r1.status_code == 200
     assert r1.json()["metadata"]["model_version"] == "1.0.0"
+    assert r1.json()["metadata"]["use_case"] == "reservation_management"
+    assert r1.json()["metadata"]["model"] == "reservation_management:1.0.0"
 
-    r2 = client.post("/v1/parse?model_version=2.0.0", json=payload)
+    latest = client.post("/v1/parse?model=reservation_management:latest", json=payload)
+    assert latest.status_code == 200
+    assert latest.json()["metadata"]["model"] == "reservation_management:1.0.0"
+
+    r2 = client.post(f"{base}:2.0.0", json=payload)
     assert r2.status_code == 200
     assert r2.json()["metadata"]["model_version"] == "2.0.0"
 
-    r404 = client.post("/v1/parse", json={**payload, "model_version": "9.9.9"})
-    assert r404.status_code == 404
+    other = client.post("/v1/parse?model=complaint", json=payload)
+    assert other.status_code == 200
+    assert other.json()["metadata"] == {
+        **other.json()["metadata"],
+        "use_case": "complaint",
+        "model_version": "0.1.0",
+    }
+
+    assert client.post(f"{base}:9.9.9", json=payload).status_code == 404
+    assert client.post("/v1/parse?model=unknown", json=payload).status_code == 404
+    assert client.post("/v1/parse?model=unknown:1.0.0", json=payload).status_code == 404
+    assert client.post("/v1/parse?model=empty", json=payload).status_code == 503
+    assert client.post("/v1/parse", json=payload).status_code == 422  # model is required
+    for bad in ("", ":1.0.0", "reservation_management:", "a:b:c", "../x"):
+        assert client.post("/v1/parse", params={"model": bad}, json=payload).status_code == 422
+    # the language is always detected; it cannot be supplied
+    assert client.post(base, json={**payload, "language": "en"}).status_code == 422
+    app.state.language_detector = None
+    unavailable = client.post(base, json=payload)
+    assert unavailable.status_code == 503
+    assert unavailable.json() == {"detail": "language model unavailable"}
+    assert client.post(base, json={**payload, "model_version": "1.0.0"}).status_code == 422
