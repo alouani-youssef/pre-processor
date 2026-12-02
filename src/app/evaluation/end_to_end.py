@@ -53,8 +53,12 @@ def evaluate_language(
     slot_tagger = SlotTagger.load(artifacts_dir / "slots" / language / "model")
 
     # 1. Intent classification
-    texts = [ex["text"] for ex in eval_raw]
-    gold_intents = [ex["intent"] for ex in eval_raw]
+    dataset = eval_raw["dataset"]
+
+    eval_examples = dataset["examples"]
+    texts = [ex["text"] for ex in eval_examples]
+
+    gold_intents = [ex["intent"] for ex in eval_examples]
     best_intents = [intent_clf.predict_proba(t)[0] for t in texts]
     intent_metrics = evaluate_intents(gold_intents, best_intents, use_case.thresholds.intent)
 
@@ -67,14 +71,23 @@ def evaluate_language(
 
     # 2. Label classification
     labels_report: dict[str, Any] = {}
-    policy_ex = [ex for ex in eval_raw if ex["intent"] == "policy.inquiry" and "labels" in ex]
+
+    policy_ex = [
+        ex for ex in eval_examples
+        if ex["intent"] == "policy.inquiry"
+        and "labels" in ex
+    ]
     if policy_ex:
         p_def = next(lb for lb in use_case.labels if lb.name == "policy_topic")
         p_gold = [ex["labels"]["policy_topic"] for ex in policy_ex]
         p_pred = [policy_clf.predict_proba(ex["text"])[0][0] for ex in policy_ex]
         labels_report["policy_topic"] = evaluate_labels(p_gold, p_pred, p_def.allowed_values)
 
-    rating_ex = [ex for ex in eval_raw if ex["intent"] == "feedback.submit" and "labels" in ex]
+    rating_ex = [
+        ex for ex in eval_examples
+        if ex["intent"] == "feedback.submit"
+        and "labels" in ex
+    ]    
     if rating_ex:
         r_def = next(lb for lb in use_case.labels if lb.name == "feedback_rating")
         r_gold = [str(ex["labels"]["feedback_rating"]) for ex in rating_ex]
@@ -86,16 +99,25 @@ def evaluate_language(
 
     # 3. Entity extraction + slot tagging + end-to-end slot resolution
     ctx_cache: dict[int, ProcessingContext] = {}
+    header = eval_raw["dataset"]
+    shared_context = {
+        "reference_time": header["reference_time"],
+        "timezone": header.get("reference_timezone", "Africa/Casablanca"),
+    }
 
     def extract_for_examples(text: str) -> list[Entity]:
         # Fall back to the first example's context if text is not matched.
-        idx = next((i for i, ex in enumerate(eval_raw) if ex["text"] == text), 0)
+        idx = next((i for i, ex in enumerate(eval_examples) if ex["text"] == text), 0)
         if idx not in ctx_cache:
-            ctx_cache[idx] = _eval_context(eval_raw[idx], language)
+            ctx_cache[idx] = _eval_context(shared_context, language)
         return extract_fn(text, ctx_cache[idx])
 
-    in_scope_raw = [ex for ex in eval_raw if ex["intent"] != NONE_INTENT]
-    labelled_slots = examples_from(in_scope_raw, extract_for_examples)
+    in_scope_raw = [ex for ex in eval_examples if ex["intent"] != NONE_INTENT]
+    # `examples_from` consumes the dataset wrapper and reads `dataset.examples`.
+    # Keep the in-scope filter while preserving that input contract.
+    labelled_slots = examples_from(
+        {"dataset": {"examples": in_scope_raw}}, extract_for_examples
+    )
     slot_span_metrics = evaluate(
         slot_tagger, [(ex, intent) for ex, intent, _ in labelled_slots], use_case
     )
@@ -105,7 +127,7 @@ def evaluate_language(
         tuple[str, Sequence[TaggedSpan], Sequence[Entity], ProcessingContext, dict[str, Any]]
     ] = []
     for raw_ex, (slot_ex, intent, _) in zip(in_scope_raw, labelled_slots, strict=True):
-        ctx = _eval_context(raw_ex, language)
+        ctx = _eval_context(shared_context, language)
         spans = slot_tagger.tag(
             slot_ex.text, slot_ex.entities, allowed_labels(use_case, intent)
         )
@@ -122,7 +144,7 @@ def evaluate_language(
         (slot_ex, intent, gold_values(raw_ex))
         for raw_ex, (slot_ex, intent, _) in zip(in_scope_raw, labelled_slots, strict=True)
     ]
-    default_ctx = _eval_context(in_scope_raw[0] if in_scope_raw else eval_raw[0], language)
+    default_ctx = _eval_context(shared_context, language)
     value_metrics = evaluate_values(_DirectTagger(), value_items, use_case, default_ctx)
 
     result: dict[str, Any] = {
