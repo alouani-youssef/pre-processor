@@ -1,6 +1,6 @@
 dataset:
   name: reservation_management_eval
-  version: '1.7'
+  version: '1.8'
   language: en
   domain: reservation_management
   entity_schema:
@@ -3483,4 +3483,322 @@ dataset:
   - id: EVALNONE020
     text: what's the best way to learn French?
     intent: none
+    entities: []
+  - id: EVALX001
+    intent: reservation.create
+    text: 'Could you fit 5 of us in on December 16 at 7:40 PM? Please note one guest uses a wheelchair. Name: Talia Moss.'
+    entities:
+    - type: party_size
+      value: '5'
+      start: 14
+      end: 15
+      normalized: 5
+    - type: booking_date
+      value: December 16
+      start: 28
+      end: 39
+      normalized: '2026-12-16'
+    - type: booking_time
+      value: 7:40 PM
+      start: 43
+      end: 50
+      normalized: '19:40'
+    - type: special_request
+      value: one guest uses a wheelchair
+      start: 64
+      end: 91
+    - type: customer_name
+      value: Talia Moss
+      start: 99
+      end: 109
+  - id: EVALX002
+    intent: reservation.create
+    text: Book for 2 on Friday—sorry, Saturday, December 12—at 20:15. I'm Ellis Park.
+    entities:
+    - type: party_size
+      value: '2'
+      start: 9
+      end: 10
+      normalized: 2
+    - type: booking_date
+      value: Saturday, December 12
+      start: 28
+      end: 49
+      normalized: '2026-12-12'
+    - type: booking_time
+      value: '20:15'
+      start: 53
+      end: 58
+      normalized: '20:15'
+    - type: customer_name
+      value: Ellis Park
+      start: 64
+      end: 74
+  - id: EVALX003
+    intent: reservation.check_in
+    text: We are at the door for the 6:45 booking. The reservation is under Jordan Blake, code D-4402; our other booking is tomorrow.
+    entities:
+    - type: booking_time
+      value: '6:45'
+      start: 27
+      end: 31
+    - type: customer_name
+      value: Jordan Blake
+      start: 66
+      end: 78
+    - type: booking_reference
+      value: D-4402
+      start: 85
+      end: 91
+  - id: EVALX004
+    intent: reservation.check_in
+    text: 'Here for our table now, but the booking name is my sister''s, not mine: Lena Ortiz. We have 3 people.'
+    entities:
+    - type: customer_name
+      value: Lena Ortiz
+      start: 71
+      end: 81
+    - type: party_size
+      value: '3'
+      start: 91
+      end: 92
+      normalized: 3
+  - id: EVALX005
+    intent: reservation.modify
+    text: I need to move reference 66014 from 7:00 PM to 8:15 PM; the date and party size stay unchanged.
+    entities:
+    - type: booking_reference
+      value: '66014'
+      start: 25
+      end: 30
+    - type: previous_value
+      value: 7:00 PM
+      start: 36
+      end: 43
+      normalized: '19:00'
+    - type: new_value
+      value: 8:15 PM
+      start: 47
+      end: 54
+      normalized: '20:15'
+    - type: modification_field
+      value: booking_time
+      annotation_kind: label
+      normalized: booking_time
+  - id: EVALX006
+    intent: reservation.modify
+    text: For ZX-89, we said Friday but meant Saturday. Please update the date; don't change the 6 PM time.
+    entities:
+    - type: booking_reference
+      value: ZX-89
+      start: 4
+      end: 9
+    - type: previous_value
+      value: Friday
+      start: 19
+      end: 25
+    - type: new_value
+      value: Saturday
+      start: 36
+      end: 44
+    - type: booking_time
+      value: 6 PM
+      start: 87
+      end: 91
+      normalized: '18:00'
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+  - id: EVALX007
+    intent: reservation.cancel
+    text: We can no longer travel, so please cancel ref 51-883 for next Wednesday.
+    entities:
+    - type: cancellation_reason
+      value: We can no longer travel
+      start: 0
+      end: 23
+    - type: booking_reference
+      value: 51-883
+      start: 46
+      end: 52
+    - type: booking_date
+      value: next Wednesday
+      start: 57
+      end: 71
+      normalized: '2026-12-09'
+  - id: EVALX008
+    intent: reservation.cancel
+    text: Please remove the table for four under Rose tonight; my meeting was moved.
+    entities:
+    - type: party_size
+      value: four
+      start: 28
+      end: 32
+      normalized: 4
+    - type: customer_name
+      value: Rose
+      start: 39
+      end: 43
+    - type: booking_date
+      value: tonight
+      start: 44
+      end: 51
+      normalized: '2026-11-30'
+    - type: cancellation_reason
+      value: my meeting was moved
+      start: 53
+      end: 73
+  - id: EVALX009
+    intent: reservation.status
+    text: I'm not asking for a free table; I already booked ref 3381 and just need to know if it's confirmed.
+    entities:
+    - type: booking_reference
+      value: '3381'
+      start: 54
+      end: 58
+    - type: reservation_status
+      value: confirmed
+      start: 89
+      end: 98
+      normalized: confirmed
+  - id: EVALX010
+    intent: reservation.status
+    text: The confirmation never reached my inbox for tomorrow's reservation under Dana. Has it been approved?
+    entities:
+    - type: reservation_status
+      value: confirmation never reached
+      start: 4
+      end: 30
+    - type: booking_date
+      value: tomorrow
+      start: 44
+      end: 52
+      normalized: '2026-12-01'
+    - type: customer_name
+      value: Dana
+      start: 73
+      end: 77
+    - type: reservation_status
+      value: approved
+      start: 91
+      end: 99
+      normalized: confirmed
+  - id: EVALX011
+    intent: reservation.availability
+    text: Can you check for an opening for 6 on December 22? We can arrive at any point between 6 and 9 PM.
+    entities:
+    - type: party_size
+      value: '6'
+      start: 33
+      end: 34
+      normalized: 6
+    - type: booking_date
+      value: December 22
+      start: 38
+      end: 49
+      normalized: '2026-12-22'
+    - type: booking_time
+      value: between 6 and 9 PM
+      start: 78
+      end: 96
+      normalized:
+        from: '18:00'
+        to: '21:00'
+  - id: EVALX012
+    intent: reservation.availability
+    text: Is there a table for two this Saturday? We already have a booking for 8 on Friday, which should stay as is.
+    entities:
+    - type: party_size
+      value: two
+      start: 21
+      end: 24
+      normalized: 2
+    - type: booking_date
+      value: this Saturday
+      start: 25
+      end: 38
+      normalized: '2026-12-05'
+  - id: EVALX013
+    intent: policy.inquiry
+    text: We have a stroller and a mobility scooter; what accessibility arrangements are available?
+    entities:
+    - type: policy_topic
+      value: accessibility
+      annotation_kind: label
+      normalized: accessibility
+  - id: EVALX014
+    intent: policy.inquiry
+    text: Can we bring a birthday cake, and is there a cake-cutting charge?
+    entities:
+    - type: policy_topic
+      value: cake_cutting_fee
+      annotation_kind: label
+      normalized: cake_cutting_fee
+  - id: EVALX015
+    intent: policy.cancellation
+    text: The booking is for 12. If two people drop out tomorrow, is there a party-size reduction fee?
+    entities:
+    - type: policy_topic
+      value: party_size_reduction_fee
+      annotation_kind: label
+      normalized: party_size_reduction_fee
+  - id: EVALX016
+    intent: policy.cancellation
+    text: If I miss the cancellation deadline because my flight is diverted, can the deposit be credited instead?
+    entities:
+    - type: policy_topic
+      value: travel_disruption_policy
+      annotation_kind: label
+      normalized: travel_disruption_policy
+    - type: policy_topic
+      value: credit_transfer
+      annotation_kind: label
+      normalized: credit_transfer
+  - id: EVALX017
+    intent: feedback.submit
+    text: Our meal was not bad, but the server repeatedly mixed up the allergy notes. I give it 3/5.
+    entities:
+    - type: feedback_text
+      value: the server repeatedly mixed up the allergy notes
+      start: 26
+      end: 74
+    - type: stated_rating
+      value: 3/5
+      start: 86
+      end: 89
+      normalized:
+        value: 3
+        scale: 5
+    - type: feedback_rating
+      value: '3'
+      annotation_kind: label
+      normalized: '3'
+  - id: EVALX018
+    intent: feedback.submit
+    text: 'I want to compliment the team: they found a quiet seat for my father and never rushed us.'
+    entities:
+    - type: feedback_text
+      value: they found a quiet seat for my father and never rushed us
+      start: 31
+      end: 88
+  - id: EVALX019
+    intent: feedback.inquiry
+    text: I wrote to you about the bill last month. Was that feedback logged, or should I send it again?
+    entities:
+    - type: booking_date
+      value: last month
+      start: 30
+      end: 40
+  - id: EVALX020
+    intent: feedback.inquiry
+    text: Has the restaurant answered my review yet? I'm not trying to submit a second one.
+    entities: []
+  - id: EVALX021
+    intent: none
+    text: Could you recommend a good book about city planning?
+    entities: []
+  - id: EVALX022
+    intent: none
+    text: I had dinner at a different restaurant last night and the bill was wrong.
     entities: []

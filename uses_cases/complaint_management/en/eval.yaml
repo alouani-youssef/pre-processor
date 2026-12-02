@@ -1,6 +1,6 @@
 dataset:
   name: complaint_management_eval
-  version: '1.0'
+  version: '1.1'
   language: en
   reference_time: '2026-12-02T12:00:00Z'
   reference_timezone: Africa/Casablanca
@@ -449,3 +449,153 @@ dataset:
   - id: CMPE050
     intent: none
     text: I would like to extend my stay through Tuesday if the room is available.
+  - id: CMPEVALX001
+    intent: complaint.submit
+    text: The receipt lists the same dessert twice after our dinner on Saturday. I kept a photo of the bill and would like the charge reviewed.
+    entities:
+    - type: complaint_type
+      value: lists the same dessert twice
+      start: 12
+      end: 40
+      normalized: billing
+    - type: happened_at
+      value: on Saturday
+      start: 58
+      end: 69
+    - type: evidence
+      value: a photo of the bill
+      start: 78
+      end: 97
+    - type: feedback
+      value: would like the charge reviewed
+      start: 102
+      end: 132
+  - id: CMPEVALX002
+    intent: complaint.submit
+    text: I mentioned the broken shower in room 208 on Monday morning, but nobody came before checkout. We had to use the gym facilities instead.
+    entities:
+    - type: complaint_type
+      value: broken shower
+      start: 16
+      end: 29
+      normalized: facility
+    - type: location
+      value: room 208
+      start: 33
+      end: 41
+    - type: happened_at
+      value: on Monday morning
+      start: 42
+      end: 59
+    - type: feedback
+      value: We had to use the gym facilities instead
+      start: 94
+      end: 134
+  - id: CMPEVALX003
+    intent: complaint.submit
+    text: Dinner took nearly two hours on Thursday, and the main course was lukewarm when it finally arrived. The family at the next table also complained.
+    entities:
+    - type: feedback
+      value: Dinner took nearly two hours
+      start: 0
+      end: 28
+    - type: happened_at
+      value: on Thursday
+      start: 29
+      end: 40
+    - type: complaint_type
+      value: lukewarm
+      start: 66
+      end: 74
+      normalized: food_quality
+  - id: CMPEVALX004
+    intent: complaint.submit
+    text: A staff member, Erin, raised her voice at my father in the lobby last night. Two other guests heard the exchange.
+    entities:
+    - type: staff_involved
+      value: A staff member, Erin
+      start: 0
+      end: 20
+    - type: complaint_type
+      value: raised her voice
+      start: 22
+      end: 38
+      normalized: service
+    - type: location
+      value: lobby
+      start: 59
+      end: 64
+    - type: happened_at
+      value: last night
+      start: 65
+      end: 75
+    - type: evidence
+      value: Two other guests heard the exchange
+      start: 77
+      end: 112
+  - id: CMPEVALX005
+    intent: complaint.submit
+    text: The stairwell door on level 4 would not latch yesterday, leaving the corridor open to anyone. I reported it to reception before breakfast.
+    entities:
+    - type: location
+      value: stairwell door
+      start: 4
+      end: 18
+    - type: floor
+      value: level 4
+      start: 22
+      end: 29
+    - type: complaint_type
+      value: would not latch
+      start: 30
+      end: 45
+      normalized: safety
+    - type: happened_at
+      value: yesterday
+      start: 46
+      end: 55
+    - type: feedback
+      value: I reported it to reception before breakfast
+      start: 94
+      end: 137
+  - id: CMPEVALX006
+    intent: complaint.submit
+    text: I booked a smoke-free room, yet it smelled strongly of cigarettes when I arrived Friday evening. The odor stayed in my clothes.
+    entities:
+    - type: complaint_type
+      value: smelled strongly of cigarettes
+      start: 35
+      end: 65
+      normalized: other
+    - type: happened_at
+      value: Friday evening
+      start: 81
+      end: 95
+    - type: feedback
+      value: The odor stayed in my clothes
+      start: 97
+      end: 126
+  - id: CMPEVALX007
+    intent: none
+    text: Could you tell me whether the restaurant serves brunch on Sundays?
+    entities: []
+  - id: CMPEVALX008
+    intent: none
+    text: We stayed at another hotel last month; the lobby there was noisy, but this message is just asking for directions.
+    entities: []
+  - id: CMPEVALX009
+    intent: none
+    text: Please change my reservation from Friday to Saturday and keep the same room type.
+    entities: []
+  - id: CMPEVALX010
+    intent: none
+    text: I appreciate the helpful directions to the parking garage.
+    entities: []
+  - id: CMPEVALX011
+    intent: none
+    text: Does the cafe accept contactless payment?
+    entities: []
+  - id: CMPEVALX012
+    intent: none
+    text: My colleague is drafting a complaint about a different property; I only need the email address for your events team.
+    entities: []
