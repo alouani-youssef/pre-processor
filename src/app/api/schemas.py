@@ -334,6 +334,7 @@ class UseCaseInfo(_Schema):
     name: str
     valid: bool
     error: str | None = None
+    error_message: str | None = None
     ontology_version: int | None = None
     languages: list[str] = Field(default_factory=list)
     datasets: dict[str, dict[str, bool]] = Field(default_factory=dict)
@@ -343,6 +344,14 @@ class UseCaseInfo(_Schema):
 
 class UseCasesResponse(_Schema):
     use_cases: list[UseCaseInfo]
+
+
+class UseCaseDetailResponse(_Schema):
+    name: str
+    ontology_version: int
+    revision: str = Field(description="SHA-256 of the use case's `def.yaml`")
+    ontology: dict[str, Any]
+    datasets: dict[str, dict[str, bool]]
 
 
 class ModelMetricsResponse(_Schema):

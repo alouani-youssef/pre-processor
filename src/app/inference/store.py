@@ -295,5 +295,5 @@ def load_model_store(
     for use_case in use_cases.values():
         refresh_use_case(store, settings, use_case, db_engine)
     for name, detail in errors.items():
-        store.record_error(name, detail)
+        store.record_error(name, detail.kind)
     return store, store.statuses()

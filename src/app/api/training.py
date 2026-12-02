@@ -92,7 +92,8 @@ def list_use_cases(request: Request) -> UseCasesResponse:
                 models=[format_reference(name, v) for v in sorted(versions, reverse=True)],
             )
         )
-    entries.extend(UseCaseInfo(name=name, valid=False, error=err) for name, err in errors.items())
+    entries.extend(UseCaseInfo(name=name, valid=False, error=err.kind, error_message=err.message)
+        for name, err in errors.items())
     return UseCasesResponse(use_cases=sorted(entries, key=lambda e: e.name))
 
 

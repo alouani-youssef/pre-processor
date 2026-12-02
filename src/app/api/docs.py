@@ -30,6 +30,7 @@ OPENAPI_TAGS: list[dict[str, Any]] = [
         "description": "Use-case catalog and asynchronous training jobs.",
     },
     {"name": "evaluation", "description": "On-demand end-to-end evaluation of a use case."},
+    {"name": "studio", "description": "Read-only views of use cases for the Studio UI."},
 ]
 
 
