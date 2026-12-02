@@ -1,0 +1,59 @@
+dataset:
+  name: complaint_management_eval
+  version: '1.0'
+  language: en
+  reference_time: '2026-12-02T12:00:00Z'
+  reference_timezone: Africa/Casablanca
+  domain: complaint_management
+  entity_schema: {name: complaint_management, version: 1}
+  examples:
+  - {id: CMPE001, intent: complaint.submit, text: 'Please record the noise complaint from room 412 last evening.'}
+  - {id: CMPE002, intent: complaint.submit, text: 'I found rubbish in the lobby on Sunday and took pictures.'}
+  - {id: CMPE003, intent: complaint.submit, text: 'I am not asking for a refund yet, but I need someone to explain why we were billed for a room upgrade we never received.'}
+  - {id: CMPE004, intent: complaint.submit, text: 'The room itself was clean; the problem is that the smoke detector kept chirping every few minutes from 1 AM onward.'}
+  - {id: CMPE005, intent: complaint.submit, text: 'Would you please review the attached photo? The fish was raw in the middle, and the server told us it was meant to be that way.'}
+  - {id: CMPE006, intent: complaint.submit, text: 'We checked out yesterday, but the hotel has charged the full deposit twice and the front desk has not replied.'}
+  - {id: CMPE007, intent: complaint.submit, text: 'Not sure if this is the right place, but the accessible entrance was locked and nobody answered the call button.'}
+  - {id: CMPE008, intent: complaint.submit, text: 'The room was quiet until the ventilation started rattling at 3:15 this morning; it is still doing it now.'}
+  - {id: CMPE009, intent: complaint.submit, text: 'Our table was ready, but the host seated us beside the kitchen bin after we had asked for a booth.'}
+  - {id: CMPE010, intent: complaint.submit, text: 'I was charged for breakfast on the day the restaurant was closed for a private event.'}
+  - {id: CMPE011, intent: complaint.submit, text: 'The cleaner took my medication from the bedside table and left it with reception without telling me.'}
+  - {id: CMPE012, intent: complaint.submit, text: 'Two dishes arrived cold, one contained the nut we flagged, and the bill still includes both meals.'}
+  - {id: CMPE013, intent: complaint.submit, text: 'The elevator stopped between floors for several minutes, and the emergency call button did not connect.'}
+  - {id: CMPE014, intent: complaint.submit, text: 'I have stayed here before, but this time the room smelled of damp and the carpet was wet near the window.'}
+  - {id: CMPE015, intent: complaint.submit, text: 'The waiter added a tip after I paid and then said the terminal had done it automatically.'}
+  - {id: CMPE016, intent: complaint.submit, text: 'We requested a cot in advance; at 11 PM staff brought a broken one and said there were no others.'}
+  - {id: CMPE017, intent: complaint.submit, text: 'The posted checkout time is noon, yet housekeeping entered at 9:10 while we were still in bed.'}
+  - {id: CMPE018, intent: complaint.submit, text: 'My meal was fine, but the issue is that the bill included three drinks we never ordered.'}
+  - {id: CMPE019, intent: complaint.submit, text: 'There is a strong gas-like smell by the restaurant kitchen door, and the staff have not closed that area.'}
+  - {id: CMPE020, intent: complaint.submit, text: 'The hotel says it has no record of my payment, although my bank statement shows the charge from Friday.'}
+  - {id: CMPE021, intent: complaint.submit, text: 'We were told the wedding room would be private, but other guests kept walking through during dinner.'}
+  - {id: CMPE022, intent: complaint.submit, text: 'The hot tub water looked cloudy and the temperature display showed 43 degrees when we checked at 6 PM.'}
+  - {id: CMPE023, intent: complaint.submit, text: 'I do not want to leave a bad review, but the restaurant ignored our booking note about a severe allergy.'}
+  - {id: CMPE024, intent: complaint.submit, text: 'A bell attendant took my suitcase upstairs and returned it with a cracked wheel; I have the baggage tag.'}
+  - {id: CMPE025, intent: complaint.submit, text: 'There was no hot water this morning, and after waiting an hour the desk told us maintenance would come tomorrow.'}
+  - {id: CMPE026, intent: complaint.submit, text: 'My daughter found a shard of glass in the play area beside the family restaurant.'}
+  - {id: CMPE027, intent: complaint.submit, text: 'The restaurant charged the full set-menu price even though two courses were unavailable.'}
+  - {id: CMPE028, intent: complaint.submit, text: 'A stranger was given a key to our room at reception and opened the door while we were inside.'}
+  - {id: CMPE029, intent: complaint.submit, text: 'The hotel moved our booking to another property without asking and left us to arrange transport.'}
+  - {id: CMPE030, intent: complaint.submit, text: 'We were told the dish was dairy-free, but the kitchen confirmed afterward that it contained butter.'}
+  - {id: CMPE031, intent: complaint.submit, text: 'Please stop the nightclub music; our room on the second floor is vibrating and it is past 1 AM.'}
+  - {id: CMPE032, intent: none, text: 'The bathroom was spotless and the towels were fresh. Thank you to the housekeeping team.'}
+  - {id: CMPE033, intent: none, text: 'Does the restaurant have a high chair, and should I request one when booking?'}
+  - {id: CMPE034, intent: none, text: 'Could you send me the invoice for my stay from last month?'}
+  - {id: CMPE035, intent: none, text: 'Please reserve a table near the window for two people on Friday.'}
+  - {id: CMPE036, intent: none, text: 'What is the hotel policy for bringing a dog into the lobby?'}
+  - {id: CMPE037, intent: none, text: 'The room was spotless, the bed was comfortable, and the breakfast was excellent.'}
+  - {id: CMPE038, intent: none, text: 'Can you confirm whether the airport transfer is included in my booking?'}
+  - {id: CMPE039, intent: none, text: 'I would like to change my reservation from Saturday to Sunday evening.'}
+  - {id: CMPE040, intent: none, text: 'The chef kindly made a special meal for my son, and we really appreciated it.'}
+  - {id: CMPE041, intent: none, text: 'Is late checkout available, and how much does it cost?'}
+  - {id: CMPE042, intent: none, text: 'We are celebrating a birthday. Could the restaurant bring a candle with dessert?'}
+  - {id: CMPE043, intent: none, text: 'I left my sunglasses in the lobby yesterday; has anyone handed them in?'}
+  - {id: CMPE044, intent: none, text: 'Please book a room with a bathtub for two adults and one child.'}
+  - {id: CMPE045, intent: none, text: 'The receptionist was friendly and helped us find a taxi in the rain.'}
+  - {id: CMPE046, intent: none, text: 'Can I have the Wi-Fi password for room 204?'}
+  - {id: CMPE047, intent: none, text: 'We enjoyed the live music in the lounge and would like to know when the band plays again.'}
+  - {id: CMPE048, intent: none, text: 'Please cancel my dinner reservation for four at 8 PM tonight.'}
+  - {id: CMPE049, intent: none, text: 'Do you have a vegetarian option on the lunch menu?'}
+  - {id: CMPE050, intent: none, text: 'I would like to extend my stay through Tuesday if the room is available.'}

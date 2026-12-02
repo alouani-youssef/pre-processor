@@ -1,0 +1,2542 @@
+dataset:
+  name: complaint_management_train
+  version: '1.0'
+  language: en
+  reference_time: '2026-12-02T12:00:00Z'
+  reference_timezone: Africa/Casablanca
+  domain: complaint_management
+  entity_schema:
+    name: complaint_management
+    version: 1
+  examples:
+  - id: CMP001
+    intent: complaint.submit
+    text: I am reporting a service failure at dinner last night. Our server left us waiting for forty minutes. We
+      waited so long that our drinks were warm before anyone checked whether the kitchen had received the order.
+    entities:
+    - type: feedback
+      value: I am reporting a service failure at dinner last night. Our server left us waiting for forty minutes.
+        We waited so long that our drinks were warm before anyone checked whether the kitchen had received the order.
+      start: 0
+      end: 210
+  - id: CMP002
+    intent: complaint.submit
+    text: Please log a billing complaint about my hotel stay on Monday. The minibar charge appeared twice. I checked
+      the confirmation against the folio at checkout, and both documents show that the extra charge is incorrect.
+    entities:
+    - type: complaint_type
+      value: billing
+      start: 13
+      end: 20
+      normalized: billing
+    - type: location
+      value: hotel
+      start: 40
+      end: 45
+    - type: happened_at
+      value: on Monday
+      start: 51
+      end: 60
+  - id: CMP003
+    intent: complaint.submit
+    text: The air conditioning stopped working in room 318 yesterday afternoon, and the desk did not send anyone.
+      We called reception twice before going downstairs, but each time the desk said someone would come shortly.
+    entities:
+    - type: feedback
+      value: The air conditioning stopped working in room 318 yesterday afternoon, and the desk did not send anyone.
+        We called reception twice before going downstairs, but each time the desk said someone would come shortly.
+      start: 0
+      end: 210
+  - id: CMP004
+    intent: complaint.submit
+    text: I found several dirty plates in the restaurant at lunchtime today and would like this investigated. Several
+      diners nearby also noticed the same problem, and the supervisor asked us to describe what had happened.
+    entities:
+    - type: complaint_type
+      value: dirty
+      start: 16
+      end: 21
+      normalized: cleanliness
+    - type: location
+      value: restaurant
+      start: 36
+      end: 46
+    - type: happened_at
+      value: today
+      start: 60
+      end: 65
+  - id: CMP005
+    intent: complaint.submit
+    text: The music in the hotel lounge was painfully loud last Saturday evening. We had to move tables halfway
+      through dinner, and nobody explained why the area had not been cleaned beforehand.
+    entities:
+    - type: feedback
+      value: The music in the hotel lounge was painfully loud last Saturday evening. We had to move tables halfway
+        through dinner, and nobody explained why the area had not been cleaned beforehand.
+      start: 0
+      end: 184
+  - id: CMP006
+    intent: complaint.submit
+    text: A waiter spoke rudely to my family during dinner at the cafe on Tuesday. My family tried to get the server's
+      attention several times, but we eventually had to ask another table for help.
+    entities:
+    - type: staff_involved
+      value: A waiter
+      start: 0
+      end: 8
+    - type: happened_at
+      value: on Tuesday
+      start: 61
+      end: 71
+  - id: CMP007
+    intent: complaint.submit
+    text: My room on the fourth floor smelled strongly of smoke when I checked in this morning. I asked for the
+      room to be aired out, but the odor remained strong enough to disturb my sleep.
+    entities:
+    - type: feedback
+      value: My room on the fourth floor smelled strongly of smoke when I checked in this morning. I asked for the
+        room to be aired out, but the odor remained strong enough to disturb my sleep.
+      start: 0
+      end: 180
+  - id: CMP008
+    intent: complaint.submit
+    text: I am unhappy that breakfast was cold in the dining room yesterday. The meal had been sitting under the
+      heat lamp, and everyone at our table received their food at different times.
+    entities:
+    - type: complaint_type
+      value: cold
+      start: 32
+      end: 36
+      normalized: food_quality
+    - type: location
+      value: dining room
+      start: 44
+      end: 55
+    - type: happened_at
+      value: yesterday
+      start: 56
+      end: 65
+  - id: CMP009
+    intent: complaint.submit
+    text: The bathroom sink in room 205 has been leaking since Friday night. I called the desk before leaving for
+      the day, but no technician had visited by the time I returned.
+    entities:
+    - type: feedback
+      value: The bathroom sink in room 205 has been leaking since Friday night. I called the desk before leaving
+        for the day, but no technician had visited by the time I returned.
+      start: 0
+      end: 166
+  - id: CMP010
+    intent: complaint.submit
+    text: At the pool bar this afternoon, staff served drinks in chipped glasses. We alerted the bar staff as soon
+      as we noticed, but the damaged glassware remained in use afterward.
+    entities:
+    - type: location
+      value: pool
+      start: 7
+      end: 11
+    - type: happened_at
+      value: this afternoon
+      start: 16
+      end: 30
+    - type: complaint_type
+      value: staff
+      start: 32
+      end: 37
+      normalized: service
+  - id: CMP011
+    intent: complaint.submit
+    text: I was charged a resort fee that nobody mentioned when I booked last week. I reviewed the booking terms
+      again and cannot find any notice of this fee in the confirmation I received.
+    entities:
+    - type: feedback
+      value: I was charged a resort fee that nobody mentioned when I booked last week. I reviewed the booking terms
+        again and cannot find any notice of this fee in the confirmation I received.
+      start: 0
+      end: 179
+  - id: CMP012
+    intent: complaint.submit
+    text: The lift near the east lobby was out of order for most of yesterday. Guests had to use the stairs with
+      luggage, while the only available lift was serving the other building.
+    entities:
+    - type: location
+      value: lift
+      start: 4
+      end: 8
+    - type: happened_at
+      value: yesterday
+      start: 58
+      end: 67
+  - id: CMP013
+    intent: complaint.submit
+    text: Our table by the window waited an hour for entrees during Saturday dinner. Our children were tired and
+      hungry by the time the food arrived, despite our having ordered promptly.
+    entities:
+    - type: feedback
+      value: Our table by the window waited an hour for entrees during Saturday dinner. Our children were tired
+        and hungry by the time the food arrived, despite our having ordered promptly.
+      start: 0
+      end: 176
+  - id: CMP014
+    intent: complaint.submit
+    text: There was broken glass on the hotel walkway this morning, which seems unsafe. The area was still open
+      to guests, and there was no warning sign or staff member directing people around the hazard.
+    entities:
+    - type: complaint_type
+      value: broken glass
+      start: 10
+      end: 22
+      normalized: safety
+    - type: location
+      value: hotel
+      start: 30
+      end: 35
+    - type: happened_at
+      value: this morning
+      start: 44
+      end: 56
+  - id: CMP015
+    intent: complaint.submit
+    text: Housekeeping skipped room 411 on Wednesday even though I requested service. I left the room for several
+      hours and returned to find that the requested cleaning had still not been done.
+    entities:
+    - type: feedback
+      value: Housekeeping skipped room 411 on Wednesday even though I requested service. I left the room for several
+        hours and returned to find that the requested cleaning had still not been done.
+      start: 0
+      end: 183
+  - id: CMP016
+    intent: complaint.submit
+    text: The chicken served at lunch today was undercooked and still pink inside. I stopped eating immediately
+      and asked the server to check with the kitchen about how the dish had been prepared.
+    entities:
+    - type: complaint_type
+      value: chicken
+      start: 4
+      end: 11
+      normalized: food_quality
+    - type: happened_at
+      value: today
+      start: 28
+      end: 33
+  - id: CMP017
+    intent: complaint.submit
+    text: A staff member at reception lost my luggage tag on Sunday afternoon. The staff member at the desk said
+      maintenance had already been notified, but nobody could tell us when it would be fixed.
+    entities:
+    - type: feedback
+      value: A staff member at reception lost my luggage tag on Sunday afternoon. The staff member at the desk said
+        maintenance had already been notified, but nobody could tell us when it would be fixed.
+      start: 0
+      end: 190
+  - id: CMP018
+    intent: complaint.submit
+    text: The air in the second-floor corridor smelled musty all weekend. We mentioned the problem to reception
+      before breakfast, and it was still present when we came back that evening.
+    entities:
+    - type: location
+      value: corridor
+      start: 28
+      end: 36
+    - type: complaint_type
+      value: musty
+      start: 45
+      end: 50
+      normalized: cleanliness
+    - type: happened_at
+      value: all weekend
+      start: 51
+      end: 62
+  - id: CMP019
+    intent: complaint.submit
+    text: I found a hair in my soup at the restaurant last night and took a picture. I took care not to eat the
+      rest of the meal and asked the manager to review the food preparation.
+    entities:
+    - type: feedback
+      value: I found a hair in my soup at the restaurant last night and took a picture. I took care not to eat the
+        rest of the meal and asked the manager to review the food preparation.
+      start: 0
+      end: 172
+  - id: CMP020
+    intent: complaint.submit
+    text: The hotel charged my card twice for the same room on November 28. The duplicate amount is still pending
+      on my account, and I have not received an explanation from the property.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: charged
+      start: 10
+      end: 17
+      normalized: billing
+    - type: happened_at
+      value: November 28
+      start: 53
+      end: 64
+  - id: CMP021
+    intent: complaint.submit
+    text: The bathroom floor in room 127 was wet and slippery when we arrived today. My children could not safely
+      use the bathroom until someone dried the floor and checked where the water was coming from.
+    entities:
+    - type: feedback
+      value: The bathroom floor in room 127 was wet and slippery when we arrived today. My children could not safely
+        use the bathroom until someone dried the floor and checked where the water was coming from.
+      start: 0
+      end: 195
+  - id: CMP022
+    intent: complaint.submit
+    text: Our server ignored our allergy request during lunch on Thursday. We had explained the allergy before ordering,
+      so this was especially concerning and made us stop eating immediately.
+    entities:
+    - type: staff_involved
+      value: Our server
+      start: 0
+      end: 10
+    - type: complaint_type
+      value: allergy
+      start: 23
+      end: 30
+      normalized: safety
+    - type: happened_at
+      value: on Thursday
+      start: 52
+      end: 63
+  - id: CMP023
+    intent: complaint.submit
+    text: Construction noise outside the west wing started before 6 AM yesterday. The sound continued after quiet
+      hours began, and our attempts to reach the front desk were not answered.
+    entities:
+    - type: feedback
+      value: Construction noise outside the west wing started before 6 AM yesterday. The sound continued after quiet
+        hours began, and our attempts to reach the front desk were not answered.
+      start: 0
+      end: 176
+  - id: CMP024
+    intent: complaint.submit
+    text: The restaurant patio heaters were not working during our visit last night. We moved inside to finish dinner,
+      but the heaters were never repaired during the rest of our visit.
+    entities:
+    - type: location
+      value: restaurant
+      start: 4
+      end: 14
+    - type: complaint_type
+      value: not working
+      start: 34
+      end: 45
+      normalized: facility
+    - type: happened_at
+      value: last night
+      start: 63
+      end: 73
+  - id: CMP025
+    intent: complaint.submit
+    text: The front desk employee was dismissive when I asked for fresh towels this morning. I explained that we
+      had an early departure, yet the conversation ended without anyone offering a solution.
+    entities:
+    - type: feedback
+      value: The front desk employee was dismissive when I asked for fresh towels this morning. I explained that
+        we had an early departure, yet the conversation ended without anyone offering a solution.
+      start: 0
+      end: 189
+  - id: CMP026
+    intent: complaint.submit
+    text: My steak was served cold at table 12 during dinner on Friday. The replacement arrived after the rest of
+      our party had finished eating, which made the meal difficult to enjoy together.
+    entities:
+    - type: complaint_type
+      value: steak
+      start: 3
+      end: 8
+      normalized: food_quality
+    - type: happened_at
+      value: on Friday
+      start: 51
+      end: 60
+  - id: CMP027
+    intent: complaint.submit
+    text: The shower in room 509 had no hot water at around 7 PM yesterday. I contacted the desk as soon as I noticed,
+      but was told to wait until morning for assistance.
+    entities:
+    - type: feedback
+      value: The shower in room 509 had no hot water at around 7 PM yesterday. I contacted the desk as soon as I
+        noticed, but was told to wait until morning for assistance.
+      start: 0
+      end: 159
+  - id: CMP028
+    intent: complaint.submit
+    text: A loose handrail on the third-floor stairs nearly caused my mother to fall today. My mother needed the
+      handrail to get downstairs, and we had to find another route through the building.
+    entities:
+    - type: location
+      value: stairs
+      start: 36
+      end: 42
+    - type: happened_at
+      value: today
+      start: 75
+      end: 80
+  - id: CMP029
+    intent: complaint.submit
+    text: We waited thirty minutes for someone to take our order at brunch on Sunday. We asked the host for an update
+      several times, but no one could tell us when a table would be ready.
+    entities:
+    - type: feedback
+      value: We waited thirty minutes for someone to take our order at brunch on Sunday. We asked the host for an
+        update several times, but no one could tell us when a table would be ready.
+      start: 0
+      end: 176
+  - id: CMP030
+    intent: complaint.submit
+    text: The hotel gym was dirty and had broken equipment when I visited this morning. The equipment was advertised
+      as available to guests, so I was disappointed that several machines could not be used.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: dirty
+      start: 18
+      end: 23
+      normalized: cleanliness
+    - type: happened_at
+      value: this morning
+      start: 64
+      end: 76
+  - id: CMP031
+    intent: complaint.submit
+    text: I asked for a quiet room, but guests next door shouted until 2 AM last night. We contacted the front desk
+      twice, but the noise carried on and prevented us from resting before our early start.
+    entities:
+    - type: feedback
+      value: I asked for a quiet room, but guests next door shouted until 2 AM last night. We contacted the front
+        desk twice, but the noise carried on and prevented us from resting before our early start.
+      start: 0
+      end: 191
+  - id: CMP032
+    intent: complaint.submit
+    text: The bill included a bottle of wine that we never ordered at dinner yesterday. I asked for the charge to
+      be reviewed while we were still at the restaurant, but the staff declined to check it.
+    entities:
+    - type: complaint_type
+      value: bill
+      start: 4
+      end: 8
+      normalized: billing
+    - type: happened_at
+      value: yesterday
+      start: 67
+      end: 76
+  - id: CMP033
+    intent: complaint.submit
+    text: There were insects around the buffet in the restaurant at breakfast today. The food station remained open
+      to guests, and no one replaced the contaminated dishes after we reported them.
+    entities:
+    - type: feedback
+      value: There were insects around the buffet in the restaurant at breakfast today. The food station remained
+        open to guests, and no one replaced the contaminated dishes after we reported them.
+      start: 0
+      end: 184
+  - id: CMP034
+    intent: complaint.submit
+    text: The hotel shuttle left without us at the main entrance at 9 this morning. We had to arrange another way
+      to reach the airport and arrived later than planned for our flight.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: happened_at
+      value: this morning
+      start: 60
+      end: 72
+  - id: CMP035
+    intent: complaint.submit
+    text: My reserved window table was given to another party on Saturday evening. We had chosen that table because
+      of the view, and the change was made without asking us first.
+    entities:
+    - type: feedback
+      value: My reserved window table was given to another party on Saturday evening. We had chosen that table because
+        of the view, and the change was made without asking us first.
+      start: 0
+      end: 167
+  - id: CMP036
+    intent: complaint.submit
+    text: A ceiling tile was hanging loose above room 220 yesterday afternoon. I asked for the loose tile to be
+      secured, but it was still hanging over the walkway when I passed again.
+    entities:
+    - type: location
+      value: room 220
+      start: 39
+      end: 47
+    - type: happened_at
+      value: yesterday afternoon
+      start: 48
+      end: 67
+  - id: CMP037
+    intent: complaint.submit
+    text: The receptionist gave me the wrong room key twice on Tuesday night. Each trip back to the desk took several
+      minutes, and the replacement key failed again shortly afterward.
+    entities:
+    - type: feedback
+      value: The receptionist gave me the wrong room key twice on Tuesday night. Each trip back to the desk took
+        several minutes, and the replacement key failed again shortly afterward.
+      start: 0
+      end: 172
+  - id: CMP038
+    intent: complaint.submit
+    text: The salad bar in the garden restaurant had wilted leaves at noon today. I mentioned the issue to the restaurant
+      supervisor, who said they would speak with the kitchen team.
+    entities:
+    - type: complaint_type
+      value: salad
+      start: 4
+      end: 9
+      normalized: food_quality
+    - type: location
+      value: bar
+      start: 10
+      end: 13
+    - type: happened_at
+      value: today
+      start: 65
+      end: 70
+  - id: CMP039
+    intent: complaint.submit
+    text: I slipped on an unmarked wet floor in the lobby at about 8 AM yesterday. The wet surface was on the main
+      route through the lobby, where guests were walking with bags and children.
+    entities:
+    - type: feedback
+      value: I slipped on an unmarked wet floor in the lobby at about 8 AM yesterday. The wet surface was on the
+        main route through the lobby, where guests were walking with bags and children.
+      start: 0
+      end: 179
+  - id: CMP040
+    intent: complaint.submit
+    text: The waiter spilled hot tea on my jacket during lunch on Monday. I told the server immediately and asked
+      that the spill be cleaned before another guest was seated there.
+    entities:
+    - type: staff_involved
+      value: The waiter
+      start: 0
+      end: 10
+    - type: happened_at
+      value: on Monday
+      start: 53
+      end: 62
+  - id: CMP041
+    intent: complaint.submit
+    text: There was no soap in the fourth-floor guest bathroom when I checked in last night. I had just arrived
+      after a long journey and could not use the bathroom until supplies were brought up.
+    entities:
+    - type: feedback
+      value: There was no soap in the fourth-floor guest bathroom when I checked in last night. I had just arrived
+        after a long journey and could not use the bathroom until supplies were brought up.
+      start: 0
+      end: 185
+  - id: CMP042
+    intent: complaint.submit
+    text: The restaurant charged us for two desserts but only brought one on Friday. We compared the printed receipt
+      with the order and could not understand why the missing dessert was still listed.
+    entities:
+    - type: location
+      value: restaurant
+      start: 4
+      end: 14
+    - type: complaint_type
+      value: charged
+      start: 15
+      end: 22
+      normalized: billing
+    - type: happened_at
+      value: on Friday
+      start: 64
+      end: 73
+  - id: CMP043
+    intent: complaint.submit
+    text: A fire exit on the east corridor was blocked by housekeeping carts this morning. The carts narrowed the
+      escape route, and guests staying nearby would have struggled to pass in an emergency.
+    entities:
+    - type: feedback
+      value: A fire exit on the east corridor was blocked by housekeeping carts this morning. The carts narrowed
+        the escape route, and guests staying nearby would have struggled to pass in an emergency.
+      start: 0
+      end: 189
+  - id: CMP044
+    intent: complaint.submit
+    text: The hotel internet has been unavailable in room 601 since yesterday afternoon. I restarted my device several
+      times and checked with reception, but the connection never became usable.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: internet
+      start: 10
+      end: 18
+      normalized: facility
+    - type: happened_at
+      value: since yesterday
+      start: 52
+      end: 67
+  - id: CMP045
+    intent: complaint.submit
+    text: Our pasta was still frozen in the middle at the cafe last night. I asked for the dish to be replaced,
+      but the kitchen did not send another meal before closing.
+    entities:
+    - type: feedback
+      value: Our pasta was still frozen in the middle at the cafe last night. I asked for the dish to be replaced,
+        but the kitchen did not send another meal before closing.
+      start: 0
+      end: 159
+  - id: CMP046
+    intent: complaint.submit
+    text: The room cleaning team left used towels on the bathroom floor on Wednesday. I had to call the desk more
+      than once before anyone collected the used towels from the room.
+    entities:
+    - type: complaint_type
+      value: cleaning
+      start: 9
+      end: 17
+      normalized: cleanliness
+    - type: location
+      value: bathroom
+      start: 47
+      end: 55
+    - type: happened_at
+      value: on Wednesday
+      start: 62
+      end: 74
+  - id: CMP047
+    intent: complaint.submit
+    text: Someone at the bar added a tip to my receipt without asking on Saturday. I noticed the amount while paying
+      and asked the bartender to correct it before the transaction was completed.
+    entities:
+    - type: feedback
+      value: Someone at the bar added a tip to my receipt without asking on Saturday. I noticed the amount while
+        paying and asked the bartender to correct it before the transaction was completed.
+      start: 0
+      end: 182
+  - id: CMP048
+    intent: complaint.submit
+    text: The baby high chair at table 8 was visibly dirty during dinner today. We asked for a replacement seat,
+      but no clean high chair was available for our child.
+    entities:
+    - type: complaint_type
+      value: dirty
+      start: 43
+      end: 48
+      normalized: cleanliness
+    - type: happened_at
+      value: today
+      start: 63
+      end: 68
+  - id: CMP049
+    intent: complaint.submit
+    text: A loud alarm kept beeping on the fifth floor all night on November 30. The beeping was loud enough to
+      wake us repeatedly, and it continued through the night without an update.
+    entities:
+    - type: feedback
+      value: A loud alarm kept beeping on the fifth floor all night on November 30. The beeping was loud enough
+        to wake us repeatedly, and it continued through the night without an update.
+      start: 0
+      end: 175
+  - id: CMP050
+    intent: complaint.submit
+    text: The hotel pool changing room had overflowing bins when I visited this afternoon. I asked the pool attendant
+      to arrange cleaning, but the changing room remained unpleasant for the rest of the visit.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: happened_at
+      value: this afternoon
+      start: 65
+      end: 79
+  - id: CMP051
+    intent: complaint.submit
+    text: Our waitress brought the wrong meals despite confirming our order at lunch today. By the time the correct
+      meals arrived, our group had been waiting long enough that one guest had to leave.
+    entities:
+    - type: feedback
+      value: Our waitress brought the wrong meals despite confirming our order at lunch today. By the time the correct
+        meals arrived, our group had been waiting long enough that one guest had to leave.
+      start: 0
+      end: 188
+  - id: CMP052
+    intent: complaint.submit
+    text: The lock on room 304 did not latch properly when we returned at midnight. I reported the lock problem
+      before going out, yet the door was still unsecured when we returned later.
+    entities:
+    - type: complaint_type
+      value: lock
+      start: 4
+      end: 8
+      normalized: facility
+    - type: location
+      value: room 304
+      start: 12
+      end: 20
+  - id: CMP053
+    intent: complaint.submit
+    text: I found a piece of plastic in the sandwich from the lobby cafe this morning. I stopped eating and showed
+      the server what I had found, but no one followed up before we left.
+    entities:
+    - type: feedback
+      value: I found a piece of plastic in the sandwich from the lobby cafe this morning. I stopped eating and showed
+        the server what I had found, but no one followed up before we left.
+      start: 0
+      end: 172
+  - id: CMP054
+    intent: complaint.submit
+    text: The heating in the north wing was off during the cold night on Sunday. We contacted maintenance in the
+      morning and again after dinner, but the room remained uncomfortable overnight.
+    entities:
+    - type: complaint_type
+      value: cold
+      start: 49
+      end: 53
+      normalized: food_quality
+    - type: happened_at
+      value: on Sunday
+      start: 60
+      end: 69
+  - id: CMP055
+    intent: complaint.submit
+    text: A bartender made an insulting comment to my partner on Thursday evening. I asked for the comment to be
+      addressed, but the bartender continued serving other customers without responding.
+    entities:
+    - type: feedback
+      value: A bartender made an insulting comment to my partner on Thursday evening. I asked for the comment to
+        be addressed, but the bartender continued serving other customers without responding.
+      start: 0
+      end: 185
+  - id: CMP056
+    intent: complaint.submit
+    text: The hotel charged for parking on a day when the garage gate was broken. I queried the amount before leaving
+      and was told that the parking charge could not be removed at the desk.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: charged
+      start: 10
+      end: 17
+      normalized: billing
+  - id: CMP057
+    intent: complaint.submit
+    text: The restaurant restroom had no running water during our visit yesterday. Several guests were waiting to
+      use the restroom, and the lack of water made it impossible to wash properly.
+    entities:
+    - type: feedback
+      value: The restaurant restroom had no running water during our visit yesterday. Several guests were waiting
+        to use the restroom, and the lack of water made it impossible to wash properly.
+      start: 0
+      end: 180
+  - id: CMP058
+    intent: complaint.submit
+    text: I requested a vegetarian meal, but the kitchen served chicken at dinner tonight. I reminded the server
+      of the dietary request, but the replacement meal arrived only after everyone else had finished.
+    entities:
+    - type: complaint_type
+      value: meal
+      start: 25
+      end: 29
+      normalized: food_quality
+    - type: location
+      value: kitchen
+      start: 39
+      end: 46
+  - id: CMP059
+    intent: complaint.submit
+    text: A loose carpet edge on the second-floor landing caused me to trip this morning. I reported the trip hazard
+      to reception and asked that someone mark the area before another guest fell.
+    entities:
+    - type: feedback
+      value: A loose carpet edge on the second-floor landing caused me to trip this morning. I reported the trip
+        hazard to reception and asked that someone mark the area before another guest fell.
+      start: 0
+      end: 183
+  - id: CMP060
+    intent: complaint.submit
+    text: The minibar in room 710 was empty, but I was billed for its contents at checkout. I checked the minibar
+      list at arrival and did not use anything, so I cannot explain the amount on the bill.
+    entities:
+    - type: location
+      value: room 710
+      start: 15
+      end: 23
+  - id: CMP061
+    intent: complaint.submit
+    text: The breakfast buffet ran out of coffee before 8 AM on Tuesday. Guests were still arriving for breakfast,
+      and the staff had not replenished the coffee station after we asked.
+    entities:
+    - type: feedback
+      value: The breakfast buffet ran out of coffee before 8 AM on Tuesday. Guests were still arriving for breakfast,
+        and the staff had not replenished the coffee station after we asked.
+      start: 0
+      end: 173
+  - id: CMP062
+    intent: complaint.submit
+    text: Several guests smoked beside the children play area at the hotel yesterday. We moved our children away
+      from the area, but no employee came to check whether the space was safe.
+    entities:
+    - type: location
+      value: play area
+      start: 42
+      end: 51
+    - type: happened_at
+      value: yesterday
+      start: 65
+      end: 74
+  - id: CMP063
+    intent: complaint.submit
+    text: Our food arrived forty minutes after ordering at the rooftop restaurant last night. I asked for the order
+      to be checked, but the missing drinks did not arrive before we had to leave.
+    entities:
+    - type: feedback
+      value: Our food arrived forty minutes after ordering at the rooftop restaurant last night. I asked for the
+        order to be checked, but the missing drinks did not arrive before we had to leave.
+      start: 0
+      end: 182
+  - id: CMP064
+    intent: complaint.submit
+    text: The bedside lamp in room 118 sparked when I switched it on around 10 PM. I contacted reception immediately,
+      but nobody came to inspect the electrical problem while we were in the room.
+    entities:
+    - type: complaint_type
+      value: lamp
+      start: 12
+      end: 16
+      normalized: facility
+    - type: location
+      value: room 118
+      start: 20
+      end: 28
+    - type: happened_at
+      value: 10 PM
+      start: 66
+      end: 71
+  - id: CMP065
+    intent: complaint.submit
+    text: The hotel laundry returned my shirt with a new stain on Friday morning. I reported the stain as soon as
+      the laundry was returned, and the staff could not explain how it happened.
+    entities:
+    - type: feedback
+      value: The hotel laundry returned my shirt with a new stain on Friday morning. I reported the stain as soon
+        as the laundry was returned, and the staff could not explain how it happened.
+      start: 0
+      end: 178
+  - id: CMP066
+    intent: complaint.submit
+    text: A server dropped cutlery on the floor and put it back on our table yesterday. The server noticed the cutlery
+      had fallen, but it was returned to our table without being cleaned or replaced.
+    entities:
+    - type: staff_involved
+      value: A server
+      start: 0
+      end: 8
+    - type: happened_at
+      value: yesterday
+      start: 67
+      end: 76
+  - id: CMP067
+    intent: complaint.submit
+    text: There was a strong sewage smell near the basement conference rooms this afternoon. We avoided the conference
+      area after noticing the odor, and other guests were also asking where it came from.
+    entities:
+    - type: feedback
+      value: There was a strong sewage smell near the basement conference rooms this afternoon. We avoided the conference
+        area after noticing the odor, and other guests were also asking where it came from.
+      start: 0
+      end: 192
+  - id: CMP068
+    intent: complaint.submit
+    text: My room was not ready at the promised 3 PM check-in time on Saturday. I had planned my arrival around
+      the confirmed time and was left waiting in the lobby with my luggage.
+    entities:
+    - type: happened_at
+      value: 3 PM
+      start: 38
+      end: 42
+  - id: CMP069
+    intent: complaint.submit
+    text: The restaurant menu listed a price lower than the amount on my bill last night. I asked the cashier to
+      check the menu price, but the total remained unchanged when the receipt was printed.
+    entities:
+    - type: feedback
+      value: The restaurant menu listed a price lower than the amount on my bill last night. I asked the cashier
+        to check the menu price, but the total remained unchanged when the receipt was printed.
+      start: 0
+      end: 187
+  - id: CMP070
+    intent: complaint.submit
+    text: A hotel employee entered room 422 without knocking at 11 AM today. The room was occupied at the time,
+      and we were concerned about how access had been granted without our permission.
+    entities:
+    - type: location
+      value: hotel
+      start: 2
+      end: 7
+    - type: happened_at
+      value: 11 AM
+      start: 54
+      end: 59
+  - id: CMP071
+    intent: complaint.submit
+    text: The air vent above our booth blew dust onto the table during lunch on Wednesday. The dust landed directly
+      beside our food, so we stopped eating and asked to be moved to another table.
+    entities:
+    - type: feedback
+      value: The air vent above our booth blew dust onto the table during lunch on Wednesday. The dust landed directly
+        beside our food, so we stopped eating and asked to be moved to another table.
+      start: 0
+      end: 183
+  - id: CMP072
+    intent: complaint.submit
+    text: The elevator button panel on floor six was sticky and dirty yesterday evening. The panel was unpleasant
+      to touch, and I told the lift attendant because guests use it throughout the day.
+    entities:
+    - type: location
+      value: elevator
+      start: 4
+      end: 12
+    - type: complaint_type
+      value: dirty
+      start: 54
+      end: 59
+      normalized: cleanliness
+    - type: happened_at
+      value: yesterday evening
+      start: 60
+      end: 77
+  - id: CMP073
+    intent: complaint.submit
+    text: A waiter refused to provide an itemized receipt after dinner on Monday. I asked to speak with someone
+      responsible, but the request was declined and I left without the receipt I needed.
+    entities:
+    - type: feedback
+      value: A waiter refused to provide an itemized receipt after dinner on Monday. I asked to speak with someone
+        responsible, but the request was declined and I left without the receipt I needed.
+      start: 0
+      end: 184
+  - id: CMP074
+    intent: complaint.submit
+    text: The hotel shower curtain was moldy in room 214 when we arrived on Thursday. I pointed out the condition
+      to housekeeping, but the room had not been checked before it was assigned to us.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: shower
+      start: 10
+      end: 16
+      normalized: facility
+    - type: happened_at
+      value: on Thursday
+      start: 63
+      end: 74
+  - id: CMP075
+    intent: complaint.submit
+    text: My child found a sharp staple under the table in the family dining area today. My child was hungry and
+      we had to find another place to eat after the wait became too long.
+    entities:
+    - type: feedback
+      value: My child found a sharp staple under the table in the family dining area today. My child was hungry
+        and we had to find another place to eat after the wait became too long.
+      start: 0
+      end: 170
+  - id: CMP076
+    intent: complaint.submit
+    text: The promised airport pickup did not arrive at the terminal at 6 AM yesterday. We were relying on the confirmed
+      transfer and had no time to arrange another ride before the departure.
+    entities:
+    - type: happened_at
+      value: 6 AM
+      start: 62
+      end: 66
+  - id: CMP077
+    intent: complaint.submit
+    text: The soup tasted sour at the hotel restaurant during dinner on Sunday. I asked the server to confirm the
+      ingredients again, but the answer did not match what the kitchen later told us.
+    entities:
+    - type: feedback
+      value: The soup tasted sour at the hotel restaurant during dinner on Sunday. I asked the server to confirm
+        the ingredients again, but the answer did not match what the kitchen later told us.
+      start: 0
+      end: 183
+  - id: CMP078
+    intent: complaint.submit
+    text: A staff member left cleaning chemicals unattended in the second-floor hallway. The chemicals were within
+      reach of children walking along the corridor, and there was no warning or barrier.
+    entities:
+    - type: staff_involved
+      value: A staff member
+      start: 0
+      end: 14
+    - type: complaint_type
+      value: cleaning
+      start: 20
+      end: 28
+      normalized: cleanliness
+    - type: location
+      value: hallway
+      start: 70
+      end: 77
+  - id: CMP079
+    intent: complaint.submit
+    text: The music from the banquet hall kept our room awake until 1 AM on Friday. We could hear the event from
+      inside our room even with the windows closed and the curtains drawn.
+    entities:
+    - type: feedback
+      value: The music from the banquet hall kept our room awake until 1 AM on Friday. We could hear the event from
+        inside our room even with the windows closed and the curtains drawn.
+      start: 0
+      end: 171
+  - id: CMP080
+    intent: complaint.submit
+    text: The host seated a later-arriving group before us at the restaurant this evening. I checked the order with
+      the server before paying, but the restaurant still refused to correct the final amount.
+    entities:
+    - type: staff_involved
+      value: The host
+      start: 0
+      end: 8
+    - type: location
+      value: restaurant
+      start: 56
+      end: 66
+    - type: happened_at
+      value: this evening
+      start: 67
+      end: 79
+  - id: CMP081
+    intent: complaint.submit
+    text: The toilet in room 335 overflowed shortly after midnight last night. I asked maintenance to inspect the
+      bathroom, but the door could not be used safely until the handle was replaced.
+    entities:
+    - type: feedback
+      value: The toilet in room 335 overflowed shortly after midnight last night. I asked maintenance to inspect
+        the bathroom, but the door could not be used safely until the handle was replaced.
+      start: 0
+      end: 182
+  - id: CMP082
+    intent: complaint.submit
+    text: The hotel charged a cancellation fee even though I cancelled within the stated period. The desk took my
+      information but did not call back, so I am reporting the problem here as well.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: charged
+      start: 10
+      end: 17
+      normalized: billing
+  - id: CMP083
+    intent: complaint.submit
+    text: A server forgot my gluten-free order and brought bread at lunch yesterday. I asked the manager to explain
+      the charge, but no one could show where it had been disclosed beforehand.
+    entities:
+    - type: feedback
+      value: A server forgot my gluten-free order and brought bread at lunch yesterday. I asked the manager to explain
+        the charge, but no one could show where it had been disclosed beforehand.
+      start: 0
+      end: 179
+  - id: CMP084
+    intent: complaint.submit
+    text: The balcony door in room 802 would not lock during our stay last week. The smell made it difficult to
+      remain in the room, and the family had to keep the window open overnight.
+    entities:
+    - type: location
+      value: balcony
+      start: 4
+      end: 11
+    - type: complaint_type
+      value: door
+      start: 12
+      end: 16
+      normalized: facility
+    - type: happened_at
+      value: last week
+      start: 60
+      end: 69
+  - id: CMP085
+    intent: complaint.submit
+    text: There were dirty napkins and crumbs under our booth at breakfast on Thursday. I requested the correct
+      time at booking, and the mistake meant we missed the appointment we had arranged.
+    entities:
+    - type: feedback
+      value: There were dirty napkins and crumbs under our booth at breakfast on Thursday. I requested the correct
+        time at booking, and the mistake meant we missed the appointment we had arranged.
+      start: 0
+      end: 183
+  - id: CMP086
+    intent: complaint.submit
+    text: The hotel reception line rang unanswered for twenty minutes this morning. The surface was already damaged
+      before we sat down, and the replacement container also appeared unsafe to use.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: happened_at
+      value: this morning
+      start: 60
+      end: 72
+  - id: CMP087
+    intent: complaint.submit
+    text: A waiter mocked my accent while taking our order on Saturday afternoon. I asked for a different room,
+      but the staff said none were available and offered no other assistance.
+    entities:
+    - type: feedback
+      value: A waiter mocked my accent while taking our order on Saturday afternoon. I asked for a different room,
+        but the staff said none were available and offered no other assistance.
+      start: 0
+      end: 173
+  - id: CMP088
+    intent: complaint.submit
+    text: The second-floor ice machine leaked water across the corridor yesterday. We were still waiting when another
+      party arrived later and was served before anyone checked on us.
+    entities:
+    - type: location
+      value: corridor
+      start: 53
+      end: 61
+    - type: happened_at
+      value: yesterday
+      start: 62
+      end: 71
+  - id: CMP089
+    intent: complaint.submit
+    text: The restaurant kitchen served my meal with an ingredient I had asked them to omit. I reported the leak
+      as soon as I saw it, but the water kept spreading while we waited for help.
+    entities:
+    - type: feedback
+      value: The restaurant kitchen served my meal with an ingredient I had asked them to omit. I reported the leak
+        as soon as I saw it, but the water kept spreading while we waited for help.
+      start: 0
+      end: 178
+  - id: CMP090
+    intent: complaint.submit
+    text: My checkout included a phone call charge although I never used the room phone. The server apologized,
+      but the replacement drink took so long that we had nearly finished our meal.
+    entities:
+    - type: complaint_type
+      value: charge
+      start: 34
+      end: 40
+      normalized: billing
+  - id: CMP091
+    intent: complaint.submit
+    text: The hand soap dispenser in the lobby restroom was broken on Monday morning. The event continued past the
+      stated quiet time, and we could not sleep before our early check-in.
+    entities:
+    - type: feedback
+      value: The hand soap dispenser in the lobby restroom was broken on Monday morning. The event continued past
+        the stated quiet time, and we could not sleep before our early check-in.
+      start: 0
+      end: 173
+  - id: CMP092
+    intent: complaint.submit
+    text: We found a cockroach near the hotel breakfast buffet at 7:30 today. I asked the staff to review the bill
+      with us, but they insisted the returned meal could not be removed.
+    entities:
+    - type: complaint_type
+      value: cockroach
+      start: 11
+      end: 20
+      normalized: cleanliness
+    - type: location
+      value: hotel
+      start: 30
+      end: 35
+    - type: happened_at
+      value: today
+      start: 61
+      end: 66
+  - id: CMP093
+    intent: complaint.submit
+    text: The restaurant manager refused to address a wrong order during dinner last night. The water covered most
+      of the bathroom floor, and I had to move my belongings to keep them dry.
+    entities:
+    - type: feedback
+      value: The restaurant manager refused to address a wrong order during dinner last night. The water covered
+        most of the bathroom floor, and I had to move my belongings to keep them dry.
+      start: 0
+      end: 177
+  - id: CMP094
+    intent: complaint.submit
+    text: A loose electrical outlet in room 509 sparked when I unplugged my charger. I had arranged the tour around
+      our train schedule, so the incorrect booking caused us to miss the departure.
+    entities:
+    - type: complaint_type
+      value: outlet
+      start: 19
+      end: 25
+      normalized: facility
+    - type: location
+      value: room 509
+      start: 29
+      end: 37
+  - id: CMP095
+    intent: complaint.submit
+    text: The hotel advertised a sea view, but our room faced a construction site all week. We asked staff to intervene
+      more than once, but the smoking continued beside the dining tables.
+    entities:
+    - type: feedback
+      value: The hotel advertised a sea view, but our room faced a construction site all week. We asked staff to
+        intervene more than once, but the smoking continued beside the dining tables.
+      start: 0
+      end: 177
+  - id: CMP096
+    intent: complaint.submit
+    text: My dessert contained peanuts even though I clearly reported my allergy at dinner. I checked the exchange
+      rate shown in my confirmation and asked the hotel to explain the difference.
+    entities:
+    - type: complaint_type
+      value: allergy
+      start: 63
+      end: 70
+      normalized: safety
+  - id: CMP097
+    intent: complaint.submit
+    text: The fifth-floor ice machine made a loud grinding noise from midnight onward. The food was no longer safe
+      to serve after the container melted, and the order had to be discarded.
+    entities:
+    - type: feedback
+      value: The fifth-floor ice machine made a loud grinding noise from midnight onward. The food was no longer
+        safe to serve after the container melted, and the order had to be discarded.
+      start: 0
+      end: 176
+  - id: CMP098
+    intent: complaint.submit
+    text: The restaurant bill added a cover charge for a child who did not eat. We called for help immediately,
+      but nobody arrived until another guest found a staff member downstairs.
+    entities:
+    - type: location
+      value: restaurant
+      start: 4
+      end: 14
+    - type: complaint_type
+      value: bill
+      start: 15
+      end: 19
+      normalized: billing
+  - id: CMP099
+    intent: complaint.submit
+    text: A room attendant left our door ajar after cleaning room 317 yesterday afternoon. I asked for the check
+      to be corrected before paying, but the waiter said the charge was mandatory.
+    entities:
+    - type: feedback
+      value: A room attendant left our door ajar after cleaning room 317 yesterday afternoon. I asked for the check
+        to be corrected before paying, but the waiter said the charge was mandatory.
+      start: 0
+      end: 179
+  - id: CMP100
+    intent: complaint.submit
+    text: The hotel pool had cloudy water and a broken safety sign when we visited Sunday. I reported the room status
+      to reception, and they confirmed the inspection had not actually taken place.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: broken
+      start: 38
+      end: 44
+      normalized: facility
+    - type: happened_at
+      value: Sunday
+      start: 73
+      end: 79
+  - id: CMP101
+    intent: complaint.submit
+    text: I do not usually complain, but the server brought our mains before the starters and they were cold by
+      the time we finished. The amount was still on the bill at checkout, and I would like a clear explanation and
+      correction.
+    entities:
+    - type: feedback
+      value: I do not usually complain, but the server brought our mains before the starters and they were cold
+        by the time we finished. The amount was still on the bill at checkout, and I would like a clear explanation
+        and correction.
+      start: 0
+      end: 222
+  - id: CMP102
+    intent: complaint.submit
+    text: Could someone explain why my room was still being cleaned at 5:20 PM when check-in was supposed to be
+      at three? I explained the smell to the night desk and asked that someone inspect the socket before guests
+      used it again.
+    entities:
+    - type: complaint_type
+      value: cleaned
+      start: 50
+      end: 57
+      normalized: cleanliness
+    - type: happened_at
+      value: 5:20 PM
+      start: 61
+      end: 68
+  - id: CMP103
+    intent: complaint.submit
+    text: The manager apologized, but nobody has removed the duplicate breakfast charge from my bill yet. I have
+      already contacted the billing team, but the disputed amount remains visible and no one has confirmed when
+      it will be corrected.
+    entities:
+    - type: feedback
+      value: The manager apologized, but nobody has removed the duplicate breakfast charge from my bill yet. I have
+        already contacted the billing team, but the disputed amount remains visible and no one has confirmed when
+        it will be corrected.
+      start: 0
+      end: 230
+  - id: CMP104
+    intent: complaint.submit
+    text: We mentioned the wheelchair access issue when booking; the ramp was still blocked when we arrived yesterday.
+      We called the reception desk from the entrance and waited nearby, but the blocked access was not cleared during
+      our visit.
+    entities:
+    - type: happened_at
+      value: yesterday
+      start: 98
+      end: 107
+  - id: CMP105
+    intent: complaint.submit
+    text: Just so you know, the room smelled fine at first, then the bathroom drain started backing up after midnight.
+      I let the desk know before going to bed, and the odor was still present when we woke up the next morning.
+    entities:
+    - type: feedback
+      value: Just so you know, the room smelled fine at first, then the bathroom drain started backing up after
+        midnight. I let the desk know before going to bed, and the odor was still present when we woke up the next
+        morning.
+      start: 0
+      end: 214
+  - id: CMP106
+    intent: complaint.submit
+    text: I am writing about the 40-minute wait at the host stand despite having a reservation for 7:30. We were
+      attending a family celebration and had planned the evening around the booking, so the delay affected everyone
+      at the table.
+    entities:
+    - type: complaint_type
+      value: wait
+      start: 33
+      end: 37
+      normalized: service
+    - type: staff_involved
+      value: the host
+      start: 41
+      end: 49
+  - id: CMP107
+    intent: complaint.submit
+    text: The receptionist said the safe was fixed, but it still will not lock and my valuables are in the room.
+      I explained that we had medication and travel documents inside, but nobody came to check the lock while we
+      were there.
+    entities:
+    - type: feedback
+      value: The receptionist said the safe was fixed, but it still will not lock and my valuables are in the room.
+        I explained that we had medication and travel documents inside, but nobody came to check the lock while
+        we were there.
+      start: 0
+      end: 221
+  - id: CMP108
+    intent: complaint.submit
+    text: We were charged for two nights after leaving one day early, and the folio does not show any credit. I
+      checked the final statement against the original booking and would appreciate a corrected invoice showing
+      the proper nights.
+    entities:
+    - type: complaint_type
+      value: charged
+      start: 8
+      end: 15
+      normalized: billing
+    - type: evidence
+      value: folio
+      start: 68
+      end: 73
+  - id: CMP109
+    intent: complaint.submit
+    text: The meal was lovely until I found a small piece of wire in the bread basket. We stopped eating and alerted
+      the staff immediately, but nobody checked the remaining bread or told us what had happened.
+    entities:
+    - type: feedback
+      value: The meal was lovely until I found a small piece of wire in the bread basket. We stopped eating and
+        alerted the staff immediately, but nobody checked the remaining bread or told us what had happened.
+      start: 0
+      end: 198
+  - id: CMP110
+    intent: complaint.submit
+    text: Can you look into the noise from the delivery trucks outside the courtyard rooms before 5 AM? I shared
+      the room numbers with reception earlier, but the deliveries continued and several guests were disturbed before
+      sunrise.
+    entities:
+    - type: complaint_type
+      value: noise
+      start: 22
+      end: 27
+      normalized: noise
+    - type: location
+      value: courtyard
+      start: 65
+      end: 74
+    - type: happened_at
+      value: 5 AM
+      start: 88
+      end: 92
+  - id: CMP111
+    intent: complaint.submit
+    text: The attendant at the spa told us to wait, then closed the desk without letting us know the treatment was
+      cancelled. We had paid in advance for the appointment, and nobody contacted us until we went to the spa desk
+      ourselves.
+    entities:
+    - type: feedback
+      value: The attendant at the spa told us to wait, then closed the desk without letting us know the treatment
+        was cancelled. We had paid in advance for the appointment, and nobody contacted us until we went to the
+        spa desk ourselves.
+      start: 0
+      end: 224
+  - id: CMP112
+    intent: complaint.submit
+    text: Our room key stopped working three times, and we had to queue at reception each time to get back in. I
+      showed the key card to the receptionist and asked them to test it, but the same problem happened again after
+      dinner.
+    entities:
+    - type: complaint_type
+      value: stopped working
+      start: 13
+      end: 28
+      normalized: facility
+  - id: CMP113
+    intent: complaint.submit
+    text: The menu says the service charge is optional, but it was added automatically and the staff would not remove
+      it.
+    entities:
+    - type: feedback
+      value: The menu says the service charge is optional, but it was added automatically and the staff would not
+        remove it.
+      start: 0
+      end: 111
+  - id: CMP114
+    intent: complaint.submit
+    text: The baby cot we requested was not in the room, and the one delivered later had stained sheets.
+    entities:
+    - type: complaint_type
+      value: stained
+      start: 79
+      end: 86
+      normalized: cleanliness
+  - id: CMP115
+    intent: complaint.submit
+    text: I asked twice whether the dessert contained almonds; the server said no, but it did.
+    entities:
+    - type: feedback
+      value: I asked twice whether the dessert contained almonds; the server said no, but it did.
+      start: 0
+      end: 84
+  - id: CMP116
+    intent: complaint.submit
+    text: There is water coming through the ceiling above the wardrobe in our room after yesterday’s rain.
+    entities:
+    - type: complaint_type
+      value: water coming
+      start: 9
+      end: 21
+      normalized: facility
+    - type: happened_at
+      value: yesterday
+      start: 79
+      end: 88
+  - id: CMP117
+    intent: complaint.submit
+    text: The restaurant seated us beside the kitchen door even though our booking notes requested a quiet table.
+    entities:
+    - type: feedback
+      value: The restaurant seated us beside the kitchen door even though our booking notes requested a quiet table.
+      start: 0
+      end: 103
+  - id: CMP118
+    intent: complaint.submit
+    text: I left my coat with the cloakroom attendant, and it was missing when we left at closing.
+    entities:
+    - type: staff_involved
+      value: attendant
+      start: 34
+      end: 43
+  - id: CMP119
+    intent: complaint.submit
+    text: The shower temperature changed from cold to scalding without warning, which is dangerous for children.
+    entities:
+    - type: feedback
+      value: The shower temperature changed from cold to scalding without warning, which is dangerous for children.
+      start: 0
+      end: 102
+  - id: CMP120
+    intent: complaint.submit
+    text: Our server brought the check while we were still eating and then asked us to leave the table.
+    entities:
+    - type: staff_involved
+      value: Our server
+      start: 0
+      end: 10
+  - id: CMP121
+    intent: complaint.submit
+    text: The invoice lists a spa treatment we never booked, and checkout staff could not tell me what it was.
+    entities:
+    - type: feedback
+      value: The invoice lists a spa treatment we never booked, and checkout staff could not tell me what it was.
+      start: 0
+      end: 100
+  - id: CMP122
+    intent: complaint.submit
+    text: The lift doors closed on my suitcase twice before a guest helped me get it out.
+    entities:
+    - type: location
+      value: lift
+      start: 4
+      end: 8
+  - id: CMP123
+    intent: complaint.submit
+    text: We told the host that one guest uses a walker, but the table assigned to us had no clear path.
+    entities:
+    - type: feedback
+      value: We told the host that one guest uses a walker, but the table assigned to us had no clear path.
+      start: 0
+      end: 94
+  - id: CMP124
+    intent: complaint.submit
+    text: The room service tray was left outside our door overnight and was still there at 9 AM.
+    entities:
+    - type: complaint_type
+      value: door
+      start: 43
+      end: 47
+      normalized: facility
+    - type: happened_at
+      value: overnight
+      start: 48
+      end: 57
+  - id: CMP125
+    intent: complaint.submit
+    text: A bartender served my teenager alcohol after I had clearly said the drink was for a minor.
+    entities:
+    - type: feedback
+      value: A bartender served my teenager alcohol after I had clearly said the drink was for a minor.
+      start: 0
+      end: 90
+  - id: CMP126
+    intent: complaint.submit
+    text: The hotel advertised free Wi-Fi, but the login page asks for a daily payment.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: payment
+      start: 69
+      end: 76
+      normalized: billing
+  - id: CMP127
+    intent: complaint.submit
+    text: We waited for the bill for half an hour, and then the card machine declined every card we tried.
+    entities:
+    - type: feedback
+      value: We waited for the bill for half an hour, and then the card machine declined every card we tried.
+      start: 0
+      end: 96
+  - id: CMP128
+    intent: complaint.submit
+    text: The housekeeping cart blocked the fire door on our floor for most of the afternoon.
+    entities:
+    - type: staff_involved
+      value: The housekeeping
+      start: 0
+      end: 16
+    - type: complaint_type
+      value: door
+      start: 39
+      end: 43
+      normalized: facility
+  - id: CMP129
+    intent: complaint.submit
+    text: My reservation included a late checkout, but staff knocked and entered our room before the agreed time.
+    entities:
+    - type: feedback
+      value: My reservation included a late checkout, but staff knocked and entered our room before the agreed time.
+      start: 0
+      end: 103
+  - id: CMP130
+    intent: complaint.submit
+    text: The waiter repeated my order correctly but the kitchen sent the dish with the ingredient I am allergic
+      to.
+    entities:
+    - type: staff_involved
+      value: The waiter
+      start: 0
+      end: 10
+    - type: location
+      value: kitchen
+      start: 47
+      end: 54
+    - type: complaint_type
+      value: allergic
+      start: 94
+      end: 102
+      normalized: safety
+  - id: CMP131
+    intent: complaint.submit
+    text: I reported the broken window latch on Tuesday; it is still broken and the room gets very cold at night.
+    entities:
+    - type: feedback
+      value: I reported the broken window latch on Tuesday; it is still broken and the room gets very cold at night.
+      start: 0
+      end: 103
+  - id: CMP132
+    intent: complaint.submit
+    text: The hotel charged my card before arrival even though the booking confirmation said payment was due at
+      checkout.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: charged
+      start: 10
+      end: 17
+      normalized: billing
+  - id: CMP133
+    intent: complaint.submit
+    text: There was no staff member at the pool when a child slipped, and the emergency phone did not work.
+    entities:
+    - type: feedback
+      value: There was no staff member at the pool when a child slipped, and the emergency phone did not work.
+      start: 0
+      end: 97
+  - id: CMP134
+    intent: complaint.submit
+    text: The dining room smelled of bleach during dinner, and my child began coughing before we left.
+    entities:
+    - type: location
+      value: dining room
+      start: 4
+      end: 15
+  - id: CMP135
+    intent: complaint.submit
+    text: We ordered two coffees and one tea; after an hour only the tea had arrived.
+    entities:
+    - type: feedback
+      value: We ordered two coffees and one tea; after an hour only the tea had arrived.
+      start: 0
+      end: 75
+  - id: CMP136
+    intent: complaint.submit
+    text: The accessible bathroom was being used for storage, so my father could not use it.
+    entities:
+    - type: location
+      value: bathroom
+      start: 15
+      end: 23
+  - id: CMP137
+    intent: complaint.submit
+    text: The night receptionist gave our room number to a caller without checking who they were.
+    entities:
+    - type: feedback
+      value: The night receptionist gave our room number to a caller without checking who they were.
+      start: 0
+      end: 87
+  - id: CMP138
+    intent: complaint.submit
+    text: I paid for a sea-view upgrade but was given a room facing the service yard.
+    entities:
+    - type: complaint_type
+      value: paid
+      start: 2
+      end: 6
+      normalized: billing
+  - id: CMP139
+    intent: complaint.submit
+    text: Our waiter seemed overwhelmed, but the manager refused to send anyone else after we asked for help.
+    entities:
+    - type: feedback
+      value: Our waiter seemed overwhelmed, but the manager refused to send anyone else after we asked for help.
+      start: 0
+      end: 99
+  - id: CMP140
+    intent: complaint.submit
+    text: The hot water was out in every shower on the sixth floor for most of the morning.
+    entities:
+    - type: complaint_type
+      value: shower
+      start: 31
+      end: 37
+      normalized: facility
+    - type: floor
+      value: sixth floor
+      start: 45
+      end: 56
+  - id: CMP141
+    intent: complaint.submit
+    text: The restaurant charged a corkage fee even though the bottle was purchased from their own wine list.
+    entities:
+    - type: feedback
+      value: The restaurant charged a corkage fee even though the bottle was purchased from their own wine list.
+      start: 0
+      end: 99
+  - id: CMP142
+    intent: complaint.submit
+    text: Someone entered our room while we were inside and left without explaining why.
+    entities: []
+  - id: CMP143
+    intent: complaint.submit
+    text: The buffet labels were switched, so a dish marked vegetarian contained meat.
+    entities:
+    - type: feedback
+      value: The buffet labels were switched, so a dish marked vegetarian contained meat.
+      start: 0
+      end: 76
+  - id: CMP144
+    intent: complaint.submit
+    text: The taxi booked by the concierge never arrived, and we missed our train as a result.
+    entities:
+    - type: staff_involved
+      value: the concierge
+      start: 19
+      end: 32
+    - type: complaint_type
+      value: never arrived
+      start: 33
+      end: 46
+      normalized: service
+  - id: CMP145
+    intent: complaint.submit
+    text: My room was advertised as non-smoking, but the curtains and bedding smelled strongly of cigarettes.
+    entities:
+    - type: feedback
+      value: My room was advertised as non-smoking, but the curtains and bedding smelled strongly of cigarettes.
+      start: 0
+      end: 99
+  - id: CMP146
+    intent: complaint.submit
+    text: The restaurant closed the kitchen twenty minutes before the posted closing time and would not serve our
+      food order.
+    entities:
+    - type: location
+      value: restaurant
+      start: 4
+      end: 14
+    - type: complaint_type
+      value: food
+      start: 104
+      end: 108
+      normalized: food_quality
+  - id: CMP147
+    intent: complaint.submit
+    text: The bathroom ceiling has black mold around the extractor fan, which I photographed this morning.
+    entities:
+    - type: feedback
+      value: The bathroom ceiling has black mold around the extractor fan, which I photographed this morning.
+      start: 0
+      end: 96
+  - id: CMP148
+    intent: complaint.submit
+    text: The front desk promised to send an iron, but after three calls nobody brought one.
+    entities:
+    - type: staff_involved
+      value: The front desk
+      start: 0
+      end: 14
+  - id: CMP149
+    intent: complaint.submit
+    text: We were told the terrace was open, then asked to move halfway through our meal because staff had forgotten
+      a private event.
+    entities:
+    - type: feedback
+      value: We were told the terrace was open, then asked to move halfway through our meal because staff had forgotten
+        a private event.
+      start: 0
+      end: 123
+  - id: CMP150
+    intent: complaint.submit
+    text: The restaurant charged full price for a dish that the kitchen admitted was missing its main ingredient.
+    entities:
+    - type: location
+      value: restaurant
+      start: 4
+      end: 14
+    - type: complaint_type
+      value: charged
+      start: 15
+      end: 22
+      normalized: billing
+  - id: CMP151
+    intent: complaint.submit
+    text: A loose paving stone outside the hotel entrance made my suitcase tip over and damaged a wheel.
+    entities:
+    - type: feedback
+      value: A loose paving stone outside the hotel entrance made my suitcase tip over and damaged a wheel.
+      start: 0
+      end: 94
+  - id: CMP152
+    intent: complaint.submit
+    text: The room thermostat showed 19 degrees, but the heater kept running and made the room unbearably hot overnight.
+    entities:
+    - type: complaint_type
+      value: thermostat
+      start: 9
+      end: 19
+      normalized: facility
+    - type: happened_at
+      value: overnight
+      start: 100
+      end: 109
+  - id: CMP153
+    intent: complaint.submit
+    text: A server cleared my plate while I was away from the table and my meal was not finished.
+    entities:
+    - type: feedback
+      value: A server cleared my plate while I was away from the table and my meal was not finished.
+      start: 0
+      end: 87
+  - id: CMP154
+    intent: complaint.submit
+    text: The hotel lost the package delivered for me yesterday, although the tracking says it was signed for at
+      reception.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: happened_at
+      value: yesterday
+      start: 44
+      end: 53
+  - id: CMP155
+    intent: complaint.submit
+    text: The restaurant restroom door would not lock, and the latch was hanging loose.
+    entities:
+    - type: feedback
+      value: The restaurant restroom door would not lock, and the latch was hanging loose.
+      start: 0
+      end: 77
+  - id: CMP156
+    intent: complaint.submit
+    text: I asked for a receipt by email at checkout, but the address on the receipt is not mine.
+    entities:
+    - type: evidence
+      value: receipt
+      start: 14
+      end: 21
+  - id: CMP157
+    intent: complaint.submit
+    text: The room above us flooded and water came through our light fixture around 2 AM.
+    entities:
+    - type: feedback
+      value: The room above us flooded and water came through our light fixture around 2 AM.
+      start: 0
+      end: 79
+  - id: CMP158
+    intent: complaint.submit
+    text: The host told us our table was ready, then seated another party who had arrived after us.
+    entities:
+    - type: staff_involved
+      value: The host
+      start: 0
+      end: 8
+  - id: CMP159
+    intent: complaint.submit
+    text: My food was left on the counter until it was cold while the staff argued about whose order it was.
+    entities:
+    - type: feedback
+      value: My food was left on the counter until it was cold while the staff argued about whose order it was.
+      start: 0
+      end: 98
+  - id: CMP160
+    intent: complaint.submit
+    text: The hotel charged a deposit twice and has not returned either amount a week after checkout.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: charged
+      start: 10
+      end: 17
+      normalized: billing
+  - id: CMP161
+    intent: complaint.submit
+    text: A ceiling speaker in the conference room crackled loudly through the entire presentation.
+    entities:
+    - type: feedback
+      value: A ceiling speaker in the conference room crackled loudly through the entire presentation.
+      start: 0
+      end: 89
+  - id: CMP162
+    intent: complaint.submit
+    text: The chef substituted a cheaper side dish without telling us and the bill still showed the premium option.
+    entities:
+    - type: staff_involved
+      value: The chef
+      start: 0
+      end: 8
+    - type: complaint_type
+      value: bill
+      start: 68
+      end: 72
+      normalized: billing
+  - id: CMP163
+    intent: complaint.submit
+    text: The hotel fire alarm sounded at 3 AM, but nobody gave guests instructions or an update.
+    entities:
+    - type: feedback
+      value: The hotel fire alarm sounded at 3 AM, but nobody gave guests instructions or an update.
+      start: 0
+      end: 87
+  - id: CMP164
+    intent: complaint.submit
+    text: I requested a wake-up call for 6, but reception called at 4:30 and woke the whole family.
+    entities: []
+  - id: CMP165
+    intent: complaint.submit
+    text: A restaurant employee wiped the table with the same cloth they had used on the floor.
+    entities:
+    - type: feedback
+      value: A restaurant employee wiped the table with the same cloth they had used on the floor.
+      start: 0
+      end: 85
+  - id: CMP166
+    intent: complaint.submit
+    text: The balcony railing in our room moves when touched and does not feel safe.
+    entities:
+    - type: location
+      value: balcony
+      start: 4
+      end: 11
+  - id: CMP167
+    intent: complaint.submit
+    text: We were charged for a full buffet although the restaurant had run out of most hot dishes.
+    entities:
+    - type: feedback
+      value: We were charged for a full buffet although the restaurant had run out of most hot dishes.
+      start: 0
+      end: 89
+  - id: CMP168
+    intent: complaint.submit
+    text: The hotel laundry returned someone else’s clothes in my bag and kept my jacket.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+  - id: CMP169
+    intent: complaint.submit
+    text: The restaurant ignored our request to keep the birthday cake refrigerated for the evening.
+    entities:
+    - type: feedback
+      value: The restaurant ignored our request to keep the birthday cake refrigerated for the evening.
+      start: 0
+      end: 90
+  - id: CMP170
+    intent: complaint.submit
+    text: The water from the bathroom tap in room 206 came out brown for several seconds.
+    entities:
+    - type: location
+      value: bathroom
+      start: 19
+      end: 27
+  - id: CMP171
+    intent: complaint.submit
+    text: A staff member laughed when I explained that the room had not been cleaned.
+    entities:
+    - type: feedback
+      value: A staff member laughed when I explained that the room had not been cleaned.
+      start: 0
+      end: 75
+  - id: CMP172
+    intent: complaint.submit
+    text: The hotel advertised a staffed kids club, but it was unattended when we arrived at 10 AM.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: happened_at
+      value: 10 AM
+      start: 83
+      end: 88
+  - id: CMP173
+    intent: complaint.submit
+    text: We found an open bottle of wine in the minibar and were later billed for a replacement.
+    entities:
+    - type: feedback
+      value: We found an open bottle of wine in the minibar and were later billed for a replacement.
+      start: 0
+      end: 87
+  - id: CMP174
+    intent: complaint.submit
+    text: The kitchen sent out a dish with a broken piece of ceramic in the sauce.
+    entities:
+    - type: location
+      value: kitchen
+      start: 4
+      end: 11
+    - type: complaint_type
+      value: broken
+      start: 35
+      end: 41
+      normalized: facility
+  - id: CMP175
+    intent: complaint.submit
+    text: There is a persistent sewage odor in the spa changing room and the drain is visibly backed up.
+    entities:
+    - type: feedback
+      value: There is a persistent sewage odor in the spa changing room and the drain is visibly backed up.
+      start: 0
+      end: 94
+  - id: CMP176
+    intent: complaint.submit
+    text: The cashier added a donation to our restaurant bill without asking whether we agreed.
+    entities:
+    - type: staff_involved
+      value: The cashier
+      start: 0
+      end: 11
+    - type: location
+      value: restaurant
+      start: 36
+      end: 46
+    - type: complaint_type
+      value: bill
+      start: 47
+      end: 51
+      normalized: billing
+  - id: CMP177
+    intent: complaint.submit
+    text: The hotel moved us to a smaller room without explaining the change or adjusting the price.
+    entities:
+    - type: feedback
+      value: The hotel moved us to a smaller room without explaining the change or adjusting the price.
+      start: 0
+      end: 90
+  - id: CMP178
+    intent: complaint.submit
+    text: A server said our food was coming, but later admitted the order had never reached the kitchen.
+    entities:
+    - type: staff_involved
+      value: A server
+      start: 0
+      end: 8
+    - type: complaint_type
+      value: food
+      start: 18
+      end: 22
+      normalized: food_quality
+    - type: location
+      value: kitchen
+      start: 86
+      end: 93
+  - id: CMP179
+    intent: complaint.submit
+    text: The emergency exit sign on the third floor was dark and could not be seen from the hallway.
+    entities:
+    - type: feedback
+      value: The emergency exit sign on the third floor was dark and could not be seen from the hallway.
+      start: 0
+      end: 91
+  - id: CMP180
+    intent: complaint.submit
+    text: I paid for breakfast for two, but the restaurant would only honor one voucher this morning.
+    entities:
+    - type: complaint_type
+      value: paid
+      start: 2
+      end: 6
+      normalized: billing
+    - type: location
+      value: restaurant
+      start: 38
+      end: 48
+    - type: happened_at
+      value: this morning
+      start: 78
+      end: 90
+  - id: CMP181
+    intent: complaint.submit
+    text: The hotel room phone has a live wire exposed beside the bedside table.
+    entities:
+    - type: feedback
+      value: The hotel room phone has a live wire exposed beside the bedside table.
+      start: 0
+      end: 70
+  - id: CMP182
+    intent: complaint.submit
+    text: The restaurant would not let us use the restroom because we were waiting for a takeaway order.
+    entities:
+    - type: location
+      value: restaurant
+      start: 4
+      end: 14
+    - type: complaint_type
+      value: waiting
+      start: 65
+      end: 72
+      normalized: service
+  - id: CMP183
+    intent: complaint.submit
+    text: A housekeeper left the master key card on the desk in our unlocked room.
+    entities:
+    - type: feedback
+      value: A housekeeper left the master key card on the desk in our unlocked room.
+      start: 0
+      end: 72
+  - id: CMP184
+    intent: complaint.submit
+    text: The bread basket contained stale rolls, and the replacement was charged as an extra item.
+    entities:
+    - type: complaint_type
+      value: charged
+      start: 64
+      end: 71
+      normalized: billing
+  - id: CMP185
+    intent: complaint.submit
+    text: The hotel car park gate closed onto my vehicle before I had cleared the barrier.
+    entities:
+    - type: feedback
+      value: The hotel car park gate closed onto my vehicle before I had cleared the barrier.
+      start: 0
+      end: 80
+  - id: CMP186
+    intent: complaint.submit
+    text: The staff gave conflicting answers about whether our dinner reservation had been cancelled.
+    entities:
+    - type: complaint_type
+      value: staff
+      start: 4
+      end: 9
+      normalized: service
+  - id: CMP187
+    intent: complaint.submit
+    text: A water leak made the carpet outside room 518 wet and slippery from early morning.
+    entities:
+    - type: feedback
+      value: A water leak made the carpet outside room 518 wet and slippery from early morning.
+      start: 0
+      end: 82
+  - id: CMP188
+    intent: complaint.submit
+    text: My coffee arrived with lipstick on the cup, and the server initially refused to replace it.
+    entities:
+    - type: complaint_type
+      value: coffee
+      start: 3
+      end: 9
+      normalized: food_quality
+    - type: staff_involved
+      value: the server
+      start: 48
+      end: 58
+  - id: CMP189
+    intent: complaint.submit
+    text: The hotel posted a quiet-hours policy but allowed a party in the courtyard until 2 AM.
+    entities:
+    - type: feedback
+      value: The hotel posted a quiet-hours policy but allowed a party in the courtyard until 2 AM.
+      start: 0
+      end: 86
+  - id: CMP190
+    intent: complaint.submit
+    text: The restaurant included a meal we had returned untouched and said the kitchen could not remove it.
+    entities:
+    - type: location
+      value: restaurant
+      start: 4
+      end: 14
+    - type: complaint_type
+      value: meal
+      start: 26
+      end: 30
+      normalized: food_quality
+  - id: CMP191
+    intent: complaint.submit
+    text: The shower drain overflowed and flooded the bathroom while I was getting ready for work.
+    entities:
+    - type: feedback
+      value: The shower drain overflowed and flooded the bathroom while I was getting ready for work.
+      start: 0
+      end: 88
+  - id: CMP192
+    intent: complaint.submit
+    text: The concierge arranged a tour at the wrong time and would not help us contact the operator.
+    entities:
+    - type: staff_involved
+      value: The concierge
+      start: 0
+      end: 13
+    - type: complaint_type
+      value: would not help
+      start: 52
+      end: 66
+      normalized: service
+  - id: CMP193
+    intent: complaint.submit
+    text: A guest at the next table was smoking indoors and staff ignored our request to intervene.
+    entities:
+    - type: feedback
+      value: A guest at the next table was smoking indoors and staff ignored our request to intervene.
+      start: 0
+      end: 89
+  - id: CMP194
+    intent: complaint.submit
+    text: The hotel charged my card in a different currency than the amount shown at booking.
+    entities:
+    - type: location
+      value: hotel
+      start: 4
+      end: 9
+    - type: complaint_type
+      value: charged
+      start: 10
+      end: 17
+      normalized: billing
+  - id: CMP195
+    intent: complaint.submit
+    text: The restaurant left our takeaway bag beside the heater, and the plastic container melted.
+    entities:
+    - type: feedback
+      value: The restaurant left our takeaway bag beside the heater, and the plastic container melted.
+      start: 0
+      end: 89
+  - id: CMP196
+    intent: complaint.submit
+    text: My child was locked in the hotel bathroom because the door handle came off.
+    entities:
+    - type: complaint_type
+      value: locked in
+      start: 13
+      end: 22
+      normalized: safety
+    - type: location
+      value: hotel
+      start: 27
+      end: 32
+  - id: CMP197
+    intent: complaint.submit
+    text: The waiter brought the check to our table before serving the final course and insisted we pay.
+    entities:
+    - type: feedback
+      value: The waiter brought the check to our table before serving the final course and insisted we pay.
+      start: 0
+      end: 94
+  - id: CMP198
+    intent: complaint.submit
+    text: The room was marked as cleaned in the app, but the previous guest’s rubbish was still there.
+    entities:
+    - type: complaint_type
+      value: cleaned
+      start: 23
+      end: 30
+      normalized: cleanliness
+  - id: CMP199
+    intent: complaint.submit
+    text: The restaurant menu did not mention a mandatory event surcharge until we received the bill.
+    entities:
+    - type: feedback
+      value: The restaurant menu did not mention a mandatory event surcharge until we received the bill.
+      start: 0
+      end: 91
+  - id: CMP200
+    intent: complaint.submit
+    text: I reported a burning smell from the hallway socket, but the staff said they would look tomorrow.
+    entities:
+    - type: complaint_type
+      value: smell
+      start: 21
+      end: 26
+      normalized: cleanliness
+    - type: location
+      value: hallway
+      start: 36
+      end: 43
+  - id: CMP201
+    intent: none
+    text: Could you tell me whether the hotel pool is open before breakfast tomorrow?
+  - id: CMP202
+    intent: none
+    text: Please book a table for four at 7 PM and let us sit outside if the weather is good.
+  - id: CMP203
+    intent: none
+    text: The room was lovely, the staff were kind, and I would happily stay here again.
+  - id: CMP204
+    intent: none
+    text: Do you have a quiet room available for two nights next weekend?
+  - id: CMP205
+    intent: none
+    text: Can I have a copy of the menu and the current price for the lunch special?
+  - id: CMP206
+    intent: none
+    text: I would like to extend my stay by one night if the same room is available.
+  - id: CMP207
+    intent: none
+    text: The waiter recommended the fish and it was excellent; please pass along my thanks.
+  - id: CMP208
+    intent: none
+    text: What time does the hotel shuttle leave for the airport on Monday morning?
+  - id: CMP209
+    intent: none
+    text: Please confirm that my reservation includes breakfast for two people.
+  - id: CMP210
+    intent: none
+    text: We had a wonderful anniversary dinner and the dessert surprise was perfect.
+  - id: CMP211
+    intent: complaint.submit
+    text: The fourth floor corridor smelled of smoke yesterday evening, and I reported it to the night receptionist.
+    entities:
+    - type: floor
+      value: fourth floor
+      start: 4
+      end: 16
+    - type: location
+      value: corridor
+      start: 17
+      end: 25
+    - type: complaint_type
+      value: smoke
+      start: 37
+      end: 42
+      normalized: cleanliness
+    - type: happened_at
+      value: yesterday evening
+      start: 43
+      end: 60
+    - type: staff_involved
+      value: night receptionist
+      start: 87
+      end: 105
+  - id: CMP212
+    intent: complaint.submit
+    text: On the second floor, the ice machine leaked all night and left a puddle outside room 208.
+    entities:
+    - type: floor
+      value: second floor
+      start: 7
+      end: 19
+    - type: complaint_type
+      value: leaked
+      start: 37
+      end: 43
+      normalized: facility
+    - type: happened_at
+      value: all night
+      start: 44
+      end: 53
+    - type: location
+      value: room 208
+      start: 80
+      end: 88
+  - id: CMP213
+    intent: complaint.submit
+    text: A guest slipped on the wet fifth floor landing this morning; I took a photo of the puddle.
+    entities:
+    - type: complaint_type
+      value: slipped
+      start: 8
+      end: 15
+      normalized: safety
+    - type: floor
+      value: fifth floor
+      start: 27
+      end: 38
+    - type: happened_at
+      value: this morning
+      start: 47
+      end: 59
+    - type: evidence
+      value: photo
+      start: 70
+      end: 75
+  - id: CMP214
+    intent: complaint.submit
+    text: The third floor lift has been out of order since Monday, and I sent reception a video.
+    entities:
+    - type: floor
+      value: third floor
+      start: 4
+      end: 15
+    - type: location
+      value: lift
+      start: 16
+      end: 20
+    - type: complaint_type
+      value: out of order
+      start: 30
+      end: 42
+      normalized: facility
+    - type: happened_at
+      value: since Monday
+      start: 43
+      end: 55
+    - type: evidence
+      value: video
+      start: 80
+      end: 85
+  - id: CMP215
+    intent: complaint.submit
+    text: The bathroom on floor six flooded around 2 AM, and the duty manager has not called back.
+    entities:
+    - type: location
+      value: bathroom
+      start: 4
+      end: 12
+    - type: floor
+      value: floor six
+      start: 16
+      end: 25
+    - type: complaint_type
+      value: flooded
+      start: 26
+      end: 33
+      normalized: facility
+    - type: happened_at
+      value: around 2 AM
+      start: 34
+      end: 45
+    - type: staff_involved
+      value: duty manager
+      start: 55
+      end: 67
+  - id: CMP216
+    intent: complaint.submit
+    text: Guests on the eighth floor played loud music until 1 AM last night; I recorded the noise on my phone.
+    entities:
+    - type: floor
+      value: eighth floor
+      start: 14
+      end: 26
+    - type: complaint_type
+      value: loud music
+      start: 34
+      end: 44
+      normalized: noise
+    - type: happened_at
+      value: 1 AM
+      start: 51
+      end: 55
+    - type: evidence
+      value: recorded the noise
+      start: 70
+      end: 88
+  - id: CMP217
+    intent: complaint.submit
+    text: The first floor restroom had no running water yesterday afternoon, and I showed the porter a picture.
+    entities:
+    - type: floor
+      value: first floor
+      start: 4
+      end: 15
+    - type: location
+      value: restroom
+      start: 16
+      end: 24
+    - type: complaint_type
+      value: no running water
+      start: 29
+      end: 45
+      normalized: facility
+    - type: happened_at
+      value: yesterday afternoon
+      start: 46
+      end: 65
+    - type: staff_involved
+      value: porter
+      start: 84
+      end: 90
+    - type: evidence
+      value: picture
+      start: 93
+      end: 100
+  - id: CMP218
+    intent: complaint.submit
+    text: The seventh floor hallway carpet was soaked after the leak on Friday night; I saved the maintenance email.
+    entities:
+    - type: floor
+      value: seventh floor
+      start: 4
+      end: 17
+    - type: location
+      value: hallway
+      start: 18
+      end: 25
+    - type: complaint_type
+      value: soaked
+      start: 37
+      end: 43
+      normalized: facility
+    - type: happened_at
+      value: on Friday night
+      start: 59
+      end: 74
+    - type: evidence
+      value: maintenance email
+      start: 88
+      end: 105
+  - id: CMP219
+    intent: complaint.submit
+    text: The ninth floor fire door would not close last night, leaving the corridor unsafe; I have a short video.
+    entities:
+    - type: floor
+      value: ninth floor
+      start: 4
+      end: 15
+    - type: location
+      value: corridor
+      start: 66
+      end: 74
+    - type: complaint_type
+      value: unsafe
+      start: 75
+      end: 81
+      normalized: safety
+    - type: happened_at
+      value: last night
+      start: 42
+      end: 52
+    - type: evidence
+      value: video
+      start: 98
+      end: 103
+  - id: CMP220
+    intent: complaint.submit
+    text: On the tenth floor, room 1004 smelled of damp all weekend; I photographed the stained wall.
+    entities:
+    - type: floor
+      value: tenth floor
+      start: 7
+      end: 18
+    - type: location
+      value: room 1004
+      start: 20
+      end: 29
+    - type: complaint_type
+      value: smelled of damp
+      start: 30
+      end: 45
+      normalized: cleanliness
+    - type: happened_at
+      value: all weekend
+      start: 46
+      end: 57
+    - type: evidence
+      value: photographed
+      start: 61
+      end: 73

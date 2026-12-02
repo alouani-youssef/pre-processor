@@ -1,0 +1,57 @@
+name: complaint_management
+version: 1
+languages:
+- en
+intents:
+- name: complaint.submit
+  description: Report a complaint about a restaurant or hotel experience
+entities:
+- name: happened_at
+  type: text
+  description: When the incident happened, including date or time as stated.
+- name: floor
+  type: text
+  description: Floor or level where the incident happened.
+- name: location
+  type: text
+  description: Restaurant or hotel area where the incident happened.
+- name: complaint_type
+  type: status
+  description: Main category of the complaint.
+  allowed_values:
+  - cleanliness
+  - facility
+  - billing
+  - food_quality
+  - service
+  - safety
+  - noise
+  - other
+- name: feedback
+  type: text
+  description: Customer's description of the complaint.
+- name: staff_involved
+  type: text
+  description: Names or descriptions of staff involved; English only for now.
+- name: evidence
+  type: text
+  description: Evidence or attachments mentioned; English only for now.
+slots:
+  complaint.submit:
+  - name: happened_at
+    accepted_entities: [happened_at]
+    required: true
+  - name: floor
+    accepted_entities: [floor]
+  - name: location
+    accepted_entities: [location]
+  - name: type
+    accepted_entities: [complaint_type]
+    required: true
+  - name: feedback
+    accepted_entities: [feedback]
+    required: true
+  - name: staff_involved
+    accepted_entities: [staff_involved]
+  - name: evidence
+    accepted_entities: [evidence]
