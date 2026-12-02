@@ -13,8 +13,12 @@ def mount_ui(app: FastAPI, dist_dir: Path) -> bool:
 
     @app.get("/ui/{path:path}", include_in_schema=False)
     def serve_ui(path: str) -> FileResponse:
-        candidate = (root / path).resolve()
-        if path and candidate.is_relative_to(root) and candidate.is_file():
+        try:
+            candidate = (root / path).resolve()
+            servable = bool(path) and candidate.is_relative_to(root) and candidate.is_file()
+        except (ValueError, OSError):  # e.g. an embedded null byte
+            servable = False
+        if servable:
             return FileResponse(candidate)
         if path.startswith("assets/"):
             raise HTTPException(status_code=404)

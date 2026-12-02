@@ -24,6 +24,7 @@ def test_ui_served_and_spa_fallback(tmp_path):
     (tmp_path / "secret.txt").write_text("SECRET")
     assert "SECRET" not in c.get("/ui/..%2fsecret.txt").text
     assert "SECRET" not in c.get("/ui/../secret.txt").text
+    assert "studio" in c.get("/ui/%00").text  # null byte falls back, never a 500
     r = c.get("/", follow_redirects=False)
     assert r.status_code in (302, 307) and r.headers["location"] == "/ui/"
 
