@@ -9,9 +9,13 @@ from .dataset import (
     load_document_dataset,
     split_issues,
 )
+from .dictionary import DictionaryEntry, DictionaryMatch, DictionaryMatcher
 from .segmentation import Segment, segment
 
 __all__ = [
+    "DictionaryEntry",
+    "DictionaryMatch",
+    "DictionaryMatcher",
     "Segment",
     "segment",
     "DocDataset",
