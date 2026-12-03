@@ -8,6 +8,9 @@ The encoder is injected (`Encoder` protocol), so tests use a fake and never down
 """
 
 import argparse
+import gc
+import random
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -20,10 +23,16 @@ DEFAULT_ENCODER_ID = "BAAI/bge-small-en-v1.5"
 DEFAULT_ENCODER_DIR = Path("models/encoders/bge-small-en-v1.5")
 MAX_SEQ_LENGTH = 512
 BATCH_SIZE = 64
-# SetFit (contrastive fine-tune of the encoder, then the head): document labels only.
+# SetFit method (contrastive fine-tune of the encoder on sampled same/different-label pairs,
+# then the head on the tuned embeddings): document labels only.
 SETFIT_ITERATIONS = 5
 SETFIT_BATCH_SIZE = 32
 SETFIT_MAX_PAIRS = 2000
+# Fine-tuning runs on the CPU with shorter inputs: on Apple MPS, memory builds up across the
+# repeated fits of the CV calibration until a step takes ~15 minutes.
+SETFIT_MAX_SEQ_LENGTH = 256
+SETFIT_LEARNING_RATE = 2e-5
+SETFIT_WARMUP_RATIO = 0.1
 
 Mode = Literal["frozen", "hybrid", "setfit"]
 
@@ -106,12 +115,10 @@ class EncoderClassifier:
         self.embedding_weight = embedding_weight
         self._head: LogisticRegression | None = None
         self._features: Any = None  # fitted TF-IDF FeatureUnion in hybrid mode
-        self._setfit: Any = None  # fine-tuned SetFitModel in setfit mode
+        self._tuned: Any = None  # fine-tuned SentenceTransformer in setfit mode
 
     @property
     def labels(self) -> list[str]:
-        if self._setfit is not None:
-            return [str(c) for c in self._setfit.labels]
         if self._head is None:
             return []
         return [str(c) for c in self._head.classes_]
@@ -120,29 +127,53 @@ class EncoderClassifier:
         if not isinstance(self.encoder, SentenceEncoder):
             raise TypeError("setfit mode needs a SentenceEncoder (it fine-tunes the model)")
         from datasets import Dataset
-        from setfit import SetFitModel, Trainer, TrainingArguments
+        from sentence_transformers import (
+            SentenceTransformer,
+            SentenceTransformerTrainer,
+            SentenceTransformerTrainingArguments,
+        )
+        from sentence_transformers.sentence_transformer.losses import CosineSimilarityLoss
 
-        classes = sorted(set(labels))
-        model = SetFitModel.from_pretrained(
-            str(self.encoder.path),
-            labels=classes,
-            local_files_only=True,
-            head_params={"C": self.C, "class_weight": "balanced", "max_iter": 5000},
+        body = SentenceTransformer(str(self.encoder.path), device="cpu", local_files_only=True)
+        body.max_seq_length = SETFIT_MAX_SEQ_LENGTH
+        a, b, scores = contrastive_pairs(texts, labels, SETFIT_ITERATIONS, SETFIT_MAX_PAIRS, seed=0)
+        data = Dataset.from_dict({"sentence1": a, "sentence2": b, "score": scores})
+        # The trainer writes checkpoints (~400 MB each) to `output_dir`; keep them out of the cwd.
+        with tempfile.TemporaryDirectory(prefix="setfit-") as scratch:
+            args = SentenceTransformerTrainingArguments(
+                output_dir=scratch,
+                use_cpu=True,
+                save_strategy="no",
+                per_device_train_batch_size=SETFIT_BATCH_SIZE,
+                num_train_epochs=1,
+                learning_rate=SETFIT_LEARNING_RATE,
+                warmup_ratio=SETFIT_WARMUP_RATIO,
+                seed=0,
+                report_to="none",
+                disable_tqdm=True,
+            )
+            trainer = SentenceTransformerTrainer(
+                model=body, args=args, train_dataset=data, loss=CosineSimilarityLoss(body)
+            )
+            trainer.train()
+            del trainer
+        gc.collect()  # drop the optimizer state before the next fit
+        self._tuned = body
+        self._head = _head(self.C).fit(self._tuned_embeddings(texts), list(labels))
+
+    def _tuned_embeddings(self, texts: Sequence[str]) -> np.ndarray:
+        vectors = self._tuned.encode(
+            list(texts),
+            batch_size=BATCH_SIZE,
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+            show_progress_bar=False,
         )
-        pairs = SETFIT_ITERATIONS * len(texts) * 2
-        args = TrainingArguments(
-            num_iterations=SETFIT_ITERATIONS,
-            batch_size=SETFIT_BATCH_SIZE,
-            num_epochs=1,
-            max_steps=-(-SETFIT_MAX_PAIRS // SETFIT_BATCH_SIZE) if pairs > SETFIT_MAX_PAIRS else -1,
-            seed=0,
-            report_to="none",
-        )
-        data = Dataset.from_dict({"text": list(texts), "label": list(labels)})
-        Trainer(model=model, args=args, train_dataset=data).train()
-        self._setfit = model
+        return np.asarray(vectors, dtype=np.float64)
 
     def _matrix(self, texts: Sequence[str], fit: bool = False) -> Any:
+        if self._tuned is not None:
+            return self._tuned_embeddings(texts)
         embeddings = self.encoder.encode(list(texts))
         if self.mode == "frozen":
             return embeddings
@@ -168,10 +199,6 @@ class EncoderClassifier:
         return self
 
     def predict_proba(self, text: str) -> list[tuple[str, float]]:
-        if self._setfit is not None:
-            row = self._setfit.predict_proba([text], as_numpy=True)[0]
-            ranked = zip(self.labels, (float(p) for p in row), strict=True)
-            return sorted(ranked, key=lambda x: -x[1])
         if self._head is None:
             raise RuntimeError("classifier is not fitted")
         probs: Any = self._head.predict_proba(self._matrix([text]))[0]
@@ -179,8 +206,8 @@ class EncoderClassifier:
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        if self._setfit is not None:
-            self._setfit.save_pretrained(str(_tuned_dir(path)))
+        if self._tuned is not None:
+            self._tuned.save(str(_tuned_dir(path)))
         joblib.dump(
             {
                 "head": self._head,
@@ -204,10 +231,35 @@ class EncoderClassifier:
         clf._head = saved["head"]
         clf._features = saved["features"]
         if saved["mode"] == "setfit":
-            from setfit import SetFitModel
+            from sentence_transformers import SentenceTransformer
 
-            clf._setfit = SetFitModel.from_pretrained(str(_tuned_dir(path)), local_files_only=True)
+            clf._tuned = SentenceTransformer(
+                str(_tuned_dir(path)), device=_device(), local_files_only=True
+            )
+            clf._tuned.max_seq_length = SETFIT_MAX_SEQ_LENGTH
         return clf
+
+
+def contrastive_pairs(
+    texts: Sequence[str], labels: Sequence[str], iterations: int, max_pairs: int, seed: int
+) -> tuple[list[str], list[str], list[float]]:
+    """SetFit pair sampling: per iteration, each text gets one same-label partner (score 1.0)
+    and one different-label partner (score 0.0); shuffled, then capped at `max_pairs`."""
+    rng = random.Random(seed)
+    by_label: dict[str, list[str]] = {}
+    for text, label in zip(texts, labels, strict=True):
+        by_label.setdefault(label, []).append(text)
+    pairs: list[tuple[str, str, float]] = []
+    for _ in range(iterations):
+        for text, label in zip(texts, labels, strict=True):
+            same = [t for t in by_label[label] if t != text] or [text]
+            other = [t for k, group in by_label.items() if k != label for t in group]
+            pairs.append((text, rng.choice(same), 1.0))
+            if other:
+                pairs.append((text, rng.choice(other), 0.0))
+    rng.shuffle(pairs)
+    pairs = pairs[:max_pairs]
+    return [p[0] for p in pairs], [p[1] for p in pairs], [p[2] for p in pairs]
 
 
 def _tuned_dir(path: Path) -> Path:

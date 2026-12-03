@@ -25,8 +25,7 @@ dependencies = [
     "rapidfuzz>=3.14.6",
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
-    "sentence-transformers==6.3.0",
-    "setfit==1.2.0",
+    "sentence-transformers[train]==6.3.0",
     "spacy>=3.8.18",
     "sqlalchemy>=2.1.9",
     "torch==2.11.0",
@@ -67,7 +66,7 @@ plugins = ["pydantic.mypy"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["fasttext.*", "sklearn.*", "joblib.*", "setfit.*", "datasets.*"]
+module = ["fasttext.*", "sklearn.*", "joblib.*", "datasets.*"]
 ignore_missing_imports = true
 
 [dependency-groups]

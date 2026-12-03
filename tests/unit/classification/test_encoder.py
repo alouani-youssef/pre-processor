@@ -6,9 +6,11 @@ from fake_encoder import FakeEncoder
 
 from app.classification.encoder import (
     DEFAULT_ENCODER_DIR,
+    SETFIT_MAX_SEQ_LENGTH,
     CachedEncoder,
     EncoderClassifier,
     SentenceEncoder,
+    contrastive_pairs,
 )
 
 CLOUD = ["aws lambda kubernetes", "terraform aws cloud", "kubernetes helm cloud", "aws s3 iam"]
@@ -107,12 +109,39 @@ def test_setfit_requires_sentence_encoder() -> None:
         EncoderClassifier(FakeEncoder(), mode="setfit").fit(CLOUD + FRONT, ["c"] * 4 + ["f"] * 4)
 
 
+def test_contrastive_pairs() -> None:
+    texts = CLOUD + FRONT
+    labels = ["cloud"] * 4 + ["front"] * 4
+    side = dict(zip(texts, labels, strict=True))
+    a, b, scores = contrastive_pairs(texts, labels, iterations=2, max_pairs=1000, seed=0)
+    assert len(a) == len(b) == len(scores) == 2 * 2 * len(texts)
+    assert scores.count(1.0) == scores.count(0.0)
+    for x, y, s in zip(a, b, scores, strict=True):
+        assert (side[x] == side[y]) == (s == 1.0)
+    assert contrastive_pairs(texts, labels, 2, 1000, seed=0) == (a, b, scores)  # deterministic
+    capped = contrastive_pairs(texts, labels, iterations=5, max_pairs=7, seed=0)
+    assert len(capped[0]) == 7
+
+
+def test_contrastive_pairs_singleton_label() -> None:
+    a, b, scores = contrastive_pairs(["x y", "p q", "r s"], ["solo", "duo", "duo"], 1, 100, 0)
+    assert ("x y", "x y", 1.0) in zip(a, b, scores, strict=True)  # its own positive
+
+
 @pytest.mark.integration
-def test_setfit_smoke(tmp_path: Path) -> None:
+def test_setfit_smoke(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     if not DEFAULT_ENCODER_DIR.is_dir():
         pytest.skip("encoder not downloaded")
-    clf = EncoderClassifier(SentenceEncoder(DEFAULT_ENCODER_DIR), mode="setfit")
+    clf = EncoderClassifier(SentenceEncoder(DEFAULT_ENCODER_DIR.resolve()), mode="setfit")
+    work = tmp_path / "cwd"
+    work.mkdir()
+    monkeypatch.chdir(work)
     clf.fit(CLOUD + FRONT, ["cloud"] * 4 + ["front"] * 4)
+    assert list(work.iterdir()) == []  # no trainer checkpoints left in the working directory
+    monkeypatch.undo()
+    body = clf._tuned
+    assert body.device.type == "cpu"  # MPS thrashes across repeated fine-tunes
+    assert body.max_seq_length == SETFIT_MAX_SEQ_LENGTH
     assert clf.predict_proba("aws terraform")[0][0] == "cloud"
     clf.save(tmp_path / "role.joblib")
     loaded = EncoderClassifier.load(tmp_path / "role.joblib", SentenceEncoder(DEFAULT_ENCODER_DIR))
