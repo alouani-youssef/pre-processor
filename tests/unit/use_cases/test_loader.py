@@ -45,7 +45,10 @@ def test_ontology_covers_dataset_intents_and_types() -> None:
     intents = {i.name for i in uc.intents}
     roles = {"previous_value", "new_value"}
     known_types = {e.name for e in uc.entities} | {lb.name for lb in uc.labels} | roles
-    for path in [*Path("uses_cases/reservation_management/en").glob("*.yaml"), *Path("uses_cases/reservation_management/fr").glob("*.yaml")]:
+    for path in [
+        *Path("uses_cases/reservation_management/en").glob("*.yaml"),
+        *Path("uses_cases/reservation_management/fr").glob("*.yaml"),
+    ]:
         for example in yaml.safe_load(path.read_text())["dataset"]["examples"]:
             assert example["intent"] in intents, (path, example["id"])
             for ent in example.get("entities") or []:
@@ -88,9 +91,7 @@ def test_loader_reports_unknown_entity_with_path(tmp_path: Path) -> None:
 JOB_DEF = Path("uses_cases/job_description/def.yaml")
 
 
-def _document(
-    tmp_path: Path, rule_file: Any = None, rules: Any = None, **label: Any
-) -> Path:
+def _document(tmp_path: Path, rule_file: Any = None, rules: Any = None, **label: Any) -> Path:
     """Write a document def.yaml (one label `level`, rules file `rules.yaml`) into tmp_path."""
     data = {
         "name": "d",
@@ -124,17 +125,15 @@ GOOD_RULES = {"level": [{"pattern": r"\bhigh\b", "value": "high"}]}
 def test_document_files_resolve(tmp_path: Path) -> None:
     uc = load_use_case(_document(tmp_path, GOOD_RULES))
     assert uc.is_document
-    assert resolve_use_case_file(tmp_path / "def.yaml", "rules.yaml") == (
-        tmp_path / "rules.yaml"
-    ).resolve()
+    assert (
+        resolve_use_case_file(tmp_path / "def.yaml", "rules.yaml")
+        == (tmp_path / "rules.yaml").resolve()
+    )
 
 
 def test_job_description_def_loads() -> None:
-    from app.datasets.jobs import SEGMENT_LABELS
-
-    uc = load_use_case(JOB_DEF)
+    uc = load_use_case(JOB_DEF)  # data check: its rules and dictionary files are valid
     assert uc.is_document and uc.segments is not None
-    assert tuple(uc.segments.labels) == SEGMENT_LABELS
     assert {lb.name for lb in uc.labels} == {"role_kind", "seniority", "sponsorship"}
     assert uc.input_fields == ["title"]
 

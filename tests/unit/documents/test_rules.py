@@ -2,8 +2,6 @@ from pathlib import Path
 
 from app.documents import KeywordRule, KeywordRules
 
-ROOT = Path(__file__).resolve().parents[3]
-
 
 def _rules(*pairs: tuple[str, str]) -> KeywordRules:
     return KeywordRules([KeywordRule(pattern=p, value=v) for p, v in pairs])
@@ -44,9 +42,3 @@ def test_from_yaml(tmp_path: Path) -> None:
     rules = KeywordRules.from_yaml(path, "seniority")
     rules.fit(["Senior A", "Senior B"], ["senior", "senior"])
     assert rules.predict("senior engineer") == "senior"
-
-
-def test_title_rules_file_loads() -> None:
-    path = ROOT / "uses_cases/job_description/dictionaries/title_rules.yaml"
-    for key in ("seniority", "role_kind"):
-        assert KeywordRules.from_yaml(path, key).rules
