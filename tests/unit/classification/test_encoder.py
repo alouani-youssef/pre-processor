@@ -100,3 +100,21 @@ def test_c_reaches_the_head() -> None:
     soft = EncoderClassifier(FakeEncoder(), C=0.01).fit(texts, labels)
     sharp = EncoderClassifier(FakeEncoder(), C=100.0).fit(texts, labels)
     assert sharp.predict_proba("aws lambda")[0][1] > soft.predict_proba("aws lambda")[0][1]
+
+
+def test_setfit_requires_sentence_encoder() -> None:
+    with pytest.raises(TypeError, match="SentenceEncoder"):
+        EncoderClassifier(FakeEncoder(), mode="setfit").fit(CLOUD + FRONT, ["c"] * 4 + ["f"] * 4)
+
+
+@pytest.mark.integration
+def test_setfit_smoke(tmp_path: Path) -> None:
+    if not DEFAULT_ENCODER_DIR.is_dir():
+        pytest.skip("encoder not downloaded")
+    clf = EncoderClassifier(SentenceEncoder(DEFAULT_ENCODER_DIR), mode="setfit")
+    clf.fit(CLOUD + FRONT, ["cloud"] * 4 + ["front"] * 4)
+    assert clf.predict_proba("aws terraform")[0][0] == "cloud"
+    clf.save(tmp_path / "role.joblib")
+    loaded = EncoderClassifier.load(tmp_path / "role.joblib", SentenceEncoder(DEFAULT_ENCODER_DIR))
+    a, b = dict(clf.predict_proba("vue css")), dict(loaded.predict_proba("vue css"))
+    assert all(abs(a[k] - b[k]) < 1e-4 for k in a)

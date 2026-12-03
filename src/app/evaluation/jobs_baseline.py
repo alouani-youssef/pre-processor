@@ -303,23 +303,27 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--out", type=Path, default=Path("artifacts/job_description/baseline/metrics.json")
     )
     parser.add_argument("--target", type=float, default=0.90)
-    parser.add_argument("--classifier", choices=["tfidf", "encoder"], default="tfidf")
+    parser.add_argument("--classifier", choices=["tfidf", "encoder", "setfit"], default="tfidf")
     args = parser.parse_args(argv)
 
     factory: ClassifierFactory = TextClassifier
-    if args.classifier == "encoder":
+    if args.classifier in ("encoder", "setfit"):
         from app.classification.encoder import (
             DEFAULT_ENCODER_DIR,
             CachedEncoder,
             EncoderClassifier,
+            Mode,
             SentenceEncoder,
         )
 
         encoder = CachedEncoder(SentenceEncoder(DEFAULT_ENCODER_DIR))  # one cache per run
 
         # Chosen by grouped CV on train only (docs/data/2026-12-03-j3-encoder.md).
+        base = encoder.encoder  # setfit fine-tunes the model itself, so it skips the cache
+        doc_mode: Mode = "setfit" if args.classifier == "setfit" else "frozen"
+
         def factory() -> Classifier:
-            return EncoderClassifier(encoder, mode="frozen", C=100.0)
+            return EncoderClassifier(encoder if doc_mode == "frozen" else base, doc_mode, C=100.0)
 
         def segment_factory() -> Classifier:
             return EncoderClassifier(encoder, mode="hybrid", C=10.0, embedding_weight=0.5)
@@ -330,7 +334,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.target,
         factory,
         args.classifier,
-        segment_factory if args.classifier == "encoder" else None,
+        segment_factory if args.classifier != "tfidf" else None,
     )
     result["seconds"] = round(time.perf_counter() - started, 1)
     args.out.parent.mkdir(parents=True, exist_ok=True)

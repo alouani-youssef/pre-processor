@@ -20,6 +20,10 @@ DEFAULT_ENCODER_ID = "BAAI/bge-small-en-v1.5"
 DEFAULT_ENCODER_DIR = Path("models/encoders/bge-small-en-v1.5")
 MAX_SEQ_LENGTH = 512
 BATCH_SIZE = 64
+# SetFit (contrastive fine-tune of the encoder, then the head): document labels only.
+SETFIT_ITERATIONS = 5
+SETFIT_BATCH_SIZE = 32
+SETFIT_MAX_PAIRS = 2000
 
 Mode = Literal["frozen", "hybrid", "setfit"]
 
@@ -102,12 +106,41 @@ class EncoderClassifier:
         self.embedding_weight = embedding_weight
         self._head: LogisticRegression | None = None
         self._features: Any = None  # fitted TF-IDF FeatureUnion in hybrid mode
+        self._setfit: Any = None  # fine-tuned SetFitModel in setfit mode
 
     @property
     def labels(self) -> list[str]:
+        if self._setfit is not None:
+            return [str(c) for c in self._setfit.labels]
         if self._head is None:
             return []
         return [str(c) for c in self._head.classes_]
+
+    def _fit_setfit(self, texts: Sequence[str], labels: Sequence[str]) -> None:
+        if not isinstance(self.encoder, SentenceEncoder):
+            raise TypeError("setfit mode needs a SentenceEncoder (it fine-tunes the model)")
+        from datasets import Dataset
+        from setfit import SetFitModel, Trainer, TrainingArguments
+
+        classes = sorted(set(labels))
+        model = SetFitModel.from_pretrained(
+            str(self.encoder.path),
+            labels=classes,
+            local_files_only=True,
+            head_params={"C": self.C, "class_weight": "balanced", "max_iter": 5000},
+        )
+        pairs = SETFIT_ITERATIONS * len(texts) * 2
+        args = TrainingArguments(
+            num_iterations=SETFIT_ITERATIONS,
+            batch_size=SETFIT_BATCH_SIZE,
+            num_epochs=1,
+            max_steps=-(-SETFIT_MAX_PAIRS // SETFIT_BATCH_SIZE) if pairs > SETFIT_MAX_PAIRS else -1,
+            seed=0,
+            report_to="none",
+        )
+        data = Dataset.from_dict({"text": list(texts), "label": list(labels)})
+        Trainer(model=model, args=args, train_dataset=data).train()
+        self._setfit = model
 
     def _matrix(self, texts: Sequence[str], fit: bool = False) -> Any:
         embeddings = self.encoder.encode(list(texts))
@@ -128,12 +161,17 @@ class EncoderClassifier:
     def fit(self, texts: Sequence[str], labels: Sequence[str]) -> "EncoderClassifier":
         if len(set(labels)) < 2:
             raise ValueError("a classifier needs at least two distinct labels")
-        if self.mode not in ("frozen", "hybrid"):
-            raise NotImplementedError(f"mode {self.mode!r}")
+        if self.mode == "setfit":
+            self._fit_setfit(texts, labels)
+            return self
         self._head = _head(self.C).fit(self._matrix(texts, fit=True), list(labels))
         return self
 
     def predict_proba(self, text: str) -> list[tuple[str, float]]:
+        if self._setfit is not None:
+            row = self._setfit.predict_proba([text], as_numpy=True)[0]
+            ranked = zip(self.labels, (float(p) for p in row), strict=True)
+            return sorted(ranked, key=lambda x: -x[1])
         if self._head is None:
             raise RuntimeError("classifier is not fitted")
         probs: Any = self._head.predict_proba(self._matrix([text]))[0]
@@ -141,6 +179,8 @@ class EncoderClassifier:
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
+        if self._setfit is not None:
+            self._setfit.save_pretrained(str(_tuned_dir(path)))
         joblib.dump(
             {
                 "head": self._head,
@@ -163,7 +203,16 @@ class EncoderClassifier:
         clf = cls(encoder, saved["mode"], saved["C"], saved["embedding_weight"])
         clf._head = saved["head"]
         clf._features = saved["features"]
+        if saved["mode"] == "setfit":
+            from setfit import SetFitModel
+
+            clf._setfit = SetFitModel.from_pretrained(str(_tuned_dir(path)), local_files_only=True)
         return clf
+
+
+def _tuned_dir(path: Path) -> Path:
+    """Where a setfit classifier saved at `path` keeps its fine-tuned encoder."""
+    return path.parent / f"{path.stem}-encoder"
 
 
 def download(target: Path = DEFAULT_ENCODER_DIR, model_id: str = DEFAULT_ENCODER_ID) -> str:
