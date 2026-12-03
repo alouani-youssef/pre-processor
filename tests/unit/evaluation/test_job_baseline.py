@@ -1,0 +1,58 @@
+import json
+from pathlib import Path
+
+from job_cases import distinct_words, make_case, requirement, write_cases
+
+from app.datasets.jobs import JobCase, prepare_jobs
+from app.evaluation.jobs_baseline import main, pick_threshold, run_baseline
+
+ROLES = ["backend_engineer", "frontend_engineer"]
+
+
+def _posting(i: int, role: str) -> JobCase:
+    description = (
+        f"{distinct_words(i, 25)}.\n\nRequirements\n * Strong Python and SQL skills\n\n"
+        "Nice to have\n * Docker in production\n\nBenefits\n * Remote work budget."
+    )
+    return make_case(
+        f"c{i:02d}",
+        title=f"{role.split('_')[0].title()} Engineer {distinct_words(i, 2)}",
+        description=description,
+        roleKind=role,
+        seniority="senior" if i % 2 else "unstated",
+        requirements=[
+            requirement("Python", "python"),
+            requirement("SQL", "sql"),
+            requirement("Docker", "docker", "nice"),
+        ],
+    )
+
+
+def _prepared(tmp_path: Path) -> Path:
+    cases = [_posting(i, ROLES[i % 2]) for i in range(23)]
+    cases.append(_posting(99, "devrel"))  # a role kind that may only be in eval
+    write_cases(tmp_path / "cases", cases)
+    prepare_jobs(tmp_path / "cases", tmp_path / "uc", eval_size=6)
+    return tmp_path / "uc"
+
+
+def test_pick_threshold_lowest_meeting_target() -> None:
+    assert pick_threshold([0.9, 0.8, 0.6, 0.4], [True, True, False, True], 1.0) == 0.65
+
+
+def test_pick_threshold_none_when_unreachable() -> None:
+    assert pick_threshold([0.9, 0.8], [False, False], 0.9) is None
+
+
+def test_run_baseline_on_synthetic_dataset(tmp_path: Path) -> None:
+    result = run_baseline(_prepared(tmp_path))
+    assert {"jobs", "segments", "thresholds", "train", "eval"} <= result.keys()
+    assert result["jobs"]["requirements"]["codes"]["precision"] >= 0.9
+    assert result["jobs"]["years"]["precision"] == 0.0
+    assert result["jobs"]["labels"]["roleKind"]["per_class"]
+
+
+def test_main_writes_metrics(tmp_path: Path) -> None:
+    root, out = _prepared(tmp_path), tmp_path / "metrics.json"
+    assert main(["--root", str(root), "--out", str(out)]) == 0
+    assert "requirements" in json.loads(out.read_text())["jobs"]
