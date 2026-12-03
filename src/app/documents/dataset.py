@@ -34,7 +34,7 @@ class DocEntity(FrozenModel):
 
 class DocExample(FrozenModel):
     id: str
-    title: str
+    title: str | None = None
     text: str
     intent: str
     labels: dict[str, str] = Field(default_factory=dict)
@@ -52,7 +52,10 @@ class DocExample(FrozenModel):
                 raise ValueError(f"{self.id}: segment {s.start}-{s.end} overlaps the previous one")
             previous_end = s.end
         for e in self.entities:
+            if e.field == "title" and self.title is None:
+                raise ValueError(f"{self.id}: title entity {e.value!r} has no title field")
             source = self.title if e.field == "title" else self.text
+            assert source is not None
             if not e.start < e.end <= len(source) or source[e.start : e.end] != e.value:
                 raise ValueError(
                     f"{self.id}: entity {e.value!r} does not match {e.field}[{e.start}:{e.end}]"
