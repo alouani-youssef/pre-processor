@@ -1,5 +1,7 @@
 # J2: Generic Document Ontology Implementation Plan
 
+> **Status (2026-12-03):** Tasks 1–2 delivered (contracts, loader checks, `job_description/def.yaml`, training guard). Task 3 is dropped: the job baseline it rewires was removed with the other job-specific modules.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `def.yaml` can declare a document use case (input fields, segments, trainable labels with `applies_to` / `input` / `rules`, dictionaries). `job_description` gets its own `def.yaml`, and the job baseline reads its label configuration from it instead of from constants.

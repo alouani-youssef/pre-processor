@@ -1,5 +1,7 @@
 # Job description extraction and document-level classification
 
+> **Status (2026-12-03):** the generic parts are delivered (ROADMAP Phase 10: `def.yaml` document keys, `app.documents`, the encoder classifier, precision-first thresholds). Two decisions changed: the engine stays use-case agnostic, so the job-specific modules it describes (`app.datasets.jobs` / `prepare-jobs`, `app.evaluation.jobs`, `app.evaluation.jobs_baseline`) were removed so the engine names no use case; job knowledge lives only in `uses_cases/job_description/`; and `job_description` follows the same structure as the other use cases, with `en/train.yaml` / `en/eval.yaml` in the standard dataset format built by the owner's export scripts, not by an engine command. The 70/24 split, the job scorecard and the targets below were measured on 24 postings with auto-labelled gold and are not a reliable basis.
+
 Status: draft for review · 2026-12-02 · English only
 
 ## Intent
