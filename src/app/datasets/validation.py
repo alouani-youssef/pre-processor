@@ -340,8 +340,12 @@ def _check_normalized(
             )
         return
     definition = entities[type_]
-    if definition.type in ("person", "text"):
+    if definition.type == "person":
         add("warning", "normalized", eid, f"{type_} ({definition.type}) needs no normalized")
+    elif definition.type == "text":
+        # Text has no universal canonical format; use-case-specific normalized values are
+        # permitted and intentionally left opaque to the shared validator.
+        return
     elif not _format_ok(definition, value, normalized):
         add(
             "error",

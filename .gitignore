@@ -31,3 +31,9 @@ AGENTS.md
 .DS_STORE
 *.DS_STORE
 scripts
+!scripts/
+scripts/*
+!scripts/build_job_yaml.py
+!uses_cases/job_description/en/
+uses_cases/job_description/en/*
+!uses_cases/job_description/en/train.yaml

@@ -28,8 +28,16 @@ class DocEntity(FrozenModel):
     start: int = Field(ge=0)
     end: int
     value: str
-    normalized: str | None = None
+    normalized: Any = None
     attributes: dict[str, Any] = Field(default_factory=dict)
+
+
+class DocLabel(FrozenModel):
+    """A message-level label in the same annotation list as span entities."""
+
+    type: str
+    value: str
+    normalized: Any = None
 
 
 class DocExample(FrozenModel):
@@ -39,7 +47,7 @@ class DocExample(FrozenModel):
     intent: str
     labels: dict[str, str] = Field(default_factory=dict)
     segments: list[DocSegment] = Field(default_factory=list)
-    entities: list[DocEntity] = Field(default_factory=list)
+    entities: list[DocEntity | DocLabel] = Field(default_factory=list)
     expected: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -52,6 +60,8 @@ class DocExample(FrozenModel):
                 raise ValueError(f"{self.id}: segment {s.start}-{s.end} overlaps the previous one")
             previous_end = s.end
         for e in self.entities:
+            if isinstance(e, DocLabel):
+                continue
             if e.field == "title" and self.title is None:
                 raise ValueError(f"{self.id}: title entity {e.value!r} has no title field")
             source = self.title if e.field == "title" else self.text
@@ -69,6 +79,10 @@ class DocDataset(FrozenModel):
     language: LanguageCode
     kind: Literal["document"]
     domain: str
+    entity_schema: dict[str, Any] | None = None
+    reference_date: str | None = None
+    reference_timezone: str | None = None
+    reference_time: str | None = None
     examples: list[DocExample]
 
     @model_validator(mode="after")

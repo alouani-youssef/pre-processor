@@ -69,7 +69,11 @@ dataset:
 | reference | uppercase | `"BK-2026-1042"` |
 | status | one of `confirmed, pending, waitlisted, cancelled, seated, unconfirmed` | `"confirmed"` |
 | rating | `{value, scale}` | `{value: 4, scale: 5}` |
-| person, text | omit `normalized` | |
+| person | omit `normalized` | |
+
+For `text` entities, omit `normalized` when the source phrase itself is the value. A use case may
+provide an opaque, use-case-specific canonical value when downstream extraction needs structured
+data; the shared validator preserves that value without imposing a universal format.
 
 If a value is genuinely vague ("evening", "lunch", "ce soir" as a time), annotate the span and **omit** `normalized`.
 
