@@ -3,7 +3,6 @@
 uv run python -m app.datasets validate  [--language en|fr|all] [--split train|eval|all]
 uv run python -m app.datasets report    [...]
 uv run python -m app.datasets register  [...]   (validates first; needs Postgres)
-uv run python -m app.datasets prepare-jobs --cases jobs/en/cases --out uses_cases/job_description
 """
 
 import argparse
@@ -59,17 +58,12 @@ def _print_issues(label: str, issues: list[Issue]) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.datasets")
-    parser.add_argument("command", choices=["validate", "report", "register", "prepare-jobs"])
+    parser.add_argument("command", choices=["validate", "report", "register"])
     parser.add_argument("--language", choices=["en", "fr", "all"], default="all")
     parser.add_argument("--split", choices=["train", "eval", "all"], default="all")
     parser.add_argument("--use-case", type=Path, default=DEFAULT_USE_CASE)
     parser.add_argument("--root", type=Path, help="dataset folder (default: next to the use case)")
-    parser.add_argument("--cases", type=Path, default=Path("jobs/en/cases"))
-    parser.add_argument("--out", type=Path, default=Path("uses_cases/job_description"))
-    parser.add_argument("--eval-size", type=int, default=24)
     args = parser.parse_args(argv)
-    if args.command == "prepare-jobs":
-        return _prepare_jobs(args.cases, args.out, args.eval_size)
 
     try:
         use_case = load_use_case(args.use_case)
@@ -173,18 +167,6 @@ def _register(
             file=sys.stderr,
         )
         return 1
-    return 0
-
-
-def _prepare_jobs(cases: Path, out: Path, eval_size: int) -> int:
-    from .jobs import prepare_jobs
-
-    report = prepare_jobs(cases, out, eval_size)
-    print(f"train {report.train}, eval {report.eval}, train codes {report.train_codes}")
-    print(f"unaligned {len(report.unaligned)}")
-    for id_, text in report.unaligned:
-        print(f"  {id_}: {text}")
-    print(f"eval-only codes ({len(report.eval_only_codes)}): {', '.join(report.eval_only_codes)}")
     return 0
 
 

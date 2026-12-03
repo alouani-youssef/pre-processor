@@ -1,5 +1,7 @@
 # Job extraction: precision fixes before the encoder (short design)
 
+> **Status (2026-12-03): superseded.** The rules it introduced remain as data (`skills.yaml` ambiguous aliases, `title_rules.yaml`) and generic code (`app.documents.KeywordRules`, the matcher's exact-case flag); the job-specific modules it describes (`app.datasets.jobs` / `prepare-jobs`, `app.evaluation.jobs`, `app.evaluation.jobs_baseline`) were removed so the engine names no use case; job knowledge lives only in `uses_cases/job_description/`.
+
 Status: approved in conversation · 2026-12-03 · builds on
 `2026-12-02-job-description-extraction-design.md` and the J1 report `docs/data/2026-12-02-job-baseline.md`.
 

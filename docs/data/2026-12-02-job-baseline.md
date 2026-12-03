@@ -1,5 +1,7 @@
 # Job extraction: TF-IDF baseline (J1)
 
+> **Status (2026-12-03): historical.** The commands below no longer exist (the job-specific modules it describes (`app.datasets.jobs` / `prepare-jobs`, `app.evaluation.jobs`, `app.evaluation.jobs_baseline`) were removed so the engine names no use case; job knowledge lives only in `uses_cases/job_description/`). The numbers come from 24 eval postings with auto-labelled segment gold; do not use them to compare models.
+
 Spec: `docs/superpowers/specs/2026-12-02-job-description-extraction-design.md`
 
 ```bash

@@ -1,5 +1,7 @@
 # Job Extraction: Data Preparation and Baseline (J0–J1) Implementation Plan
 
+> **Status (2026-12-03): superseded.** Executed, then the job-specific modules it describes (`app.datasets.jobs` / `prepare-jobs`, `app.evaluation.jobs`, `app.evaluation.jobs_baseline`) were removed so the engine names no use case; job knowledge lives only in `uses_cases/job_description/`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Turn the 94 job cases into a reviewed-ready document dataset (70 train / 24 eval) with a seeded skills dictionary, and measure a precision-first TF-IDF baseline for every field of the expected job schema.

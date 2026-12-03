@@ -100,7 +100,7 @@ def _head(C: float) -> LogisticRegression:
 
 class EncoderClassifier:
     """`frozen`: embeddings → head. `hybrid`: TF-IDF word/char features plus the embeddings
-    (scaled by `embedding_weight`) → head; job lines are keyword-heavy, so both help."""
+    (scaled by `embedding_weight`) → head; short lines are keyword-heavy, so both help."""
 
     def __init__(
         self,

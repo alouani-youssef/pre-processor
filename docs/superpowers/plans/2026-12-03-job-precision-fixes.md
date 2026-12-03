@@ -1,5 +1,7 @@
 # Job Extraction Precision Fixes Implementation Plan
 
+> **Status (2026-12-03): superseded.** Executed, then the job-specific modules it describes (`app.datasets.jobs` / `prepare-jobs`, `app.evaluation.jobs`, `app.evaluation.jobs_baseline`) were removed so the engine names no use case; job knowledge lives only in `uses_cases/job_description/`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** An honest scorecard and a stronger rule-and-dictionary baseline: skills only from requirement lines, strict generic aliases, train-gated title rules.

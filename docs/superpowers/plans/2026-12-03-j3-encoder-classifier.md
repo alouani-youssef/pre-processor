@@ -1,5 +1,7 @@
 # J3: Encoder Classifier Implementation Plan
 
+> **Status (2026-12-03):** Tasks 1–2 and SetFit mode delivered (`app.classification.encoder`); SetFit was reimplemented on sentence-transformers and trains on CPU (the `setfit` package is not used). The J3 report was not written, and the job baseline it compared against was removed with the other job-specific modules.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A pretrained sentence-encoder classifier (`BAAI/bge-small-en-v1.5`) behind the `TextClassifier` interface, measured against TF-IDF on the job eval for document labels and segment labels.
