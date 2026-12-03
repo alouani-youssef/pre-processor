@@ -25,3 +25,4 @@ jobs/
 ui/node_modules
 ui/dist
 !ui/src/features/models/
+uses_cases/job_description/en/
