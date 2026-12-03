@@ -269,7 +269,11 @@ def to_example(case: JobCase) -> tuple[DocExample, list[str]]:
         title=case.title,
         text=case.description,
         intent=INTENT,
-        labels={k: str(case.expected.get(v)) for k, v in LABEL_FIELDS.items()},
+        labels={
+            k: str(case.expected[v])
+            for k, v in LABEL_FIELDS.items()
+            if case.expected.get(v) is not None
+        },
         segments=prelabel_segments(segments, entities),
         entities=entities,
         expected=case.expected,

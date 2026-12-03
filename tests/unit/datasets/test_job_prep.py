@@ -155,3 +155,10 @@ def test_alignment_prefers_exact_case() -> None:
     case = make_case("1", description=text, requirements=[requirement("Go", "go")])
     (e,), _ = _align(case)
     assert e.start == text.index("Go and")
+
+
+def test_missing_label_not_stored() -> None:
+    from app.datasets.jobs import to_example
+
+    example, _ = to_example(make_case("1", sponsorship=None))
+    assert "sponsorship" not in example.labels
