@@ -26,3 +26,7 @@ ui/node_modules
 ui/dist
 !ui/src/features/models/
 uses_cases/job_description/en/
+# DS
+AGENTS.md
+.DS_STORE
+*.DS_STORE
