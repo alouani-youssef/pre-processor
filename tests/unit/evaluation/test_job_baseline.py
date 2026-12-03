@@ -142,3 +142,52 @@ def test_lowercase_ambiguous_alias_needs_capitalised_occurrence() -> None:
     for text, expected in (("build agents daily", []), ("Agents SDK", [])):
         seg = [DocSegment(start=0, end=len(text), label="req_must")]
         assert [r["code"] for r in _requirements(_example(text), seg, m)] == expected
+
+
+def _fake_encoder_factory():  # type: ignore[no-untyped-def]
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classification"))
+    from fake_encoder import FakeEncoder
+
+    from app.classification.encoder import CachedEncoder, EncoderClassifier
+
+    encoder = CachedEncoder(FakeEncoder())
+    return lambda: EncoderClassifier(encoder)
+
+
+def test_run_baseline_with_fake_encoder(tmp_path: Path) -> None:
+    result = run_baseline(
+        _prepared(tmp_path), factory=_fake_encoder_factory(), classifier="encoder"
+    )
+    assert result["classifier"] == "encoder"
+    assert {"jobs", "segments", "thresholds"} <= result.keys()
+
+
+def test_cv_threshold_uses_factory() -> None:
+    from app.classification.model import TextClassifier
+    from app.evaluation.jobs_baseline import cv_threshold
+
+    calls = []
+
+    def factory() -> TextClassifier:
+        calls.append(1)
+        return TextClassifier()
+
+    texts = [distinct_words(i, 5) for i in range(10)]
+    labels = ["a" if i % 2 else "b" for i in range(10)]
+    cv_threshold(texts, labels, 0.9, folds=5, factory=factory)
+    assert len(calls) == 5
+
+
+def test_segment_factory_is_separate(tmp_path: Path) -> None:
+    from app.classification.model import TextClassifier
+
+    used = []
+
+    def seg() -> TextClassifier:
+        used.append(1)
+        return TextClassifier()
+
+    run_baseline(_prepared(tmp_path), segment_factory=seg)
+    assert used

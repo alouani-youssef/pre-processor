@@ -21,7 +21,7 @@ DEFAULT_ENCODER_DIR = Path("models/encoders/bge-small-en-v1.5")
 MAX_SEQ_LENGTH = 512
 BATCH_SIZE = 64
 
-Mode = Literal["frozen", "setfit"]
+Mode = Literal["frozen", "hybrid", "setfit"]
 
 
 class Encoder(Protocol):
@@ -81,15 +81,27 @@ class CachedEncoder:
         return np.stack([self._cache[t] for t in texts]) if texts else np.zeros((0, 0))
 
 
-def _head() -> LogisticRegression:
-    return LogisticRegression(C=1.0, class_weight="balanced", max_iter=2000, random_state=0)
+def _head(C: float) -> LogisticRegression:
+    return LogisticRegression(C=C, class_weight="balanced", max_iter=5000, random_state=0)
 
 
 class EncoderClassifier:
-    def __init__(self, encoder: Encoder, mode: Mode = "frozen") -> None:
+    """`frozen`: embeddings → head. `hybrid`: TF-IDF word/char features plus the embeddings
+    (scaled by `embedding_weight`) → head; job lines are keyword-heavy, so both help."""
+
+    def __init__(
+        self,
+        encoder: Encoder,
+        mode: Mode = "frozen",
+        C: float = 1.0,
+        embedding_weight: float = 0.5,
+    ) -> None:
         self.encoder = encoder
         self.mode = mode
+        self.C = C
+        self.embedding_weight = embedding_weight
         self._head: LogisticRegression | None = None
+        self._features: Any = None  # fitted TF-IDF FeatureUnion in hybrid mode
 
     @property
     def labels(self) -> list[str]:
@@ -97,23 +109,49 @@ class EncoderClassifier:
             return []
         return [str(c) for c in self._head.classes_]
 
+    def _matrix(self, texts: Sequence[str], fit: bool = False) -> Any:
+        embeddings = self.encoder.encode(list(texts))
+        if self.mode == "frozen":
+            return embeddings
+        from scipy.sparse import csr_matrix, hstack  # type: ignore[import-untyped]
+
+        from .model import _pipeline, prepare
+
+        prepared = [prepare(t) for t in texts]
+        if fit:
+            self._features = _pipeline().named_steps["features"]
+            sparse = self._features.fit_transform(prepared)
+        else:
+            sparse = self._features.transform(prepared)
+        return hstack([sparse, csr_matrix(embeddings * self.embedding_weight)]).tocsr()
+
     def fit(self, texts: Sequence[str], labels: Sequence[str]) -> "EncoderClassifier":
         if len(set(labels)) < 2:
             raise ValueError("a classifier needs at least two distinct labels")
-        if self.mode != "frozen":
+        if self.mode not in ("frozen", "hybrid"):
             raise NotImplementedError(f"mode {self.mode!r}")
-        self._head = _head().fit(self.encoder.encode(list(texts)), list(labels))
+        self._head = _head(self.C).fit(self._matrix(texts, fit=True), list(labels))
         return self
 
     def predict_proba(self, text: str) -> list[tuple[str, float]]:
         if self._head is None:
             raise RuntimeError("classifier is not fitted")
-        probs: Any = self._head.predict_proba(self.encoder.encode([text]))[0]
+        probs: Any = self._head.predict_proba(self._matrix([text]))[0]
         return sorted(zip(self.labels, (float(p) for p in probs), strict=True), key=lambda x: -x[1])
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump({"head": self._head, "mode": self.mode, "encoder": self.encoder.name}, path)
+        joblib.dump(
+            {
+                "head": self._head,
+                "features": self._features,
+                "mode": self.mode,
+                "C": self.C,
+                "embedding_weight": self.embedding_weight,
+                "encoder": self.encoder.name,
+            },
+            path,
+        )
 
     @classmethod
     def load(cls, path: Path, encoder: Encoder) -> "EncoderClassifier":
@@ -122,8 +160,9 @@ class EncoderClassifier:
             raise ValueError(
                 f"classifier was trained with encoder {saved['encoder']!r}, got {encoder.name!r}"
             )
-        clf = cls(encoder, mode=saved["mode"])
+        clf = cls(encoder, saved["mode"], saved["C"], saved["embedding_weight"])
         clf._head = saved["head"]
+        clf._features = saved["features"]
         return clf
 
 

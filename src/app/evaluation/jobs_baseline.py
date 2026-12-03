@@ -10,9 +10,10 @@ Requirements come from the exact skills dictionary; every other field abstains.
 
 import argparse
 import json
-from collections.abc import Hashable, Sequence
+import time
+from collections.abc import Callable, Hashable, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from sklearn.model_selection import GroupKFold, KFold, StratifiedKFold
 
@@ -30,6 +31,15 @@ from app.documents import (
 )
 from app.evaluation.calibration import DEFAULT_THRESHOLDS
 from app.evaluation.jobs import UNKNOWN_SEGMENT, score_jobs, score_segments
+
+
+class Classifier(Protocol):
+    def fit(self, texts: Sequence[str], labels: Sequence[str]) -> Any: ...
+
+    def predict_proba(self, text: str) -> list[tuple[str, float]]: ...
+
+
+ClassifierFactory = Callable[[], Classifier]
 
 LABELS = {"role_kind": "roleKind", "seniority": "seniority", "sponsorship": "sponsorship"}
 SEGMENT_KINDS = {"req_main": "main", "req_must": "must", "req_nice": "nice"}
@@ -59,6 +69,7 @@ def cv_threshold(
     folds: int = 5,
     seed: int = 0,
     groups: Sequence[Hashable] | None = None,
+    factory: ClassifierFactory = TextClassifier,
 ) -> float | None:
     """Out-of-fold calibration. With `groups`, items of one group never sit on both sides of a
     fold (duplicate lines, near-duplicate postings), so the threshold is not optimistic."""
@@ -85,7 +96,8 @@ def cv_threshold(
         fold_labels = [labels[i] for i in train_idx]
         if len(set(fold_labels)) < 2:
             continue
-        clf = TextClassifier().fit([texts[i] for i in train_idx], fold_labels)
+        clf = factory()
+        clf.fit([texts[i] for i in train_idx], fold_labels)
         for i in test_idx:
             top, p = clf.predict_proba(texts[i])[0]
             probs.append(p)
@@ -102,13 +114,15 @@ class _Calibrated:
         labels: Sequence[str],
         target: float,
         groups: Sequence[Hashable] | None = None,
+        factory: ClassifierFactory = TextClassifier,
     ) -> None:
         self.threshold: float | None = None
-        self.clf: TextClassifier | None = None
+        self.clf: Classifier | None = None
         if len(set(labels)) < 2:
             return
-        self.clf = TextClassifier().fit(texts, labels)
-        self.threshold = cv_threshold(texts, labels, target, groups=groups)
+        self.clf = factory()
+        self.clf.fit(texts, labels)
+        self.threshold = cv_threshold(texts, labels, target, groups=groups, factory=factory)
 
     def predict(self, text: str) -> str | None:
         if self.clf is None or self.threshold is None:
@@ -172,7 +186,15 @@ def _abstained_job() -> dict[str, Any]:
     }
 
 
-def run_baseline(root: Path, target_precision: float = 0.90) -> dict[str, Any]:
+def run_baseline(
+    root: Path,
+    target_precision: float = 0.90,
+    factory: ClassifierFactory = TextClassifier,
+    classifier: str = "tfidf",
+    segment_factory: ClassifierFactory | None = None,
+) -> dict[str, Any]:
+    """`factory` builds the document-label classifiers, `segment_factory` (default: the same)
+    the segment classifier."""
     train: DocDataset = load_document_dataset(root / "en" / "train.yaml")
     eval_: DocDataset = load_document_dataset(root / "en" / "eval.yaml")
     matcher = DictionaryMatcher.from_yaml(root / "dictionaries" / "skills.yaml", "skills")
@@ -190,13 +212,20 @@ def run_baseline(root: Path, target_precision: float = 0.90) -> dict[str, Any]:
             [ex.labels.get(name, "unstated") for ex in train.examples],
             target_precision,
             groups=doc_groups,
+            factory=factory,
         )
         for name in LABELS
     }
     seg_texts = [t for ex in train.examples for t in _segment_inputs(ex)]
     seg_labels = [s.label for ex in train.examples for s in ex.segments]
     seg_groups = [g for ex, g in zip(train.examples, doc_groups, strict=True) for _ in ex.segments]
-    segment_model = _Calibrated(seg_texts, seg_labels, target_precision, groups=seg_groups)
+    segment_model = _Calibrated(
+        seg_texts,
+        seg_labels,
+        target_precision,
+        groups=seg_groups,
+        factory=segment_factory or factory,
+    )
 
     rules_path = root / "dictionaries" / "title_rules.yaml"
     title_rules: dict[str, KeywordRules] = {}
@@ -236,6 +265,7 @@ def run_baseline(root: Path, target_precision: float = 0.90) -> dict[str, Any]:
             "segments": segment_model.threshold,
         },
         "rules": rule_reports,
+        "classifier": classifier,
         "target_precision": target_precision,
         "train": len(train.examples),
         "eval": len(eval_.examples),
@@ -273,13 +303,43 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--out", type=Path, default=Path("artifacts/job_description/baseline/metrics.json")
     )
     parser.add_argument("--target", type=float, default=0.90)
+    parser.add_argument("--classifier", choices=["tfidf", "encoder"], default="tfidf")
     args = parser.parse_args(argv)
 
-    result = run_baseline(args.root, args.target)
+    factory: ClassifierFactory = TextClassifier
+    if args.classifier == "encoder":
+        from app.classification.encoder import (
+            DEFAULT_ENCODER_DIR,
+            CachedEncoder,
+            EncoderClassifier,
+            SentenceEncoder,
+        )
+
+        encoder = CachedEncoder(SentenceEncoder(DEFAULT_ENCODER_DIR))  # one cache per run
+
+        # Chosen by grouped CV on train only (docs/data/2026-12-03-j3-encoder.md).
+        def factory() -> Classifier:
+            return EncoderClassifier(encoder, mode="frozen", C=100.0)
+
+        def segment_factory() -> Classifier:
+            return EncoderClassifier(encoder, mode="hybrid", C=10.0, embedding_weight=0.5)
+
+    started = time.perf_counter()
+    result = run_baseline(
+        args.root,
+        args.target,
+        factory,
+        args.classifier,
+        segment_factory if args.classifier == "encoder" else None,
+    )
+    result["seconds"] = round(time.perf_counter() - started, 1)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    print(f"train {result['train']}, eval {result['eval']}, target precision {args.target}")
+    print(
+        f"{args.classifier}: train {result['train']}, eval {result['eval']}, "
+        f"target precision {args.target}, {result['seconds']}s"
+    )
     print(f"{'field':<26}{'precision':>10}{'second':>10}")
     for name, precision, second, kind in _rows(result):
         print(f"{name:<26}{precision:>10.3f}{second:>10.3f}  ({kind})")

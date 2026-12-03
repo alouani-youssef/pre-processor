@@ -80,3 +80,23 @@ def test_real_model_smoke() -> None:
     vectors = SentenceEncoder(DEFAULT_ENCODER_DIR).encode(["Python developer", "React engineer"])
     assert vectors.shape == (2, 384)
     assert np.allclose(np.linalg.norm(vectors, axis=1), 1.0, atol=1e-4)
+
+
+def test_hybrid_mode_fits_and_round_trips(tmp_path: Path) -> None:
+    texts = CLOUD + FRONT + CLOUD[:2] + FRONT[:2]
+    labels = ["cloud"] * 4 + ["front"] * 4 + ["cloud"] * 2 + ["front"] * 2
+    clf = EncoderClassifier(FakeEncoder(), mode="hybrid", C=10.0).fit(texts, labels)
+    assert clf.predict_proba("react css")[0][0] == "front"
+    clf.save(tmp_path / "seg.joblib")
+    loaded = EncoderClassifier.load(tmp_path / "seg.joblib", FakeEncoder())
+    assert loaded.mode == "hybrid"
+    a, b = dict(clf.predict_proba("aws helm")), dict(loaded.predict_proba("aws helm"))
+    assert all(abs(a[k] - b[k]) < 1e-6 for k in a)
+
+
+def test_c_reaches_the_head() -> None:
+    texts = CLOUD + FRONT
+    labels = ["cloud"] * 4 + ["front"] * 4
+    soft = EncoderClassifier(FakeEncoder(), C=0.01).fit(texts, labels)
+    sharp = EncoderClassifier(FakeEncoder(), C=100.0).fit(texts, labels)
+    assert sharp.predict_proba("aws lambda")[0][1] > soft.predict_proba("aws lambda")[0][1]
