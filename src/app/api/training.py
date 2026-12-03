@@ -86,9 +86,10 @@ def list_use_cases(request: Request) -> UseCasesResponse:
                 ontology_version=use_case.version,
                 languages=list(use_case.languages),
                 datasets=datasets,
-                trainable_languages=[
-                    lang for lang, splits in datasets.items() if all(splits.values())
-                ],
+                # Document use cases are not trainable here yet (message trainer only).
+                trainable_languages=[]
+                if use_case.is_document
+                else [lang for lang, splits in datasets.items() if all(splits.values())],
                 models=[format_reference(name, v) for v in sorted(versions, reverse=True)],
             )
         )

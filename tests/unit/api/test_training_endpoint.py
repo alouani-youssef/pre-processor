@@ -136,3 +136,19 @@ def test_list_use_cases(setup: tuple[TestClient, Settings]) -> None:
     assert json.loads(
         (settings.artifacts_dir / ".jobs" / UC / "v1.json").read_text(encoding="utf-8")
     )["status"] == "succeeded"
+
+
+def test_document_use_case_not_trainable(setup: tuple[TestClient, Settings]) -> None:
+    client, settings = setup
+    response = client.post("/v1/training", json={"use_case": "job_description"})
+    assert response.status_code == 422
+    assert "document use case" in response.json()["detail"]
+    assert not (settings.artifacts_dir / ".jobs" / "job_description").exists()
+
+
+def test_document_use_case_listed_untrainable(setup: tuple[TestClient, Settings]) -> None:
+    client, _ = setup
+    entries = {e["name"]: e for e in client.get("/v1/use-cases").json()["use_cases"]}
+    assert entries["job_description"]["valid"] is True
+    assert entries["job_description"]["trainable_languages"] == []
+    assert "en" in entries[UC]["trainable_languages"]
