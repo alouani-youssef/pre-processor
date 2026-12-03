@@ -129,9 +129,12 @@ SEGMENT_LABELS = (
     "apply",
     "noise",
 )
+# Aliases that are also ordinary words; they count only as written, in requirement lines.
 AMBIGUOUS_ALIASES = frozenset(
     {"go", "rust", "swift", "react", "dart", "r", "c", "spring", "express", "rails"}
+    | {"agents", "agent", "llm", "llms", "rest", "evaluation", "evals", "lambda"}
 )
+MAX_ALIAS_WORDS = 3
 KIND_ORDER = ("main", "must", "nice")
 # First match wins, on the segment's heading (casefolded, curly apostrophes straightened).
 HEADING_KEYWORDS: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -249,8 +252,9 @@ def seed_skills(cases: Sequence[JobCase]) -> dict[str, dict[str, list[str]]]:
     for case in cases:
         for req in case.expected.get("requirements") or []:
             code = req.get("code")
-            if code:
-                spellings[code].setdefault(req["text"].casefold(), req["text"])
+            text = req["text"].strip()
+            if code and len(text.split()) <= MAX_ALIAS_WORDS and " / " not in text:
+                spellings[code].setdefault(text.casefold(), text)
     out = {}
     for code in sorted(spellings):
         aliases = [spellings[code][k] for k in sorted(spellings[code])]
@@ -269,7 +273,11 @@ def to_example(case: JobCase) -> tuple[DocExample, list[str]]:
         title=case.title,
         text=case.description,
         intent=INTENT,
-        labels={k: str(case.expected.get(v)) for k, v in LABEL_FIELDS.items()},
+        labels={
+            k: str(case.expected[v])
+            for k, v in LABEL_FIELDS.items()
+            if case.expected.get(v) is not None
+        },
         segments=prelabel_segments(segments, entities),
         entities=entities,
         expected=case.expected,

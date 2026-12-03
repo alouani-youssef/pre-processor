@@ -16,9 +16,12 @@ from .dictionary import (
     DictionaryMatch,
     DictionaryMatcher,
 )
+from .rules import KeywordRule, KeywordRules
 from .segmentation import Segment, segment
 
 __all__ = [
+    "KeywordRule",
+    "KeywordRules",
     "LEFT_BOUNDARY",
     "RIGHT_BOUNDARY",
     "DictionaryEntry",

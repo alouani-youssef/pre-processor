@@ -4,7 +4,8 @@ skills:
     - agent frameworks
     - agent system
     - agents
-    ambiguous_aliases: []
+    ambiguous_aliases:
+    - agents
   airflow:
     aliases:
     - Airflow
@@ -28,7 +29,8 @@ skills:
   aws_lambda:
     aliases:
     - Lambda
-    ambiguous_aliases: []
+    ambiguous_aliases:
+    - Lambda
   azure:
     aliases:
     - Azure
@@ -94,7 +96,8 @@ skills:
     aliases:
     - evaluation
     - evaluation frameworks
-    ambiguous_aliases: []
+    ambiguous_aliases:
+    - evaluation
   express:
     aliases:
     - Express.js
@@ -122,7 +125,6 @@ skills:
     ambiguous_aliases: []
   go:
     aliases:
-    - Back-end services in Go
     - Go
     - Golang
     ambiguous_aliases:
@@ -195,7 +197,9 @@ skills:
     - LLM
     - LLM APIs
     - LLMs
-    ambiguous_aliases: []
+    ambiguous_aliases:
+    - LLM
+    - LLMs
   mcp:
     aliases:
     - MCP
@@ -278,7 +282,6 @@ skills:
   react:
     aliases:
     - React
-    - React / Next.js
     - React JS
     - React.js
     ambiguous_aliases:
@@ -302,7 +305,8 @@ skills:
     - REST APIs
     - REST-based web services
     - RESTful APIs
-    ambiguous_aliases: []
+    ambiguous_aliases:
+    - REST
   rust:
     aliases:
     - Rust

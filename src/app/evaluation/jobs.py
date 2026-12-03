@@ -27,7 +27,20 @@ def prf(tp: int, n_pred: int, n_gold: int) -> dict[str, float]:
     return {"precision": p, "recall": r, "f1": 2 * p * r / (p + r) if p + r else 0.0}
 
 
-def score_labels(gold: Sequence[str], pred: Sequence[str | None]) -> dict[str, Any]:
+UNSTATED = "unstated"
+
+
+def score_labels(gold: Sequence[str | None], pred: Sequence[str | None]) -> dict[str, Any]:
+    """Precision over emitted labels, coverage over gold; a gold `None` item is skipped.
+
+    `*_informative` leave out `unstated`: a predicted `unstated` is not counted as emitted,
+    and coverage is over the gold items that state a value.
+    """
+    pairs = [(g, p) for g, p in zip(gold, pred, strict=True) if g is not None]
+    return _score_present([g for g, _ in pairs], [p for _, p in pairs])
+
+
+def _score_present(gold: list[str], pred: list[str | None]) -> dict[str, Any]:
     emitted = [(g, p) for g, p in zip(gold, pred, strict=True) if p is not None]
     correct = sum(g == p for g, p in emitted)
     per_class = {}
@@ -40,13 +53,24 @@ def score_labels(gold: Sequence[str], pred: Sequence[str | None]) -> dict[str, A
             "precision": tp / n_pred if n_pred else 0.0,
             "recall": tp / support if support else 0.0,
         }
+    informative = [(g, p) for g, p in emitted if p != UNSTATED]
+    stated = [g for g in gold if g != UNSTATED]
+    stated_emitted = [p for g, p in informative if g != UNSTATED]
     mapped = [p if p is not None else _ABSTAIN for p in pred]
-    macro = f1_score(gold, mapped, labels=sorted(set(gold)), average="macro", zero_division=0)
+    macro = (
+        f1_score(gold, mapped, labels=sorted(set(gold)), average="macro", zero_division=0)
+        if gold
+        else 0.0
+    )
     return {
         "precision": correct / len(emitted) if emitted else 0.0,
         "coverage": len(emitted) / len(gold) if gold else 0.0,
         "accuracy": correct / len(gold) if gold else 0.0,
         "macro_f1": float(macro) if gold else 0.0,
+        "precision_informative": (
+            sum(g == p for g, p in informative) / len(informative) if informative else 0.0
+        ),
+        "coverage_informative": len(stated_emitted) / len(stated) if stated else 0.0,
         "per_class": per_class,
     }
 
@@ -118,13 +142,15 @@ def _scalar(
 
 
 def _years(job: Job) -> Any:
-    y = job.get("yearsRequired")
-    return None if not y or y.get("min") is None else (y.get("min"), y.get("max"))
+    y = job.get("yearsRequired") or {}
+    value = (y.get("min"), y.get("max"))
+    return None if value == (None, None) else value
 
 
 def _salary(job: Job) -> Any:
-    s = job.get("salary")
-    return None if not s else tuple(s.get(k) for k in ("min", "max", "currency", "period"))
+    s = job.get("salary") or {}
+    value = tuple(s.get(k) for k in ("min", "max", "currency", "period"))
+    return None if all(v is None for v in value) else value
 
 
 def score_jobs(gold: Sequence[Job], pred: Sequence[Job]) -> dict[str, Any]:
@@ -142,13 +168,15 @@ def score_jobs(gold: Sequence[Job], pred: Sequence[Job]) -> dict[str, Any]:
         {r["text"].casefold() for r in g.get("requirements") or [] if not r.get("code")}
         for g in gold
     ]
-    predicted_texts = [{r["text"].casefold() for r in p.get("requirements") or []} for p in pred]
-    n_uncoded = sum(len(u) for u in uncoded)
-    found_uncoded = sum(len(u & t) for u, t in zip(uncoded, predicted_texts, strict=True))
+    predicted_uncoded = [
+        {r["text"].casefold() for r in p.get("requirements") or [] if not r.get("code")}
+        for p in pred
+    ]
+    uncoded_scores = _set_prf(uncoded, predicted_uncoded)
 
     return {
         "labels": {
-            f: score_labels([str(g.get(f)) for g in gold], [p.get(f) for p in pred])
+            f: score_labels([g.get(f) for g in gold], [p.get(f) for p in pred])
             for f in LABEL_FIELDS
         },
         "requirements": {
@@ -158,7 +186,8 @@ def score_jobs(gold: Sequence[Job], pred: Sequence[Job]) -> dict[str, Any]:
                 "coverage": kind_emitted / matched if matched else 0.0,
             },
             "groups": _set_prf(map(_groups, gold), map(_groups, pred)),
-            "uncoded_recall": found_uncoded / n_uncoded if n_uncoded else 0.0,
+            "uncoded": uncoded_scores,
+            "uncoded_recall": uncoded_scores["recall"],
         },
         "openings": {
             "arrangements": _set_prf(map(_arrangements, gold), map(_arrangements, pred)),
@@ -188,9 +217,14 @@ def score_segments(
     tp: Counter[str] = Counter()
     n_pred: Counter[str] = Counter()
     n_gold: Counter[str] = Counter()
-    total = emitted = 0
+    total = emitted = spurious = 0  # spurious: predicted spans that are not gold spans
     for g_doc, p_doc in zip(gold, pred, strict=True):
         predicted = {(s.start, s.end): s.label for s in p_doc}
+        gold_spans = {(s.start, s.end) for s in g_doc}
+        for span, label in predicted.items():
+            if span not in gold_spans and label != UNKNOWN_SEGMENT:
+                spurious += 1
+                n_pred[label] += 1
         for s in g_doc:
             total += 1
             n_gold[s.label] += 1
@@ -205,6 +239,6 @@ def score_segments(
         "per_label": {
             lb: {**prf(tp[lb], n_pred[lb], n_gold[lb]), "support": n_gold[lb]} for lb in labels
         },
-        "micro": prf(sum(tp.values()), emitted, total),
+        "micro": prf(sum(tp.values()), emitted + spurious, total),
         "coverage": emitted / total if total else 0.0,
     }

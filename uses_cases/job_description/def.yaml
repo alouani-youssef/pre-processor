@@ -1,0 +1,40 @@
+# Job postings (English): document use case — segments, document labels and dictionaries.
+# Spec: docs/superpowers/specs/2026-12-02-job-description-extraction-design.md
+name: job_description
+version: 1
+languages:
+- en
+intents:
+- name: job.posting
+  description: A job posting
+entities: []
+input_fields: [title]
+segments:
+  splitter: lines
+  labels: [about, responsibilities, req_main, req_must, req_nice, benefits, location,
+           compensation, apply, noise]
+dictionaries:
+  skills: {file: dictionaries/skills.yaml}
+labels:
+- name: role_kind
+  description: Kind of role, from the title first.
+  applies_to: [job.posting]
+  input: {fields: [title, text]}
+  rules: {file: dictionaries/title_rules.yaml}
+  allowed_values: [ai_engineer, ai_training, backend_engineer, cloud_engineer, data_engineer,
+                   devops_engineer, devrel, frontend_engineer, fullstack_engineer,
+                   mobile_engineer, other, platform_engineer, qa_engineer, qa_manual,
+                   seo_marketing_web, site_reliability_engineer, support, tech_lead,
+                   ux_engineering]
+- name: seniority
+  applies_to: [job.posting]
+  input: {fields: [title, text]}
+  rules: {file: dictionaries/title_rules.yaml}
+  allowed_values: [junior, mid, senior, staff, principal, lead, unstated]
+  unstated: unstated
+- name: sponsorship
+  description: Whether visa sponsorship is offered.
+  applies_to: [job.posting]
+  input: {fields: [title, text]}
+  allowed_values: ['yes', 'no', unstated]
+  unstated: unstated

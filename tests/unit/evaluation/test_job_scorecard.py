@@ -129,3 +129,65 @@ def test_segments_unknown_is_abstain() -> None:
     assert "unknown" not in s["per_label"]
     assert s["per_label"]["about"]["precision"] == 1.0
     assert s["coverage"] == 0.5
+
+
+def test_partial_years_counts_as_emitted() -> None:
+    s = score_jobs([_job()], [_job(yearsRequired={"min": None, "max": 5})])
+    assert s["years"]["precision"] == 0.0
+    s = score_jobs(
+        [_job(yearsRequired={"min": None, "max": 5})], [_job(yearsRequired={"min": None, "max": 5})]
+    )
+    assert s["years"]["precision"] == s["years"]["recall"] == 1.0
+
+
+def test_all_null_gold_salary_is_absent() -> None:
+    null_salary = {"min": None, "max": None, "currency": None, "period": None}
+    s = score_jobs([_job(salary=null_salary)], [_job(salary=None)])
+    assert s["salary"]["recall"] == 0.0 and s["salary"]["f1"] == 0.0
+    s = score_jobs(
+        [_job(salary=null_salary), _job(salary={**null_salary, "min": 1})],
+        [_job(salary=None), _job(salary={**null_salary, "min": 1})],
+    )
+    assert s["salary"]["recall"] == 1.0
+
+
+def test_uncoded_text_scored() -> None:
+    gold = [_job(requirements=[_req(None, text="Kafka")])]
+    pred = [_job(requirements=[_req(None, text="kafka"), _req(None, text="Foo")])]
+    u = score_jobs(gold, pred)["requirements"]["uncoded"]
+    assert (u["precision"], u["recall"]) == (0.5, 1.0)
+
+
+def test_unmatched_predicted_span_is_false_positive() -> None:
+    gold = [[DocSegment(start=0, end=5, label="about")]]
+    pred = [
+        [DocSegment(start=0, end=5, label="about"), DocSegment(start=6, end=9, label="req_must")]
+    ]
+    s = score_segments(gold, pred)
+    assert s["per_label"]["req_must"]["precision"] == 0.0
+    assert s["micro"]["precision"] == 0.5
+
+
+def test_informative_excludes_unstated() -> None:
+    s = score_labels(["unstated", "unstated", "senior"], ["unstated", "unstated", "mid"])
+    assert round(s["precision"], 3) == 0.667
+    assert s["precision_informative"] == 0.0 and s["coverage_informative"] == 1.0
+
+
+def test_none_gold_label_skipped() -> None:
+    s = score_labels([None, "senior"], ["x", "senior"])
+    assert s["precision"] == 1.0 and "None" not in s["per_class"] and "x" not in s["per_class"]
+
+
+def test_score_jobs_skips_missing_gold_label() -> None:
+    s = score_jobs([_job(seniority=None)], [_job(seniority="senior")])
+    assert s["labels"]["seniority"]["coverage"] == 0.0
+    assert "None" not in s["labels"]["seniority"]["per_class"]
+
+
+def test_segment_coverage_counts_only_gold_spans() -> None:
+    gold = [[DocSegment(start=0, end=5, label="about")]]
+    pred = [
+        [DocSegment(start=0, end=5, label="about"), DocSegment(start=6, end=9, label="req_must")]
+    ]
+    assert score_segments(gold, pred)["coverage"] == 1.0

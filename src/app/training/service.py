@@ -127,6 +127,12 @@ def plan_training(
         raise TrainingError(f"use case not found: {use_case_name}", 404) from exc
     except Exception as exc:
         raise TrainingError(f"invalid use case: {use_case_name}: {exc}", 422) from exc
+    if use_case.is_document:
+        raise TrainingError(
+            f"{use_case_name} is a document use case; its classifiers are trained with the "
+            "document trainer, not yet available through this endpoint",
+            422,
+        )
     use_case_dir = use_case_path.parent
 
     languages: list[LanguageCode] = (
