@@ -2,6 +2,8 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 interface Props {
   children: ReactNode
+  /** When this changes while an error is shown, the boundary resets (children are not remounted). */
+  resetKey?: string
   fallback?: (error: Error, reset: () => void) => ReactNode
 }
 
@@ -19,6 +21,10 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Studio view crashed', error, info.componentStack)
+  }
+
+  componentDidUpdate(prev: Props) {
+    if (this.state.error && prev.resetKey !== this.props.resetKey) this.reset()
   }
 
   reset = () => this.setState({ error: null })

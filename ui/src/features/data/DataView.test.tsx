@@ -282,4 +282,24 @@ describe('DataView', () => {
     expect(await screen.findByText(/No eval data/)).toBeInTheDocument()
     expect(datasetRequests()).toHaveLength(0)
   })
+
+  it('keeps paging after a whitespace-only search', async () => {
+    renderView()
+    await screen.findByText('book for 1 people')
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search utterances' }), ' ')
+    await new Promise((r) => setTimeout(r, 400))
+    fireEvent.keyDown(document.body, { key: ']' })
+    expect(await screen.findByText('book for 51 people')).toBeInTheDocument()
+    await new Promise((r) => setTimeout(r, 400))
+    expect(screen.getByTestId('search')).toHaveTextContent('page=2')
+  })
+
+  it('pages with [ and ] typed through Option / AltGr (AZERTY)', async () => {
+    renderView()
+    await screen.findByText('book for 1 people')
+    fireEvent.keyDown(document.body, { key: ']', altKey: true, shiftKey: true })
+    expect(await screen.findByText('book for 51 people')).toBeInTheDocument()
+    fireEvent.keyDown(document.body, { key: '[', altKey: true, ctrlKey: true }) // Windows AltGr
+    expect(await screen.findByText('book for 1 people')).toBeInTheDocument()
+  })
 })

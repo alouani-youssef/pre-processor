@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { DatasetFacets } from '../../api/types'
 import { facetList } from './dataSelectors'
 import { Pagination } from './Pagination'
@@ -45,12 +45,17 @@ export function DataToolbar({ state, facets, total, totalAll, pageCount, searchR
   const { q, set } = state
   const [draft, setDraft] = useState(q)
 
+  // `set` changes identity on every URL change, so keep it out of the effect's deps.
+  const setRef = useRef(set)
+  setRef.current = set
   useEffect(() => setDraft(q), [q])
   useEffect(() => {
-    if (draft === q) return
-    const timer = setTimeout(() => set({ q: draft.trim() === '' ? null : draft }), SEARCH_DEBOUNCE_MS)
+    // Blank input means "no search": nothing to commit when q is already empty.
+    const next = draft.trim() === '' ? '' : draft
+    if (next === q) return
+    const timer = setTimeout(() => setRef.current({ q: next || null }), SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(timer)
-  }, [draft, q, set])
+  }, [draft, q])
 
   const filtered = Boolean(q || state.intent || state.entity || state.role || state.label || state.issues)
   const issues = facets?.issues

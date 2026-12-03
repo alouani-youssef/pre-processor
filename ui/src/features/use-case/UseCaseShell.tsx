@@ -63,7 +63,7 @@ export function UseCaseShell() {
       </header>
       <main className="shell-main">
         <StateView loading={detail.isPending} error={detail.error}>
-          <ErrorBoundary key={pathname}>
+          <ErrorBoundary resetKey={pathname}>
             <Suspense fallback={<StateView loading />}>
               <Outlet context={detail.data} />
             </Suspense>

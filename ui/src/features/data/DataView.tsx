@@ -72,7 +72,8 @@ export function DataView() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
+      // Alt/Option (and Windows AltGr = Ctrl+Alt) type `[` `]` on AZERTY layouts: match on e.key.
+      if (e.metaKey || (e.ctrlKey && !e.altKey) || isTyping(e.target)) return
       if (e.key === '/') {
         e.preventDefault()
         searchRef.current?.focus()
