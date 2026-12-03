@@ -19,6 +19,7 @@ from sklearn.model_selection import GroupKFold, KFold, StratifiedKFold
 from app.classification.model import TextClassifier
 from app.datasets.jobs import JobCase, near_duplicate_groups
 from app.documents import (
+    DictionaryMatch,
     DictionaryMatcher,
     DocDataset,
     DocExample,
@@ -127,19 +128,25 @@ def _segment_inputs(ex: DocExample) -> list[str]:
     ]
 
 
+def _as_written(m: DictionaryMatch) -> bool:
+    """An ambiguous alias counts only as written *and* capitalised (REST, LLM, Go): a
+    lower-case alias such as `agents` cannot tell the skill from the ordinary word."""
+    return m.exact_case and m.text != m.text.lower()
+
+
 def _requirements(
     ex: DocExample, segments: Sequence[DocSegment], matcher: DictionaryMatcher
 ) -> list[dict[str, Any]]:
     candidates: list[tuple[str, str, str | None]] = []  # (code, text, kind)
     for m in matcher.match(ex.title):
-        if m.ambiguous and not m.exact_case:
+        if m.ambiguous and not _as_written(m):
             continue
         candidates.append((m.code, m.text, "main"))
     for m in matcher.match(ex.text):
         label = next((s.label for s in segments if s.start <= m.start < s.end), UNKNOWN_SEGMENT)
         if label not in EMIT_FROM:
             continue
-        if m.ambiguous and not (m.exact_case and label.startswith("req_")):
+        if m.ambiguous and not (_as_written(m) and label.startswith("req_")):
             continue
         candidates.append((m.code, m.text, SEGMENT_KINDS.get(label)))
     chosen: dict[str, tuple[str, str | None]] = {}

@@ -11,7 +11,9 @@ uv run python -m app.evaluation.jobs_baseline
 What changed:
 - Skills are emitted only from requirement and responsibility lines (or lines the segment
   model abstained on, with `kind: null`) and from the title.
-- Generic aliases count only as written, and only in requirement lines.
+- Generic aliases count only as written, capitalised (REST, LLM, Go), and only in requirement
+  lines. A lower-case alias such as `agents` never counts, since it can't be told apart from
+  the ordinary word.
 - Phrase aliases were dropped from the dictionary.
 - Train-gated title rules run before the classifiers.
 - The scorecard now scores partial values, uncoded texts and spans with no gold, and reports
@@ -23,7 +25,7 @@ What changed:
 |---|---|---|---|---|---|
 | seniority | 1.000 | 0.042 | **1.000** | **0.458** | P ≥ 0.90, cov ≥ 0.60 |
 | role_kind | 0.833 | 0.250 | **0.875** | **0.333** | P ≥ 0.90, cov ≥ 0.60 |
-| requirement codes | 0.747 | 0.943 | **0.800** | 0.846 | P ≥ 0.95, R ≥ 0.75 |
+| requirement codes | 0.747 | 0.943 | **0.813** | 0.846 | P ≥ 0.95, R ≥ 0.75 |
 | requirement kind | 0.808 | 0.630 | 0.808 | 0.703 | P ≥ 0.90 |
 | segments (micro) | 0.885 | 0.678 | 0.885 | 0.678 | — |
 | sponsorship | 0.958 | 1.000 | 0.958 | 1.000 | informative P/cov: 0.000 / 0.000 |

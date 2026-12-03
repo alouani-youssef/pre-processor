@@ -217,13 +217,13 @@ def score_segments(
     tp: Counter[str] = Counter()
     n_pred: Counter[str] = Counter()
     n_gold: Counter[str] = Counter()
-    total = emitted = 0
+    total = emitted = spurious = 0  # spurious: predicted spans that are not gold spans
     for g_doc, p_doc in zip(gold, pred, strict=True):
         predicted = {(s.start, s.end): s.label for s in p_doc}
         gold_spans = {(s.start, s.end) for s in g_doc}
         for span, label in predicted.items():
             if span not in gold_spans and label != UNKNOWN_SEGMENT:
-                emitted += 1
+                spurious += 1
                 n_pred[label] += 1
         for s in g_doc:
             total += 1
@@ -239,6 +239,6 @@ def score_segments(
         "per_label": {
             lb: {**prf(tp[lb], n_pred[lb], n_gold[lb]), "support": n_gold[lb]} for lb in labels
         },
-        "micro": prf(sum(tp.values()), emitted, total),
+        "micro": prf(sum(tp.values()), emitted + spurious, total),
         "coverage": emitted / total if total else 0.0,
     }

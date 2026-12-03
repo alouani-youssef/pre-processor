@@ -130,3 +130,15 @@ def test_title_rule_wins(tmp_path: Path) -> None:
     rules.write_text("seniority:\n  - {pattern: '\\bsenior\\b', value: senior}\n")
     labels = run_baseline(tmp_path / "uc")["jobs"]["labels"]["seniority"]
     assert labels["coverage"] == 1.0 and labels["precision"] == 1.0
+
+
+def test_lowercase_ambiguous_alias_needs_capitalised_occurrence() -> None:
+    from app.documents import DictionaryEntry, DictionaryMatcher, DocSegment
+    from app.evaluation.jobs_baseline import _requirements
+
+    m = DictionaryMatcher(
+        [DictionaryEntry(code="agents", aliases=["agents"], ambiguous_aliases=["agents"])]
+    )
+    for text, expected in (("build agents daily", []), ("Agents SDK", [])):
+        seg = [DocSegment(start=0, end=len(text), label="req_must")]
+        assert [r["code"] for r in _requirements(_example(text), seg, m)] == expected

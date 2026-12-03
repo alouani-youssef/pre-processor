@@ -183,3 +183,11 @@ def test_score_jobs_skips_missing_gold_label() -> None:
     s = score_jobs([_job(seniority=None)], [_job(seniority="senior")])
     assert s["labels"]["seniority"]["coverage"] == 0.0
     assert "None" not in s["labels"]["seniority"]["per_class"]
+
+
+def test_segment_coverage_counts_only_gold_spans() -> None:
+    gold = [[DocSegment(start=0, end=5, label="about")]]
+    pred = [
+        [DocSegment(start=0, end=5, label="about"), DocSegment(start=6, end=9, label="req_must")]
+    ]
+    assert score_segments(gold, pred)["coverage"] == 1.0
