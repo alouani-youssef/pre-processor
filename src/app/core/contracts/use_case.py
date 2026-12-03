@@ -1,5 +1,6 @@
 """Use-case ontology schema (spec §7.2): intents, span entities, labels and slots."""
 
+import re
 from collections import Counter
 from collections.abc import Iterable
 from typing import Any, Literal, Self
@@ -64,12 +65,73 @@ class EntityDefinition(FrozenModel):
         return self
 
 
+TEXT_FIELD = "text"  # the request text; always present, so never declared in input_fields
+ABSTAINED_SEGMENT = "unknown"  # what a segment classifier returns below its threshold
+_FIELD_NAME = r"^[a-z_]+$"
+
+
+class SegmentsDefinition(FrozenModel):
+    """Document use cases: how the text is split, and the label set of its segments."""
+
+    splitter: Literal["lines"] = "lines"
+    labels: list[str]
+
+    @model_validator(mode="after")
+    def _check_labels(self) -> Self:
+        if len(self.labels) < 2:
+            raise ValueError("segments.labels: needs at least 2 labels")
+        for name in _duplicates(self.labels):
+            raise ValueError(f"segments.labels: duplicate label '{name}'")
+        if ABSTAINED_SEGMENT in self.labels:
+            raise ValueError(
+                f"segments.labels: '{ABSTAINED_SEGMENT}' is built in (the abstain value)"
+            )
+        for name in self.labels:
+            if not re.fullmatch(_FIELD_NAME, name):
+                raise ValueError(f"segments.labels: invalid label name '{name}'")
+        return self
+
+
+class LabelInput(FrozenModel):
+    """What a document label is predicted from: `fields` joined by newlines, in order. With
+    `segments`, the `text` field is replaced by the lines carrying one of those segment labels."""
+
+    fields: list[str] = Field(default_factory=lambda: [TEXT_FIELD], min_length=1)
+    segments: list[str] | None = None
+
+
+class RulesRef(FrozenModel):
+    """Keyword rules run before the classifier; `key` (default: the label name) selects the
+    list in the file. Paths are relative to `def.yaml`."""
+
+    file: str
+    key: str | None = None
+
+
+class DictionaryRef(FrozenModel):
+    file: str
+
+
 class LabelDefinition(FrozenModel):
     name: str
     description: str | None = None
     allowed_values: list[str] = Field(min_length=1)
     # Optional coarser classes the classifier predicts: group -> the values it contains.
     groups: dict[str, list[str]] | None = None
+    # Intents the label is predicted for; empty means every intent except `none`.
+    applies_to: list[str] = Field(default_factory=list)
+    input: LabelInput | None = None
+    rules: RulesRef | None = None
+    # Value used when the classifier abstains or the gold label is missing; None = no value.
+    unstated: str | None = None
+
+    @model_validator(mode="after")
+    def _check_unstated(self) -> Self:
+        if self.unstated is not None and self.unstated not in self.allowed_values:
+            raise ValueError(
+                f"labels.{self.name}.unstated: '{self.unstated}' is not an allowed value"
+            )
+        return self
 
     @model_validator(mode="after")
     def _check_groups(self) -> Self:
@@ -129,6 +191,18 @@ class UseCase(FrozenModel):
     entities: list[EntityDefinition]
     labels: list[LabelDefinition] = Field(default_factory=list)
     slots: dict[str, list[SlotDefinition]] = Field(default_factory=dict)
+    # Document use cases (spec: job description extraction, J2).
+    input_fields: list[str] = Field(default_factory=list)
+    segments: SegmentsDefinition | None = None
+    dictionaries: dict[str, DictionaryRef] = Field(default_factory=dict)
+
+    @property
+    def is_document(self) -> bool:
+        return self.segments is not None
+
+    def label_input(self, name: str) -> LabelInput:
+        label = next(lb for lb in self.labels if lb.name == name)
+        return label.input or LabelInput()
 
     @model_validator(mode="before")
     @classmethod
@@ -161,6 +235,7 @@ class UseCase(FrozenModel):
             raise ValueError(f"name used by both an entity and a label: {name}")
 
         intent_names = {i.name for i in self.intents}
+        self._check_document(intent_names)
         for intent, slots in self.slots.items():
             if intent == NONE_INTENT:
                 raise ValueError("slots.none: the none intent takes no slots")
@@ -183,6 +258,36 @@ class UseCase(FrozenModel):
                 for entity_name in slot.accepted_entities:
                     _check_slot_constraints(where, slot, entities[entity_name])
         return self
+
+    def _check_document(self, intent_names: set[str]) -> None:
+        for name in _duplicates(self.input_fields):
+            raise ValueError(f"input_fields: duplicate field '{name}'")
+        for name in self.input_fields:
+            if name == TEXT_FIELD:
+                raise ValueError(
+                    f"input_fields: '{TEXT_FIELD}' is always present, do not declare it"
+                )
+            if not re.fullmatch(_FIELD_NAME, name):
+                raise ValueError(f"input_fields: invalid field name '{name}'")
+        fields = {TEXT_FIELD, *self.input_fields}
+        segment_labels = set(self.segments.labels) if self.segments is not None else set()
+        for label in self.labels:
+            for intent in label.applies_to:
+                if intent == NONE_INTENT or intent not in intent_names:
+                    raise ValueError(f"labels.{label.name}.applies_to: unknown intent '{intent}'")
+            if label.input is None:
+                continue
+            for name in label.input.fields:
+                if name not in fields:
+                    raise ValueError(f"labels.{label.name}.input: unknown input field '{name}'")
+            for name in label.input.segments or []:
+                if self.segments is None:
+                    raise ValueError(
+                        f"labels.{label.name}.input: segment '{name}' but the use case "
+                        "declares no segments"
+                    )
+                if name not in segment_labels:
+                    raise ValueError(f"labels.{label.name}.input: unknown segment '{name}'")
 
     def slots_for(self, intent: str) -> list[SlotDefinition]:
         return list(self.slots.get(intent, []))
