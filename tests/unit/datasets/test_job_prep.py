@@ -162,3 +162,24 @@ def test_missing_label_not_stored() -> None:
 
     example, _ = to_example(make_case("1", sponsorship=None))
     assert "sponsorship" not in example.labels
+
+
+def test_seed_drops_phrase_aliases() -> None:
+    cases = [
+        make_case(
+            "1",
+            requirements=[
+                requirement("React / Next.js", "nextjs"),
+                requirement("Next.js", "nextjs"),
+                requirement("Back-end services in Go", "go_backend"),
+            ],
+        )
+    ]
+    skills = seed_skills(cases)
+    assert skills["nextjs"]["aliases"] == ["Next.js"]
+    assert "go_backend" not in skills
+
+
+def test_generic_words_are_ambiguous() -> None:
+    skills = seed_skills([make_case("1", requirements=[requirement("REST", "rest")])])
+    assert skills["rest"]["ambiguous_aliases"] == ["REST"]

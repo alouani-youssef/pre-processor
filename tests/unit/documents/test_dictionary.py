@@ -67,3 +67,10 @@ def test_from_yaml(tmp_path: Path) -> None:
         ("go", True),
         ("sql", False),
     ]
+
+
+def test_exact_case_flag() -> None:
+    m = _matcher(("rest", ["REST"]))
+    (upper,) = m.match("REST APIs")
+    (lower,) = m.match("rest of it")
+    assert upper.exact_case is True and lower.exact_case is False

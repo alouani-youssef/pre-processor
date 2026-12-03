@@ -30,6 +30,7 @@ class DictionaryMatch(FrozenModel):
     end: int
     text: str
     ambiguous: bool
+    exact_case: bool  # the text equals an alias as written (whitespace aside)
 
 
 def _key(alias: str) -> str:
@@ -39,12 +40,17 @@ def _key(alias: str) -> str:
 class DictionaryMatcher:
     def __init__(self, entries: Sequence[DictionaryEntry]) -> None:
         self._by_key: dict[str, tuple[str, bool]] = {}
+        self._spellings: dict[str, set[str]] = {}
         for entry in entries:
             ambiguous = {_key(a) for a in entry.ambiguous_aliases}
             for alias in entry.aliases:
                 key = _key(alias)
-                if key:
-                    self._by_key.setdefault(key, (entry.code, key in ambiguous))
+                if (
+                    key
+                    and self._by_key.setdefault(key, (entry.code, key in ambiguous))[0]
+                    == entry.code
+                ):
+                    self._spellings.setdefault(key, set()).add(_SPACES.sub(" ", alias.strip()))
         keys = sorted(self._by_key, key=lambda k: (-len(k), k))
         alternatives = "|".join(r"\s+".join(map(re.escape, k.split(" "))) for k in keys)
         self._pattern = (
@@ -68,10 +74,16 @@ class DictionaryMatcher:
             return []
         out = []
         for m in self._pattern.finditer(text):
-            code, ambiguous = self._by_key[_key(m.group())]
+            key = _key(m.group())
+            code, ambiguous = self._by_key[key]
             out.append(
                 DictionaryMatch(
-                    code=code, start=m.start(), end=m.end(), text=m.group(), ambiguous=ambiguous
+                    code=code,
+                    start=m.start(),
+                    end=m.end(),
+                    text=m.group(),
+                    ambiguous=ambiguous,
+                    exact_case=_SPACES.sub(" ", m.group()) in self._spellings[key],
                 )
             )
         return out
