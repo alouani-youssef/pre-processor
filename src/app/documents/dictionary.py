@@ -13,8 +13,8 @@ from pydantic import Field
 
 from app.core.contracts._base import FrozenModel
 
-_LEFT = r"(?<![A-Za-z0-9_+#.])"
-_RIGHT = r"(?![A-Za-z0-9_+#])"
+LEFT_BOUNDARY = r"(?<![A-Za-z0-9_+#.])"
+RIGHT_BOUNDARY = r"(?![A-Za-z0-9_+#])"
 _SPACES = re.compile(r"\s+")
 
 
@@ -48,7 +48,9 @@ class DictionaryMatcher:
         keys = sorted(self._by_key, key=lambda k: (-len(k), k))
         alternatives = "|".join(r"\s+".join(map(re.escape, k.split(" "))) for k in keys)
         self._pattern = (
-            re.compile(f"{_LEFT}(?:{alternatives}){_RIGHT}", re.IGNORECASE) if keys else None
+            re.compile(f"{LEFT_BOUNDARY}(?:{alternatives}){RIGHT_BOUNDARY}", re.IGNORECASE)
+            if keys
+            else None
         )
 
     @classmethod

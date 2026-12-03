@@ -141,3 +141,17 @@ def test_cli_prepare_jobs(tmp_path: Path, capsys: Any) -> None:
     assert main(argv) == 0
     printed = capsys.readouterr().out
     assert "train 24" in printed and "unaligned 0" in printed
+
+
+def test_alignment_respects_code_boundaries() -> None:
+    text = "- C++ and C"
+    case = make_case("1", description=text, requirements=[requirement("C", "c")])
+    (e,), _ = _align(case)
+    assert e.start == 10
+
+
+def test_alignment_prefers_exact_case() -> None:
+    text = "We go fast.\n\nRequirements\n * Go and SQL"
+    case = make_case("1", description=text, requirements=[requirement("Go", "go")])
+    (e,), _ = _align(case)
+    assert e.start == text.index("Go and")

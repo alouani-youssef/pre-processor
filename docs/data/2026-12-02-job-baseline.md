@@ -16,37 +16,40 @@ uv run python -m app.evaluation.jobs_baseline --root uses_cases/job_description 
   (`dbt`, `design_systems`, `nginx`, `vitest`).
 - 9 of 783 requirements do not occur in their posting and have no span (e.g. "cloud
   platforms", "Serverless on AWS", "REST APIs").
-- Segment labels are automatic (`source: auto`) and have not been reviewed yet.
+- Segment labels are automatic (`source: auto`) and have not been reviewed yet. A line is a
+  heading only with a trailing `:`/`?` or in title case, so short requirement lines without a
+  bullet stay content (1 of 774 aligned requirements now falls in a heading, down from 21).
 
 ## Results on the 24 eval postings (target precision 0.90)
 
 | Field | Precision | Recall / coverage | Spec target |
 |---|---|---|---|
-| role_kind | 0.667 | 0.125 coverage | P ≥ 0.90, coverage ≥ 0.60 |
+| role_kind | 0.833 | 0.250 coverage | P ≥ 0.90, coverage ≥ 0.60 |
 | seniority | 1.000 | 0.042 coverage | P ≥ 0.90, coverage ≥ 0.60 |
 | sponsorship | 0.958 | 1.000 coverage | (always `unstated`: the majority class) |
 | requirement codes | 0.747 | 0.943 recall | P ≥ 0.95, R ≥ 0.75 |
-| requirement kind | 0.783 | 0.727 coverage | P ≥ 0.90 |
+| requirement kind | 0.808 | 0.630 coverage | P ≥ 0.90 |
 | requirement groups | 0.000 | 0.000 | — (abstains) |
-| segments (micro) | 0.849 | 0.939 coverage | — |
+| segments (micro) | 0.885 | 0.678 coverage | — |
 | arrangements, places, strictness | 0.000 | 0.000 | P ≥ 0.90, R ≥ 0.70 (abstains) |
 | years, salary, contract months | 0.000 | 0.000 | P ≥ 0.95, R ≥ 0.70 (abstains) |
 | required languages | 0.000 | 0.000 | (abstains) |
 
-CV thresholds: role_kind 0.40, seniority 0.60, sponsorship 0.20, segments 0.45.
+CV thresholds (grouped folds: lines by posting, postings by near-duplicate group): role_kind
+0.35, seniority 0.70, sponsorship 0.20, segments 0.70.
 Uncoded requirement recall: 0.000 (out of scope in phase 1).
 
 ## Observations for J3 / J4
 
 1. **Most skill false positives come from company text, not requirements.** Of 57 false
-   matches in eval, 31 sit in `about` segments, against only 8 true matches there.
+   matches in eval, 32 sit in `about` segments, against only 6 true matches there.
    Emitting skills only from `req_*` / `responsibilities` segments (plus the title) would
    cut most of them. That makes the segment classifier the lever for requirement precision.
 2. **Generic aliases are noisy.** The top false codes are `agents` (7), `llm` (4), `rest` (4),
    `ci_cd`, `microservices` and `evals` (3 each). Their aliases need `ambiguous_aliases` or
    context patterns in the dictionary, not a model.
 3. **TF-IDF cannot carry the document labels.** At 0.90 target precision it answers
-   seniority for 1 posting in 24 and role kind for 3 (2 correct). Sponsorship looks good only
+   seniority for 1 posting in 24 and role kind for 6 (5 correct). Sponsorship looks good only
    because it always says `unstated`. This is the gap the encoder (J3) and the title rules
    for role and seniority have to close.
 

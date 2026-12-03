@@ -17,6 +17,8 @@ import yaml
 from rapidfuzz import fuzz
 
 from app.documents import (
+    LEFT_BOUNDARY,
+    RIGHT_BOUNDARY,
     DocDataset,
     DocEntity,
     DocExample,
@@ -160,15 +162,26 @@ class PrepReport:
     eval_only_codes: list[str]
 
 
-def _find(pattern: re.Pattern[str], text: str, segments: Sequence[Segment] | None) -> int | None:
-    """Start of the first match inside a non-heading segment, else of the first match."""
-    starts = [m.start() for m in pattern.finditer(text)]
-    if not starts:
-        return None
-    for start in starts:
-        if any(s.kind != "heading" and s.start <= start < s.end for s in segments or []):
-            return start
-    return starts[0]
+def _find(text: str, needle: str, segments: Sequence[Segment] | None) -> int | None:
+    """Where a requirement text occurs, with the dictionary matcher's boundaries.
+
+    Preference: exact case inside a non-heading segment, any case inside one, then the first
+    exact-case match, then the first match of any case.
+    """
+    body = re.escape(needle)
+    patterns = [
+        re.compile(LEFT_BOUNDARY + body + RIGHT_BOUNDARY, flags)
+        for flags in (re.NOFLAG, re.IGNORECASE)
+    ]
+    found = [[m.start() for m in p.finditer(text)] for p in patterns]
+    for starts in found:
+        for start in starts:
+            if any(s.kind != "heading" and s.start <= start < s.end for s in segments or []):
+                return start
+    for starts in found:
+        if starts:
+            return starts[0]
+    return None
 
 
 def align_requirements(case: JobCase, segments: list[Segment]) -> tuple[list[DocEntity], list[str]]:
@@ -176,14 +189,13 @@ def align_requirements(case: JobCase, segments: list[Segment]) -> tuple[list[Doc
     unaligned: list[str] = []
     for req in case.expected.get("requirements") or []:
         text = req["text"]
-        pattern = re.compile(r"(?<![\w])" + re.escape(text) + r"(?![\w])", re.IGNORECASE)
         attributes = {k: req.get(k) for k in ("kind", "group", "years")}
         found: tuple[Literal["title", "text"], str, int] | None = None
-        start = _find(pattern, case.description, segments)
+        start = _find(case.description, text, segments)
         if start is not None:
             found = ("text", case.description, start)
         else:
-            start = _find(pattern, case.title, None)
+            start = _find(case.title, text, None)
             if start is not None:
                 found = ("title", case.title, start)
         if found is None:

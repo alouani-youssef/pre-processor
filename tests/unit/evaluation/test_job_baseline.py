@@ -56,3 +56,20 @@ def test_main_writes_metrics(tmp_path: Path) -> None:
     root, out = _prepared(tmp_path), tmp_path / "metrics.json"
     assert main(["--root", str(root), "--out", str(out)]) == 0
     assert "requirements" in json.loads(out.read_text())["jobs"]
+
+
+def test_cv_threshold_groups_keep_duplicates_together() -> None:
+    from job_cases import distinct_words
+
+    from app.evaluation.jobs_baseline import cv_threshold
+
+    texts, labels, groups = [], [], []
+    for i in range(20):
+        for _ in range(2):  # every text appears twice, in the same group
+            texts.append(distinct_words(i, 6))
+            labels.append("a" if i % 2 else "b")
+            groups.append(i)
+    leaky = cv_threshold(texts, labels, target=1.0)
+    grouped = cv_threshold(texts, labels, target=1.0, groups=groups)
+    assert leaky is not None  # copies in the training fold make every text look easy
+    assert grouped is None or grouped > leaky

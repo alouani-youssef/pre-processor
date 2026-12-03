@@ -48,3 +48,18 @@ def test_numbered_bullets() -> None:
 
 def test_empty_text() -> None:
     assert segment("") == []
+
+
+def test_sentence_lines_are_not_headings() -> None:
+    text = (
+        "Requirements\nStrong experience with Node.js and TypeScript\n"
+        "Experience with GraphQL is a plus\nWhat will you be doing?:\nWho We Are"
+    )
+    segments = segment(text)
+    assert [s.kind for s in segments] == ["heading", "paragraph", "paragraph", "heading", "heading"]
+    assert segments[2].heading == "Requirements"
+
+
+def test_emoji_bullets() -> None:
+    (s,) = segment("🐳 Docker + Linux")
+    assert (s.kind, s.text) == ("bullet", "Docker + Linux")

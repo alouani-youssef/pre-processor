@@ -9,10 +9,18 @@ from .dataset import (
     load_document_dataset,
     split_issues,
 )
-from .dictionary import DictionaryEntry, DictionaryMatch, DictionaryMatcher
+from .dictionary import (
+    LEFT_BOUNDARY,
+    RIGHT_BOUNDARY,
+    DictionaryEntry,
+    DictionaryMatch,
+    DictionaryMatcher,
+)
 from .segmentation import Segment, segment
 
 __all__ = [
+    "LEFT_BOUNDARY",
+    "RIGHT_BOUNDARY",
     "DictionaryEntry",
     "DictionaryMatch",
     "DictionaryMatcher",

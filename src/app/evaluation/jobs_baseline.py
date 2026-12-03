@@ -10,13 +10,14 @@ Requirements come from the exact skills dictionary; every other field abstains.
 
 import argparse
 import json
-from collections.abc import Sequence
+from collections.abc import Hashable, Sequence
 from pathlib import Path
 from typing import Any
 
-from sklearn.model_selection import KFold, StratifiedKFold
+from sklearn.model_selection import GroupKFold, KFold, StratifiedKFold
 
 from app.classification.model import TextClassifier
+from app.datasets.jobs import JobCase, near_duplicate_groups
 from app.documents import (
     DictionaryMatcher,
     DocDataset,
@@ -47,21 +48,35 @@ def pick_threshold(
 
 
 def cv_threshold(
-    texts: Sequence[str], labels: Sequence[str], target: float, folds: int = 5, seed: int = 0
+    texts: Sequence[str],
+    labels: Sequence[str],
+    target: float,
+    folds: int = 5,
+    seed: int = 0,
+    groups: Sequence[Hashable] | None = None,
 ) -> float | None:
+    """Out-of-fold calibration. With `groups`, items of one group never sit on both sides of a
+    fold (duplicate lines, near-duplicate postings), so the threshold is not optimistic."""
     n = len(texts)
     if n < 2:
         return None
-    k = min(folds, n)
-    counts = {lb: labels.count(lb) for lb in set(labels)}
-    splitter: StratifiedKFold | KFold = (
-        StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
-        if min(counts.values()) >= k
-        else KFold(n_splits=k, shuffle=True, random_state=seed)
-    )
+    if groups is not None:
+        k = min(folds, len(set(groups)))
+        if k < 2:
+            return None
+        splits = GroupKFold(n_splits=k).split(list(texts), list(labels), list(groups))
+    else:
+        k = min(folds, n)
+        counts = {lb: labels.count(lb) for lb in set(labels)}
+        splitter: StratifiedKFold | KFold = (
+            StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
+            if min(counts.values()) >= k
+            else KFold(n_splits=k, shuffle=True, random_state=seed)
+        )
+        splits = splitter.split(list(texts), list(labels))
     probs: list[float] = []
     correct: list[bool] = []
-    for train_idx, test_idx in splitter.split(list(texts), list(labels)):
+    for train_idx, test_idx in splits:
         fold_labels = [labels[i] for i in train_idx]
         if len(set(fold_labels)) < 2:
             continue
@@ -76,13 +91,19 @@ def cv_threshold(
 class _Calibrated:
     """A classifier that emits its top label only at or above a CV-picked threshold."""
 
-    def __init__(self, texts: Sequence[str], labels: Sequence[str], target: float) -> None:
+    def __init__(
+        self,
+        texts: Sequence[str],
+        labels: Sequence[str],
+        target: float,
+        groups: Sequence[Hashable] | None = None,
+    ) -> None:
         self.threshold: float | None = None
         self.clf: TextClassifier | None = None
         if len(set(labels)) < 2:
             return
         self.clf = TextClassifier().fit(texts, labels)
-        self.threshold = cv_threshold(texts, labels, target)
+        self.threshold = cv_threshold(texts, labels, target, groups=groups)
 
     def predict(self, text: str) -> str | None:
         if self.clf is None or self.threshold is None:
@@ -141,17 +162,26 @@ def run_baseline(root: Path, target_precision: float = 0.90) -> dict[str, Any]:
     eval_: DocDataset = load_document_dataset(root / "en" / "eval.yaml")
     matcher = DictionaryMatcher.from_yaml(root / "dictionaries" / "skills.yaml", "skills")
 
+    # Near-duplicate postings (same employer intro) share a group, and so do their lines.
+    doc_groups = near_duplicate_groups(
+        [
+            JobCase(id=ex.id, title=ex.title, description=ex.text, expected={})
+            for ex in train.examples
+        ]
+    )
     label_models = {
         name: _Calibrated(
             [_document_text(ex) for ex in train.examples],
             [ex.labels.get(name, "unstated") for ex in train.examples],
             target_precision,
+            groups=doc_groups,
         )
         for name in LABELS
     }
     seg_texts = [t for ex in train.examples for t in _segment_inputs(ex)]
     seg_labels = [s.label for ex in train.examples for s in ex.segments]
-    segment_model = _Calibrated(seg_texts, seg_labels, target_precision)
+    seg_groups = [g for ex, g in zip(train.examples, doc_groups, strict=True) for _ in ex.segments]
+    segment_model = _Calibrated(seg_texts, seg_labels, target_precision, groups=seg_groups)
 
     predictions, predicted_segments = [], []
     for ex in eval_.examples:
