@@ -73,3 +73,60 @@ def test_cv_threshold_groups_keep_duplicates_together() -> None:
     grouped = cv_threshold(texts, labels, target=1.0, groups=groups)
     assert leaky is not None  # copies in the training fold make every text look easy
     assert grouped is None or grouped > leaky
+
+
+def _example(text: str, title: str = "Engineer"):  # type: ignore[no-untyped-def]
+    from app.documents import DocExample
+
+    return DocExample(id="1", title=title, text=text, intent="job.posting")
+
+
+def _matcher(ambiguous: bool = False):  # type: ignore[no-untyped-def]
+    from app.documents import DictionaryEntry, DictionaryMatcher
+
+    return DictionaryMatcher(
+        [
+            DictionaryEntry(code="python", aliases=["Python"]),
+            DictionaryEntry(code="rest", aliases=["REST"], ambiguous_aliases=["REST"]),
+        ]
+    )
+
+
+def test_skills_not_emitted_from_about() -> None:
+    from app.documents import DocSegment
+    from app.evaluation.jobs_baseline import _requirements
+
+    text = "We love Python here."
+    about = [DocSegment(start=0, end=len(text), label="about")]
+    assert _requirements(_example(text), about, _matcher()) == []
+    unknown = [DocSegment(start=0, end=len(text), label="unknown")]
+    (req,) = _requirements(_example(text), unknown, _matcher())
+    assert req["code"] == "python" and req["kind"] is None
+
+
+def test_ambiguous_lowercase_dropped() -> None:
+    from app.documents import DocSegment
+    from app.evaluation.jobs_baseline import _requirements
+
+    for text, expected in (("rest of the stack", []), ("REST APIs", ["rest"])):
+        seg = [DocSegment(start=0, end=len(text), label="req_must")]
+        assert [r["code"] for r in _requirements(_example(text), seg, _matcher())] == expected
+
+
+def test_title_rule_wins(tmp_path: Path) -> None:
+    cases = [_posting(i, ROLES[i % 2]) for i in range(24)]
+    cases = [
+        make_case(
+            c.id,
+            title=f"Senior {c.title}",
+            description=c.description,
+            **{**c.expected, "seniority": "senior"},
+        )
+        for c in cases
+    ]
+    write_cases(tmp_path / "cases", cases)
+    prepare_jobs(tmp_path / "cases", tmp_path / "uc", eval_size=6)
+    rules = tmp_path / "uc/dictionaries/title_rules.yaml"
+    rules.write_text("seniority:\n  - {pattern: '\\bsenior\\b', value: senior}\n")
+    labels = run_baseline(tmp_path / "uc")["jobs"]["labels"]["seniority"]
+    assert labels["coverage"] == 1.0 and labels["precision"] == 1.0

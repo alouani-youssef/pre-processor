@@ -23,6 +23,7 @@ from app.documents import (
     DocDataset,
     DocExample,
     DocSegment,
+    KeywordRules,
     load_document_dataset,
     segment,
 )
@@ -31,6 +32,9 @@ from app.evaluation.jobs import UNKNOWN_SEGMENT, score_jobs, score_segments
 
 LABELS = {"role_kind": "roleKind", "seniority": "seniority", "sponsorship": "sponsorship"}
 SEGMENT_KINDS = {"req_main": "main", "req_must": "must", "req_nice": "nice"}
+# Segments a skill may be emitted from; elsewhere (about, benefits, …) a mention is not a
+# requirement. `unknown` (the segment model abstained) emits with kind None.
+EMIT_FROM = frozenset({*SEGMENT_KINDS, "responsibilities", UNKNOWN_SEGMENT})
 
 
 def pick_threshold(
@@ -128,10 +132,14 @@ def _requirements(
 ) -> list[dict[str, Any]]:
     candidates: list[tuple[str, str, str | None]] = []  # (code, text, kind)
     for m in matcher.match(ex.title):
+        if m.ambiguous and not m.exact_case:
+            continue
         candidates.append((m.code, m.text, "main"))
     for m in matcher.match(ex.text):
         label = next((s.label for s in segments if s.start <= m.start < s.end), UNKNOWN_SEGMENT)
-        if m.ambiguous and not label.startswith("req_"):
+        if label not in EMIT_FROM:
+            continue
+        if m.ambiguous and not (m.exact_case and label.startswith("req_")):
             continue
         candidates.append((m.code, m.text, SEGMENT_KINDS.get(label)))
     chosen: dict[str, tuple[str, str | None]] = {}
@@ -183,6 +191,23 @@ def run_baseline(root: Path, target_precision: float = 0.90) -> dict[str, Any]:
     seg_groups = [g for ex, g in zip(train.examples, doc_groups, strict=True) for _ in ex.segments]
     segment_model = _Calibrated(seg_texts, seg_labels, target_precision, groups=seg_groups)
 
+    rules_path = root / "dictionaries" / "title_rules.yaml"
+    title_rules: dict[str, KeywordRules] = {}
+    rule_reports: dict[str, Any] = {}
+    if rules_path.is_file():
+        for name in LABELS:
+            rules = KeywordRules.from_yaml(rules_path, name)
+            known = [ex for ex in train.examples if name in ex.labels]
+            rule_reports[name] = rules.fit(
+                [ex.title for ex in known], [ex.labels[name] for ex in known], target_precision
+            )
+            title_rules[name] = rules
+
+    def label(name: str, ex: DocExample) -> str | None:
+        rules = title_rules.get(name)
+        ruled = rules.predict(ex.title) if rules is not None else None
+        return ruled if ruled is not None else label_models[name].predict(_document_text(ex))
+
     predictions, predicted_segments = [], []
     for ex in eval_.examples:
         inputs = _segment_inputs(ex)
@@ -192,12 +217,7 @@ def run_baseline(root: Path, target_precision: float = 0.90) -> dict[str, Any]:
         ]
         predicted_segments.append(segments)
         job = _abstained_job()
-        job.update(
-            {
-                field: label_models[name].predict(_document_text(ex))
-                for name, field in LABELS.items()
-            }
-        )
+        job.update({field: label(name, ex) for name, field in LABELS.items()})
         job["requirements"] = _requirements(ex, segments, matcher)
         predictions.append(job)
 
@@ -208,6 +228,7 @@ def run_baseline(root: Path, target_precision: float = 0.90) -> dict[str, Any]:
             **{name: m.threshold for name, m in label_models.items()},
             "segments": segment_model.threshold,
         },
+        "rules": rule_reports,
         "target_precision": target_precision,
         "train": len(train.examples),
         "eval": len(eval_.examples),
