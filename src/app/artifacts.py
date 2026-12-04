@@ -60,6 +60,12 @@ def servable_languages(version_dir: Path, languages: list[str]) -> list[str]:
     if not manifest:
         return []
     declared = set(manifest.get("languages", []))
+    if manifest.get("kind") == "document":
+        return [
+            lang
+            for lang in languages
+            if lang in declared and (version_dir / "classifiers" / lang / "labels").is_dir()
+        ]
     return [
         lang
         for lang in languages

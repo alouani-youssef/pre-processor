@@ -24,6 +24,7 @@ from app.artifacts import (
 from app.classification.training import main as train_classifiers
 from app.core.contracts import LanguageCode, UseCase
 from app.datasets.validation import validate, validate_split
+from app.documents.training import main as train_documents
 from app.inference.reference import LATEST, VERSION_PATTERN
 from app.slots.training import main as train_slots
 from app.use_cases.catalog import (
@@ -127,12 +128,6 @@ def plan_training(
         raise TrainingError(f"use case not found: {use_case_name}", 404) from exc
     except Exception as exc:
         raise TrainingError(f"invalid use case: {use_case_name}: {exc}", 422) from exc
-    if use_case.is_document:
-        raise TrainingError(
-            f"{use_case_name} is a document use case; its classifiers are trained with the "
-            "document trainer, not yet available through this endpoint",
-            422,
-        )
     use_case_dir = use_case_path.parent
 
     languages: list[LanguageCode] = (
@@ -212,10 +207,15 @@ def execute_training(settings: Settings, plan: TrainingPlan) -> None:
             str(staging_root),
         ]
         try:
-            if train_classifiers(common) != 0:
-                raise TrainingError("classifier training failed", 503)
-            if train_slots([*common, "--duckling-url", settings.duckling_url]) != 0:
-                raise TrainingError("slot training failed; check Duckling availability", 503)
+            if plan.use_case.is_document:
+                encoders = json.dumps({k: str(v) for k, v in settings.encoders.items()})
+                if train_documents([*common, "--encoders", encoders]) != 0:
+                    raise TrainingError("document label training failed", 503)
+            else:
+                if train_classifiers(common) != 0:
+                    raise TrainingError("classifier training failed", 503)
+                if train_slots([*common, "--duckling-url", settings.duckling_url]) != 0:
+                    raise TrainingError("slot training failed; check Duckling availability", 503)
 
             manifest = {
                 "model_version": plan.version,
@@ -226,6 +226,8 @@ def execute_training(settings: Settings, plan: TrainingPlan) -> None:
                 "input_checksums": plan.input_checksums,
                 "created_at": datetime.now(UTC).isoformat(),
             }
+            if plan.use_case.is_document:
+                manifest["kind"] = "document"
             staged_version.mkdir(parents=True, exist_ok=True)
             (staged_version / "training.json").write_text(
                 json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",

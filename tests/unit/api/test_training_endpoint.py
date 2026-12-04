@@ -138,17 +138,45 @@ def test_list_use_cases(setup: tuple[TestClient, Settings]) -> None:
     )["status"] == "succeeded"
 
 
-def test_document_use_case_not_trainable(setup: tuple[TestClient, Settings]) -> None:
-    client, settings = setup
-    response = client.post("/v1/training", json={"use_case": "job_description"})
-    assert response.status_code == 422
-    assert "document use case" in response.json()["detail"]
-    assert not (settings.artifacts_dir / ".jobs" / "job_description").exists()
+@pytest.fixture
+def doc_setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, Settings]:
+    """A temp use-cases folder holding only the synthetic document use case."""
+    from conftest import InlineExecutor, fake_evaluate, fake_train
+    from doc_fixtures import write_use_case
+
+    from app.training.jobs import TrainingJobs
+
+    write_use_case(tmp_path / "uses_cases")
+    settings = Settings(
+        use_cases_dir=tmp_path / "uses_cases",
+        artifacts_dir=tmp_path / "artifacts",
+        packages_dir=tmp_path / "packages",
+    )
+    app = create_app()
+    app.state.model_store = ModelStore(FakeEngine, max_loaded=4)  # type: ignore[arg-type]
+    app.state.training_jobs = TrainingJobs(
+        settings,
+        executor=InlineExecutor(),
+        evaluation_executor=InlineExecutor(),
+        train=fake_train,
+        evaluate=fake_evaluate,
+    )
+    monkeypatch.setattr("app.api.training.get_settings", lambda: settings)
+    return TestClient(app), settings
 
 
-def test_document_use_case_listed_untrainable(setup: tuple[TestClient, Settings]) -> None:
-    client, _ = setup
+def test_document_use_case_trains(doc_setup: tuple[TestClient, Settings]) -> None:
+    client, settings = doc_setup
+    response = client.post("/v1/training", json={"use_case": "doc_case", "version": "v1"})
+    assert response.status_code == 202
+    record = json.loads(
+        (settings.artifacts_dir / ".jobs" / "doc_case" / "v1.json").read_text(encoding="utf-8")
+    )
+    assert record["status"] == "succeeded"
+
+
+def test_document_use_case_listed_trainable(doc_setup: tuple[TestClient, Settings]) -> None:
+    client, _ = doc_setup
     entries = {e["name"]: e for e in client.get("/v1/use-cases").json()["use_cases"]}
-    assert entries["job_description"]["valid"] is True
-    assert entries["job_description"]["trainable_languages"] == []
-    assert "en" in entries[UC]["trainable_languages"]
+    assert entries["doc_case"]["valid"] is True
+    assert entries["doc_case"]["trainable_languages"] == ["en"]

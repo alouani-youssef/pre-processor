@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "classification"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "classification"))
 
 from fake_encoder import FakeEncoder  # noqa: E402
 
@@ -12,7 +12,7 @@ from app.core.contracts import UseCase  # noqa: E402
 from app.documents import DocDataset, DocExample  # noqa: E402
 from app.documents.dataset import DocLabel  # noqa: E402
 
-__all__ = ["FakeEncoder", "RecordingEncoder", "dataset", "use_case", "USE_CASE"]
+__all__ = ["FakeEncoder", "RecordingEncoder", "USE_CASE", "dataset", "use_case", "write_use_case"]
 
 USE_CASE: dict[str, Any] = {
     "name": "doc_case",
@@ -87,3 +87,17 @@ class RecordingEncoder(FakeEncoder):
     def encode(self, texts: Any) -> Any:
         self.texts.extend(texts)
         return super().encode(texts)
+
+
+def write_use_case(use_cases_dir: Path) -> Path:
+    """Write the synthetic use case (def.yaml, en train/eval) under `use_cases_dir`."""
+    import yaml
+
+    from app.documents import dump_document_dataset
+
+    root = use_cases_dir / USE_CASE["name"]
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "def.yaml").write_text(yaml.safe_dump(USE_CASE, sort_keys=False))
+    dump_document_dataset(dataset(), root / "en" / "train.yaml")
+    dump_document_dataset(dataset(12, start=100, name="doc_eval"), root / "en" / "eval.yaml")
+    return root / "def.yaml"
