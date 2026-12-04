@@ -30,7 +30,9 @@ import httpx
 
 from app.artifacts import artifact_version_dir, read_training_manifest
 from app.core.contracts import UseCase
+from app.evaluation.documents import evaluate_documents
 from app.evaluation.end_to_end import evaluate_all
+from app.inference.document import DocumentEngine
 from app.inference.engine import default_extractor
 from app.inference.reference import format_reference
 from app.use_cases.catalog import load_registered_use_case
@@ -177,6 +179,19 @@ def evaluate_version(
     }
     if not eval_paths:
         raise FileNotFoundError("no eval.yaml for the trained languages")
+    if use_case.is_document:
+        engine = DocumentEngine.from_artifacts(
+            use_case,
+            settings.artifacts_dir,
+            version=version,
+            languages=list(eval_paths),  # type: ignore[arg-type]
+            encoders=settings.encoders,
+        )
+        return evaluate_documents(
+            use_case=use_case,
+            engine=engine,
+            eval_paths=eval_paths,  # type: ignore[arg-type]
+        )
     with httpx.Client(timeout=settings.duckling_timeout_seconds) as client:
         return evaluate_all(
             use_case=use_case,

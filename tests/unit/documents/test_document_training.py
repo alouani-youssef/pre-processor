@@ -18,6 +18,7 @@ LABEL_KEYS = {
     "support",
     "rules",
     "seconds",
+    "accuracy",
     "recall",
 }
 

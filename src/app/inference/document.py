@@ -157,6 +157,33 @@ class DocumentEngine:
             metadata=self._metadata(started),
         )
 
+    def predictions(
+        self, request: InferenceRequest, language: LanguageCode
+    ) -> tuple[IntentCandidate | None, dict[str, Prediction]]:
+        """The intent and each applicable label's prediction (with its source) for a
+        language this version serves; used by `parse` and by the document scorecard."""
+        models = self.models[language]
+        values: dict[str, str | None] = {**request.fields, TEXT_FIELD: request.text}
+        intent: IntentCandidate | None = None
+        if models.fixed_intent is not None:
+            intent = IntentCandidate(name=models.fixed_intent, confidence=1.0)
+        elif models.intent is not None:
+            found = models.intent.predict(request.text)
+            if found is not None:
+                intent = IntentCandidate(name=found[0], confidence=found[1] or 1.0)
+
+        predictions: dict[str, Prediction] = {}
+        if intent is not None:
+            for label in self.use_case.labels:
+                model = models.labels.get(label.name)
+                if model is None or not applies(label, intent.name):
+                    continue
+                text = label_input_text(values, self.use_case.label_input(label.name))
+                if (found := model.predict(text)) is not None:
+                    predictions[label.name] = found
+
+        return intent, predictions
+
     def parse(
         self, request: InferenceRequest, *, detector: LanguageDetector | None = None
     ) -> InferenceResponse:
@@ -182,24 +209,7 @@ class DocumentEngine:
         if models is None:
             return self._empty(request, detected, started)
 
-        values: dict[str, str | None] = {**request.fields, TEXT_FIELD: request.text}
-        intent: IntentCandidate | None = None
-        if models.fixed_intent is not None:
-            intent = IntentCandidate(name=models.fixed_intent, confidence=1.0)
-        elif models.intent is not None:
-            found = models.intent.predict(request.text)
-            if found is not None:
-                intent = IntentCandidate(name=found[0], confidence=found[1] or 1.0)
-
-        predictions: dict[str, Prediction] = {}
-        if intent is not None:
-            for label in self.use_case.labels:
-                model = models.labels.get(label.name)
-                if model is None or not applies(label, intent.name):
-                    continue
-                text = label_input_text(values, self.use_case.label_input(label.name))
-                if (found := model.predict(text)) is not None:
-                    predictions[label.name] = found
+        intent, predictions = self.predictions(request, lang)
 
         slots: dict[str, SlotValue] = {}
         for slot in self.use_case.slots.get(intent.name, []) if intent is not None else []:

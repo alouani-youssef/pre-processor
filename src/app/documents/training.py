@@ -16,13 +16,11 @@ import shutil
 import sys
 import tempfile
 import time
-from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 import yaml
-from sklearn.metrics import f1_score
 
 from app.artifacts import artifact_version_dir, new_model_version
 from app.classification.encoder import (
@@ -33,6 +31,7 @@ from app.classification.encoder import (
 )
 from app.core.contracts import LabelDefinition, LanguageCode, UseCase
 from app.datasets.validation import validate, validate_split
+from app.evaluation.documents import score_predictions
 from app.evaluation.precision import cv_threshold
 
 from .dataset import DocDataset, load_document_dataset
@@ -40,7 +39,6 @@ from .labels import DocumentLabelModel, document_encoder, example_fields, label_
 from .rules import KeywordRules
 
 INTENT = "intent"
-_NO_VALUE = "<none>"
 
 
 def _rules(label: LabelDefinition, use_case_dir: Path) -> KeywordRules | None:
@@ -55,29 +53,7 @@ def _score(
     gold: Sequence[str],
     classes: Sequence[str],
 ) -> dict[str, Any]:
-    """Precision and coverage of emitted values (rules or classifier, never the `unstated`
-    value: predicting "not stated" asserts nothing), recall over gold stated values, macro-F1
-    with abstentions counted as predictions of the default value, and eval support."""
-    predictions = [model.predict(t) for t in texts]
-    emitted = [
-        (p[0], g)
-        for p, g in zip(predictions, gold, strict=True)
-        if p and p[2] != "default" and p[0] != model.unstated
-    ]
-    correct = sum(v == g for v, g in emitted)
-    stated = sum(g != model.unstated for g in gold)
-    as_values = [p[0] if p else _NO_VALUE for p in predictions]
-    return {
-        "precision": correct / len(emitted) if emitted else None,
-        "recall": correct / stated if stated else None,
-        "coverage": len(emitted) / len(texts) if texts else 0.0,
-        "macro_f1": float(
-            f1_score(list(gold), as_values, labels=list(classes), average="macro", zero_division=0)
-        )
-        if texts
-        else None,
-        "support": dict(Counter(gold)),
-    }
+    return score_predictions([model.predict(t) for t in texts], gold, classes, model.unstated)
 
 
 def _train_one(
