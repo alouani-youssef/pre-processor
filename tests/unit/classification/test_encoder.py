@@ -178,3 +178,23 @@ def test_sentence_encoder_prefix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     (tmp_path / "PREFIX").write_text("query: ")
     SentenceEncoder(tmp_path).encode(["x"])
     assert seen == [["query: x"]]
+
+
+def test_pooled_encoder_means_chunks_of_long_texts() -> None:
+    from app.classification.encoder import PooledEncoder
+
+    base = FakeEncoder()
+    pooled = PooledEncoder(base, max_words=3)
+    long_text = "aws lambda kubernetes\nreact css html"
+    expected = base.encode(["aws lambda kubernetes", "react css html"]).mean(axis=0)
+    expected /= np.linalg.norm(expected)
+    assert np.allclose(pooled.encode([long_text])[0], expected)
+    assert np.allclose(pooled.encode(["aws s3"])[0], base.encode(["aws s3"])[0])
+    assert pooled.name == "fake@0+pool3"
+
+
+def test_pooled_encoder_splits_long_lines() -> None:
+    from app.classification.encoder import chunks
+
+    assert chunks("a b c d e", 2) == ["a b", "c d", "e"]
+    assert chunks("a b\nc\n\nd e f", 3) == ["a b\nc", "d e f"]

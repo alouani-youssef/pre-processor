@@ -51,3 +51,25 @@ def test_cv_threshold_uses_factory() -> None:
 def test_calibrated_abstains_with_one_label() -> None:
     clf = CalibratedClassifier(["x y", "z w"], ["a", "a"], 0.9)
     assert clf.threshold is None and clf.predict("x y") is None
+
+
+class _AlwaysTop:
+    """Predicts `top` with 0.95, except texts containing "x", predicted `other` with 0.95."""
+
+    def __init__(self, top: str, other: str) -> None:
+        self.top, self.other = top, other
+
+    def fit(self, texts: list[str], labels: list[str]) -> "_AlwaysTop":
+        return self
+
+    def predict_proba(self, text: str) -> list[tuple[str, float]]:
+        return [(self.other if "x" in text else self.top, 0.95)]
+
+
+def test_cv_threshold_ignores_the_ignored_value() -> None:
+    # 36 correct "none" predictions hide 2 wrong stated ones (36/40 = 90% overall).
+    texts = ["a"] * 38 + ["x"] * 2
+    labels = ["none"] * 36 + ["stated"] * 2 + ["none"] * 2
+    factory = lambda: _AlwaysTop("none", "stated")  # noqa: E731
+    assert cv_threshold(texts, labels, 0.9, factory=factory) is not None
+    assert cv_threshold(texts, labels, 0.9, factory=factory, ignore="none") is None

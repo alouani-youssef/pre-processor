@@ -45,9 +45,12 @@ def cv_threshold(
     seed: int = 0,
     groups: Sequence[Hashable] | None = None,
     factory: ClassifierFactory = TextClassifier,
+    ignore: str | None = None,
 ) -> float | None:
     """Out-of-fold calibration. With `groups`, items of one group never sit on both sides of a
-    fold (duplicate lines, near-duplicate documents), so the threshold is not optimistic."""
+    fold (duplicate lines, near-duplicate documents), so the threshold is not optimistic.
+    Predictions of `ignore` (e.g. an "unstated" value, which asserts nothing) are left out of
+    the precision, so frequent easy abstentions cannot hide wrong stated values."""
     n = len(texts)
     if n < 2:
         return None
@@ -75,6 +78,8 @@ def cv_threshold(
         clf.fit([texts[i] for i in train_idx], fold_labels)
         for i in test_idx:
             top, p = clf.predict_proba(texts[i])[0]
+            if ignore is not None and top == ignore:
+                continue
             probs.append(p)
             correct.append(top == labels[i])
     return pick_threshold(probs, correct, target) if probs else None

@@ -401,3 +401,10 @@ def test_registered_message_use_cases_still_load() -> None:
     for name in ("reservation_management", "complaint_management"):
         uc = load_use_case(ROOT / "uses_cases" / name / "def.yaml")
         assert not uc.is_document
+
+
+def test_use_case_precision_target_default() -> None:
+    assert UseCase.model_validate(variant()).precision_target == 0.90
+    for bad in (0, 1.5):
+        with pytest.raises(ValidationError):
+            UseCase.model_validate({**variant(), "precision_target": bad})

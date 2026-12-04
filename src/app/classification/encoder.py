@@ -89,6 +89,58 @@ class SentenceEncoder:
         return np.asarray(vectors, dtype=np.float64)
 
 
+POOL_MAX_WORDS = 200  # well under the 512-token window of the small encoders
+
+
+def chunks(text: str, max_words: int) -> list[str]:
+    """Consecutive non-empty lines grouped into pieces of at most `max_words` words; a longer
+    line is cut into word groups."""
+    pieces: list[str] = []
+    current: list[str] = []
+    size = 0
+    for line in (ln.strip() for ln in text.split("\n")):
+        words = line.split()
+        if not words:
+            continue
+        if len(words) > max_words:
+            if current:
+                pieces.append("\n".join(current))
+                current, size = [], 0
+            pieces += [" ".join(words[i : i + max_words]) for i in range(0, len(words), max_words)]
+            continue
+        if current and size + len(words) > max_words:
+            pieces.append("\n".join(current))
+            current, size = [], 0
+        current.append(line)
+        size += len(words)
+    if current:
+        pieces.append("\n".join(current))
+    return pieces
+
+
+class PooledEncoder:
+    """Embeds a long text as the L2-normalized mean of its chunk embeddings, so nothing past
+    the encoder's token window is dropped. A text of one chunk is embedded as is."""
+
+    def __init__(self, encoder: Encoder, max_words: int = POOL_MAX_WORDS) -> None:
+        self.encoder = encoder
+        self.max_words = max_words
+        self.name = f"{encoder.name}+pool{max_words}"
+
+    def encode(self, texts: Sequence[str]) -> np.ndarray:
+        groups = [c if len(c := chunks(t, self.max_words)) > 1 else [t] for t in texts]
+        flat = [piece for group in groups for piece in group]
+        if not flat:
+            return np.zeros((0, 0))
+        vectors = self.encoder.encode(flat)
+        out, start = [], 0
+        for group in groups:
+            mean = vectors[start : start + len(group)].mean(axis=0)
+            out.append(mean / (np.linalg.norm(mean) or 1.0))
+            start += len(group)
+        return np.stack(out)
+
+
 def encoder_for(settings: "Settings", language: str) -> SentenceEncoder:
     """The configured encoder of a language; raises `FileNotFoundError` when not downloaded."""
     path = settings.encoders.get(language)

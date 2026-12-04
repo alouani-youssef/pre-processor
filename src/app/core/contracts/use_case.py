@@ -195,6 +195,8 @@ class UseCase(FrozenModel):
     input_fields: list[str] = Field(default_factory=list)
     segments: SegmentsDefinition | None = None
     dictionaries: dict[str, DictionaryRef] = Field(default_factory=dict)
+    # Precision every calibrated document label must reach before it is emitted.
+    precision_target: float = Field(default=0.90, gt=0, le=1)
 
     @property
     def is_document(self) -> bool:
