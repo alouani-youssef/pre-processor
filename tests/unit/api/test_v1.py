@@ -191,3 +191,15 @@ def test_metrics_reads_disk_without_store(monkeypatch: pytest.MonkeyPatch) -> No
     assert r.status_code == 200
     assert "en" in r.json()["evaluation"]["languages"]
     assert http.get("/v1/metrics", params={"model": "reservation_management"}).status_code == 503
+
+
+def test_parse_accepts_long_documents_and_fields() -> None:
+    from app.api.schemas import ParseRequest
+
+    body = ParseRequest(
+        text="word " * 5000,  # 25,000 characters: a long job posting
+        reference_time="2026-12-04T08:00:00Z",  # type: ignore[arg-type]
+        timezone="UTC",
+        fields={"title": "Engineer"},
+    )
+    assert body.to_contract().fields == {"title": "Engineer"}

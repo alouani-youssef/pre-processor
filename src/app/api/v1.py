@@ -16,6 +16,7 @@ from app.artifacts import artifact_version_dir, latest_artifact_version, read_mo
 from app.core.contracts import SUPPORTED_LANGUAGES
 from app.core.exceptions import UseCaseValidationError
 from app.core.interfaces import LanguageDetector, LanguageProcessor
+from app.inference.document import UnknownInputFieldError
 from app.inference.reference import REFERENCE_PATTERN, format_reference, parse_reference
 from app.inference.store import (
     ModelStore,
@@ -322,4 +323,8 @@ def parse(
     if detector is None:  # the language is always detected
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "language model unavailable")
 
-    return ParseResponse.from_inference(engine.parse(body.to_contract(), detector=detector))
+    try:
+        response = engine.parse(body.to_contract(), detector=detector)
+    except UnknownInputFieldError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    return ParseResponse.from_inference(response)

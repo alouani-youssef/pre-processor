@@ -25,6 +25,8 @@ class InferenceRequest(BaseModel):
     reference_time: AwareDatetime
     timezone: str
     options: InferenceOptions = Field(default_factory=InferenceOptions)
+    # Optional extra inputs of a document use case (its `input_fields`, e.g. a title).
+    fields: dict[str, str] = Field(default_factory=dict)
 
     _check_timezone = field_validator("timezone")(validate_timezone)
 

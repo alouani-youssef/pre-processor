@@ -28,6 +28,8 @@ from app.core.contracts import Token as TokenContract
 from app.language.capabilities import Capability
 
 MAX_TEXT_LENGTH = 10_000
+# Parsed texts include long documents (job postings reach ~25k characters).
+MAX_PARSE_TEXT_LENGTH = 50_000
 
 
 class _Schema(BaseModel):
@@ -134,12 +136,14 @@ class ParseOptionsSchema(_Schema):
 
 
 class ParseRequest(_Schema):
-    """Parse input. The language is always detected, so it is not part of the request."""
+    """Parse input. The language is always detected, so it is not part of the request.
+    `fields` carries a document use case's extra inputs (its `input_fields`)."""
 
-    text: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
+    text: str = Field(min_length=1, max_length=MAX_PARSE_TEXT_LENGTH)
     reference_time: AwareDatetime
     timezone: str
     options: ParseOptionsSchema = Field(default_factory=ParseOptionsSchema)
+    fields: dict[str, str] = Field(default_factory=dict)
 
     _check_timezone = field_validator("timezone")(validate_timezone)
 
@@ -160,6 +164,7 @@ class ParseRequest(_Schema):
                 include_slots=self.options.include_slots,
                 include_intents=self.options.include_intents,
             ),
+            fields=self.fields,
         )
 
 
