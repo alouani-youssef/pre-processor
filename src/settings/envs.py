@@ -35,6 +35,11 @@ class Settings(BaseSettings):
 
     fasttext_model_path: Path = Path("models/lid.176.ftz")
     spacy_models: dict[str, str] = {"en": "en_core_web_md", "fr": "fr_core_news_md"}
+    # Sentence encoders per language (document use cases), local folders only.
+    encoders: dict[str, Path] = {
+        "en": Path("models/encoders/bge-small-en-v1.5"),
+        "fr": Path("models/encoders/multilingual-e5-small"),
+    }
     language_threshold: float = Field(default=0.80, gt=0, le=1)
     language_floor: float = Field(default=0.30, gt=0, le=1)
 

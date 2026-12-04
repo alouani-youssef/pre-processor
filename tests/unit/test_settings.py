@@ -97,3 +97,10 @@ def test_rejects_language_threshold_out_of_range(
     monkeypatch.setenv(name, value)
     with pytest.raises(ValidationError):
         make()
+
+
+def test_settings_default_encoders() -> None:
+    assert make().encoders == {
+        "en": Path("models/encoders/bge-small-en-v1.5"),
+        "fr": Path("models/encoders/multilingual-e5-small"),
+    }

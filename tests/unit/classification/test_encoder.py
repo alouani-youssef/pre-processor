@@ -147,3 +147,34 @@ def test_setfit_smoke(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     loaded = EncoderClassifier.load(tmp_path / "role.joblib", SentenceEncoder(DEFAULT_ENCODER_DIR))
     a, b = dict(clf.predict_proba("vue css")), dict(loaded.predict_proba("vue css"))
     assert all(abs(a[k] - b[k]) < 1e-4 for k in a)
+
+
+def test_encoder_for_missing_folder(tmp_path: Path) -> None:
+    from app.classification.encoder import encoder_for
+    from settings import Settings
+
+    settings = Settings(_env_file=None, encoders={"fr": tmp_path / "missing"})  # type: ignore[call-arg]
+    with pytest.raises(FileNotFoundError, match="download --model-id"):
+        encoder_for(settings, "fr")
+
+
+def test_sentence_encoder_prefix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import sentence_transformers
+
+    seen: list[list[str]] = []
+
+    class Stub:
+        max_seq_length = 0
+
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def encode(self, texts: list[str], **kwargs: object) -> np.ndarray:
+            seen.append(list(texts))
+            return np.ones((len(texts), 4))
+
+    monkeypatch.setattr(sentence_transformers, "SentenceTransformer", Stub)
+    (tmp_path / "config.json").write_text("{}")
+    (tmp_path / "PREFIX").write_text("query: ")
+    SentenceEncoder(tmp_path).encode(["x"])
+    assert seen == [["query: x"]]

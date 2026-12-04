@@ -4,7 +4,7 @@
 `load`) and classifies L2-normalized sentence embeddings with a logistic-regression head.
 The encoder is injected (`Encoder` protocol), so tests use a fake and never download a model.
 
-    uv run python -m app.classification.encoder download [--to models/encoders/bge-small-en-v1.5]
+    uv run python -m app.classification.encoder download [--model-id ID] [--to FOLDER]
 """
 
 import argparse
@@ -13,11 +13,14 @@ import random
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 import joblib
 import numpy as np
 from sklearn.linear_model import LogisticRegression
+
+if TYPE_CHECKING:
+    from settings import Settings
 
 DEFAULT_ENCODER_ID = "BAAI/bge-small-en-v1.5"
 DEFAULT_ENCODER_DIR = Path("models/encoders/bge-small-en-v1.5")
@@ -49,14 +52,20 @@ def _device() -> str:
     return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
+# Models whose inputs need a prefix ("query: " for the e5 family); written next to the model.
+_PREFIXES = {"intfloat/multilingual-e5": "query: "}
+
+
 class SentenceEncoder:
-    """A sentence-transformers model loaded from a local folder (never from the network)."""
+    """A sentence-transformers model loaded from a local folder (never from the network).
+
+    An optional `PREFIX` file in the folder is prepended to every input text."""
 
     def __init__(self, path: Path) -> None:
         if not (path / "config.json").is_file():
             raise FileNotFoundError(
                 f"encoder not found at {path}; run: uv run python -m app.classification.encoder"
-                " download"
+                f" download --model-id <model id> --to {path}"
             )
         from sentence_transformers import SentenceTransformer
 
@@ -64,18 +73,28 @@ class SentenceEncoder:
         revision_file = path / "REVISION"
         revision = revision_file.read_text().strip() if revision_file.is_file() else "unknown"
         self.name = f"{path.name}@{revision}"
+        prefix_file = path / "PREFIX"
+        self.prefix = prefix_file.read_text(encoding="utf-8") if prefix_file.is_file() else ""
         self.model = SentenceTransformer(str(path), device=_device(), local_files_only=True)
         self.model.max_seq_length = MAX_SEQ_LENGTH
 
     def encode(self, texts: Sequence[str]) -> np.ndarray:
         vectors = self.model.encode(
-            list(texts),
+            [self.prefix + t for t in texts],
             batch_size=BATCH_SIZE,
             normalize_embeddings=True,
             convert_to_numpy=True,
             show_progress_bar=False,
         )
         return np.asarray(vectors, dtype=np.float64)
+
+
+def encoder_for(settings: "Settings", language: str) -> SentenceEncoder:
+    """The configured encoder of a language; raises `FileNotFoundError` when not downloaded."""
+    path = settings.encoders.get(language)
+    if path is None:
+        raise FileNotFoundError(f"no encoder configured for language {language!r}")
+    return SentenceEncoder(path)
 
 
 class CachedEncoder:
@@ -277,16 +296,20 @@ def download(target: Path = DEFAULT_ENCODER_DIR, model_id: str = DEFAULT_ENCODER
     target.mkdir(parents=True, exist_ok=True)
     model.save(str(target))
     (target / "REVISION").write_text(revision + "\n")
+    prefix = next((p for m, p in _PREFIXES.items() if model_id.startswith(m)), None)
+    if prefix is not None:
+        (target / "PREFIX").write_text(prefix, encoding="utf-8")
     return revision
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.classification.encoder")
     parser.add_argument("command", choices=["download"])
+    parser.add_argument("--model-id", default=DEFAULT_ENCODER_ID)
     parser.add_argument("--to", type=Path, default=DEFAULT_ENCODER_DIR)
     args = parser.parse_args(argv)
-    revision = download(args.to)
-    print(f"{DEFAULT_ENCODER_ID}@{revision} → {args.to}")
+    revision = download(args.to, args.model_id)
+    print(f"{args.model_id}@{revision} → {args.to}")
     return 0
 
 
