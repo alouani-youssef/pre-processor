@@ -22,8 +22,8 @@ from sklearn.linear_model import LogisticRegression
 if TYPE_CHECKING:
     from settings import Settings
 
-DEFAULT_ENCODER_ID = "BAAI/bge-small-en-v1.5"
-DEFAULT_ENCODER_DIR = Path("models/encoders/bge-small-en-v1.5")
+DEFAULT_ENCODER_ID = "BAAI/bge-large-en-v1.5"
+DEFAULT_ENCODER_DIR = Path("models/encoders/bge-large-en-v1.5")
 MAX_SEQ_LENGTH = 512
 
 

@@ -101,6 +101,6 @@ def test_rejects_language_threshold_out_of_range(
 
 def test_settings_default_encoders() -> None:
     assert make().encoders == {
-        "en": Path("models/encoders/bge-small-en-v1.5"),
+        "en": Path("models/encoders/bge-large-en-v1.5"),
         "fr": Path("models/encoders/multilingual-e5-small"),
     }

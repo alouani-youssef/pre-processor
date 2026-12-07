@@ -102,18 +102,25 @@ def train_language(
     cache_dir: Path | None = None,
 ) -> dict[str, Any]:
     doc_encoder = document_encoder(encoder)
-    if cache_dir:
-        cached = PersistentCachedEncoder(doc_encoder, cache_dir)
-    else:
-        cached = CachedEncoder(doc_encoder)
+
+    # Prepare all texts for embedding
     train_sets, eval_sets = label_sets(train, use_case), label_sets(eval_, use_case)
-    # Embed every distinct input once, in large batches, before any classifier asks for it.
     all_texts = [t for sets in (train_sets, eval_sets) for texts, _ in sets.values() for t in texts]
     intents = sorted({e.intent for e in train.examples})
     intent_texts = [example_fields(e)["text"] or "" for e in train.examples]
     if len(intents) >= 2:
         all_texts += intent_texts + [e.text for e in eval_.examples]
-    cached.encode(list(dict.fromkeys(all_texts)))
+    all_texts = list(dict.fromkeys(all_texts))
+
+    # Pre-compute embeddings in persistent cache for speed, then use standard cache for training
+    # This ensures the trained classifiers use standard encoder (compatible with inference)
+    if cache_dir:
+        persistent_cache = PersistentCachedEncoder(doc_encoder, cache_dir)
+        persistent_cache.encode(all_texts)
+
+    # Train with standard CachedEncoder (inference-compatible)
+    cached = CachedEncoder(doc_encoder)
+    cached.encode(all_texts)
 
     metrics: dict[str, Any] = {"encoder": cached.name, "labels": {}}
     if len(intents) < 2:
