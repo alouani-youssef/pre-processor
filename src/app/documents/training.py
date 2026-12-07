@@ -17,16 +17,18 @@ import sys
 import tempfile
 import time
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from app.artifacts import artifact_version_dir, new_model_version
+from app.artifacts import artifact_version_dir, embeddings_cache_dir, new_model_version
 from app.classification.encoder import (
     CachedEncoder,
     Encoder,
     EncoderClassifier,
+    PersistentCachedEncoder,
     SentenceEncoder,
 )
 from app.core.contracts import LabelDefinition, LanguageCode, UseCase
@@ -97,8 +99,13 @@ def train_language(
     use_case_dir: Path,
     encoder: Encoder,
     out: Path,
+    cache_dir: Path | None = None,
 ) -> dict[str, Any]:
-    cached = CachedEncoder(document_encoder(encoder))
+    doc_encoder = document_encoder(encoder)
+    if cache_dir:
+        cached = PersistentCachedEncoder(doc_encoder, cache_dir)
+    else:
+        cached = CachedEncoder(doc_encoder)
     train_sets, eval_sets = label_sets(train, use_case), label_sets(eval_, use_case)
     # Embed every distinct input once, in large batches, before any classifier asks for it.
     all_texts = [t for sets in (train_sets, eval_sets) for texts, _ in sets.values() for t in texts]
@@ -125,22 +132,32 @@ def train_language(
             classes=intents,
             out=out,
         )
-    for label in use_case.labels:
+    # Train labels in parallel (thread-safe: shared cached encoder, independent LogReg fits)
+    def _train_label_task(label: LabelDefinition) -> tuple[str, dict[str, Any]]:
         texts, values = train_sets[label.name]
         eval_texts, eval_values = eval_sets[label.name]
-        metrics["labels"][label.name] = _train_one(
+        # Use per-label precision target if specified, else use global target
+        target = label.precision_target or use_case.precision_target
+        result = _train_one(
             label.name,
             texts,
             values,
             eval_texts,
             eval_values,
             cached=cached,
-            target=use_case.precision_target,
+            target=target,
             rules=_rules(label, use_case_dir),
             unstated=label.unstated,
             classes=label.allowed_values,
             out=out / "labels",
         )
+        return label.name, result
+
+    with ThreadPoolExecutor(max_workers=7) as executor:
+        futures = [executor.submit(_train_label_task, label) for label in use_case.labels]
+        for future in futures:
+            label_name, result = future.result()
+            metrics["labels"][label_name] = result
     return metrics
 
 
@@ -199,6 +216,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         staging = Path(tempfile.mkdtemp(prefix=f".{lang}-", dir=target.parent))
         try:
             started = time.perf_counter()
+            cache_dir = embeddings_cache_dir(args.out)
             metrics = train_language(
                 load_document_dataset(paths["train"]),
                 load_document_dataset(paths["eval"]),
@@ -206,6 +224,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.root,
                 SentenceEncoder(encoders[lang]),
                 staging,
+                cache_dir=cache_dir,
             )
             metrics["seconds"] = round(time.perf_counter() - started, 2)
             metrics["dataset_versions"] = {

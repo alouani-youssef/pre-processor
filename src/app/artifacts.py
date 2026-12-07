@@ -123,3 +123,10 @@ def read_model_metrics(version_dir: Path) -> dict[str, Any]:
         "evaluated_at": evaluation.get("evaluated_at") if isinstance(evaluation, dict) else None,
         "training": training,
     }
+
+
+def embeddings_cache_dir(artifacts_dir: Path) -> Path:
+    """Return the directory for caching text embeddings (git-ignored)."""
+    cache_dir = artifacts_dir / ".embeddings_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    return cache_dir

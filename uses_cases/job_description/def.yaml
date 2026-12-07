@@ -73,6 +73,7 @@ labels:
   input:
     fields:
     - text
+  precision_target: 0.80
 - name: seniority
   allowed_values:
   - junior

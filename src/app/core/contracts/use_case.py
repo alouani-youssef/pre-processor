@@ -124,12 +124,22 @@ class LabelDefinition(FrozenModel):
     rules: RulesRef | None = None
     # Value used when the classifier abstains or the gold label is missing; None = no value.
     unstated: str | None = None
+    # Optional per-label precision target; overrides the global use_case.precision_target.
+    precision_target: float | None = None
 
     @model_validator(mode="after")
     def _check_unstated(self) -> Self:
         if self.unstated is not None and self.unstated not in self.allowed_values:
             raise ValueError(
                 f"labels.{self.name}.unstated: '{self.unstated}' is not an allowed value"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _check_precision_target(self) -> Self:
+        if self.precision_target is not None and not (0 < self.precision_target <= 1):
+            raise ValueError(
+                f"labels.{self.name}.precision_target: must be between 0 and 1, got {self.precision_target}"
             )
         return self
 
