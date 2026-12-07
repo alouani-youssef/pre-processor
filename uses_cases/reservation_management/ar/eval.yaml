@@ -1,6 +1,6 @@
 dataset:
   name: reservation_management_eval_ar
-  version: '1.4'
+  version: '1.5'
   language: ar
   domain: reservation_management
   entity_schema:
@@ -3206,3 +3206,310 @@ dataset:
       start: 75
       end: 88
       normalized: '2026-11-27'
+  - id: AREVALX001
+    intent: reservation.create
+    text: ممكن تلقاو لينا طابلة لخمسة نهار 16 ديسمبر مع 7 و40 د الليل؟ واحد فينا كيستعمل كرسي متحرك. باسم تاليا موس.
+    entities:
+    - type: party_size
+      value: خمسة
+      start: 23
+      end: 27
+      normalized: 5
+    - type: booking_date
+      value: 16 ديسمبر
+      start: 33
+      end: 42
+      normalized: '2026-12-16'
+    - type: booking_time
+      value: 7 و40 د الليل
+      start: 46
+      end: 59
+      normalized: '19:40'
+    - type: special_request
+      value: كيستعمل كرسي متحرك
+      start: 71
+      end: 89
+    - type: customer_name
+      value: تاليا موس
+      start: 96
+      end: 105
+  - id: AREVALX002
+    intent: reservation.create
+    text: حجزو لينا لجوج الجمعة — سمحو ليا السبت 12 ديسمبر — مع 8 و15 د الليل باسم إليس بارك.
+    entities:
+    - type: party_size
+      value: جوج
+      start: 11
+      end: 14
+      normalized: 2
+    - type: booking_date
+      value: السبت 12 ديسمبر
+      start: 33
+      end: 48
+      normalized: '2026-12-12'
+    - type: booking_time
+      value: 8 و15 د الليل
+      start: 54
+      end: 67
+      normalized: '20:15'
+    - type: customer_name
+      value: إليس بارك
+      start: 73
+      end: 82
+  - id: AREVALX003
+    intent: reservation.check_in
+    text: رانا قدام الباب على الحجز ديال 6 و45، باسم جوردان بلايك، الكود D-4402؛ عندنا حجز آخر غدا.
+    entities:
+    - type: booking_time
+      value: 6 و45
+      start: 31
+      end: 36
+    - type: customer_name
+      value: جوردان بلايك
+      start: 43
+      end: 55
+    - type: booking_reference
+      value: D-4402
+      start: 63
+      end: 69
+  - id: AREVALX004
+    intent: reservation.check_in
+    text: وصلنا دابا للطابلة، الحجز باسم أختي لينا أورتيز، وحنا ثلاثة.
+    entities:
+    - type: customer_name
+      value: لينا أورتيز
+      start: 36
+      end: 47
+    - type: party_size
+      value: ثلاثة
+      start: 54
+      end: 59
+      normalized: 3
+  - id: AREVALX005
+    intent: reservation.modify
+    text: بدلوا الحجز 66014 من 7 د العشية لـ 8 وربع د الليل؛ التاريخ والعدد يبقاو كيف ما هما.
+    entities:
+    - type: booking_reference
+      value: '66014'
+      start: 12
+      end: 17
+    - type: previous_value
+      value: 7 د العشية
+      start: 21
+      end: 31
+      normalized: '19:00'
+    - type: new_value
+      value: 8 وربع د الليل
+      start: 35
+      end: 49
+      normalized: '20:15'
+    - type: modification_field
+      value: booking_time
+      annotation_kind: label
+      normalized: booking_time
+  - id: AREVALX006
+    intent: reservation.modify
+    text: فالحجز ZX-89 قلت الجمعة ولكن كنت قاصد السبت. بدلو النهار وخليو الساعة 6 د العشية.
+    entities:
+    - type: booking_reference
+      value: ZX-89
+      start: 7
+      end: 12
+    - type: previous_value
+      value: الجمعة
+      start: 17
+      end: 23
+    - type: new_value
+      value: السبت
+      start: 38
+      end: 43
+    - type: booking_time
+      value: 6 د العشية
+      start: 70
+      end: 80
+      normalized: '18:00'
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+  - id: AREVALX007
+    intent: reservation.cancel
+    text: ما بقيناش قادرين نسافرو، لغيو المرجع 51-883 ديال الأربعاء الجاي.
+    entities:
+    - type: cancellation_reason
+      value: ما بقيناش قادرين نسافرو
+      start: 0
+      end: 23
+    - type: booking_reference
+      value: 51-883
+      start: 37
+      end: 43
+    - type: booking_date
+      value: الأربعاء الجاي
+      start: 49
+      end: 63
+      normalized: '2026-12-09'
+  - id: AREVALX008
+    intent: reservation.cancel
+    text: حيدو الطابلة ديال ربعة باسم روز الليلة؛ تبدل ليا موعد الخدمة.
+    entities:
+    - type: party_size
+      value: ربعة
+      start: 18
+      end: 22
+      normalized: 4
+    - type: customer_name
+      value: روز
+      start: 28
+      end: 31
+    - type: booking_date
+      value: الليلة
+      start: 32
+      end: 38
+      normalized: '2026-11-30'
+    - type: cancellation_reason
+      value: تبدل ليا موعد الخدمة
+      start: 40
+      end: 60
+  - id: AREVALX009
+    intent: reservation.status
+    text: ما كنقلبش على طابلة خاوية؛ عندي الحجز 3381 وبغيت غير نعرف واش تأكد.
+    entities:
+    - type: booking_reference
+      value: '3381'
+      start: 38
+      end: 42
+    - type: reservation_status
+      value: تأكد
+      start: 62
+      end: 66
+      normalized: confirmed
+  - id: AREVALX010
+    intent: reservation.status
+    text: ما وصلنيش التأكيد ديال غدا باسم دانا. واش الحجز تصادق عليه؟
+    entities:
+    - type: reservation_status
+      value: ما وصلنيش التأكيد
+      start: 0
+      end: 17
+      normalized: confirmation_missing
+    - type: booking_date
+      value: غدا
+      start: 23
+      end: 26
+      normalized: '2026-12-01'
+    - type: customer_name
+      value: دانا
+      start: 32
+      end: 36
+    - type: reservation_status
+      value: تصادق عليه
+      start: 48
+      end: 58
+      normalized: confirmed
+  - id: AREVALX011
+    intent: reservation.availability
+    text: واش باقية شي طابلة ل6 نهار 22 ديسمبر؟ نقدروا نوصلو بين 6 و9 د الليل.
+    entities:
+    - type: party_size
+      value: '6'
+      start: 20
+      end: 21
+      normalized: 6
+    - type: booking_date
+      value: 22 ديسمبر
+      start: 27
+      end: 36
+      normalized: '2026-12-22'
+    - type: booking_time
+      value: بين 6 و9 د الليل
+      start: 51
+      end: 67
+      normalized:
+        from: '18:00'
+        to: '21:00'
+  - id: AREVALX012
+    intent: reservation.availability
+    text: كاينة طابلة لجوج السبت؟ الحجز ديال 8 نهار الجمعة خاصو يبقى كيف ما هو.
+    entities:
+    - type: party_size
+      value: جوج
+      start: 13
+      end: 16
+      normalized: 2
+    - type: booking_date
+      value: السبت
+      start: 17
+      end: 22
+      normalized: '2026-12-05'
+  - id: AREVALX013
+    intent: policy.inquiry
+    text: جايين بعربية ديال الطفل وسكوتر ديال الحركة؛ شنو التسهيلات ديال الولوج عندكم؟
+    entities:
+    - type: policy_topic
+      value: accessibility
+      annotation_kind: label
+      normalized: accessibility
+  - id: AREVALX014
+    intent: policy.inquiry
+    text: واش نقدروا نجيبو كيك عيد الميلاد؟ وشحال كتخلصو على تقطيعو؟
+    entities:
+    - type: policy_topic
+      value: cake_cutting_fee
+      annotation_kind: label
+      normalized: cake_cutting_fee
+  - id: AREVALX015
+    intent: policy.cancellation
+    text: الحجز ل12 شخص. إلا اعتذرو جوج غدا، واش كاين رسم على تقليص العدد؟
+    entities:
+    - type: policy_topic
+      value: party_size_reduction_fee
+      annotation_kind: label
+      normalized: party_size_reduction_fee
+  - id: AREVALX016
+    intent: policy.cancellation
+    text: إلا تلغى ليا الطيارة، واش نقدر نحول العربون لرصيد بدل ما يضيع؟
+    entities:
+    - type: policy_topic
+      value: travel_disruption_policy
+      annotation_kind: label
+      normalized: travel_disruption_policy
+    - type: policy_topic
+      value: credit_transfer
+      annotation_kind: label
+      normalized: credit_transfer
+  - id: AREVALX017
+    intent: feedback.submit
+    text: الماكلة كانت مقبولة، ولكن السيرفور خلط كثر من مرة فملاحظات الحساسية. التقييم ديالي 3/5.
+    entities:
+    - type: feedback_text
+      value: السيرفور خلط كثر من مرة فملاحظات الحساسية
+      start: 26
+      end: 67
+    - type: stated_rating
+      value: 3/5
+      start: 83
+      end: 86
+      normalized:
+        value: 3
+        scale: 5
+    - type: feedback_rating
+      value: '3'
+      annotation_kind: label
+      normalized: '3'
+  - id: AREVALX018
+    intent: feedback.submit
+    text: بغيت نشكر الفريق، لقاو بلاصة هادئة لوالدي وما استعجلوش علينا نهائياً.
+    entities:
+    - type: feedback_text
+      value: لقاو بلاصة هادئة لوالدي وما استعجلوش علينا نهائياً
+      start: 18
+      end: 68
+  - id: AREVALX019
+    intent: feedback.inquiry
+    text: كتبت ليكم على الفاتورة الشهر اللي فات. واش تسجلت الملاحظة ديالي ولا نعاود نصيفطها؟
+    entities: []
+  - id: AREVALX020
+    intent: feedback.inquiry
+    text: واش المطعم جاوب على التقييم ديالي؟ ما بغيتش نصيفط تقييم ثاني.
+    entities: []

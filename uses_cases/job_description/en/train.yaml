@@ -1,0 +1,899 @@
+dataset:
+  name: job_description_train
+  version: '1.0'
+  language: en
+  kind: document
+  domain: job_description
+  entity_schema:
+    name: job_description
+    version: 1
+  reference_date: '2026-12-03'
+  reference_timezone: Africa/Casablanca
+  reference_time: '2026-12-03T08:00:00Z'
+  examples:
+  - id: 01a2133e-206b-72cd-b011-b51e7900f591
+    text: |-
+      title: Senior Technical Lead, description: **Applicants must have deep understanding of Microsoft Dynamics 365 (implementations and plug-ins)**
+
+
+      Insight Global
+
+      Sr. Technical Lead
+
+      Hybrid 4-days per week in Dearborn, MI 48126 (1-day remote on Friday)
+
+      On-going Contract (12-months + Extensions)
+
+       * W2 Employment
+
+      Pay: $85-$105/hr
+
+
+      Skills:
+
+      • 15+ years of software engineering experience, including tech lead experience
+
+      • Deep Microsoft Dynamics 365 CRM experience, including leading full implementations
+
+      • C#, .NET, JavaScript/TypeScript, and Dynamics plug-ins and APIs
+
+      • Power Apps and Power Automate
+
+      • Azure integration experience (Functions, Logic Apps, APIs)
+
+      • Hands-on Copilot Studio / AI experience (LLMs, prompt engineering, RAG)
+
+      • Git, Azure DevOps and CI/CD
+
+
+      Nice to Have Skills & Experience
+
+      • Azure OpenAI Service / Azure AI Services experience
+
+      • Generative AI used in business workflows or customer service
+
+      • Dynamics 365 Customer Service and Omnichannel experience
+
+      • Platform governance, security and production operations experience
+
+
+      Job Description
+
+      This is a senior-level Microsoft Dynamics 365 & Copilot Tech Lead role supporting an IG client's enterprise business systems team. The team uses Dynamics 365, Power Platform and Microsoft AI to solve business problems. The ideal candidate brings 15+ years of software engineering experience and a strong mix of Dynamics 365 CRM development, Azure integration and Copilot/AI skills. They also need to lead technical teams and own solutions from design through production support.
+
+      Day to Day:
+
+      • Lead the technical design and build of business systems on Microsoft Dynamics 365, Power Platform and Azure
+
+      • Build and deploy custom Copilots and AI agents using Copilot Studio and Azure OpenAI, connected to company data
+
+      • Develop hands-on in C#, JavaScript/TypeScript, plug-ins and APIs to customize Dynamics 365
+
+      • Connect Dynamics 365 to other company systems using APIs, Azure and Apigee
+
+      • Set coding standards, review code, manage releases and mentor the development team
+
+
+      $85/hr to $105/hr. Exact compensation may vary based on several factors, including skills, experience, and education. Benefit packages while on contract for this role will start on the 1st day of employment and include medical, dental, and vision insurance, as well as HSA, FSA, and DCFSA account options, and 401k retirement account access with employer matching. Employees in this role are also entitled to paid sick leave and/or other paid time off as provided by applicable law.
+    intent: job.posting
+    entities:
+    - type: role_kind
+      value: tech_lead
+    - type: seniority
+      value: senior
+    - type: sponsorship
+      value: unstated
+    - type: is_software_engineering_role
+      value: 'yes'
+    - type: arrangement
+      value: hybrid
+    - type: contract_type
+      value: contract
+    - type: engagement
+      value: employee
+    - type: openings
+      start: 182
+      end: 226
+      value: Hybrid 4-days per week in Dearborn, MI 48126
+      normalized:
+        quote: Hybrid 4-days per week in Dearborn, MI 48126
+        places:
+        - kind: city
+          name: Dearborn
+          cityId: 01a1efd5-968f-77b3-a64c-ed8d49d937ab
+          countryCode: US
+        decidedBy: generator
+        timezones: []
+        confidence: sure
+        arrangements:
+        - hybrid
+        placeStrictness: label
+    - type: contract_months
+      start: 272
+      end: 294
+      value: 12-months + Extensions
+      normalized: 12
+    - type: work_authorization
+      start: 300
+      end: 313
+      value: W2 Employment
+      normalized:
+        sponsorship: unstated
+        requirements:
+        - kind: work-permit
+          place: US
+    - type: salary
+      start: 315
+      end: 331
+      value: 'Pay: $85-$105/hr'
+      normalized:
+        max: 105
+        min: 85
+        period: hour
+        currency: USD
+    - type: years_required
+      start: 345
+      end: 354
+      value: 15+ years
+      normalized: &id001
+        max: null
+        min: 15
+    - type: technologies
+      start: 430
+      end: 456
+      value: Microsoft Dynamics 365 CRM
+      normalized:
+        code: null
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 511
+      end: 513
+      value: C#
+      normalized:
+        code: csharp
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 515
+      end: 519
+      value: .NET
+      normalized:
+        code: dotnet
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 521
+      end: 531
+      value: JavaScript
+      normalized:
+        code: javascript
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 532
+      end: 542
+      value: TypeScript
+      normalized:
+        code: typescript
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 578
+      end: 588
+      value: Power Apps
+      normalized:
+        code: power_platform
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 611
+      end: 616
+      value: Azure
+      normalized:
+        code: azure
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 682
+      end: 696
+      value: Copilot Studio
+      normalized:
+        code: power_platform
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 748
+      end: 751
+      value: Git
+      normalized:
+        code: null
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 753
+      end: 765
+      value: Azure DevOps
+      normalized:
+        code: null
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 770
+      end: 775
+      value: CI/CD
+      normalized:
+        code: null
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 814
+      end: 834
+      value: Azure OpenAI Service
+      normalized:
+        code: null
+        kind: nice
+        group: null
+        years: null
+    - type: years_required
+      start: 1325
+      end: 1334
+      value: 15+ years
+      normalized: *id001
+  - id: 01a236d8-d257-70f6-89f1-8bed22420ae9
+    text: "title: Full-Stack JavaScript Developer (AI-Native), description: About UltaHost\n\n\n\nUltaHost\
+      \ is a rapidly growing global web hosting and cloud infrastructure provider delivering high-performance\
+      \ hosting, VPS, dedicated servers, and cloud solutions to customers worldwide. Our mission is to\
+      \ provide reliable, scalable, and innovative infrastructure services while maintaining exceptional\
+      \ customer satisfaction. As our global operations continue to expand, we are looking for talented\
+      \ professionals to join our international team and contribute to our long-term growth.\n\n\n\nJob\
+      \ Overview\n\n\n\nUltaHost is looking for a highly skilled Full-Stack JavaScript Developer (AI-Native)\
+      \ to join our Engineering team. This role is ideal for an experienced software engineer who enjoys\
+      \ building modern web applications across the entire technology stack while leveraging AI-assisted\
+      \ development workflows to deliver high-quality software efficiently. You will be responsible for\
+      \ designing, developing, and maintaining scalable backend services and modern frontend applications\
+      \ using JavaScript and TypeScript technologies. Working closely with product managers, designers,\
+      \ and fellow engineers, you will take ownership of features from specification through production\
+      \ while maintaining high standards for code quality, security, and performance.\n\n\n\nKey Responsibilities\n\
+      \n\n\n\n * Design, develop, and maintain scalable full-stack applications using Node.js, NestJS,\
+      \ React, Next.js, and TypeScript\n * Build secure and maintainable REST APIs, authentication systems,\
+      \ and backend services\n * Design and maintain database schemas using Prisma ORM with PostgreSQL,\n\
+      \ * MySQL, MongoDB, and Redis where appropriate\n * Use AI coding tools such as Claude Code, Cursor,\
+      \ GitHub Copilot, or similar as part of your daily development workflow\n * Collaborate closely\
+      \ with Product, Design, QA, and Engineering teams throughout the software development lifecycle\n\
+      \ * Contribute to CI/CD pipelines, Docker-based development environments, and deployment processes\n\
+      \   \n   \n   \n   \n\nQualifications\n\n\n\n\n * Bachelor's degree in Computer Science, Software\
+      \ Engineering, Information Technology, or a related field (or equivalent professional experience)\n\
+      \ * 4+ years of professional Full-Stack JavaScript development experience\n * Strong expertise in\
+      \ JavaScript and TypeScript\n * Production experience with Node.js and NestJS\n * Strong experience\
+      \ with React and Next.js\n * Hands-on experience with Prisma ORM, PostgresSQL/MySQL, MongoDB/Redis\n\
+      \ * Experience with Git, Docker, and CI/CD pipelines\n * Experience writing unit and integration\
+      \ tests using Jest, Vitest, Supertest, or similar frameworks\n * Daily experience using AI coding\
+      \ tools such as Claude Code, Cursor, GitHub Copilot, Codex CLI, or similar\n * Strong understanding\
+      \ of software architecture, scalability, security, and modern engineering best practices\n * Excellent\
+      \ written and verbal communication skills in English\n   \n   \n   \n   \n\nPreferred Qualifications\n\
+      \n\n\n\n * Experience building AI-powered applications using LLM APIs\n * Familiarity with Model\
+      \ Context Protocol (MCP), AI agent frameworks, or AI automation\n * Experience working on SaaS,\
+      \ hosting, cloud, or infrastructure platforms\n * Experience with GitHub Actions or similar CI/CD\
+      \ platforms\n * Experience optimizing application performance and large-scale systems\n * Passion\
+      \ for AI-assisted software engineering and continuous improvement\n   \n   \n   \n   \n\nWhat We\
+      \ Offer\n\n\n\n\n * Opportunity to work in a fast-growing international technology company\n * Professional\
+      \ and collaborative engineering environment\n * Remote-first work culture\n * Career growth and\
+      \ professional development opportunities\n * Opportunity to work with modern AI-native development\
+      \ workflows\n * Exposure to large-scale cloud infrastructure and global software products\n * Dynamic\
+      \ and innovation-driven company culture"
+    intent: job.posting
+    entities:
+    - type: role_kind
+      value: fullstack_engineer
+    - type: seniority
+      value: unstated
+    - type: sponsorship
+      value: unstated
+    - type: is_software_engineering_role
+      value: 'yes'
+    - type: arrangement
+      value: remote
+    - type: contract_type
+      value: unstated
+    - type: engagement
+      value: unstated
+    - type: technologies
+      start: 1628
+      end: 1638
+      value: PostgreSQL
+      normalized:
+        code: postgresql
+        kind: must
+        group: g1
+        years: null
+    - type: years_required
+      start: 2210
+      end: 2218
+      value: 4+ years
+      normalized:
+        max: null
+        min: 4
+    - type: technologies
+      start: 2303
+      end: 2313
+      value: JavaScript
+      normalized:
+        code: javascript
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 2318
+      end: 2328
+      value: TypeScript
+      normalized:
+        code: typescript
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 2359
+      end: 2366
+      value: Node.js
+      normalized:
+        code: nodejs
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 2371
+      end: 2377
+      value: NestJS
+      normalized:
+        code: nestjs
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 2404
+      end: 2409
+      value: React
+      normalized:
+        code: react
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 2414
+      end: 2421
+      value: Next.js
+      normalized:
+        code: nextjs
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 2450
+      end: 2460
+      value: Prisma ORM
+      normalized:
+        code: prisma
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 2474
+      end: 2479
+      value: MySQL
+      normalized:
+        code: mysql
+        kind: must
+        group: g1
+        years: null
+    - type: technologies
+      start: 2481
+      end: 2488
+      value: MongoDB
+      normalized:
+        code: mongodb
+        kind: must
+        group: g2
+        years: null
+    - type: technologies
+      start: 2489
+      end: 2494
+      value: Redis
+      normalized:
+        code: redis
+        kind: must
+        group: g2
+        years: null
+    - type: technologies
+      start: 2514
+      end: 2517
+      value: Git
+      normalized:
+        code: null
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 2519
+      end: 2525
+      value: Docker
+      normalized:
+        code: docker
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 2531
+      end: 2536
+      value: CI/CD
+      normalized:
+        code: ci_cd
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 2602
+      end: 2606
+      value: Jest
+      normalized:
+        code: jest
+        kind: must
+        group: null
+        years: null
+    - type: required_languages
+      start: 2925
+      end: 2932
+      value: English
+      normalized:
+        lang: en
+        level: fluent
+    - type: technologies
+      start: 3223
+      end: 3237
+      value: GitHub Actions
+      normalized:
+        code: github_actions
+        kind: nice
+        group: null
+        years: null
+    - type: openings
+      start: 3583
+      end: 3608
+      value: Remote-first work culture
+      normalized:
+        quote: Remote-first work culture
+        places: []
+        decidedBy: generator
+        timezones: []
+        confidence: sure
+        arrangements:
+        - remote
+        placeStrictness: unstated
+  - id: 01a23181-549c-739f-ae2f-01a40e8f6cc8
+    text: |-
+      title: Software Architect, description: A high-growth, well-funded Israeli-global startup operating at the forefront of AI and Digital Health, backed by premier investors and developing an advanced SaaS platform for the US healthcare ecosystem.
+
+
+      The company brings intelligence-grade data aggregation and artificial intelligence into clinical workflows building an AI-driven platform that unifies fragmented patient records into a comprehensive clinical profile and acts as a real-time clinical decision support system to assist physicians in optimal diagnosis and care delivery.
+
+
+      The engineering culture combines meaningful real-world impact with deep technical ownership and modern development practices.
+
+
+      Located in the Central District (adjacent to primary rail transit), operating on a highly flexible hybrid model with three days of remote work per week.
+
+
+      Role Description-
+
+       * Serve as the sole Chief / Principal Software Architect, reporting directly to the VP of R&D, holding end-to-end ownership over system architecture, technical design, and engineering standards across the entire R&D organization.
+       * Lead cross-organizational architectural initiatives spanning Python backend services, React interfaces, AWS cloud infrastructure, Kubernetes, and CI/CD pipelines.
+       * Bridge the gap between research and production by translating advanced Machine Learning and LLM capabilities into scalable, reliable, and compliant production-grade software systems.
+       * Spearhead the introduction and adoption of modern AI developer tooling and workflows across all engineering squads to elevate developer velocity, code quality, and architectural excellence.
+
+
+      Requirements-
+
+       * 8 years of proven hands-on experience in Backend or Full-Stack software development – Mandatory
+       * 3+ years of dedicated experience serving as a Software Architect – Mandatory
+       * Strong hands-on experience architecting and operating production systems on AWS Cloud – Mandatory
+       * Deep practical proficiency in Python, Go, or Node.js (willingness to work primarily in Python) – Mandatory
+       * Proven track record working within B2B / Enterprise SaaS companies – Mandatory
+       * Practical experience working with AI—either integrating AI-powered developer tools into engineering workflows or working hands-on with LLMs / ML models in software systems – Mandatory
+    intent: job.posting
+    entities:
+    - type: role_kind
+      value: software_architect
+    - type: seniority
+      value: principal
+    - type: sponsorship
+      value: unstated
+    - type: is_software_engineering_role
+      value: 'yes'
+    - type: arrangement
+      value: hybrid
+    - type: contract_type
+      value: unstated
+    - type: engagement
+      value: unstated
+    - type: openings
+      start: 711
+      end: 822
+      value: Located in the Central District (adjacent to primary rail transit), operating on a highly
+        flexible hybrid model
+      normalized:
+        quote: Located in the Central District (adjacent to primary rail transit), operating on a highly
+          flexible hybrid model
+        places:
+        - kind: city
+          name: Central District
+          cityId: 01a23181-f912-7308-8290-45fdbfdfc6ba
+          countryCode: IL
+        decidedBy: generator
+        timezones: []
+        confidence: sure
+        arrangements:
+        - hybrid
+        placeStrictness: label
+    - type: technologies
+      start: 1205
+      end: 1210
+      value: React
+      normalized:
+        code: react
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 1249
+      end: 1259
+      value: Kubernetes
+      normalized:
+        code: kubernetes
+        kind: must
+        group: null
+        years: null
+    - type: years_required
+      start: 1681
+      end: 1688
+      value: 8 years
+      normalized:
+        max: null
+        min: 8
+    - type: technologies
+      start: 1936
+      end: 1939
+      value: AWS
+      normalized:
+        code: aws
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 2048
+      end: 2054
+      value: Python
+      normalized:
+        code: python
+        kind: main
+        group: null
+        years: null
+  - id: 01a1e4aa-2acd-718f-8bc4-407723046012
+    text: |-
+      title: Senior ML Engineer (Remote), description: * Role Title: Senior ML Engineer (Remote)
+       * Role Type: Contractor (~15 hours per week)
+       * Location: Global, fully remote
+
+
+      We are looking for highly skilled Machine Learning Experts to contribute to an AI training project involving model development, training and inference systems, numerical computing, performance optimization, and Python.
+
+
+      The work involves creating, solving, reviewing, and validating challenging machine-learning engineering tasks. A representative task may require implementing or modifying a model, constructing a reproducible training or inference workflow, optimizing memory or throughput, debugging numerical or system-level failures, and verifying that the resulting implementation satisfies objective correctness and performance requirements.
+
+
+      This is a very coding heavy role. Candidates but have experience using coding agents with python in their workflow.
+
+
+      What You’ll Work On
+
+      1. Develop and validate machine-learning models, training pipelines, inference systems, and supporting infrastructure.
+
+      2. Implement model components, data pipelines, evaluation systems, and numerical methods.
+
+      3. Build reproducible programmatic workflows using Python and command-line tools.
+
+
+      Required Qualifications
+
+      1. A master’s degree or PhD in Computer Science, Machine Learning, Artificial Intelligence, Applied Mathematics, Statistics, Engineering, or a closely related quantitative discipline.
+
+      2. Strong professional or research experience in machine learning.
+
+      3. Practical proficiency with Python and coding agents.
+
+
+      Equivalent tools may also be considered when the candidate demonstrates directly relevant depth.
+
+      Experience at a well-established technology company, AI laboratory, research organization, or other recognized engineering environment is strongly preferred. Exceptional open-source or academic experience may also qualify.
+
+
+      Process
+
+      1. Apply to the role and complete the screening questions.
+
+      2. Complete an AI interview of approximately 30 minutes.
+
+      3. Complete the hiring manager review.
+
+
+      Compensation Structure
+
+      Compensation is output-based. Experts are paid per task that meets the project specifications. The time required to complete each task may vary depending on the expert’s experience and workflow.
+
+
+      Minimum submission requirements apply.
+
+
+      Start Timeline & Availability
+
+      1. We typically fill roles within 48 hours and are looking for experts who are ready to begin immediately. If selected, you will be expected to start your first task within 24–48 hours of completing onboarding.
+
+
+      What You’ll Do
+
+      1. Develop and validate machine-learning models, training pipelines, inference systems, and supporting infrastructure.
+
+      2. Implement model components, data pipelines, evaluation systems, and numerical methods.
+
+      3. Build reproducible programmatic workflows using Python and command-line tools.
+
+
+      Apply Now!
+    intent: job.posting
+    entities:
+    - type: role_kind
+      value: ml_engineer
+    - type: seniority
+      value: senior
+    - type: sponsorship
+      value: unstated
+    - type: is_software_engineering_role
+      value: 'yes'
+    - type: arrangement
+      value: remote
+    - type: contract_type
+      value: contract
+    - type: engagement
+      value: per_task
+    - type: openings
+      start: 140
+      end: 170
+      value: 'Location: Global, fully remote'
+      normalized:
+        quote: 'Location: Global, fully remote'
+        places:
+        - kind: worldwide
+        decidedBy: generator
+        timezones: []
+        confidence: sure
+        arrangements:
+        - remote
+        placeStrictness: label
+    - type: technologies
+      start: 1567
+      end: 1573
+      value: Python
+      normalized:
+        code: python
+        kind: main
+        group: null
+        years: null
+  - id: 01a23149-7299-75f2-86a6-d3d8a284647b
+    text: |-
+      title: Stage PFE 2027 – Backend Python / Data Engineering / Data Quality / IA appliquée | Projet SaaS, description: 🚀 Vous souhaitez contribuer au développement d’une véritable plateforme SaaS et travailler sur des problématiques concrètes de données, d’architecture logicielle et d’intelligence artificielle ?
+
+
+      Rejoignez FLOWS, un projet de plateforme logicielle qui ambitionne de devenir une référence dans le contrôle, la qualité et l’observabilité des données financières.
+
+
+      🌐 Le projet FLOWS
+
+      Les entreprises utilisent plusieurs ERP et applications pour gérer leurs opérations financières. Les données circulent entre ces systèmes, mais elles peuvent comporter des incohérences, des doublons, des erreurs de référentiel ou des anomalies métier difficiles à détecter.
+
+      FLOWS développe une plateforme transverse capable de collecter, normaliser, contrôler et analyser ces données, afin d'améliorer leur fiabilité et de sécuriser les processus financiers, notamment dans le contexte de la facturation électronique.
+
+      Après une première phase de développement du socle fonctionnel, nous préparons une nouvelle étape : l’industrialisation de la plateforme et son adaptation aux besoins du marché des PME.
+
+
+      💻 Les missions
+
+      Selon votre profil et vos compétences, vous pourrez contribuer à un ou plusieurs axes :
+
+
+      1. Backend Engineering – Python / FastAPI
+
+       * Développement et évolution des API.
+       * Conception des modèles de données et des services Backend.
+       * Travail sur PostgreSQL, SQLAlchemy et la persistance.
+       * Fiabilisation et évolution d'une architecture logicielle existante.
+
+
+      2. Data Engineering & Data Quality
+
+       * Conception de flux d'ingestion et de transformation de données.
+       * Normalisation de données provenant de plusieurs ERP.
+       * Développement de règles de contrôle et de détection d'anomalies.
+       * Traçabilité, historisation et qualité des données.
+
+
+      3. IA appliquée & automatisation
+
+       * Exploration de cas d'usage pertinents de l'IA dans l'environnement Data.
+       * Intégration éventuelle de services IA et de LLM.
+       * Automatisation de tâches techniques et d'analyse.
+       * Utilisation d'outils d'IA pour accélérer le développement, avec revue et validation humaine.
+
+
+      4. Qualité logicielle & tests
+
+       * Développement de tests automatisés avec Pytest.
+       * Tests d'intégration et de non-régression.
+       * Documentation technique et validation des évolutions.
+       * Contribution à la robustesse et à la maintenabilité de la plateforme.
+
+      Les missions seront adaptées aux compétences de chaque stagiaire. Nous recherchons des profils complémentaires, capables de travailler ensemble sur un produit commun.
+
+
+      🎯 Les profils recherchés
+
+      Nous recherchons des étudiants en dernière année d'école d'ingénieurs ou de formation supérieure en informatique, dans le cadre d'un stage de fin d'études (PFE).
+
+
+      Compétences et connaissances recherchées, selon les spécialités :
+
+
+       * Python, FastAPI, développement Backend.
+       * SQL, PostgreSQL, bases de données relationnelles.
+       * Data Engineering, ETL, pipelines de données.
+       * Data Quality, Data Management, contrôle et validation des données.
+       * API REST, architecture logicielle, modélisation.
+       * Pytest, tests automatisés, Git et GitHub.
+       * Intelligence artificielle, Machine Learning, LLM et automatisation.
+
+      Nous privilégions la qualité des compétences, la curiosité technique et la capacité à apprendre plutôt qu'une accumulation de technologies sur un CV.
+
+
+      🧠 Ce qui fera la différence
+       * Vous savez comprendre un code existant et contribuer à le faire évoluer.
+       * Vous aimez résoudre des problèmes techniques et fonctionnels concrets.
+       * Vous avez une bonne compréhension des données et de leur structuration.
+       * Vous êtes rigoureux(se), autonome et capable de documenter votre travail.
+       * Vous savez utiliser les outils d'IA pour développer plus efficacement, tout en comprenant, testant et validant le code produit.
+       * Vous appréciez le travail en équipe et les environnements où il faut construire, expérimenter et progresser.
+
+
+      📍 Conditions du stage
+       * Type : Stage PFE conventionné.
+       * Démarrage : janvier / février 2027.
+       * Organisation : 100 % à distance (remote).
+       * Rémunération : stage non rémunéré.
+       * Localisation : Maroc – stage réalisé intégralement à distance.
+
+      Une possibilité de recrutement ultérieur pourra être envisagée en fonction des résultats du stage, des besoins de FLOWS et de ses perspectives de développement. Elle ne constitue toutefois pas un engagement ni une garantie.
+
+
+      📩 Candidature
+
+      Vous souhaitez participer à un projet technologique ambitieux, travailler sur un produit concret et développer vos compétences dans les domaines du Backend, de la Data et de l'IA ?
+
+      Envoyez votre CV accompagné de quelques lignes présentant vos compétences, vos réalisations techniques et votre disponibilité.
+
+      Contact : en message privé LinkedIn.
+
+
+      #StagePFE #PFE2027 #Python #FastAPI #BackendDevelopment #DataEngineering #DataQuality #PostgreSQL #ArtificialIntelligence #MachineLearning #LLM #SoftwareEngineering #FinTech #SaaS #FLOWS
+    intent: job.posting
+    entities:
+    - type: role_kind
+      value: backend_engineer
+    - type: seniority
+      value: junior
+    - type: sponsorship
+      value: unstated
+    - type: is_software_engineering_role
+      value: 'yes'
+    - type: arrangement
+      value: remote
+    - type: contract_type
+      value: internship
+    - type: engagement
+      value: unstated
+    - type: technologies
+      start: 1484
+      end: 1494
+      value: SQLAlchemy
+      normalized:
+        code: null
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 2871
+      end: 2877
+      value: Python
+      normalized:
+        code: python
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 2879
+      end: 2886
+      value: FastAPI
+      normalized:
+        code: fastapi
+        kind: main
+        group: null
+        years: null
+    - type: technologies
+      start: 2919
+      end: 2929
+      value: PostgreSQL
+      normalized:
+        code: postgresql
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 2985
+      end: 2988
+      value: ETL
+      normalized:
+        code: data_pipeline
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 3137
+      end: 3143
+      value: Pytest
+      normalized:
+        code: null
+        kind: must
+        group: null
+        years: null
+    - type: technologies
+      start: 3164
+      end: 3167
+      value: Git
+      normalized:
+        code: null
+        kind: must
+        group: null
+        years: null
+    - type: openings
+      start: 4159
+      end: 4221
+      value: 'Localisation : Maroc – stage réalisé intégralement à distance.'
+      normalized:
+        quote: 'Localisation : Maroc – stage réalisé intégralement à distance.'
+        places:
+        - code: MA
+          kind: country
+        decidedBy: generator
+        timezones: []
+        confidence: sure
+        arrangements:
+        - remote
+        placeStrictness: label
+

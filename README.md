@@ -172,6 +172,12 @@ DATABASE_HOST=localhost uv run alembic upgrade head
 DATABASE_HOST=localhost DUCKLING_URL=http://localhost:8000 uv run start
 ```
 
+Document use cases can also use a sentence-encoder classifier (`BAAI/bge-small-en-v1.5`, about 130 MB, pinned by revision). Download it once; training and inference never reach the network:
+
+```bash
+uv run python -m app.classification.encoder download   # → models/encoders/bge-small-en-v1.5/
+```
+
 `.env` points at the Docker service names (`postgres`, `duckling`); on the host, override them with `localhost` as shown. The FastText model is pinned by SHA-256 in the `Dockerfile`; `models/`, `artifacts/` and `packages/` are git-ignored.
 
 > **Apple Silicon:** `fasttext-numpy2-wheel` has no prebuilt macOS arm64 wheel, so `uv sync` compiles it. Install the Xcode Command Line Tools first (`xcode-select --install`).
@@ -186,6 +192,30 @@ curl -s localhost:3000/v1/training/reservation_management:<version>   # poll sta
 curl -s 'localhost:3000/v1/metrics?model=reservation_management:<version>'
 curl -s 'localhost:3000/v1/parse?model=reservation_management' ...    # bare name = active version
 ```
+
+## Studio UI
+
+A read-only web UI (Data, Config and Models views) is served at `/ui`; `GET /` redirects there.
+
+- **Production** (Docker image, which builds `ui/` into `ui/dist`): `http://localhost:3000/ui/`.
+- **Development:** `uv run start` (API on port 3000), then `cd ui && npm install && npm run dev` and open `http://localhost:5173/ui/`. The Vite dev server proxies `/v1`, `/health` and `/ready` to `localhost:3000`.
+- Locally without Docker, run `cd ui && npm run build` once so the API serves `ui/dist` (setting `UI_DIST_DIR`, default `ui/dist`). Without a build, `/ui` is not mounted.
+
+The Studio fills the window: a top bar (use-case switcher, Data · Config · Models tabs, language and split toggles on the Data view, the active model), then resizable side panels. Drag a panel edge, or focus it and use ←/→, to resize it; the arrow button collapses it. Sizes are remembered per view.
+
+**Data view.** Utterances are paged, searched and filtered **on the server**. Page sizes are 25, 50, 100 and 200. The sidebar's intent and entity counts, and the counts in the dropdowns, show what clicking that value would return given the other filters. Issue totals and file-level issues always cover the whole file. The state lives in the URL, so a link reproduces the view:
+
+| Param | Meaning |
+|---|---|
+| `lang`, `split` | language and `train` / `eval` |
+| `q` | text or id contains (case-insensitive); matches are highlighted |
+| `intent`, `entity`, `role`, `label` | exact values; combined with AND |
+| `issues` | `any`, `error` or `warning` |
+| `page`, `size` | page number (a page past the end shows the last page) and page size |
+
+Keyboard: `/` focuses the search; `[` and `]` go to the previous and next page (ignored while typing).
+
+**Bundle check.** The views load lazily, and Recharts only with Models. After `npm run build`, `node scripts/check-bundle.mjs` (from `ui/`) fails if the entry chunk contains Recharts or exceeds 400 KB.
 
 ## API
 
@@ -210,6 +240,10 @@ Every endpoint that takes a model uses the Docker-style reference **`<use_case>[
 | `GET /v1/models`                      | models     | Every servable model: `model`, `use_case`, `version`, `active`, `loaded`; active first, then newest                                                 | 200, 503           |
 | `GET /v1/metrics?model=`              | models     | `{model, evaluation, evaluated_at, training}` of a version                                                                                          | 200, 404, 422, 503 |
 | `GET /v1/use-cases`                   | training   | Registered use cases: `ontology_version`, `languages`, `datasets`, `trainable_languages`, `models`; invalid folders with `valid: false` and `error` | 200                |
+| `GET /v1/use-cases/{name}`            | studio     | Ontology, revision and dataset availability of one use case                                                                                         | 200, 404           |
+| `GET /v1/use-cases/{name}/datasets/{lang}/{split}` | studio | One page of a dataset: `offset`, `limit` (1–200, default 50), filters `q`, `intent`, `entity`, `role`, `label`, `issues`; returns `examples` (each with its `issues`), `total`, `total_all`, `facets`, `issue_totals`, `file_issues`, `revision` | 200, 404, 422      |
+| `GET /v1/use-cases/{name}/versions`   | studio     | Versions of a use case from job records and artifacts, newest first                                                                                 | 200, 404           |
+| `GET /v1/models/{model}/training`     | studio     | Training record (`training.json`) of a version                                                                                                      | 200, 404, 422      |
 | `POST /v1/training`                   | training   | Queue training; `202` with the model reference                                                                                                      | 202, 404, 409, 422 |
 | `GET /v1/training/{model}`            | training   | Job status of `<use_case>:<version>`                                                                                                                | 200, 404, 422      |
 | `POST /v1/evaluate?model=&calibrate=` | evaluation | Run the end-to-end evaluation of a version now (synchronous)                                                                                        | 200, 404, 422      |
@@ -241,7 +275,7 @@ Body: `text` (1–10,000 characters, not blank), `reference_time` (ISO 8601 **wi
 ```
 
 - **Reuse:** the inputs are fingerprinted (SHA-256 of `def.yaml` and the selected `train.yaml` files). If a trained version or a queued/running job has the same fingerprint, no job is created and that model is returned with `reused: true`, even if another version was requested. Eval data never creates a version.
-- **Errors:** `404` unknown use case or missing dataset · `422` invalid ontology, dataset, language or version · `409` the version is already bound to different inputs.
+- **Errors:** `404` unknown use case or missing dataset · `422` invalid ontology, dataset, language or version, or a document use case (not trainable here yet; `GET /v1/use-cases` lists it with no trainable languages) · `409` the version is already bound to different inputs.
 - **Lifecycle** (`GET /v1/training/{model}`): `status` goes `queued` → `training` → `succeeded` (or `failed` with `error`). As soon as training succeeds the model is **served** (no restart) and its **evaluation is triggered asynchronously** on a separate worker, so the next training never waits for it. `evaluation.status` goes `pending` → `running` → `succeeded` / `failed`, with `started_at`, `finished_at` and `error`. A failed evaluation (e.g. Duckling down) does not fail the job.
 - **Persistence:** job records live in `artifacts/.jobs/<use_case>/<version>.json` and survive restarts. At startup, interrupted training is marked `failed` (`interrupted`) and unfinished evaluations are queued again.
 
@@ -323,12 +357,16 @@ uses_cases/reservation_management/
   en/train.yaml      annotated training set
   en/eval.yaml       annotated evaluation set
   fr/…
+  dictionaries/      optional files referenced by def.yaml (document use cases: dictionaries, keyword rules)
 ```
+
+A use case is either a **message** use case (short utterances: intent, entities, slots) or a **document** use case (long texts such as job postings), which `def.yaml` declares with a `segments:` section. Everything specific to a use case lives in its folder; the engine code under `src/app` names no use case.
 
 | Use case                      | Languages  | Intents                                                                                                                                                                      | Highlights                                                                                                  |
 | ----------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `reservation_management` (v4) | `en`, `fr` | `reservation.create`, `.check_in`, `.modify`, `.cancel`, `.status`, `.availability`, `policy.inquiry`, `policy.cancellation`, `feedback.submit`, `feedback.inquiry` + `none` | role slots (`previous_value` / `new_value`), labels `policy_topic`, `feedback_rating`, `modification_field` |
 | `complaint_management` (v1)   | `en`       | `complaint.submit` + `none`                                                                                                                                                  | free-text slots (`happened_at`, `location`, `feedback`…), `complaint_type` status dictionary                |
+| `job_description` (v1)        | `en`       | `job.posting` + `none`                                                                                                                                                       | document use case: line segments, labels `role_kind`, `seniority`, `sponsorship`, a `skills` dictionary and title keyword rules. Declared and validated; not trainable through `POST /v1/training` yet, and its dataset is still to be built in the standard format |
 
 Datasets declare a fixed `reference_time` and timezone, so expected values for relative dates stay correct over time. Annotated values come in three kinds:
 
@@ -345,7 +383,8 @@ How to annotate: [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md
 ```text
 src/app/          the application (layers, API, training, inference): see ARCHITECTURE.md §8
 src/settings/     pydantic-settings configuration
-uses_cases/       registered use cases: def.yaml + <lang>/{train,eval}.yaml
+ui/               Studio UI (Vite + React), built into ui/dist and served at /ui
+uses_cases/       registered use cases: def.yaml + <lang>/{train,eval}.yaml (+ dictionaries/)
 migrations/       Alembic: baseline, dataset versions, model registry
 tests/unit/       fast tests, run by default
 tests/integration/  need docker compose services (marker `integration`)

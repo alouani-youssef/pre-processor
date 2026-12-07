@@ -1,6 +1,6 @@
 dataset:
   name: reservation_management_train_ar
-  version: '1.4'
+  version: '1.5'
   language: ar
   domain: reservation_management
   entity_schema:
@@ -11473,3 +11473,648 @@ dataset:
       start: 69
       end: 80
       normalized: 4
+  - id: ARX001
+    intent: reservation.create
+    text: عافاكم حجزو لينا طابلة لستة ديال الناس نهار 12 ديسمبر مع 7 وربع د العشية باسم مايا تشين، البريد maya@example.com. بغينا بلاصة هادئة.
+    entities:
+    - type: party_size
+      value: ستة
+      start: 24
+      end: 27
+      normalized: 6
+    - type: booking_date
+      value: 12 ديسمبر
+      start: 44
+      end: 53
+      normalized: '2026-12-12'
+    - type: booking_time
+      value: 7 وربع د العشية
+      start: 57
+      end: 72
+      normalized: '19:15'
+    - type: customer_name
+      value: مايا تشين
+      start: 78
+      end: 87
+    - type: email
+      value: maya@example.com
+      start: 96
+      end: 112
+    - type: special_request
+      value: بلاصة هادئة
+      start: 120
+      end: 131
+  - id: ARX002
+    intent: reservation.create
+    text: ممكن تحجزو ليا طابلة لثلاثة الثلاثاء الجاي مع 8 د الليل؟ أنا نوح ريد، هاتفي 0612345678.
+    entities:
+    - type: party_size
+      value: ثلاثة
+      start: 22
+      end: 27
+      normalized: 3
+    - type: booking_date
+      value: الثلاثاء الجاي
+      start: 28
+      end: 42
+      normalized: '2026-12-08'
+    - type: booking_time
+      value: 8 د الليل
+      start: 46
+      end: 55
+      normalized: '20:00'
+    - type: customer_name
+      value: نوح ريد
+      start: 61
+      end: 68
+    - type: phone
+      value: 0612345678
+      start: 76
+      end: 86
+  - id: ARX003
+    intent: reservation.create
+    text: خاصنا طابلة لعشرة نهار 20 ديسمبر مع 6 ونص د العشية، وتكون مناسبة لكرسي متحرك. الاسم بريا داس، priya@example.org.
+    entities:
+    - type: party_size
+      value: عشرة
+      start: 13
+      end: 17
+      normalized: 10
+    - type: booking_date
+      value: 20 ديسمبر
+      start: 23
+      end: 32
+      normalized: '2026-12-20'
+    - type: booking_time
+      value: 6 ونص د العشية
+      start: 36
+      end: 50
+      normalized: '18:30'
+    - type: special_request
+      value: مناسبة لكرسي متحرك
+      start: 58
+      end: 76
+    - type: customer_name
+      value: بريا داس
+      start: 84
+      end: 92
+    - type: email
+      value: priya@example.org
+      start: 94
+      end: 111
+  - id: ARX004
+    intent: reservation.create
+    text: واش ممكن طابلة لجوج هاد الأحد مع 5 و45؟ الحجز باسم روز.
+    entities:
+    - type: party_size
+      value: جوج
+      start: 16
+      end: 19
+      normalized: 2
+    - type: booking_date
+      value: هاد الأحد
+      start: 20
+      end: 29
+      normalized: '2026-12-06'
+    - type: booking_time
+      value: 5 و45
+      start: 33
+      end: 38
+    - type: customer_name
+      value: روز
+      start: 51
+      end: 54
+  - id: ARX005
+    intent: reservation.check_in
+    text: وصلنا بكري شوية للحجز QZ-4817، حنا خمسة وباسم مورغان لي.
+    entities:
+    - type: booking_reference
+      value: QZ-4817
+      start: 22
+      end: 29
+    - type: party_size
+      value: خمسة
+      start: 35
+      end: 39
+      normalized: 5
+    - type: customer_name
+      value: مورغان لي
+      start: 46
+      end: 55
+  - id: ARX006
+    intent: reservation.check_in
+    text: رانا هنا على طابلة 8 ونص باسم سمير، وغادي نتأخرو شي خمسة عشر دقيقة.
+    entities:
+    - type: booking_time
+      value: 8 ونص
+      start: 19
+      end: 24
+      normalized: '20:30'
+    - type: customer_name
+      value: سمير
+      start: 30
+      end: 34
+    - type: special_request
+      value: نتأخرو شي خمسة عشر دقيقة
+      start: 42
+      end: 66
+  - id: ARX007
+    intent: reservation.check_in
+    text: جينا دابا للحجز اللي باسم غريس؛ كود التأكيد هو R-20499.
+    entities:
+    - type: customer_name
+      value: غريس
+      start: 26
+      end: 30
+    - type: booking_reference
+      value: R-20499
+      start: 47
+      end: 54
+  - id: ARX008
+    intent: reservation.check_in
+    text: حنا ربعة ووصلنا للحجز ديال 7 د الليل باسم إلينا رويز.
+    entities:
+    - type: party_size
+      value: ربعة
+      start: 4
+      end: 8
+      normalized: 4
+    - type: booking_time
+      value: 7 د الليل
+      start: 27
+      end: 36
+      normalized: '19:00'
+    - type: customer_name
+      value: إلينا رويز
+      start: 42
+      end: 52
+  - id: ARX009
+    intent: reservation.modify
+    text: بالنسبة للحجز MZ-701، بدلوا العدد من 4 حتى ل6؛ الساعة تبقى كيف ما هي.
+    entities:
+    - type: booking_reference
+      value: MZ-701
+      start: 14
+      end: 20
+    - type: previous_value
+      value: '4'
+      start: 37
+      end: 38
+      normalized: 4
+    - type: new_value
+      value: '6'
+      start: 44
+      end: 45
+      normalized: 6
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+  - id: ARX010
+    intent: reservation.modify
+    text: غلطت فنهار الحجز A-552، درتو الخميس ولكن بغيت الجمعة، ونفس الساعة 7 ونص د الليل.
+    entities:
+    - type: booking_reference
+      value: A-552
+      start: 17
+      end: 22
+    - type: previous_value
+      value: الخميس
+      start: 29
+      end: 35
+    - type: new_value
+      value: الجمعة
+      start: 46
+      end: 52
+    - type: booking_time
+      value: 7 ونص د الليل
+      start: 66
+      end: 79
+      normalized: '19:30'
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+  - id: ARX011
+    intent: reservation.modify
+    text: بدلوا الإيميل فالحجز RQ-880 من old@example.com لـ new@example.com عافاكم.
+    entities:
+    - type: booking_reference
+      value: RQ-880
+      start: 21
+      end: 27
+    - type: previous_value
+      value: old@example.com
+      start: 31
+      end: 46
+    - type: new_value
+      value: new@example.com
+      start: 50
+      end: 65
+    - type: modification_field
+      value: email
+      annotation_kind: label
+      normalized: email
+  - id: ARX012
+    intent: reservation.modify
+    text: للحجز 71934، بغيت نبدل الساعة من 6 د العشية لـ 8 د الليل، التاريخ يبقى كيف ما هو.
+    entities:
+    - type: booking_reference
+      value: '71934'
+      start: 6
+      end: 11
+    - type: previous_value
+      value: 6 د العشية
+      start: 33
+      end: 43
+      normalized: '18:00'
+    - type: new_value
+      value: 8 د الليل
+      start: 47
+      end: 56
+      normalized: '20:00'
+    - type: modification_field
+      value: booking_time
+      annotation_kind: label
+      normalized: booking_time
+  - id: ARX013
+    intent: reservation.cancel
+    text: لغيو ليا المرجع BK-39102، التران توقف وما غاديش نقدروا نجيوا للعشا.
+    entities:
+    - type: booking_reference
+      value: BK-39102
+      start: 16
+      end: 24
+    - type: cancellation_reason
+      value: التران توقف وما غاديش نقدروا نجيوا للعشا
+      start: 26
+      end: 66
+  - id: ARX014
+    intent: reservation.cancel
+    text: بغيت نلغي طابلة الليلة باسم بيتر. ولدي مريض.
+    entities:
+    - type: booking_date
+      value: الليلة
+      start: 16
+      end: 22
+      normalized: '2026-11-30'
+    - type: customer_name
+      value: بيتر
+      start: 28
+      end: 32
+    - type: cancellation_reason
+      value: ولدي مريض
+      start: 34
+      end: 43
+  - id: ARX015
+    intent: reservation.cancel
+    text: ما غاديش نجيوا غدا بالليل للحجز ديال 2، عافاكم لغيوه. الرقم 803114.
+    entities:
+    - type: booking_date
+      value: غدا بالليل
+      start: 15
+      end: 25
+      normalized: '2026-12-01'
+    - type: party_size
+      value: '2'
+      start: 37
+      end: 38
+      normalized: 2
+    - type: booking_reference
+      value: '803114'
+      start: 60
+      end: 66
+  - id: ARX016
+    intent: reservation.cancel
+    text: لغيو الحجز باسم أليكس نهار 9 ديسمبر، تبدلات لينا الخطط.
+    entities:
+    - type: customer_name
+      value: أليكس
+      start: 16
+      end: 21
+    - type: booking_date
+      value: 9 ديسمبر
+      start: 27
+      end: 35
+      normalized: '2026-12-09'
+    - type: cancellation_reason
+      value: تبدلات لينا الخطط
+      start: 37
+      end: 54
+  - id: ARX017
+    intent: reservation.status
+    text: واش الحجز ST-550 باقي فليستة الانتظار ولا تأكد؟ الرسالة اللي وصلاتني ما واضحةش.
+    entities:
+    - type: booking_reference
+      value: ST-550
+      start: 10
+      end: 16
+    - type: reservation_status
+      value: فليستة الانتظار
+      start: 22
+      end: 37
+      normalized: waitlisted
+    - type: reservation_status
+      value: تأكد
+      start: 42
+      end: 46
+      normalized: confirmed
+  - id: ARX018
+    intent: reservation.status
+    text: ما وصلني حتى تأكيد على الطابلة اللي طلبت البارح. واش الطلب باقي معلق؟
+    entities:
+    - type: reservation_status
+      value: ما وصلني حتى تأكيد
+      start: 0
+      end: 18
+      normalized: confirmation_missing
+    - type: booking_date
+      value: البارح
+      start: 41
+      end: 47
+      normalized: '2026-11-29'
+    - type: reservation_status
+      value: معلق
+      start: 64
+      end: 68
+      normalized: pending
+  - id: ARX019
+    intent: reservation.status
+    text: تقدرو تشوفو واش الحجز 49108 ملغي؟ كنت غير طلبت نبدل فيه.
+    entities:
+    - type: booking_reference
+      value: '49108'
+      start: 22
+      end: 27
+    - type: reservation_status
+      value: ملغي
+      start: 28
+      end: 32
+      normalized: cancelled
+  - id: ARX020
+    intent: reservation.status
+    text: تأكدو ليا من الحجز ديالي لجوج مع 7 د الليل اليوم باسم جيمي.
+    entities:
+    - type: party_size
+      value: جوج
+      start: 26
+      end: 29
+      normalized: 2
+    - type: booking_time
+      value: 7 د الليل
+      start: 33
+      end: 42
+      normalized: '19:00'
+    - type: booking_date
+      value: اليوم
+      start: 43
+      end: 48
+      normalized: '2026-11-30'
+    - type: customer_name
+      value: جيمي
+      start: 54
+      end: 58
+  - id: ARX021
+    intent: reservation.availability
+    text: واش كاينة بلاصة لتسعة نهار 18 ديسمبر قرابة 7 د الليل؟ نفضلو نجلسو لداخل.
+    entities:
+    - type: party_size
+      value: تسعة
+      start: 17
+      end: 21
+      normalized: 9
+    - type: booking_date
+      value: 18 ديسمبر
+      start: 27
+      end: 36
+      normalized: '2026-12-18'
+    - type: booking_time
+      value: قرابة 7 د الليل
+      start: 37
+      end: 52
+      normalized: '19:00'
+  - id: ARX022
+    intent: reservation.availability
+    text: الساعة ما مهمةش لينا، واش كاينة طابلة ل4 غدا؟
+    entities:
+    - type: party_size
+      value: '4'
+      start: 39
+      end: 40
+      normalized: 4
+    - type: booking_date
+      value: غدا
+      start: 41
+      end: 44
+      normalized: '2026-12-01'
+  - id: ARX023
+    intent: reservation.availability
+    text: كاين شي بلاصة الويكاند الجاي لجوج، والأفضل من بعد 8 د الليل؟
+    entities:
+    - type: booking_date
+      value: الويكاند الجاي
+      start: 14
+      end: 28
+    - type: party_size
+      value: جوج
+      start: 30
+      end: 33
+      normalized: 2
+    - type: booking_time
+      value: من بعد 8 د الليل
+      start: 43
+      end: 59
+  - id: ARX024
+    intent: reservation.availability
+    text: واش ممكن تحجزو ل14 شخص نهار 31 ديسمبر؟ الغدا ولا العشا بجوج مناسبين.
+    entities:
+    - type: party_size
+      value: '14'
+      start: 16
+      end: 18
+      normalized: 14
+    - type: booking_date
+      value: 31 ديسمبر
+      start: 28
+      end: 37
+      normalized: '2026-12-31'
+  - id: ARX025
+    intent: policy.inquiry
+    text: واحد من الضياف عندو حساسية قوية للكاوكاو. واش المطبخ يقدر يراعي هاد الشي؟
+    entities:
+    - type: policy_topic
+      value: allergies
+      annotation_kind: label
+      normalized: allergies
+  - id: ARX026
+    intent: policy.inquiry
+    text: واش كاين الباركينغ قريب وكتردو المصاريف للزبناء؟
+    entities:
+    - type: policy_topic
+      value: parking
+      annotation_kind: label
+      normalized: parking
+  - id: ARX027
+    intent: policy.inquiry
+    text: واش مسموح للحيوانات المساعدة يدخلو لقاعة المطعم؟
+    entities:
+    - type: policy_topic
+      value: service_animals
+      annotation_kind: label
+      normalized: service_animals
+  - id: ARX028
+    intent: policy.inquiry
+    text: واش الدراري يقدرو يطلبو من مينو الأطفال؟
+    entities:
+    - type: policy_topic
+      value: kids_menu
+      annotation_kind: label
+      normalized: kids_menu
+  - id: ARX029
+    intent: policy.cancellation
+    text: إلا لغينا حجز مجموعة كبيرة قبل بجوج أيام، واش العربون كيرجع؟
+    entities:
+    - type: policy_topic
+      value: large_group_cancellation
+      annotation_kind: label
+      normalized: large_group_cancellation
+    - type: policy_topic
+      value: deposit_refund
+      annotation_kind: label
+      normalized: deposit_refund
+  - id: ARX030
+    intent: policy.cancellation
+    text: شنو المصاريف إلا نص المجموعة لغات نهار الموعد؟
+    entities:
+    - type: policy_topic
+      value: partial_cancellation_fee
+      annotation_kind: label
+      normalized: partial_cancellation_fee
+    - type: policy_topic
+      value: same_day_cancellation
+      annotation_kind: label
+      normalized: same_day_cancellation
+  - id: ARX031
+    intent: policy.cancellation
+    text: من بعد ما نلغي الحجز، شحال كتاخد مدة باش يرجع مبلغ الضمان ديال البطاقة؟
+    entities:
+    - type: policy_topic
+      value: credit_card_hold
+      annotation_kind: label
+      normalized: credit_card_hold
+    - type: policy_topic
+      value: refund_processing_time
+      annotation_kind: label
+      normalized: refund_processing_time
+  - id: ARX032
+    intent: policy.cancellation
+    text: إلا تسد المطعم بسبب الجو، واش كيرجعو الفلوس ولا كيعطيو رصيد؟
+    entities:
+    - type: policy_topic
+      value: weather_cancellation
+      annotation_kind: label
+      normalized: weather_cancellation
+    - type: policy_topic
+      value: refund_policy
+      annotation_kind: label
+      normalized: refund_policy
+  - id: ARX033
+    intent: feedback.submit
+    text: المضيف لقى الحجز بسرعة ولكن الماكلة وصلات باردة. نعطيكم 2/5.
+    entities:
+    - type: feedback_text
+      value: الماكلة وصلات باردة
+      start: 28
+      end: 47
+    - type: stated_rating
+      value: 2/5
+      start: 56
+      end: 59
+      normalized:
+        value: 2
+        scale: 5
+    - type: feedback_rating
+      value: '2'
+      annotation_kind: label
+      normalized: '2'
+  - id: ARX034
+    intent: feedback.submit
+    text: كانت ليلة زوينة البارح، والسيرفور انتبه للحساسية ديالي وسول على كل طبق.
+    entities:
+    - type: booking_date
+      value: البارح
+      start: 16
+      end: 22
+      normalized: '2026-11-29'
+    - type: feedback_text
+      value: السيرفور انتبه للحساسية ديالي وسول على كل طبق
+      start: 25
+      end: 70
+  - id: ARX035
+    intent: feedback.submit
+    text: التسنا طول بزاف على اللي قالو لينا وما خبرنا حتى واحد. الزيارة كانت متعبة.
+    entities:
+    - type: feedback_text
+      value: التسنا طول بزاف على اللي قالو لينا وما خبرنا حتى واحد
+      start: 0
+      end: 53
+  - id: ARX036
+    intent: feedback.submit
+    text: كلشي كان ممتاز من الجلوس حتى للحلوى؛ نعطيكم خمسة نجوم.
+    entities:
+    - type: feedback_text
+      value: كلشي كان ممتاز من الجلوس حتى للحلوى
+      start: 0
+      end: 35
+    - type: stated_rating
+      value: خمسة نجوم
+      start: 44
+      end: 53
+      normalized:
+        value: 5
+        scale: 5
+    - type: feedback_rating
+      value: '5'
+      annotation_kind: label
+      normalized: '5'
+  - id: ARX037
+    intent: feedback.inquiry
+    text: صيفطت ملاحظاتي من بعد الزيارة ديالي الأسبوع اللي فات وما جاوبني حد. واش تسجلات؟
+    entities: []
+  - id: ARX038
+    intent: feedback.inquiry
+    text: فين نقدر نشوف الجواب على الرأي اللي صيفطت تحت الرقم FB-901؟
+    entities:
+    - type: booking_reference
+      value: FB-901
+      start: 52
+      end: 58
+  - id: ARX039
+    intent: feedback.inquiry
+    text: بغيت غير نتأكد واش توصلتو بالتعليق ديالي على طول الانتظار.
+    entities: []
+  - id: ARX040
+    intent: feedback.inquiry
+    text: خليت تقييم البارح. واش شي حد جاوب عليه؟
+    entities:
+    - type: booking_date
+      value: البارح
+      start: 11
+      end: 17
+      normalized: '2026-11-29'
+  - id: ARX041
+    intent: none
+    text: واش متحف الفن محلول نهار الاثنين؟
+    entities: []
+  - id: ARX042
+    intent: none
+    text: شكراً على الاتجاهات، لقيت المدخل.
+    entities: []
+  - id: ARX043
+    intent: none
+    text: شنو الطقس غدا فكازا؟
+    entities: []
+  - id: ARX044
+    intent: none
+    text: كنقارن بين حواسيب محمولة وباغي نصيحة.
+    entities: []

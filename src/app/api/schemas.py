@@ -28,6 +28,8 @@ from app.core.contracts import Token as TokenContract
 from app.language.capabilities import Capability
 
 MAX_TEXT_LENGTH = 10_000
+# Parsed texts include long documents (job postings reach ~25k characters).
+MAX_PARSE_TEXT_LENGTH = 50_000
 
 
 class _Schema(BaseModel):
@@ -134,12 +136,14 @@ class ParseOptionsSchema(_Schema):
 
 
 class ParseRequest(_Schema):
-    """Parse input. The language is always detected, so it is not part of the request."""
+    """Parse input. The language is always detected, so it is not part of the request.
+    `fields` carries a document use case's extra inputs (its `input_fields`)."""
 
-    text: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
+    text: str = Field(min_length=1, max_length=MAX_PARSE_TEXT_LENGTH)
     reference_time: AwareDatetime
     timezone: str
     options: ParseOptionsSchema = Field(default_factory=ParseOptionsSchema)
+    fields: dict[str, str] = Field(default_factory=dict)
 
     _check_timezone = field_validator("timezone")(validate_timezone)
 
@@ -160,6 +164,7 @@ class ParseRequest(_Schema):
                 include_slots=self.options.include_slots,
                 include_intents=self.options.include_intents,
             ),
+            fields=self.fields,
         )
 
 
@@ -274,8 +279,7 @@ def _to_intent_schema(candidate: IntentCandidate) -> ParseIntentSchema:
 
 class ModelInfo(_Schema):
     model: str = Field(
-        description="`<use_case>:<version>`, usable as `?model=` on `/v1/parse` and "
-        "`/v1/metrics`"
+        description="`<use_case>:<version>`, usable as `?model=` on `/v1/parse` and `/v1/metrics`"
     )
     use_case: str
     version: str
@@ -334,6 +338,7 @@ class UseCaseInfo(_Schema):
     name: str
     valid: bool
     error: str | None = None
+    error_message: str | None = None
     ontology_version: int | None = None
     languages: list[str] = Field(default_factory=list)
     datasets: dict[str, dict[str, bool]] = Field(default_factory=dict)
@@ -343,6 +348,100 @@ class UseCaseInfo(_Schema):
 
 class UseCasesResponse(_Schema):
     use_cases: list[UseCaseInfo]
+
+
+class UseCaseDetailResponse(_Schema):
+    name: str
+    ontology_version: int
+    revision: str = Field(description="SHA-256 of the use case's `def.yaml`")
+    ontology: dict[str, Any]
+    datasets: dict[str, dict[str, bool]]
+
+
+class StudioSpan(_Schema):
+    type: str
+    value: str
+    start: int
+    end: int
+    normalized: Any = None
+    role: str | None = None
+    invalid: bool = Field(
+        default=False, description="True when the offsets do not select exactly `value`"
+    )
+
+
+class StudioLabel(_Schema):
+    type: str
+    value: str
+    normalized: Any = None
+
+
+class StudioExample(_Schema):
+    id: str
+    text: str
+    intent: str
+    spans: list[StudioSpan]
+    labels: list[StudioLabel]
+
+
+class StudioIssue(_Schema):
+    severity: Literal["error", "warning"]
+    code: str
+    example_id: str | None
+    message: str
+
+
+class StudioPageExample(StudioExample):
+    issues: list[StudioIssue] = Field(description="Validation issues whose id is this example's")
+
+
+class DatasetFacets(_Schema):
+    """Example counts per value, each over every filter except its own dimension."""
+
+    intents: dict[str, int]
+    entities: dict[str, int]
+    roles: dict[str, int]
+    labels: dict[str, int]
+    issues: dict[str, int] = Field(description="`any`, `error` and `warning` example counts")
+
+
+class DatasetResponse(_Schema):
+    use_case: str
+    language: str
+    split: Literal["train", "eval"]
+    header: dict[str, Any] = Field(description="The `dataset` mapping without `examples`")
+    examples: list[StudioPageExample] = Field(description="The requested page, in file order")
+    total: int = Field(description="Examples matching the filters")
+    total_all: int = Field(description="Examples in the file")
+    offset: int
+    limit: int
+    facets: DatasetFacets
+    issue_totals: dict[str, int] = Field(description="`error` / `warning` issues in the file")
+    file_issues: list[StudioIssue] = Field(
+        description="Issues with no example id, or an id matching no example in the file"
+    )
+    revision: str = Field(description="SHA-256 of the dataset file")
+
+
+class VersionInfo(_Schema):
+    model: str = Field(examples=["reservation_management:v1.0.0"])
+    version: str
+    status: str | None = Field(description="Training job status; null without a job record")
+    error: str | None
+    submitted_at: str | None
+    started_at: str | None
+    finished_at: str | None
+    evaluation: EvaluationStatusSchema | None
+    has_artifacts: bool = Field(description="The version's artifact folder exists")
+    has_training_record: bool = Field(description="`training.json` exists")
+    has_evaluation: bool = Field(description="`evaluation.json` exists")
+    active: bool | None = Field(description="Null when no model store is running")
+    loaded: bool | None = Field(description="Null when no model store is running")
+
+
+class VersionsResponse(_Schema):
+    use_case: str
+    versions: list[VersionInfo] = Field(description="Newest version first")
 
 
 class ModelMetricsResponse(_Schema):

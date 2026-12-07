@@ -160,10 +160,35 @@ One YAML file per use case at `uses_cases/<name>/def.yaml`, loaded and cross-che
 
 The loader rejects unknown references (a slot accepting an undeclared entity, slots under an undeclared intent), duplicate names, and unknown constraint keys for a type.
 
+### Document use cases
+
+Long texts (job postings) are split into lines, each line gets a segment label, and document labels are predicted from chosen fields and segments. A use case is a document use case when its `def.yaml` has `segments:`; all keys below are optional, so message use cases are unaffected.
+
+```yaml
+input_fields: [title]                  # request fields besides `text` (always present)
+segments:
+  splitter: lines                      # the only splitter so far
+  labels: [about, responsibilities, req_must, req_nice, benefits, …]   # `unknown` is built in (abstain)
+dictionaries:
+  skills: {file: dictionaries/skills.yaml}
+labels:
+  - name: seniority
+    allowed_values: [junior, mid, senior, staff, principal, lead, unstated]
+    applies_to: [job.posting]          # intents it is predicted for; empty = all but `none`
+    input: {fields: [title, text], segments: [req_must]}   # `segments` replaces `text` by those lines
+    rules: {file: dictionaries/title_rules.yaml, key: seniority}   # keyword rules, run first
+    unstated: unstated                 # value when the classifier abstains or gold is missing
+```
+
+`load_use_case` also checks the referenced files: paths must be relative and stay inside the use-case folder, files must exist, and every rule needs a valid `pattern` and a `value` among the label's `allowed_values`.
+
+The generic building blocks live in `app.documents` (document dataset contract, line segmenter with headings and bullets, exact dictionary matcher with code-aware boundaries and per-alias `ambiguous` flags, keyword rules gated on training precision), `app.classification.encoder` (sentence-encoder classifier: frozen embeddings, a TF-IDF + embedding hybrid, or a SetFit-method fine-tune on CPU) and `app.evaluation.precision` (thresholds picked by grouped cross-validation for a target precision; below them a classifier abstains, since a missing value is better than a wrong one).
+
 | Use case                 | Ontology version | Languages                               | Intents                     | Data per language (train / eval) |
 | ------------------------ | ---------------- | --------------------------------------- | --------------------------- | -------------------------------- |
 | `reservation_management` | 4                | `en`, `fr` (`ar` data kept, not served) | 10 + `none`                 | ~440–460 / 221                   |
 | `complaint_management`   | 1                | `en`                                    | `complaint.submit` + `none` | 220 / 50                         |
+| `job_description`        | 1                | `en`                                    | `job.posting` + `none`      | to be built (document use case)  |
 
 ## 4. Constraints
 
@@ -312,13 +337,14 @@ src/app/
   app.py, server.py        entry point; FastAPI factory + lifespan
   routes.py, readiness.py  /health, /ready and dependency checks
   language_services.py     loads FastText + spaCy at startup
-  api/                     /v1 routers (v1.py, training.py), HTTP schemas, OpenAPI metadata (docs.py)
+  api/                     /v1 routers (v1.py, training.py, studio.py), HTTP schemas, OpenAPI metadata (docs.py)
   core/                    contracts/, interfaces.py (Protocols), exceptions.py
   language/                detection/, processing/ (normalization, tokenization), capabilities
   extraction/              duckling/, patterns/, dictionary/, candidates, aggregation, constraints
-  classification/          TF-IDF + LogReg model, intent decision, rating, training CLI
+  classification/          TF-IDF + LogReg model, sentence-encoder classifier, intent decision, rating, training CLI
+  documents/               document use cases: dataset contract, line segmenter, dictionary matcher, keyword rules
   slots/                   spancat tagger, resolution, training CLI
-  evaluation/              end-to-end report, calibration, entity scorecard
+  evaluation/              end-to-end report, calibration, precision-first thresholds, entity scorecard
   inference/               engine (layers 0–5), model references, model store
   training/                service (plan + execute), jobs (async workers, records)
   packaging/               immutable packages
@@ -328,11 +354,21 @@ src/app/
   persistence/             SQLAlchemy engine, ORM models
   artifacts.py             artifact paths, fingerprints, manifests, metrics
 src/settings/              pydantic-settings configuration
+ui/                        Studio UI (Vite + React)
 ```
+
+### Studio UI
+
+`ui/` is a Vite + React app (base path `/ui/`) with Data, Config and Models views over the read-only Studio endpoints (`app/api/studio.py`). In development the Vite server on port 5173 proxies `/v1`, `/health` and `/ready` to the API on port 3000. In production the Docker image builds it in a Node stage and `app/ui.py` (`mount_ui`) serves `ui_dist_dir` (default `ui/dist`) at `/ui` with an SPA fallback (missing `/ui/assets/*` return `404`) and redirects `GET /` to `/ui/`. The mount is skipped when `ui/dist/index.html` does not exist.
+
+The shell (`features/use-case/UseCaseShell.tsx`) is a full-viewport grid: a top bar, then the view. `App.tsx` loads the Data, Config and Models views with `React.lazy`, inside a `Suspense` fallback and an `ErrorBoundary` reset on navigation, so Recharts ships only in the Models chunk (`ui/scripts/check-bundle.mjs` guards the entry chunk). Each view lays out its panels with `components/SplitPane.tsx` (resizable, collapsible, sizes in `localStorage` under `studio.split.<view>`).
+
+The Data view pages and filters utterances on the server. `app/api/dataset_index.py` parses and validates a dataset file once (`load_dataset_index`, an in-process LRU of 16 keyed by the dataset path, `mtime_ns` and size plus those of `def.yaml`), then `query_dataset` answers each request: filters combined with AND, the page in file order, and facet counts computed over every filter except their own dimension. The UI keeps the filter state in the URL (`useDataUrlState`), shows the previous page while the next loads (`keepPreviousData`) and prefetches the next page.
 
 ## 9. Known limitations
 
 - **Label wiring is use-case specific.** The engine attaches `policy_topic` only for `policy.inquiry` and `feedback_rating` only for `feedback.submit`, and the classification trainer looks for those label names. Other use cases get no message labels until this is driven by the ontology.
+- **Document use cases are declared, not trained.** `def.yaml` and its files are validated, but no trainer or inference path consumes them yet: `POST /v1/training` answers `422` for them, and `GET /v1/use-cases` lists them with no trainable languages.
 - **Calibrated thresholds apply to packages only.** Artifact versions (what `POST /v1/training` produces) are served with the `def.yaml` thresholds; build a package to serve calibrated ones.
 - **Workers are per process.** Several API processes sharing one artifacts directory share job records and the training lock, but each runs its own workers.
 - **`ar`** has datasets but no language support (detection only).

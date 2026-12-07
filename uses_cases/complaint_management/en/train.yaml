@@ -1,6 +1,6 @@
 dataset:
   name: complaint_management_train
-  version: '1.0'
+  version: '1.1'
   language: en
   reference_time: '2026-12-02T12:00:00Z'
   reference_timezone: Africa/Casablanca
@@ -2540,3 +2540,249 @@ dataset:
       value: photographed
       start: 61
       end: 73
+  - id: CMPX001
+    intent: complaint.submit
+    text: The bill at the cafe was higher than the menu prices on Tuesday. I compared the receipt with the menu before leaving.
+    entities:
+    - type: location
+      value: cafe
+      start: 16
+      end: 20
+    - type: complaint_type
+      value: higher than the menu prices
+      start: 25
+      end: 52
+      normalized: billing
+    - type: happened_at
+      value: on Tuesday
+      start: 53
+      end: 63
+    - type: feedback
+      value: I compared the receipt with the menu before leaving
+      start: 65
+      end: 116
+  - id: CMPX002
+    intent: complaint.submit
+    text: I could not sleep in room 512 last night because the air conditioner rattled every few minutes. The noise continued until morning.
+    entities:
+    - type: location
+      value: room 512
+      start: 21
+      end: 29
+    - type: happened_at
+      value: last night
+      start: 30
+      end: 40
+    - type: complaint_type
+      value: rattled
+      start: 69
+      end: 76
+      normalized: facility
+    - type: feedback
+      value: The noise continued until morning
+      start: 96
+      end: 129
+  - id: CMPX003
+    intent: complaint.submit
+    text: At breakfast this morning, the eggs were still cold in the dining room. I asked twice for a replacement and neither plate was warm.
+    entities:
+    - type: happened_at
+      value: this morning
+      start: 13
+      end: 25
+    - type: complaint_type
+      value: cold
+      start: 47
+      end: 51
+      normalized: food_quality
+    - type: location
+      value: dining room
+      start: 59
+      end: 70
+    - type: feedback
+      value: I asked twice for a replacement and neither plate was warm
+      start: 72
+      end: 130
+  - id: CMPX004
+    intent: complaint.submit
+    text: A server named Luis ignored our requests at dinner on Friday, then brought the wrong order after we had checked it twice.
+    entities:
+    - type: staff_involved
+      value: A server named Luis
+      start: 0
+      end: 19
+    - type: complaint_type
+      value: ignored our requests
+      start: 20
+      end: 40
+      normalized: service
+    - type: happened_at
+      value: on Friday
+      start: 51
+      end: 60
+    - type: feedback
+      value: then brought the wrong order after we had checked it twice
+      start: 62
+      end: 120
+  - id: CMPX005
+    intent: complaint.submit
+    text: There was no hand soap in the lobby restroom yesterday afternoon. I told the desk, but the dispenser was still empty an hour later.
+    entities:
+    - type: complaint_type
+      value: no hand soap
+      start: 10
+      end: 22
+      normalized: cleanliness
+    - type: location
+      value: lobby restroom
+      start: 30
+      end: 44
+    - type: happened_at
+      value: yesterday afternoon
+      start: 45
+      end: 64
+    - type: feedback
+      value: I told the desk, but the dispenser was still empty an hour later
+      start: 66
+      end: 130
+  - id: CMPX006
+    intent: complaint.submit
+    text: On Sunday, a loose tile at the pool entrance nearly caused my mother to fall. I have a photo of the hazard if that helps.
+    entities:
+    - type: happened_at
+      value: On Sunday
+      start: 0
+      end: 9
+    - type: complaint_type
+      value: loose tile
+      start: 13
+      end: 23
+      normalized: safety
+    - type: location
+      value: pool entrance
+      start: 31
+      end: 44
+    - type: evidence
+      value: a photo of the hazard
+      start: 85
+      end: 106
+  - id: CMPX007
+    intent: complaint.submit
+    text: The band in the rooftop lounge was so loud last night that we could not talk across the table. We moved inside halfway through dinner.
+    entities:
+    - type: location
+      value: rooftop lounge
+      start: 16
+      end: 30
+    - type: complaint_type
+      value: so loud
+      start: 35
+      end: 42
+      normalized: noise
+    - type: happened_at
+      value: last night
+      start: 43
+      end: 53
+    - type: feedback
+      value: We moved inside halfway through dinner
+      start: 95
+      end: 133
+  - id: CMPX008
+    intent: complaint.submit
+    text: I was promised a quiet room on the third floor, but the room beside the lift kept the children awake on Wednesday night.
+    entities:
+    - type: floor
+      value: third floor
+      start: 35
+      end: 46
+    - type: location
+      value: room beside the lift
+      start: 56
+      end: 76
+    - type: complaint_type
+      value: kept the children awake
+      start: 77
+      end: 100
+      normalized: noise
+    - type: happened_at
+      value: on Wednesday night
+      start: 101
+      end: 119
+  - id: CMPX009
+    intent: complaint.submit
+    text: The soup smelled sour when it arrived at lunch yesterday. My partner tasted it too, and we left both bowls untouched.
+    entities:
+    - type: complaint_type
+      value: smelled sour
+      start: 9
+      end: 21
+      normalized: food_quality
+    - type: happened_at
+      value: yesterday
+      start: 47
+      end: 56
+    - type: feedback
+      value: My partner tasted it too, and we left both bowls untouched
+      start: 58
+      end: 116
+  - id: CMPX010
+    intent: complaint.submit
+    text: I was charged twice for parking during my stay last week; the folio and my card statement both show the duplicate payment.
+    entities:
+    - type: complaint_type
+      value: charged twice
+      start: 6
+      end: 19
+      normalized: billing
+    - type: location
+      value: parking
+      start: 24
+      end: 31
+    - type: happened_at
+      value: last week
+      start: 47
+      end: 56
+    - type: evidence
+      value: the folio and my card statement
+      start: 58
+      end: 89
+  - id: CMPX011
+    intent: none
+    text: Please tell me what time the museum closes this Sunday.
+    entities: []
+  - id: CMPX012
+    intent: none
+    text: The waiter said hello and brought us water; I am just sharing a neutral update.
+    entities: []
+  - id: CMPX013
+    intent: none
+    text: I would like a table for two tomorrow evening under Morgan.
+    entities: []
+  - id: CMPX014
+    intent: none
+    text: Can you explain how your loyalty points work?
+    entities: []
+  - id: CMPX015
+    intent: none
+    text: The hotel is near the station, which made the taxi ride short.
+    entities: []
+  - id: CMPX016
+    intent: none
+    text: My friend mentioned that a different restaurant had cold soup yesterday; I am not reporting an issue from my stay.
+    entities: []
+  - id: CMPX017
+    intent: none
+    text: What is the best route from the airport to the old town?
+    entities: []
+  - id: CMPX018
+    intent: none
+    text: Could I receive another copy of my booking confirmation?
+    entities: []
+  - id: CMPX019
+    intent: none
+    text: Thanks, the directions were clear and we found the entrance easily.
+    entities: []
+  - id: CMPX020
+    intent: none
+    text: Do you have a vegetarian menu, and is there a service charge?
+    entities: []

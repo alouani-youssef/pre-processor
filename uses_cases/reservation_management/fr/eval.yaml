@@ -1,6 +1,6 @@
 dataset:
   name: reservation_management_eval_fr
-  version: '1.7'
+  version: '1.8'
   language: fr
   domain: reservation_management
   entity_schema:
@@ -3520,4 +3520,320 @@ dataset:
   - id: FREVALNONE020
     text: quelle est la meilleure façon d'apprendre l'anglais ?
     intent: none
+    entities: []
+  - id: FREVALX001
+    intent: reservation.create
+    text: Pourriez-vous nous trouver une table pour 5 le 16 décembre à 19h40 ? Une personne utilise un fauteuil roulant. Au nom de Talia Moss.
+    entities:
+    - type: party_size
+      value: '5'
+      start: 42
+      end: 43
+      normalized: 5
+    - type: booking_date
+      value: 16 décembre
+      start: 47
+      end: 58
+      normalized: '2026-12-16'
+    - type: booking_time
+      value: 19h40
+      start: 61
+      end: 66
+      normalized: '19:40'
+    - type: special_request
+      value: Une personne utilise un fauteuil roulant
+      start: 69
+      end: 109
+    - type: customer_name
+      value: Talia Moss
+      start: 121
+      end: 131
+  - id: FREVALX002
+    intent: reservation.create
+    text: Réservez pour 2 vendredi — pardon, samedi 12 décembre — à 20h15, au nom d'Ellis Park.
+    entities:
+    - type: party_size
+      value: '2'
+      start: 14
+      end: 15
+      normalized: 2
+    - type: booking_date
+      value: samedi 12 décembre
+      start: 35
+      end: 53
+      normalized: '2026-12-12'
+    - type: booking_time
+      value: 20h15
+      start: 58
+      end: 63
+      normalized: '20:15'
+    - type: customer_name
+      value: Ellis Park
+      start: 74
+      end: 84
+  - id: FREVALX003
+    intent: reservation.check_in
+    text: Nous sommes devant l'entrée pour la table de 18h45. Elle est au nom de Jordan Blake, code D-4402 ; nous avons une autre réservation demain.
+    entities:
+    - type: booking_time
+      value: 18h45
+      start: 45
+      end: 50
+      normalized: '18:45'
+    - type: customer_name
+      value: Jordan Blake
+      start: 71
+      end: 83
+    - type: booking_reference
+      value: D-4402
+      start: 90
+      end: 96
+  - id: FREVALX004
+    intent: reservation.check_in
+    text: Nous sommes là pour notre table ; elle est au nom de ma sœur, Lena Ortiz, et nous sommes 3.
+    entities:
+    - type: customer_name
+      value: Lena Ortiz
+      start: 62
+      end: 72
+    - type: party_size
+      value: '3'
+      start: 89
+      end: 90
+      normalized: 3
+  - id: FREVALX005
+    intent: reservation.modify
+    text: Déplacez le dossier 66014 de 19h à 20h15 ; la date et le nombre de personnes restent identiques.
+    entities:
+    - type: booking_reference
+      value: '66014'
+      start: 20
+      end: 25
+    - type: previous_value
+      value: 19h
+      start: 29
+      end: 32
+      normalized: '19:00'
+    - type: new_value
+      value: 20h15
+      start: 35
+      end: 40
+      normalized: '20:15'
+    - type: modification_field
+      value: booking_time
+      annotation_kind: label
+      normalized: booking_time
+  - id: FREVALX006
+    intent: reservation.modify
+    text: Pour ZX-89, j'avais dit vendredi mais je voulais samedi. Changez le jour, pas l'heure de 18h.
+    entities:
+    - type: booking_reference
+      value: ZX-89
+      start: 5
+      end: 10
+    - type: previous_value
+      value: vendredi
+      start: 24
+      end: 32
+    - type: new_value
+      value: samedi
+      start: 49
+      end: 55
+    - type: booking_time
+      value: 18h
+      start: 89
+      end: 92
+      normalized: '18:00'
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+  - id: FREVALX007
+    intent: reservation.cancel
+    text: Nous ne pouvons plus voyager ; annulez la référence 51-883 prévue mercredi prochain.
+    entities:
+    - type: cancellation_reason
+      value: Nous ne pouvons plus voyager
+      start: 0
+      end: 28
+    - type: booking_reference
+      value: 51-883
+      start: 52
+      end: 58
+    - type: booking_date
+      value: mercredi prochain
+      start: 66
+      end: 83
+      normalized: '2026-12-09'
+  - id: FREVALX008
+    intent: reservation.cancel
+    text: Supprimez la table de quatre au nom de Rose pour ce soir ; ma réunion a été déplacée.
+    entities:
+    - type: party_size
+      value: quatre
+      start: 22
+      end: 28
+      normalized: 4
+    - type: customer_name
+      value: Rose
+      start: 39
+      end: 43
+    - type: booking_date
+      value: ce soir
+      start: 49
+      end: 56
+      normalized: '2026-11-30'
+    - type: cancellation_reason
+      value: ma réunion a été déplacée
+      start: 59
+      end: 84
+  - id: FREVALX009
+    intent: reservation.status
+    text: 'Je ne cherche pas une table libre : j''ai déjà le dossier 3381 et veux seulement savoir s''il est confirmé.'
+    entities:
+    - type: booking_reference
+      value: '3381'
+      start: 57
+      end: 61
+    - type: reservation_status
+      value: confirmé
+      start: 96
+      end: 104
+      normalized: confirmed
+  - id: FREVALX010
+    intent: reservation.status
+    text: La confirmation n'est jamais arrivée pour demain au nom de Dana. La réservation a-t-elle été validée ?
+    entities:
+    - type: reservation_status
+      value: La confirmation n'est jamais arrivée
+      start: 0
+      end: 36
+      normalized: confirmation_missing
+    - type: booking_date
+      value: demain
+      start: 42
+      end: 48
+      normalized: '2026-12-01'
+    - type: customer_name
+      value: Dana
+      start: 59
+      end: 63
+    - type: reservation_status
+      value: validée
+      start: 93
+      end: 100
+      normalized: confirmed
+  - id: FREVALX011
+    intent: reservation.availability
+    text: Reste-t-il une table pour 6 le 22 décembre ? Nous pouvons arriver entre 18h et 21h.
+    entities:
+    - type: party_size
+      value: '6'
+      start: 26
+      end: 27
+      normalized: 6
+    - type: booking_date
+      value: 22 décembre
+      start: 31
+      end: 42
+      normalized: '2026-12-22'
+    - type: booking_time
+      value: entre 18h et 21h
+      start: 66
+      end: 82
+      normalized:
+        from: '18:00'
+        to: '21:00'
+  - id: FREVALX012
+    intent: reservation.availability
+    text: Une table pour deux serait-elle libre samedi ? Notre réservation de 8 vendredi ne doit pas changer.
+    entities:
+    - type: party_size
+      value: deux
+      start: 15
+      end: 19
+      normalized: 2
+    - type: booking_date
+      value: samedi
+      start: 38
+      end: 44
+      normalized: '2026-12-05'
+  - id: FREVALX013
+    intent: policy.inquiry
+    text: Nous venons avec une poussette et un scooter de mobilité ; quels équipements d'accessibilité proposez-vous ?
+    entities:
+    - type: policy_topic
+      value: accessibility
+      annotation_kind: label
+      normalized: accessibility
+  - id: FREVALX014
+    intent: policy.inquiry
+    text: Peut-on apporter un gâteau d'anniversaire et combien coûte le service de découpe ?
+    entities:
+    - type: policy_topic
+      value: cake_cutting_fee
+      annotation_kind: label
+      normalized: cake_cutting_fee
+  - id: FREVALX015
+    intent: policy.cancellation
+    text: La réservation est pour 12. Si deux personnes se désistent demain, y a-t-il des frais pour la réduction du groupe ?
+    entities:
+    - type: policy_topic
+      value: party_size_reduction_fee
+      annotation_kind: label
+      normalized: party_size_reduction_fee
+  - id: FREVALX016
+    intent: policy.cancellation
+    text: Si une correspondance est annulée, peut-on reporter l'acompte au lieu de perdre le remboursement ?
+    entities:
+    - type: policy_topic
+      value: travel_disruption_policy
+      annotation_kind: label
+      normalized: travel_disruption_policy
+    - type: policy_topic
+      value: credit_transfer
+      annotation_kind: label
+      normalized: credit_transfer
+  - id: FREVALX017
+    intent: feedback.submit
+    text: Le repas était correct, mais le serveur a confondu plusieurs fois les consignes d'allergie. Je donne 3/5.
+    entities:
+    - type: feedback_text
+      value: le serveur a confondu plusieurs fois les consignes d'allergie
+      start: 29
+      end: 90
+    - type: stated_rating
+      value: 3/5
+      start: 101
+      end: 104
+      normalized:
+        value: 3
+        scale: 5
+    - type: feedback_rating
+      value: '3'
+      annotation_kind: label
+      normalized: '3'
+  - id: FREVALX018
+    intent: feedback.submit
+    text: 'Je tiens à féliciter l''équipe : elle a trouvé un coin tranquille pour mon père et ne nous a jamais pressés.'
+    entities:
+    - type: feedback_text
+      value: elle a trouvé un coin tranquille pour mon père et ne nous a jamais pressés
+      start: 32
+      end: 106
+  - id: FREVALX019
+    intent: feedback.inquiry
+    text: J'ai écrit au sujet de l'addition le mois dernier. Mon retour a-t-il été enregistré, ou dois-je le renvoyer ?
+    entities: []
+  - id: FREVALX020
+    intent: feedback.inquiry
+    text: Le restaurant a-t-il répondu à mon avis ? Je ne veux pas en déposer un autre.
+    entities: []
+  - id: FREVALX021
+    intent: none
+    text: Pouvez-vous recommander un livre sur l'urbanisme ?
+    entities: []
+  - id: FREVALX022
+    intent: none
+    text: Hier soir j'ai dîné dans un autre restaurant et l'addition était erronée.
     entities: []

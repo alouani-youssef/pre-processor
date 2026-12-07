@@ -21,3 +21,19 @@ models/
 # Trained models and metrics (Phase 7 packages them)
 artifacts/
 jobs/
+# Studio UI
+ui/node_modules
+ui/dist
+!ui/src/features/models/
+uses_cases/job_description/en/
+# DS
+AGENTS.md
+.DS_STORE
+*.DS_STORE
+scripts
+!scripts/
+scripts/*
+!scripts/build_job_yaml.py
+!uses_cases/job_description/en/
+uses_cases/job_description/en/*
+!uses_cases/job_description/en/train.yaml

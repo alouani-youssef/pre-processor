@@ -1,10 +1,12 @@
 import copy
+from pathlib import Path
 from typing import Any
 
 import pytest
 from pydantic import ValidationError
 
 from app.core.contracts import NumberConstraints, UseCase
+from app.use_cases.loader import load_use_case
 
 MINIMAL: dict[str, Any] = {
     "name": "reservation_management",
@@ -284,16 +286,22 @@ def test_label_groups_map_every_value_once() -> None:
 
 def test_label_groups_must_cover_every_value() -> None:
     data = variant()
-    data["labels"][0] = {"name": "policy_topic", "allowed_values": ["dress_code", "deposit"],
-                         "groups": {"house_rules": ["dress_code"]}}
+    data["labels"][0] = {
+        "name": "policy_topic",
+        "allowed_values": ["dress_code", "deposit"],
+        "groups": {"house_rules": ["dress_code"]},
+    }
     with pytest.raises(ValidationError, match="policy_topic: values without a group: deposit"):
         UseCase.model_validate(data)
 
 
 def test_label_groups_reject_unknown_or_repeated_values() -> None:
     data = variant()
-    data["labels"][0] = {"name": "policy_topic", "allowed_values": ["dress_code"],
-                         "groups": {"a": ["dress_code", "nope"], "b": ["dress_code"]}}
+    data["labels"][0] = {
+        "name": "policy_topic",
+        "allowed_values": ["dress_code"],
+        "groups": {"a": ["dress_code", "nope"], "b": ["dress_code"]},
+    }
     with pytest.raises(ValidationError, match="policy_topic: unknown value 'nope' in groups"):
         UseCase.model_validate(data)
     data["labels"][0]["groups"] = {"a": ["dress_code"], "b": ["dress_code"]}
@@ -304,3 +312,99 @@ def test_label_groups_reject_unknown_or_repeated_values() -> None:
 def test_label_without_groups() -> None:
     label = UseCase.model_validate(MINIMAL).labels[0]
     assert label.groups is None and label.group_of("dress_code") is None
+
+
+# --- document use cases (J2) ---
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _doc() -> dict[str, Any]:
+    return {
+        "name": "d",
+        "version": 1,
+        "languages": ["en"],
+        "intents": [{"name": "doc.posting"}],
+        "entities": [],
+        "input_fields": ["title"],
+        "segments": {"labels": ["about", "req_must"]},
+        "labels": [
+            {
+                "name": "level",
+                "allowed_values": ["high", "unstated"],
+                "unstated": "unstated",
+                "applies_to": ["doc.posting"],
+                "input": {"fields": ["title", "text"]},
+                "rules": {"file": "rules.yaml"},
+            }
+        ],
+        "dictionaries": {"skills": {"file": "skills.yaml"}},
+    }
+
+
+def _label(**overrides: Any) -> dict[str, Any]:
+    return {"labels": [{**_doc()["labels"][0], **overrides}]}
+
+
+def test_document_use_case_validates() -> None:
+    uc = UseCase.model_validate(_doc())
+    assert uc.is_document
+    assert uc.segments is not None and uc.segments.labels == ["about", "req_must"]
+    assert uc.segments.splitter == "lines"
+    assert uc.label_input("level").fields == ["title", "text"]
+    rules = uc.labels[0].rules
+    assert rules is not None and rules.key is None
+    assert uc.dictionaries["skills"].file == "skills.yaml"
+
+
+def test_label_input_defaults_to_text() -> None:
+    data = _doc()
+    del data["labels"][0]["input"]
+    uc = UseCase.model_validate(data)
+    assert uc.label_input("level").fields == ["text"]
+    assert uc.label_input("level").segments is None
+
+
+def test_message_use_case_is_not_document() -> None:
+    uc = UseCase.model_validate(MINIMAL)
+    assert not uc.is_document
+    assert uc.input_fields == [] and uc.dictionaries == {}
+    assert uc.labels[0].applies_to == [] and uc.labels[0].unstated is None
+
+
+@pytest.mark.parametrize(
+    ("patch", "message"),
+    [
+        ({"segments": {"labels": ["about"]}}, "at least 2"),
+        ({"segments": {"labels": ["about", "unknown"]}}, "unknown"),
+        ({"segments": {"labels": ["about", "about"]}}, "duplicate"),
+        ({"input_fields": ["text"]}, "text"),
+        ({"input_fields": ["title", "title"]}, "duplicate"),
+        (_label(unstated="maybe"), "unstated"),
+        (_label(applies_to=["doc.other"]), "applies_to"),
+        (_label(applies_to=["none"]), "applies_to"),
+        (_label(input={"fields": ["salary"]}), "input field"),
+        (_label(input={"fields": []}), "fields"),
+        (_label(input={"fields": ["title"], "segments": ["benefits"]}), "segment"),
+        (
+            {"segments": None, **_label(input={"fields": ["text"], "segments": ["about"]})},
+            "segment",
+        ),
+    ],
+)
+def test_document_contract_errors(patch: dict[str, Any], message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        UseCase.model_validate({**_doc(), **patch})
+
+
+def test_registered_message_use_cases_still_load() -> None:
+    for name in ("reservation_management", "complaint_management"):
+        uc = load_use_case(ROOT / "uses_cases" / name / "def.yaml")
+        assert not uc.is_document
+
+
+def test_use_case_precision_target_default() -> None:
+    assert UseCase.model_validate(variant()).precision_target == 0.90
+    for bad in (0, 1.5):
+        with pytest.raises(ValidationError):
+            UseCase.model_validate({**variant(), "precision_target": bad})

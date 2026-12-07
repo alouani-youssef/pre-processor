@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from settings import get_settings
 
 from .api.docs import API_DESCRIPTION, OPENAPI_TAGS
+from .api.studio import router as studio_router
 from .api.training import refresh_served_models
 from .api.training import router as training_router
 from .api.v1 import router as v1_router
@@ -17,6 +18,7 @@ from .persistence.db import create_db_engine
 from .readiness import ReadinessService
 from .routes import router
 from .training.jobs import TrainingJobs
+from .ui import mount_ui
 
 
 @asynccontextmanager
@@ -68,6 +70,8 @@ def create_app() -> FastAPI:
     application.include_router(router)
     application.include_router(v1_router)
     application.include_router(training_router)
+    application.include_router(studio_router)
+    mount_ui(application, get_settings().ui_dist_dir)
     return application
 
 

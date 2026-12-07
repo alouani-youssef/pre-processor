@@ -27,7 +27,10 @@ from app.registry import get_active_deployment
 from app.use_cases.catalog import discover_use_cases
 from settings import Settings
 
+from .document import DocumentEngine
 from .engine import InferenceEngine
+
+ServedEngine = InferenceEngine | DocumentEngine
 
 
 class UnknownUseCaseError(KeyError):
@@ -54,11 +57,11 @@ class ModelRef:
     created_at: str = ""
 
 
-Loader = Callable[[ModelRef], InferenceEngine]
+Loader = Callable[[ModelRef], ServedEngine]
 
 
 class ModelStore:
-    """Thread-safe `(use_case, version) -> InferenceEngine` store with lazy loading."""
+    """Thread-safe `(use_case, version) -> engine` store with lazy loading."""
 
     def __init__(self, loader: Loader | None = None, *, max_loaded: int = 4) -> None:
         self._loader = loader
@@ -66,7 +69,7 @@ class ModelStore:
         self._lock = threading.RLock()
         self._refs: dict[str, dict[str, ModelRef]] = {}
         self._active: dict[str, str | None] = {}
-        self._engines: OrderedDict[tuple[str, str], InferenceEngine] = OrderedDict()
+        self._engines: OrderedDict[tuple[str, str], ServedEngine] = OrderedDict()
         self._errors: dict[str, str] = {}
 
     # -- registration -------------------------------------------------------------------
@@ -79,7 +82,7 @@ class ModelStore:
             self._errors.pop(name, None)
             self._evict()
 
-    def register(self, engine: InferenceEngine, *, activate: bool = False) -> None:
+    def register(self, engine: ServedEngine, *, activate: bool = False) -> None:
         """Add an already-built engine (keyed by its use case name and version)."""
         name = engine.use_case.name
         with self._lock:
@@ -116,7 +119,7 @@ class ModelStore:
         with self._lock:
             return sorted(v for uc, v in self._engines if uc == name)
 
-    def get(self, name: str, version: str | None = None) -> InferenceEngine:
+    def get(self, name: str, version: str | None = None) -> ServedEngine:
         """Return the engine for `name` at `version` (default: active), loading it if needed.
 
         Loads run under the store lock, so one version is never loaded twice concurrently.
@@ -240,7 +243,18 @@ def make_loader(
 ) -> Loader:
     """Build engines from packages (verified) or development artifacts."""
 
-    def load(ref: ModelRef) -> InferenceEngine:
+    def load(ref: ModelRef) -> ServedEngine:
+        if ref.use_case.is_document:
+            if ref.source == "package":
+                raise ModelUnavailableError("document use cases are served from artifacts only")
+            return DocumentEngine.from_artifacts(
+                ref.use_case,
+                settings.artifacts_dir,
+                version=ref.version,
+                languages=list(ref.languages),  # type: ignore[arg-type]
+                encoders=settings.encoders,
+                detector=detector,
+            )
         if ref.source == "package":
             engine = InferenceEngine.from_package(
                 ref.path, client=client, duckling_url=settings.duckling_url, detector=detector
@@ -295,5 +309,5 @@ def load_model_store(
     for use_case in use_cases.values():
         refresh_use_case(store, settings, use_case, db_engine)
     for name, detail in errors.items():
-        store.record_error(name, detail)
+        store.record_error(name, detail.kind)
     return store, store.statuses()

@@ -4,7 +4,7 @@ The build order for Pre-Processor. Phases follow the layer dependencies in [`ARC
 
 **Status:** ✅ done · 🔜 next · ⏳ planned
 
-All eight phases are delivered. What remains is data work, the open decisions, and the known limitations listed under [Next](#next).
+All the phases below are delivered. What remains is data work, the open decisions, and the known limitations listed under [Next](#next).
 
 ---
 
@@ -116,6 +116,30 @@ Delivered as `python -m app.slots`. Designs: `docs/superpowers/specs/2026-11-30-
 
 Designs: `docs/superpowers/specs/2026-12-02-multi-use-case-inference-design.md`, `…-versioned-use-case-artifacts-design.md`, `…-async-training-and-model-metrics-design.md`, `…-multi-use-case-evaluation-design.md`
 
+## ✅ Phase 9: Studio read view
+
+- a web UI at `/ui` (`ui/`, Vite + React) with Data (annotated utterances, intents, entities, slots, validation issues), Config (ontology) and Models (versions, training and evaluation reports) views
+- read endpoints for it: `GET /v1/use-cases/{name}`, `…/datasets/{lang}/{split}`, `…/versions` and `GET /v1/models/{model}/training`; `/v1/metrics` falls back to disk for an explicit version
+- bundled in the Docker image (Node build stage) and served by the API
+
+## ✅ Phase 9b: Studio UX pass
+
+- full-screen layout: top bar with a use-case switcher and the active model, resizable and collapsible panels in every view
+- lazily loaded views (Recharts only with Models) behind an error boundary; a bundle check for the entry chunk
+- the dataset endpoint pages, searches and filters on the server (`offset`, `limit`, `q`, `intent`, `entity`, `role`, `label`, `issues`) with facet counts, whole-file issue totals and file-level issues, from a cached parse
+- Data view: search with highlights, filter dropdowns, pagination and page size, URL state and keyboard shortcuts; Config section index, Languages section and table filters; Models tile grid and metric-table filters
+
+## ✅ Phase 10: Document use cases (foundation)
+
+Long texts such as job postings, kept use-case agnostic: everything about jobs lives in `uses_cases/job_description/`.
+
+- **Ontology:** `def.yaml` declares `input_fields`, `segments`, `dictionaries`, and per label `applies_to`, `input`, `rules`, `unstated`; the loader checks every referenced file (inside the folder, present, rule values allowed).
+- **Building blocks:** `app.documents` (dataset contract, line segmenter, dictionary matcher, train-gated keyword rules), the sentence-encoder classifier (`app.classification.encoder`, `bge-small-en-v1.5` pinned) and precision-first thresholds (`app.evaluation.precision`).
+- **`job_description` use case:** `def.yaml`, a `skills` dictionary and title rules.
+- **Guard:** `POST /v1/training` refuses document use cases (`422`) until a document trainer exists.
+
+Design: `docs/superpowers/specs/2026-12-02-job-description-extraction-design.md` (see its status note)
+
 ---
 
 ## Data work (owner, in parallel)
@@ -134,6 +158,7 @@ Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.
 - ✅ **open-ended party sizes** normalized as `{min: N}` (v1.5)
 - **phones:** give US numbers their `+1` (`555-9021`, `415.555.0182` will not parse under the `MA` default)
 - **hard cases on purpose:** two numbers, from→to changes, names that are also ordinary words, French "une table", several values in one message
+- **`job_description` dataset:** build `en/train.yaml` and `en/eval.yaml` in the standard dataset format (committed, like the other use cases) with the owner's export scripts, outside `src/app`; review a sample of the eval labels before trusting any score
 
 ## Open decisions
 
@@ -147,6 +172,11 @@ Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.
 
 ## Next
 
+- **Document trainer and evaluation:** train the segment and document-label classifiers of a document use case from its `def.yaml` (through `POST /v1/training`), with a generic document scorecard reported as counts and precision at the target.
+- **Document inference:** request `fields` (e.g. `title`), list slots assembled from dictionaries and segment labels, rule extractors (years, salary, arrangements, places), and optional `segments` in the `/v1/parse` response.
+
+- **Studio editor:** write the ontology and datasets from the UI via `PUT` with `If-Match: <revision>` (the read endpoints already return `revision`).
+- **Studio emulator panel:** try `POST /v1/parse` against a chosen model version from the UI.
 - **Ontology-driven labels:** the engine and the classification trainer hard-code `policy_topic` (for `policy.inquiry`) and `feedback_rating` (for `feedback.submit`); other use cases get no message labels.
 - **Calibrated thresholds for artifact versions:** today only packages apply `recommended_thresholds`; versions trained over HTTP serve the `def.yaml` thresholds.
 - **Remove `python-crfsuite`** from the dependencies (unused since the spancat decision).

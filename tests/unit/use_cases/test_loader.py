@@ -1,12 +1,13 @@
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
 
 from app.core.contracts import PhoneConstraints, RatingConstraints
 from app.core.exceptions import UseCaseValidationError
-from app.use_cases.loader import load_use_case
+from app.use_cases.loader import load_use_case, resolve_use_case_file
 
 ONTOLOGY = Path("uses_cases/reservation_management/def.yaml")
 
@@ -44,7 +45,10 @@ def test_ontology_covers_dataset_intents_and_types() -> None:
     intents = {i.name for i in uc.intents}
     roles = {"previous_value", "new_value"}
     known_types = {e.name for e in uc.entities} | {lb.name for lb in uc.labels} | roles
-    for path in [*Path("uses_cases/reservation_management/en").glob("*.yaml"), *Path("uses_cases/reservation_management/fr").glob("*.yaml")]:
+    for path in [
+        *Path("uses_cases/reservation_management/en").glob("*.yaml"),
+        *Path("uses_cases/reservation_management/fr").glob("*.yaml"),
+    ]:
         for example in yaml.safe_load(path.read_text())["dataset"]["examples"]:
             assert example["intent"] in intents, (path, example["id"])
             for ent in example.get("entities") or []:
@@ -80,3 +84,110 @@ def test_loader_reports_unknown_entity_with_path(tmp_path: Path) -> None:
         load_use_case(broken)
     assert str(broken) in str(info.value)
     assert "unknown entity 'nope'" in str(info.value)
+
+
+# --- document use cases (J2): referenced files ---
+
+JOB_DEF = Path("uses_cases/job_description/def.yaml")
+
+
+def _document(tmp_path: Path, rule_file: Any = None, rules: Any = None, **label: Any) -> Path:
+    """Write a document def.yaml (one label `level`, rules file `rules.yaml`) into tmp_path."""
+    data = {
+        "name": "d",
+        "version": 1,
+        "languages": ["en"],
+        "intents": [{"name": "doc.posting"}],
+        "entities": [],
+        "input_fields": ["title"],
+        "segments": {"labels": ["about", "req_must"]},
+        "labels": [
+            {
+                "name": "level",
+                "allowed_values": ["high", "low", "unstated"],
+                "rules": rules or {"file": "rules.yaml"},
+                **label,
+            }
+        ],
+        "dictionaries": {"skills": {"file": "skills.yaml"}},
+    }
+    (tmp_path / "skills.yaml").write_text("skills: {}\n")
+    if rule_file is not None:
+        (tmp_path / "rules.yaml").write_text(yaml.safe_dump(rule_file))
+    path = tmp_path / "def.yaml"
+    path.write_text(yaml.safe_dump(data))
+    return path
+
+
+GOOD_RULES = {"level": [{"pattern": r"\bhigh\b", "value": "high"}]}
+
+
+def test_document_files_resolve(tmp_path: Path) -> None:
+    uc = load_use_case(_document(tmp_path, GOOD_RULES))
+    assert uc.is_document
+    assert (
+        resolve_use_case_file(tmp_path / "def.yaml", "rules.yaml")
+        == (tmp_path / "rules.yaml").resolve()
+    )
+
+
+def test_job_description_def_loads() -> None:
+    uc = load_use_case(JOB_DEF)  # data check: its rules and dictionary files are valid
+    assert uc.is_document and uc.segments is not None
+    assert {lb.name for lb in uc.labels} == {"role_kind", "seniority", "sponsorship"}
+    assert uc.input_fields == ["title"]
+
+
+def test_missing_rules_file(tmp_path: Path) -> None:
+    with pytest.raises(UseCaseValidationError, match="rules.yaml"):
+        load_use_case(_document(tmp_path))
+
+
+def test_path_escaping_folder(tmp_path: Path) -> None:
+    inner = tmp_path / "uc"
+    inner.mkdir()
+    (tmp_path / "rules.yaml").write_text(yaml.safe_dump(GOOD_RULES))
+    with pytest.raises(UseCaseValidationError, match="outside"):
+        load_use_case(_document(inner, rules={"file": "../rules.yaml"}))
+
+
+def test_absolute_path_rejected(tmp_path: Path) -> None:
+    (tmp_path / "abs.yaml").write_text(yaml.safe_dump(GOOD_RULES))
+    with pytest.raises(UseCaseValidationError, match="relative"):
+        load_use_case(_document(tmp_path, rules={"file": str(tmp_path / "abs.yaml")}))
+
+
+def test_rule_value_not_allowed(tmp_path: Path) -> None:
+    rules = {"level": [{"pattern": "x", "value": "principal"}]}
+    with pytest.raises(UseCaseValidationError, match="'principal' is not an allowed value"):
+        load_use_case(_document(tmp_path, rules))
+
+
+def test_rules_key_missing(tmp_path: Path) -> None:
+    with pytest.raises(UseCaseValidationError, match="no rules"):
+        load_use_case(_document(tmp_path, {"other": GOOD_RULES["level"]}))
+
+
+def test_rules_key_override(tmp_path: Path) -> None:
+    path = _document(tmp_path, {"other": GOOD_RULES["level"]})
+    data = yaml.safe_load(path.read_text())
+    data["labels"][0]["rules"]["key"] = "other"
+    path.write_text(yaml.safe_dump(data))
+    assert load_use_case(path).labels[0].rules is not None
+
+
+def test_malformed_rule_entry(tmp_path: Path) -> None:
+    with pytest.raises(UseCaseValidationError, match="pattern"):
+        load_use_case(_document(tmp_path, {"level": [{"value": "high"}]}))
+
+
+def test_missing_dictionary_file(tmp_path: Path) -> None:
+    path = _document(tmp_path, GOOD_RULES)
+    (tmp_path / "skills.yaml").unlink()
+    with pytest.raises(UseCaseValidationError, match="skills.yaml"):
+        load_use_case(path)
+
+
+def test_invalid_rule_pattern(tmp_path: Path) -> None:
+    with pytest.raises(UseCaseValidationError, match="invalid pattern"):
+        load_use_case(_document(tmp_path, {"level": [{"pattern": "(", "value": "high"}]}))

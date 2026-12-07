@@ -1,0 +1,202 @@
+name: job_description
+version: 1
+languages:
+- en
+intents:
+- name: job.posting
+  description: A job posting.
+entities:
+- name: technologies
+  type: text
+  description: A verbatim technology or skill mention in the posting.
+- name: years_required
+  type: text
+  description: Verbatim experience-duration evidence; normalized range is in attributes.
+- name: openings
+  type: text
+  description: Verbatim opening-location evidence with place and timezone details in attributes.
+- name: salary
+  type: text
+  description: Verbatim compensation evidence with normalized range in attributes.
+- name: contract_months
+  type: text
+  description: Verbatim fixed-term duration with the month count in attributes.
+- name: required_languages
+  type: text
+  description: Verbatim language requirement with language and proficiency in attributes.
+- name: work_authorization
+  type: text
+  description: Verbatim authorization or sponsorship evidence with normalized requirements in attributes.
+segments:
+  splitter: lines
+  labels:
+  - about
+  - responsibilities
+  - req_main
+  - req_must
+  - req_nice
+  - benefits
+  - location
+  - compensation
+  - apply
+  - noise
+labels:
+- name: role_kind
+  allowed_values:
+  - ai_engineer
+  - ai_training
+  - backend_engineer
+  - cloud_engineer
+  - data_engineer
+  - devops_engineer
+  - devrel
+  - embedded_engineer
+  - engineering_manager
+  - frontend_engineer
+  - fullstack_engineer
+  - ml_engineer
+  - mobile_engineer
+  - other
+  - platform_engineer
+  - qa_engineer
+  - qa_manual
+  - security_engineer
+  - seo_marketing_web
+  - site_reliability_engineer
+  - software_architect
+  - support
+  - tech_lead
+  - ux_engineering
+  applies_to:
+  - job.posting
+  input:
+    fields:
+    - text
+- name: seniority
+  allowed_values:
+  - junior
+  - mid
+  - senior
+  - staff
+  - principal
+  - lead
+  - unstated
+  applies_to:
+  - job.posting
+  input:
+    fields:
+    - text
+  unstated: unstated
+- name: sponsorship
+  allowed_values:
+  - 'yes'
+  - 'no'
+  - unstated
+  applies_to:
+  - job.posting
+  input:
+    fields:
+    - text
+  unstated: unstated
+- name: is_software_engineering_role
+  allowed_values:
+  - 'yes'
+  - 'no'
+  - unstated
+  applies_to:
+  - job.posting
+  input:
+    fields:
+    - text
+  unstated: unstated
+- name: arrangement
+  allowed_values:
+  - remote
+  - hybrid
+  - onsite
+  - unstated
+  applies_to:
+  - job.posting
+  input:
+    fields:
+    - text
+  unstated: unstated
+- name: contract_type
+  allowed_values:
+  - agency
+  - contract
+  - contractor
+  - employee
+  - eor
+  - freelance
+  - full_time
+  - internship
+  - part_time
+  - per_task
+  - temporary
+  - unstated
+  applies_to:
+  - job.posting
+  input:
+    fields:
+    - text
+  unstated: unstated
+- name: engagement
+  allowed_values:
+  - agency
+  - contractor
+  - employee
+  - eor
+  - per_task
+  - unstated
+  applies_to:
+  - job.posting
+  input:
+    fields:
+    - text
+  unstated: unstated
+slots:
+  job.posting:
+  - name: role_kind
+    accepted_labels:
+    - role_kind
+  - name: seniority
+    accepted_labels:
+    - seniority
+  - name: sponsorship
+    accepted_labels:
+    - sponsorship
+  - name: is_software_engineering_role
+    accepted_labels:
+    - is_software_engineering_role
+  - name: arrangement
+    accepted_labels:
+    - arrangement
+  - name: contract_type
+    accepted_labels:
+    - contract_type
+  - name: engagement
+    accepted_labels:
+    - engagement
+  - name: years_required
+    accepted_entities:
+    - years_required
+  - name: openings
+    accepted_entities:
+    - openings
+  - name: contract_months
+    accepted_entities:
+    - contract_months
+  - name: salary
+    accepted_entities:
+    - salary
+  - name: technologies
+    accepted_entities:
+    - technologies
+  - name: required_languages
+    accepted_entities:
+    - required_languages
+  - name: work_authorization
+    accepted_entities:
+    - work_authorization
+

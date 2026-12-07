@@ -1,6 +1,6 @@
 dataset:
   name: reservation_management_train_fr
-  version: '1.7'
+  version: '1.8'
   language: fr
   domain: reservation_management
   entity_schema:
@@ -10550,3 +10550,649 @@ dataset:
       start: 93
       end: 94
       normalized: 4
+  - id: FRX001
+    intent: reservation.create
+    text: Pouvez-vous réserver pour six personnes le 12 décembre à 19h15 au nom de Maya Chen ? Une table calme nous conviendrait.
+    entities:
+    - type: party_size
+      value: six
+      start: 26
+      end: 29
+      normalized: 6
+    - type: booking_date
+      value: 12 décembre
+      start: 43
+      end: 54
+      normalized: '2026-12-12'
+    - type: booking_time
+      value: 19h15
+      start: 57
+      end: 62
+      normalized: '19:15'
+    - type: customer_name
+      value: Maya Chen
+      start: 73
+      end: 82
+    - type: special_request
+      value: table calme
+      start: 89
+      end: 100
+  - id: FRX002
+    intent: reservation.create
+    text: Je voudrais une table pour 3 mardi prochain à 20h. Je m'appelle Noah Reed, téléphone 0612345678.
+    entities:
+    - type: party_size
+      value: '3'
+      start: 27
+      end: 28
+      normalized: 3
+    - type: booking_date
+      value: mardi prochain
+      start: 29
+      end: 43
+      normalized: '2026-12-08'
+    - type: booking_time
+      value: 20h
+      start: 46
+      end: 49
+      normalized: '20:00'
+    - type: customer_name
+      value: Noah Reed
+      start: 64
+      end: 73
+    - type: phone
+      value: 0612345678
+      start: 85
+      end: 95
+  - id: FRX003
+    intent: reservation.create
+    text: 'Il nous faudrait une table pour 10 le 20 décembre à 18h30, accessible en fauteuil roulant. Contact : Priya Das, priya.d@example.org.'
+    entities:
+    - type: party_size
+      value: '10'
+      start: 32
+      end: 34
+      normalized: 10
+    - type: booking_date
+      value: 20 décembre
+      start: 38
+      end: 49
+      normalized: '2026-12-20'
+    - type: booking_time
+      value: 18h30
+      start: 52
+      end: 57
+      normalized: '18:30'
+    - type: special_request
+      value: accessible en fauteuil roulant
+      start: 59
+      end: 89
+    - type: customer_name
+      value: Priya Das
+      start: 101
+      end: 110
+    - type: email
+      value: priya.d@example.org
+      start: 112
+      end: 131
+  - id: FRX004
+    intent: reservation.create
+    text: Auriez-vous une table pour deux ce dimanche vers 17h45 ? La réservation serait au nom de Rose.
+    entities:
+    - type: party_size
+      value: deux
+      start: 27
+      end: 31
+      normalized: 2
+    - type: booking_date
+      value: ce dimanche
+      start: 32
+      end: 43
+      normalized: '2026-12-06'
+    - type: booking_time
+      value: vers 17h45
+      start: 44
+      end: 54
+      normalized: '17:45'
+    - type: customer_name
+      value: Rose
+      start: 89
+      end: 93
+  - id: FRX005
+    intent: reservation.check_in
+    text: Nous sommes arrivés un peu en avance pour la réservation QZ-4817, au nom de Morgan Lee, pour 5 personnes.
+    entities:
+    - type: booking_reference
+      value: QZ-4817
+      start: 57
+      end: 64
+    - type: customer_name
+      value: Morgan Lee
+      start: 76
+      end: 86
+    - type: party_size
+      value: '5'
+      start: 93
+      end: 94
+      normalized: 5
+  - id: FRX006
+    intent: reservation.check_in
+    text: Nous avons une table à 20h30 au nom de Samir. Nous aurons environ quinze minutes de retard.
+    entities:
+    - type: booking_time
+      value: 20h30
+      start: 23
+      end: 28
+      normalized: '20:30'
+    - type: customer_name
+      value: Samir
+      start: 39
+      end: 44
+    - type: special_request
+      value: environ quinze minutes de retard
+      start: 58
+      end: 90
+  - id: FRX007
+    intent: reservation.check_in
+    text: Nous voilà pour la réservation de Grace ; le code de confirmation est R-20499.
+    entities:
+    - type: customer_name
+      value: Grace
+      start: 34
+      end: 39
+    - type: booking_reference
+      value: R-20499
+      start: 70
+      end: 77
+  - id: FRX008
+    intent: reservation.check_in
+    text: Nous sommes quatre et voici notre réservation de 19h au nom d'Elena Ruiz.
+    entities:
+    - type: party_size
+      value: quatre
+      start: 12
+      end: 18
+      normalized: 4
+    - type: booking_time
+      value: 19h
+      start: 49
+      end: 52
+      normalized: '19:00'
+    - type: customer_name
+      value: Elena Ruiz
+      start: 62
+      end: 72
+  - id: FRX009
+    intent: reservation.modify
+    text: Pour la réservation MZ-701, passez le nombre de personnes de 4 à 6 ; l'heure ne change pas.
+    entities:
+    - type: booking_reference
+      value: MZ-701
+      start: 20
+      end: 26
+    - type: previous_value
+      value: '4'
+      start: 61
+      end: 62
+      normalized: 4
+    - type: new_value
+      value: '6'
+      start: 65
+      end: 66
+      normalized: 6
+    - type: modification_field
+      value: party_size
+      annotation_kind: label
+      normalized: party_size
+  - id: FRX010
+    intent: reservation.modify
+    text: 'Je me suis trompé de jour : c''était jeudi, mais je voulais vendredi pour A-552, toujours à 19h30.'
+    entities:
+    - type: previous_value
+      value: jeudi
+      start: 36
+      end: 41
+    - type: new_value
+      value: vendredi
+      start: 59
+      end: 67
+    - type: booking_reference
+      value: A-552
+      start: 73
+      end: 78
+    - type: booking_time
+      value: 19h30
+      start: 91
+      end: 96
+      normalized: '19:30'
+    - type: modification_field
+      value: booking_date
+      annotation_kind: label
+      normalized: booking_date
+  - id: FRX011
+    intent: reservation.modify
+    text: Merci de remplacer l'adresse old@example.com par new@example.com pour la réservation RQ-880.
+    entities:
+    - type: previous_value
+      value: old@example.com
+      start: 29
+      end: 44
+    - type: new_value
+      value: new@example.com
+      start: 49
+      end: 64
+    - type: booking_reference
+      value: RQ-880
+      start: 85
+      end: 91
+    - type: modification_field
+      value: email
+      annotation_kind: label
+      normalized: email
+  - id: FRX012
+    intent: reservation.modify
+    text: Pour le dossier 71934, déplacez l'heure de 18h à 20h, sans modifier la date.
+    entities:
+    - type: booking_reference
+      value: '71934'
+      start: 16
+      end: 21
+    - type: previous_value
+      value: 18h
+      start: 43
+      end: 46
+      normalized: '18:00'
+    - type: new_value
+      value: 20h
+      start: 49
+      end: 52
+      normalized: '20:00'
+    - type: modification_field
+      value: booking_time
+      annotation_kind: label
+      normalized: booking_time
+  - id: FRX013
+    intent: reservation.cancel
+    text: Veuillez annuler la référence BK-39102 ; notre train a été supprimé et nous ne pourrons pas venir dîner.
+    entities:
+    - type: booking_reference
+      value: BK-39102
+      start: 30
+      end: 38
+    - type: cancellation_reason
+      value: notre train a été supprimé et nous ne pourrons pas venir dîner
+      start: 41
+      end: 103
+  - id: FRX014
+    intent: reservation.cancel
+    text: Je dois annuler la table de ce soir au nom de Peter. Mon enfant est malade.
+    entities:
+    - type: booking_date
+      value: ce soir
+      start: 28
+      end: 35
+      normalized: '2026-11-30'
+    - type: customer_name
+      value: Peter
+      start: 46
+      end: 51
+    - type: cancellation_reason
+      value: Mon enfant est malade
+      start: 53
+      end: 74
+  - id: FRX015
+    intent: reservation.cancel
+    text: Nous ne viendrons pas demain soir pour la réservation de 2 personnes ; libérez-la, s'il vous plaît. Réf. 803114.
+    entities:
+    - type: booking_date
+      value: demain soir
+      start: 22
+      end: 33
+      normalized: '2026-12-01'
+    - type: party_size
+      value: '2'
+      start: 57
+      end: 58
+      normalized: 2
+    - type: booking_reference
+      value: '803114'
+      start: 105
+      end: 111
+  - id: FRX016
+    intent: reservation.cancel
+    text: 'Annulez la réservation d''Alex pour le 9 décembre : nos plans ont changé.'
+    entities:
+    - type: customer_name
+      value: Alex
+      start: 25
+      end: 29
+    - type: booking_date
+      value: 9 décembre
+      start: 38
+      end: 48
+      normalized: '2026-12-09'
+    - type: cancellation_reason
+      value: nos plans ont changé
+      start: 51
+      end: 71
+  - id: FRX017
+    intent: reservation.status
+    text: La référence ST-550 est-elle en liste d'attente ou confirmée ? Le message reçu n'est pas clair.
+    entities:
+    - type: booking_reference
+      value: ST-550
+      start: 13
+      end: 19
+    - type: reservation_status
+      value: en liste d'attente
+      start: 29
+      end: 47
+      normalized: waitlisted
+    - type: reservation_status
+      value: confirmée
+      start: 51
+      end: 60
+      normalized: confirmed
+  - id: FRX018
+    intent: reservation.status
+    text: Je n'ai reçu aucune confirmation pour la table demandée hier. La demande est-elle en attente ?
+    entities:
+    - type: reservation_status
+      value: aucune confirmation
+      start: 13
+      end: 32
+      normalized: confirmation_missing
+    - type: booking_date
+      value: hier
+      start: 56
+      end: 60
+      normalized: '2026-11-29'
+    - type: reservation_status
+      value: en attente
+      start: 82
+      end: 92
+      normalized: pending
+  - id: FRX019
+    intent: reservation.status
+    text: Pouvez-vous vérifier si le dossier 49108 est annulé ? Je pensais avoir seulement demandé un changement.
+    entities:
+    - type: booking_reference
+      value: '49108'
+      start: 35
+      end: 40
+    - type: reservation_status
+      value: annulé
+      start: 45
+      end: 51
+      normalized: cancelled
+  - id: FRX020
+    intent: reservation.status
+    text: Vérifiez ma réservation pour 2 à 19h ce soir au nom de Jamie, s'il vous plaît.
+    entities:
+    - type: party_size
+      value: '2'
+      start: 29
+      end: 30
+      normalized: 2
+    - type: booking_time
+      value: 19h
+      start: 33
+      end: 36
+      normalized: '19:00'
+    - type: booking_date
+      value: ce soir
+      start: 37
+      end: 44
+      normalized: '2026-11-30'
+    - type: customer_name
+      value: Jamie
+      start: 55
+      end: 60
+  - id: FRX021
+    intent: reservation.availability
+    text: Avez-vous une table pour 9 le 18 décembre vers 19h ? Nous préférons être à l'intérieur.
+    entities:
+    - type: party_size
+      value: '9'
+      start: 25
+      end: 26
+      normalized: 9
+    - type: booking_date
+      value: 18 décembre
+      start: 30
+      end: 41
+      normalized: '2026-12-18'
+    - type: booking_time
+      value: vers 19h
+      start: 42
+      end: 50
+      normalized: '19:00'
+  - id: FRX022
+    intent: reservation.availability
+    text: Nous sommes flexibles sur l'heure, mais reste-t-il une table pour 4 demain ?
+    entities:
+    - type: party_size
+      value: '4'
+      start: 66
+      end: 67
+      normalized: 4
+    - type: booking_date
+      value: demain
+      start: 68
+      end: 74
+      normalized: '2026-12-01'
+  - id: FRX023
+    intent: reservation.availability
+    text: Y a-t-il une disponibilité le week-end prochain pour deux, plutôt après 20h ?
+    entities:
+    - type: booking_date
+      value: le week-end prochain
+      start: 27
+      end: 47
+    - type: party_size
+      value: deux
+      start: 53
+      end: 57
+      normalized: 2
+    - type: booking_time
+      value: après 20h
+      start: 66
+      end: 75
+  - id: FRX024
+    intent: reservation.availability
+    text: Une table est-elle possible le 31 décembre pour 14 personnes ? Le déjeuner ou le dîner nous conviendrait.
+    entities:
+    - type: booking_date
+      value: 31 décembre
+      start: 31
+      end: 42
+      normalized: '2026-12-31'
+    - type: party_size
+      value: '14'
+      start: 48
+      end: 50
+      normalized: 14
+  - id: FRX025
+    intent: policy.inquiry
+    text: Une personne est très allergique aux arachides. Votre cuisine peut-elle s'adapter ?
+    entities:
+    - type: policy_topic
+      value: allergies
+      annotation_kind: label
+      normalized: allergies
+  - id: FRX026
+    intent: policy.inquiry
+    text: Y a-t-il un parking à proximité et est-il validé pour les clients du restaurant ?
+    entities:
+    - type: policy_topic
+      value: parking
+      annotation_kind: label
+      normalized: parking
+  - id: FRX027
+    intent: policy.inquiry
+    text: Les animaux d'assistance sont-ils autorisés dans la salle ?
+    entities:
+    - type: policy_topic
+      value: service_animals
+      annotation_kind: label
+      normalized: service_animals
+  - id: FRX028
+    intent: policy.inquiry
+    text: Les enfants peuvent-ils commander au menu enfant ?
+    entities:
+    - type: policy_topic
+      value: children_policy
+      annotation_kind: label
+      normalized: children_policy
+    - type: policy_topic
+      value: kids_menu
+      annotation_kind: label
+      normalized: kids_menu
+  - id: FRX029
+    intent: policy.cancellation
+    text: Pour une grande réservation, un acompte est-il remboursé si on annule deux jours avant ?
+    entities:
+    - type: policy_topic
+      value: large_group_cancellation
+      annotation_kind: label
+      normalized: large_group_cancellation
+    - type: policy_topic
+      value: deposit_refund
+      annotation_kind: label
+      normalized: deposit_refund
+  - id: FRX030
+    intent: policy.cancellation
+    text: Quels frais s'appliquent si la moitié du groupe annule le jour même ?
+    entities:
+    - type: policy_topic
+      value: partial_cancellation_fee
+      annotation_kind: label
+      normalized: partial_cancellation_fee
+    - type: policy_topic
+      value: same_day_cancellation
+      annotation_kind: label
+      normalized: same_day_cancellation
+  - id: FRX031
+    intent: policy.cancellation
+    text: Après une annulation, sous quel délai l'empreinte bancaire est-elle restituée ?
+    entities:
+    - type: policy_topic
+      value: credit_card_hold
+      annotation_kind: label
+      normalized: credit_card_hold
+    - type: policy_topic
+      value: refund_processing_time
+      annotation_kind: label
+      normalized: refund_processing_time
+  - id: FRX032
+    intent: policy.cancellation
+    text: Si la météo entraîne la fermeture du restaurant, le client reçoit-il un remboursement ou un avoir ?
+    entities:
+    - type: policy_topic
+      value: weather_cancellation
+      annotation_kind: label
+      normalized: weather_cancellation
+    - type: policy_topic
+      value: refund_policy
+      annotation_kind: label
+      normalized: refund_policy
+  - id: FRX033
+    intent: feedback.submit
+    text: L'hôte a retrouvé notre réservation rapidement, mais les plats sont arrivés froids. Je mets 2/5.
+    entities:
+    - type: feedback_text
+      value: les plats sont arrivés froids
+      start: 53
+      end: 82
+    - type: stated_rating
+      value: 2/5
+      start: 92
+      end: 95
+      normalized:
+        value: 2
+        scale: 5
+    - type: feedback_rating
+      value: '2'
+      annotation_kind: label
+      normalized: '2'
+  - id: FRX034
+    intent: feedback.submit
+    text: 'Très belle soirée hier : le serveur a bien pris en compte mon allergie et a vérifié chaque plat.'
+    entities:
+    - type: booking_date
+      value: hier
+      start: 18
+      end: 22
+      normalized: '2026-11-29'
+    - type: feedback_text
+      value: le serveur a bien pris en compte mon allergie et a vérifié chaque plat
+      start: 25
+      end: 95
+  - id: FRX035
+    intent: feedback.submit
+    text: L'attente a dépassé largement le délai annoncé et personne ne nous a informés. Cette visite était pénible.
+    entities:
+    - type: feedback_text
+      value: L'attente a dépassé largement le délai annoncé et personne ne nous a informés
+      start: 0
+      end: 77
+  - id: FRX036
+    intent: feedback.submit
+    text: Tout était excellent, de l'accueil au dessert ; cinq étoiles pour toute l'équipe.
+    entities:
+    - type: feedback_text
+      value: Tout était excellent, de l'accueil au dessert
+      start: 0
+      end: 45
+    - type: stated_rating
+      value: cinq étoiles
+      start: 48
+      end: 60
+      normalized:
+        value: 5
+        scale: 5
+    - type: feedback_rating
+      value: '5'
+      annotation_kind: label
+      normalized: '5'
+  - id: FRX037
+    intent: feedback.inquiry
+    text: J'ai envoyé mes remarques après ma visite la semaine dernière, sans réponse. Pouvez-vous vérifier leur suivi ?
+    entities: []
+  - id: FRX038
+    intent: feedback.inquiry
+    text: Où puis-je consulter la réponse à l'avis déposé sous le numéro FB-901 ?
+    entities:
+    - type: booking_reference
+      value: FB-901
+      start: 63
+      end: 69
+  - id: FRX039
+    intent: feedback.inquiry
+    text: Pouvez-vous confirmer que mon commentaire sur la longue attente a bien été reçu ?
+    entities: []
+  - id: FRX040
+    intent: feedback.inquiry
+    text: J'ai laissé un avis hier. Est-ce que quelqu'un y a répondu ?
+    entities:
+    - type: booking_date
+      value: hier
+      start: 20
+      end: 24
+      normalized: '2026-11-29'
+  - id: FRX041
+    intent: none
+    text: Savez-vous si le musée d'art est ouvert lundi ?
+    entities: []
+  - id: FRX042
+    intent: none
+    text: Merci pour les indications, j'ai trouvé l'entrée.
+    entities: []
+  - id: FRX043
+    intent: none
+    text: Quel temps fera-t-il demain à Casablanca ?
+    entities: []
+  - id: FRX044
+    intent: none
+    text: Je compare des ordinateurs portables et cherche un conseil.
+    entities: []

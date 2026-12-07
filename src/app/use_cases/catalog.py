@@ -5,6 +5,7 @@ name, so one identifier is used by training, evaluation and inference.
 """
 
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 from app.core.contracts import UseCase
@@ -20,6 +21,14 @@ class UseCaseNotFoundError(LookupError):
 
 class UseCaseNameMismatchError(ValueError):
     """The folder name differs from the `name:` declared in its `def.yaml`."""
+
+
+@dataclass(frozen=True)
+class UseCaseError:
+    """Why a use-case folder was skipped: the exception class name and its message."""
+
+    kind: str
+    message: str
 
 
 def use_case_def_path(use_cases_dir: Path, name: str) -> Path:
@@ -57,13 +66,13 @@ def dataset_availability(use_cases_dir: Path, use_case: UseCase) -> dict[str, di
     }
 
 
-def discover_use_cases(use_cases_dir: Path) -> tuple[dict[str, UseCase], dict[str, str]]:
-    """Return valid use cases by name, and the error class for folders that were skipped.
+def discover_use_cases(use_cases_dir: Path) -> tuple[dict[str, UseCase], dict[str, UseCaseError]]:
+    """Return valid use cases by name, and the error for folders that were skipped.
 
     Folders without a `def.yaml` (e.g. a use case still being written) are ignored silently.
     """
     found: dict[str, UseCase] = {}
-    errors: dict[str, str] = {}
+    errors: dict[str, UseCaseError] = {}
     if not use_cases_dir.is_dir():
         return found, errors
     for folder in sorted(p for p in use_cases_dir.iterdir() if p.is_dir()):
@@ -72,5 +81,5 @@ def discover_use_cases(use_cases_dir: Path) -> tuple[dict[str, UseCase], dict[st
         try:
             found[folder.name] = load_registered_use_case(use_cases_dir, folder.name)
         except Exception as exc:
-            errors[folder.name] = type(exc).__name__
+            errors[folder.name] = UseCaseError(type(exc).__name__, str(exc))
     return found, errors

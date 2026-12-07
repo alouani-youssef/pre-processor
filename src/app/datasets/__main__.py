@@ -27,11 +27,7 @@ DEFAULT_USE_CASE = Path("uses_cases/reservation_management/def.yaml")
 def _expected(
     root: Path, use_case: UseCase, languages: list[str], splits: list[str]
 ) -> list[tuple[str, str, Path]]:
-    return [
-        (lang, split, root / lang / f"{split}.yaml")
-        for lang in languages
-        for split in splits
-    ]
+    return [(lang, split, root / lang / f"{split}.yaml") for lang in languages for split in splits]
 
 
 def _read(path: Path) -> tuple[bytes | None, Any, Issue | None]:

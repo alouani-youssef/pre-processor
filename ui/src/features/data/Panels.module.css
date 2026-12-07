@@ -1,0 +1,8 @@
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.item { display: grid; gap: 4px; font-size: 0.85rem; }
+.head { display: flex; align-items: center; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; background: var(--bg); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.meta { color: var(--muted); }
+.aliases { margin: 4px 0 0; padding-left: 18px; }

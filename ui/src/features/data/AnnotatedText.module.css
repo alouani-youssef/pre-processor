@@ -1,0 +1,7 @@
+.text { line-height: 2.2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.highlight { border-radius: 3px; padding: 1px 0; }
+.underline { padding-bottom: 1px; }
+.tag { display: inline-block; margin: 0 4px 0 2px; padding: 0 5px; border-radius: 3px; font-size: 0.7rem; font-weight: 600; line-height: 1.5; vertical-align: middle; color: #fff; }
+.labels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; font-size: 0.78rem; background: var(--bg-subtle); }
+.mark { background: #fde047; color: inherit; border-radius: 2px; padding: 0; }
