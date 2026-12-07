@@ -89,6 +89,7 @@ labels:
     fields:
     - text
   unstated: unstated
+  precision_target: 0.80
 - name: sponsorship
   allowed_values:
   - 'yes'
@@ -123,6 +124,7 @@ labels:
     fields:
     - text
   unstated: unstated
+  precision_target: 0.75
 - name: contract_type
   allowed_values:
   - agency
