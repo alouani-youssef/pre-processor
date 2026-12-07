@@ -24,7 +24,7 @@ from app.core.contracts._base import FrozenModel
 
 SPANS_KEY = "slots"
 MAX_SPAN_TOKENS = 16
-MODELS = {"en": "en_core_web_md", "fr": "fr_core_news_md"}
+MODELS = {"en": "en_core_web_lg", "fr": "fr_core_news_lg"}
 _EXCLUDE = [
     "tok2vec",
     "tagger",

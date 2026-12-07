@@ -172,10 +172,12 @@ DATABASE_HOST=localhost uv run alembic upgrade head
 DATABASE_HOST=localhost DUCKLING_URL=http://localhost:8000 uv run start
 ```
 
-Document use cases can also use a sentence-encoder classifier (`BAAI/bge-small-en-v1.5`, about 130 MB, pinned by revision). Download it once; training and inference never reach the network:
+Document use cases use a sentence encoder per language (`ENCODERS`, default `en` → `BAAI/bge-small-en-v1.5`, `fr` → `intfloat/multilingual-e5-small`; each about 130 MB, pinned by revision). Download them once; training and inference never reach the network:
 
 ```bash
 uv run python -m app.classification.encoder download   # → models/encoders/bge-small-en-v1.5/
+uv run python -m app.classification.encoder download \
+  --model-id intfloat/multilingual-e5-small --to models/encoders/multilingual-e5-small
 ```
 
 `.env` points at the Docker service names (`postgres`, `duckling`); on the host, override them with `localhost` as shown. The FastText model is pinned by SHA-256 in the `Dockerfile`; `models/`, `artifacts/` and `packages/` are git-ignored.
@@ -275,7 +277,8 @@ Body: `text` (1–10,000 characters, not blank), `reference_time` (ISO 8601 **wi
 ```
 
 - **Reuse:** the inputs are fingerprinted (SHA-256 of `def.yaml` and the selected `train.yaml` files). If a trained version or a queued/running job has the same fingerprint, no job is created and that model is returned with `reused: true`, even if another version was requested. Eval data never creates a version.
-- **Errors:** `404` unknown use case or missing dataset · `422` invalid ontology, dataset, language or version, or a document use case (not trainable here yet; `GET /v1/use-cases` lists it with no trainable languages) · `409` the version is already bound to different inputs.
+- **Document use cases** (a `def.yaml` with `segments:`) train their document labels here: one calibrated classifier per label on pooled encoder embeddings, abstaining below `precision_target` (default 0.90). Span entities and their normalized objects come in later steps; until then entity slots are returned `empty` with a reason.
+- **Errors:** `404` unknown use case or missing dataset · `422` invalid ontology, dataset, language or version · `409` the version is already bound to different inputs.
 - **Lifecycle** (`GET /v1/training/{model}`): `status` goes `queued` → `training` → `succeeded` (or `failed` with `error`). As soon as training succeeds the model is **served** (no restart) and its **evaluation is triggered asynchronously** on a separate worker, so the next training never waits for it. `evaluation.status` goes `pending` → `running` → `succeeded` / `failed`, with `started_at`, `finished_at` and `error`. A failed evaluation (e.g. Duckling down) does not fail the job.
 - **Persistence:** job records live in `artifacts/.jobs/<use_case>/<version>.json` and survive restarts. At startup, interrupted training is marked `failed` (`interrupted`) and unfinished evaluations are queued again.
 
@@ -344,6 +347,7 @@ Settings are read from environment variables, then `.env` (`src/settings/envs.py
 | `MAX_LOADED_VERSIONS`                     | `4`                                                 | Non-active versions kept in memory (LRU)                                      |
 | `FASTTEXT_MODEL_PATH`                     | `models/lid.176.ftz`                                | FastText language identification model                                        |
 | `SPACY_MODELS`                            | `{"en": "en_core_web_md", "fr": "fr_core_news_md"}` | spaCy package per language (JSON)                                             |
+| `ENCODERS`                                | `{"en": "models/encoders/bge-small-en-v1.5", "fr": "models/encoders/multilingual-e5-small"}` | sentence-encoder folder per language, document use cases (JSON) |
 | `LANGUAGE_THRESHOLD`                      | `0.80`                                              | Minimum relative EN/FR confidence for `detected`                              |
 | `LANGUAGE_FLOOR`                          | `0.30`                                              | Minimum raw FastText score of the top language                                |
 
@@ -366,7 +370,7 @@ A use case is either a **message** use case (short utterances: intent, entities,
 | ----------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `reservation_management` (v4) | `en`, `fr` | `reservation.create`, `.check_in`, `.modify`, `.cancel`, `.status`, `.availability`, `policy.inquiry`, `policy.cancellation`, `feedback.submit`, `feedback.inquiry` + `none` | role slots (`previous_value` / `new_value`), labels `policy_topic`, `feedback_rating`, `modification_field` |
 | `complaint_management` (v1)   | `en`       | `complaint.submit` + `none`                                                                                                                                                  | free-text slots (`happened_at`, `location`, `feedback`…), `complaint_type` status dictionary                |
-| `job_description` (v1)        | `en`       | `job.posting` + `none`                                                                                                                                                       | document use case: line segments, labels `role_kind`, `seniority`, `sponsorship`, a `skills` dictionary and title keyword rules. Declared and validated; not trainable through `POST /v1/training` yet, and its dataset is still to be built in the standard format |
+| `job_description` (v1)        | `en`       | `job.posting` + `none`                                                                                                                                                       | document use case: 7 document labels (`role_kind`, `seniority`, `sponsorship`, …) and 7 span entities. Trainable through `POST /v1/training` (labels; entities in later steps); dataset built by the owner's export scripts (`scripts/README.md`) |
 
 Datasets declare a fixed `reference_time` and timezone, so expected values for relative dates stay correct over time. Annotated values come in three kinds:
 

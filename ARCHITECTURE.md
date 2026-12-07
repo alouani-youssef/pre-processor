@@ -182,13 +182,15 @@ labels:
 
 `load_use_case` also checks the referenced files: paths must be relative and stay inside the use-case folder, files must exist, and every rule needs a valid `pattern` and a `value` among the label's `allowed_values`.
 
+**Training, serving and evaluation (step 1: labels).** `POST /v1/training` runs `app.documents.training` for a document use case instead of the message trainers: each label is a frozen-encoder classifier (`EncoderClassifier`) on pooled embeddings (`PooledEncoder`: the mean of ≤200-word line chunks, so text past the 512-token window is not dropped), with a threshold picked by cross-validation for `precision_target` (default 0.90); predictions of the label's `unstated` value never count towards precision. Keyword rules, when declared, run first. With one intent in the data the intent is fixed (confidence 1.0). Artifacts: `classifiers/<lang>/labels/<label>.joblib` and `classifiers/<lang>/metrics.json`; the manifest says `kind: document`. The model store serves such versions with `app.inference.document.DocumentEngine` (artifacts only, not packages): label slots take the label value (`source: label`), or the `unstated` fallback (`source: default`), or stay `empty`; entity slots stay `empty` until span extraction is trained. `/v1/parse` accepts texts up to 50,000 characters and optional `fields` (checked against `input_fields`; unknown ones are `422`). The evaluation job writes a document scorecard (`app.evaluation.documents`): per label precision on emitted values, recall over stated gold values, coverage, accuracy, macro-F1, and per-class scores. Design: `docs/superpowers/specs/2026-12-04-document-trainer-design.md`.
+
 The generic building blocks live in `app.documents` (document dataset contract, line segmenter with headings and bullets, exact dictionary matcher with code-aware boundaries and per-alias `ambiguous` flags, keyword rules gated on training precision), `app.classification.encoder` (sentence-encoder classifier: frozen embeddings, a TF-IDF + embedding hybrid, or a SetFit-method fine-tune on CPU) and `app.evaluation.precision` (thresholds picked by grouped cross-validation for a target precision; below them a classifier abstains, since a missing value is better than a wrong one).
 
 | Use case                 | Ontology version | Languages                               | Intents                     | Data per language (train / eval) |
 | ------------------------ | ---------------- | --------------------------------------- | --------------------------- | -------------------------------- |
 | `reservation_management` | 4                | `en`, `fr` (`ar` data kept, not served) | 10 + `none`                 | ~440–460 / 221                   |
 | `complaint_management`   | 1                | `en`                                    | `complaint.submit` + `none` | 220 / 50                         |
-| `job_description`        | 1                | `en`                                    | `job.posting` + `none`      | to be built (document use case)  |
+| `job_description`        | 1                | `en`, `fr`                              | `job.posting` + `none`      | 5,686 / 1,421 (en), 302 / 76 (fr) |
 
 ## 4. Constraints
 
@@ -368,7 +370,7 @@ The Data view pages and filters utterances on the server. `app/api/dataset_index
 ## 9. Known limitations
 
 - **Label wiring is use-case specific.** The engine attaches `policy_topic` only for `policy.inquiry` and `feedback_rating` only for `feedback.submit`, and the classification trainer looks for those label names. Other use cases get no message labels until this is driven by the ontology.
-- **Document use cases are declared, not trained.** `def.yaml` and its files are validated, but no trainer or inference path consumes them yet: `POST /v1/training` answers `422` for them, and `GET /v1/use-cases` lists them with no trainable languages.
+- **Document use cases train labels only.** Span entities, list slots and normalized objects are later steps of the document trainer design; segment classifiers are not trained (no segment annotations), and `none` is not detected when the data has a single intent.
 - **Calibrated thresholds apply to packages only.** Artifact versions (what `POST /v1/training` produces) are served with the `def.yaml` thresholds; build a package to serve calibrated ones.
 - **Workers are per process.** Several API processes sharing one artifacts directory share job records and the training lock, but each runs its own workers.
 - **`ar`** has datasets but no language support (detection only).

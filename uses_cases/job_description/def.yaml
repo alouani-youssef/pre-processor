@@ -2,6 +2,7 @@ name: job_description
 version: 1
 languages:
 - en
+- fr
 intents:
 - name: job.posting
   description: A job posting.
@@ -11,22 +12,22 @@ entities:
   description: A verbatim technology or skill mention in the posting.
 - name: years_required
   type: text
-  description: Verbatim experience-duration evidence; normalized range is in attributes.
+  description: Verbatim experience-duration evidence with a normalized range.
 - name: openings
   type: text
-  description: Verbatim opening-location evidence with place and timezone details in attributes.
+  description: Verbatim place evidence with normalized location details.
 - name: salary
   type: text
-  description: Verbatim compensation evidence with normalized range in attributes.
+  description: Verbatim compensation evidence with a normalized range.
 - name: contract_months
   type: text
-  description: Verbatim fixed-term duration with the month count in attributes.
+  description: Verbatim fixed-term duration with the month count normalized.
 - name: required_languages
   type: text
-  description: Verbatim language requirement with language and proficiency in attributes.
+  description: Verbatim language mention with normalized code and proficiency.
 - name: work_authorization
   type: text
-  description: Verbatim authorization or sponsorship evidence with normalized requirements in attributes.
+  description: Verbatim authorization evidence with normalized requirements.
 segments:
   splitter: lines
   labels:

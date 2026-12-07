@@ -136,7 +136,7 @@ Long texts such as job postings, kept use-case agnostic: everything about jobs l
 - **Ontology:** `def.yaml` declares `input_fields`, `segments`, `dictionaries`, and per label `applies_to`, `input`, `rules`, `unstated`; the loader checks every referenced file (inside the folder, present, rule values allowed).
 - **Building blocks:** `app.documents` (dataset contract, line segmenter, dictionary matcher, train-gated keyword rules), the sentence-encoder classifier (`app.classification.encoder`, `bge-small-en-v1.5` pinned) and precision-first thresholds (`app.evaluation.precision`).
 - **`job_description` use case:** `def.yaml`, a `skills` dictionary and title rules.
-- **Guard:** `POST /v1/training` refuses document use cases (`422`) until a document trainer exists.
+- **Document trainer, step 1 (labels):** `POST /v1/training` trains the document labels of a document use case (pooled encoder embeddings, CV thresholds at `precision_target`), `/v1/parse` serves them with label slots, and the evaluation job writes a document scorecard. `job_description` v1.0.0-labels on the real data (eval 1,421 en / 76 fr): en `role_kind` precision 0.87 at 27% coverage, `seniority` 0.89 at 31%, `is_software_engineering_role` 0.97 at 100%, `arrangement` 0.85 at 8%; `sponsorship`, `contract_type`, `engagement` and most of fr abstain. Training: en 192 s, fr 16 s on a laptop CPU. Design: `docs/superpowers/specs/2026-12-04-document-trainer-design.md`.
 
 Design: `docs/superpowers/specs/2026-12-02-job-description-extraction-design.md` (see its status note)
 
@@ -172,8 +172,9 @@ Annotation follows [`docs/annotation-guidelines.md`](docs/annotation-guidelines.
 
 ## Next
 
-- **Document trainer and evaluation:** train the segment and document-label classifiers of a document use case from its `def.yaml` (through `POST /v1/training`), with a generic document scorecard reported as counts and precision at the target.
-- **Document inference:** request `fields` (e.g. `title`), list slots assembled from dictionaries and segment labels, rule extractors (years, salary, arrangements, places), and optional `segments` in the `/v1/parse` response.
+- **Document trainer, step 2 (spans and list slots):** span tagger on lines, `list: true` slots, entity values with their verbatim text.
+- **Document trainer, step 3 (normalizers):** `normalize` in `def.yaml` (parse, lookup, classify, structure, collect) to return each entity's full normalized object.
+- **Document label coverage:** most labels abstain below the 0.90 target (see Phase 10); candidates are richer label inputs, keyword rules, or a fine-tuned encoder.
 
 - **Studio editor:** write the ontology and datasets from the UI via `PUT` with `If-Match: <revision>` (the read endpoints already return `revision`).
 - **Studio emulator panel:** try `POST /v1/parse` against a chosen model version from the UI.

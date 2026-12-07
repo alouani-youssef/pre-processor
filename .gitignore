@@ -34,6 +34,8 @@ scripts
 !scripts/
 scripts/*
 !scripts/build_job_yaml.py
+!scripts/README.md
 !uses_cases/job_description/en/
 uses_cases/job_description/en/*
 !uses_cases/job_description/en/train.yaml
+!uses_cases/job_description/en/eval.yaml

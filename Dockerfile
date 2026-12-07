@@ -28,6 +28,12 @@ COPY README.md ./
 COPY src/ ./src/
 RUN uv sync --frozen --no-dev
 
+# Sentence encoders for document use cases (ENCODERS); each folder records its revision.
+RUN uv run --no-sync python -m app.classification.encoder download \
+      --to /app/models/encoders/bge-small-en-v1.5 \
+ && uv run --no-sync python -m app.classification.encoder download \
+      --model-id intfloat/multilingual-e5-small --to /app/models/encoders/multilingual-e5-small
+
 # ── runtime stage ───────────────────────────────────────────────────────────────
 FROM python:3.12-slim
 
@@ -37,6 +43,9 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY src/ ./src/
 COPY pyproject.toml ./
+
+# Sentence encoders (document use cases), downloaded in the build stage
+COPY --from=builder /app/models/encoders ./models/encoders
 
 # Studio UI bundle, served at /ui
 COPY --from=ui-builder /ui/dist ./ui/dist

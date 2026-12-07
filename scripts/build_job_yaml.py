@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import tempfile
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -15,6 +17,7 @@ from typing import Any
 import yaml
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = SCRIPT_DIR.parent
 DEFAULT_INPUT = SCRIPT_DIR / "content.json"
 DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "job_data"
 ROLE_VALUES = {
@@ -58,6 +61,103 @@ def _literal_string(dumper: yaml.Dumper, value: LiteralString) -> yaml.ScalarNod
 
 
 JobDumper.add_representer(LiteralString, _literal_string)
+
+
+def _canonical_text(value: str) -> str:
+    return " ".join(value.casefold().split())
+
+
+def _duplicate_groups(rows: Sequence[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    """Group identical or near-identical postings so they cannot leak across splits."""
+    import numpy as np
+    from rapidfuzz import fuzz, process
+
+    count = len(rows)
+    parents = list(range(count))
+
+    def find(index: int) -> int:
+        while parents[index] != index:
+            parents[index] = parents[parents[index]]
+            index = parents[index]
+        return index
+
+    def union(left: int, right: int) -> None:
+        root_left, root_right = find(left), find(right)
+        if root_left != root_right:
+            parents[max(root_left, root_right)] = min(root_left, root_right)
+
+    keys: list[str] = []
+    exact: dict[str, int] = {}
+    for index, row in enumerate(rows):
+        text = str(row["text"])
+        title, _, description = text.partition(", description: ")
+        key = _canonical_text(f"{title}\n{description[:300]}")
+        keys.append(key)
+        if key in exact:
+            union(index, exact[key])
+        else:
+            exact[key] = index
+
+    block_size = 256
+    for block_start in range(0, count, block_size):
+        block_end = min(count, block_start + block_size)
+        scores = process.cdist(
+            keys[block_start:block_end],
+            keys,
+            scorer=fuzz.token_set_ratio,
+            score_cutoff=90,
+            dtype=np.uint8,
+            workers=-1,
+        )
+        for local_index, row_scores in enumerate(scores):
+            left = block_start + local_index
+            for right in np.flatnonzero(row_scores >= 90):
+                right_index = int(right)
+                if right_index > left:
+                    union(left, right_index)
+
+    groups: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for index, row in enumerate(rows):
+        groups[find(index)].append(row)
+    return list(groups.values())
+
+
+def split_examples(
+    examples: Sequence[dict[str, Any]], eval_fraction: float = 0.2
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Deterministically split by language while keeping identical postings together."""
+    if not 0 < eval_fraction < 1:
+        raise ValueError("eval_fraction must be between 0 and 1")
+    by_language: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for example in examples:
+        by_language[str(example.get("_language", "en"))].append(example)
+
+    train: list[dict[str, Any]] = []
+    eval_: list[dict[str, Any]] = []
+    for _language, rows in sorted(by_language.items()):
+        group_rows = _duplicate_groups(rows)
+        group_rows.sort(
+            key=lambda group: hashlib.sha256(
+                ("job-description-v1:" + min(str(row["id"]) for row in group)).encode()
+            ).hexdigest()
+        )
+        target = round(len(rows) * eval_fraction)
+        if len(group_rows) > 1:
+            target = max(1, min(len(rows) - 1, target))
+        eval_count = 0
+        selected: set[int] = set()
+        for index, group in enumerate(group_rows):
+            current_error = abs(target - eval_count)
+            next_error = abs(target - (eval_count + len(group)))
+            if next_error < current_error or (not selected and eval_count < target):
+                selected.add(index)
+                eval_count += len(group)
+        for index, group in enumerate(group_rows):
+            (eval_ if index in selected else train).extend(group)
+
+    train.sort(key=lambda item: str(item["id"]))
+    eval_.sort(key=lambda item: str(item["id"]))
+    return train, eval_
 
 
 def _snake(name: str) -> str:
@@ -171,6 +271,9 @@ def _skill_entities(text: str, extracted: dict[str, Any]) -> tuple[list[dict[str
                 end = start + len(candidate)
                 before = text[start - 1] if start else ""
                 after = text[end] if end < len(text) else ""
+                if candidate.casefold() == "c" and after in {"+", "#"}:
+                    cursor = start + 1
+                    continue
                 if not (before.isalnum() or before == "_") and not (
                     after.isalnum() or after == "_"
                 ):
@@ -190,6 +293,9 @@ def _skill_entities(text: str, extracted: dict[str, Any]) -> tuple[list[dict[str
                     end = start + len(candidate)
                     before = text[start - 1] if start else ""
                     after = text[end] if end < len(text) else ""
+                    if candidate.casefold() == "c" and after in {"+", "#"}:
+                        cursor = start + 1
+                        continue
                     if not (before.isalnum() or before == "_") and not (
                         after.isalnum() or after == "_"
                     ):
@@ -251,6 +357,43 @@ def _field_record(extracted: dict[str, Any], name: str) -> dict[str, Any]:
     return record if isinstance(record, dict) else {}
 
 
+def _shortest_mentions(
+    text: str, quote_spans: list[tuple[int, int, str]], aliases: Sequence[str]
+) -> list[tuple[int, int, str]]:
+    matches: dict[tuple[int, int], tuple[int, int, str]] = {}
+    for quote_start, quote_end, _ in quote_spans:
+        evidence = text[quote_start:quote_end]
+        for alias in aliases:
+            pattern = rf"(?<![\w]){re.escape(alias)}(?![\w])"
+            for match in re.finditer(pattern, evidence, re.IGNORECASE):
+                start = quote_start + match.start()
+                end = quote_start + match.end()
+                matches[(start, end)] = (start, end, text[start:end])
+    return sorted(matches.values(), key=lambda item: (item[0], item[1]))
+
+
+def _place_mentions(
+    text: str, opening: dict[str, Any], quote_spans: list[tuple[int, int, str]]
+) -> list[tuple[int, int, str]]:
+    aliases: set[str] = set()
+    places = opening.get("places", [])
+    if isinstance(places, list):
+        for place in places:
+            if isinstance(place, dict):
+                aliases.update(
+                    value for key in ("name", "city", "region", "country")
+                    if isinstance((value := place.get(key)), str) and len(value) > 1
+                )
+    mentions = _shortest_mentions(text, quote_spans, sorted(aliases, key=len, reverse=True))
+    if mentions:
+        return mentions
+    if quote_spans:
+        return quote_spans
+    return _shortest_mentions(
+        text, [(0, len(text), text)], sorted(aliases, key=len, reverse=True)
+    )
+
+
 def _evidence_entities(
     text: str, extracted: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], list[str]]:
@@ -268,7 +411,10 @@ def _evidence_entities(
         for quote_start, quote_end, _ in range_matches:
             quote_text = text[quote_start:quote_end]
             for match in re.finditer(
-                r"(?<!\w)(?:at least\s+|minimum of\s+|minimum\s+|more than\s+)?\d+\s*\+?\s*(?:years?|yrs?)(?!\w)",
+                r"(?<!\w)(?:(?:at least|minimum(?: of)?|more than|over|plus)\s+)?"
+                r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
+                r"un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s*\+?\s*"
+                r"(?:years?|yrs?|ans?|années?|año?s?|anos?)(?!\w)",
                 quote_text,
                 flags=re.IGNORECASE,
             ):
@@ -284,6 +430,22 @@ def _evidence_entities(
     salary_record = _field_record(extracted, "salary")
     salary_quote = salary_record.get("quote") or ""
     salary_spans = _quote_spans(text, salary_quote)
+    salary_pattern = re.compile(
+        r"(?<!\w)(?:(?:USD|EUR|GBP|CAD|AUD|CHF|NZD|JPY|INR)\s*)?"
+        r"(?:[$€£¥]\s*)?\d[\d,.]*(?:\s*[kKmM])?"
+        r"(?:\s*(?:-|–|—|to|à)\s*(?:[$€£¥]\s*)?\d[\d,.]*(?:\s*[kKmM])?)?"
+        r"(?:\s*(?:USD|EUR|GBP|CAD|AUD|CHF|NZD|JPY|INR))?"
+        r"(?:\s*(?:/|per)\s*(?:hour|hr|month|year|annum|day|heure|mois|an|año))?"
+        r"(?!\w)",
+        re.IGNORECASE,
+    )
+    narrowed_salary: list[tuple[int, int, str]] = []
+    for q_start, q_end, _ in salary_spans:
+        for match in salary_pattern.finditer(text[q_start:q_end]):
+            start, end = q_start + match.start(), q_start + match.end()
+            narrowed_salary.append((start, end, text[start:end]))
+    if narrowed_salary:
+        salary_spans = narrowed_salary
     for span in salary_spans:
         entities.append(_entity("salary", span, salary_value))
     if salary_value is not None and not salary_spans:
@@ -292,11 +454,23 @@ def _evidence_entities(
     month_value = _slot_value(extracted, "contractMonths")
     month_record = _field_record(extracted, "contractMonths")
     month_spans = _quote_spans(text, month_record.get("quote") or "")
+    if month_spans:
+        compact_months: list[tuple[int, int, str]] = []
+        for q_start, q_end, _ in month_spans:
+            for match in re.finditer(
+                r"(?<!\w)\d+\s*(?:months?|mos?|mois)(?!\w)",
+                text[q_start:q_end],
+                flags=re.IGNORECASE,
+            ):
+                start, end = q_start + match.start(), q_start + match.end()
+                compact_months.append((start, end, text[start:end]))
+        if compact_months:
+            month_spans = compact_months
     if not month_spans and month_value is not None:
         month_spans = [
             (match.start(), match.end(), match.group())
             for match in re.finditer(
-                rf"(?<!\w){re.escape(str(month_value))}\s*(?:months?|mos?)(?!\w)",
+                rf"(?<!\w){re.escape(str(month_value))}\s*(?:months?|mos?|mois)(?!\w)",
                 text,
                 flags=re.IGNORECASE,
             )
@@ -308,13 +482,23 @@ def _evidence_entities(
 
     language_values = _slot_value(extracted, "requiredLanguages") or []
     language_aliases = {
-        "en": ("English", "anglais", "anglaise"),
-        "fr": ("French", "Français", "français", "française"),
-        "ar": ("Arabic", "Arabic", "arabe"),
-        "es": ("Spanish", "español", "espagnol"),
-        "de": ("German", "Deutsch", "allemand"),
-        "it": ("Italian", "Italiano", "italien"),
-        "pt": ("Portuguese", "Português", "portugais"),
+        "en": ("English", "anglais", "inglés", "inglês", "Englisch", "Engels", "Inglese"),
+        "fr": ("French", "Français", "française", "francés", "francês", "Französisch", "Frans"),
+        "ar": ("Arabic", "arabe", "árabe", "Arabisch", "Arabisch"),
+        "es": ("Spanish", "español", "espagnol", "Spanisch", "Spaans"),
+        "de": ("German", "Deutsch", "allemand", "alemán", "alemão", "tedesco"),
+        "it": ("Italian", "Italiano", "italien", "italiano"),
+        "pt": ("Portuguese", "Português", "portugais", "portugués", "português"),
+        "nl": ("Dutch", "Nederlands", "néerlandais", "neerlandés"),
+        "pl": ("Polish", "polski", "polonais"),
+        "sv": ("Swedish", "svenska", "suédois"),
+        "no": ("Norwegian", "norsk", "norvégien"),
+        "da": ("Danish", "dansk", "danois"),
+        "fi": ("Finnish", "suomi", "finnois"),
+        "cs": ("Czech", "čeština", "tchèque"),
+        "ru": ("Russian", "русский", "russe"),
+        "he": ("Hebrew", "עברית", "hébreu"),
+        "tr": ("Turkish", "Türkçe", "turc"),
     }
     for language in language_values:
         if not isinstance(language, dict):
@@ -322,16 +506,8 @@ def _evidence_entities(
         code = str(language.get("lang", ""))
         quote = language.get("quote") or ""
         quote_spans = _quote_spans(text, quote)
-        mention_spans: list[tuple[int, int, str]] = []
         aliases = language_aliases.get(code, ())
-        for quote_span in quote_spans:
-            q_start, q_end, _ = quote_span
-            evidence = text[q_start:q_end]
-            for alias in aliases:
-                for match in re.finditer(rf"(?<!\w){re.escape(alias)}(?!\w)", evidence, re.IGNORECASE):
-                    start = q_start + match.start()
-                    end = q_start + match.end()
-                    mention_spans.append((start, end, text[start:end]))
+        mention_spans = _shortest_mentions(text, quote_spans, aliases)
         for span in mention_spans or quote_spans:
             entities.append(
                 _entity(
@@ -347,14 +523,8 @@ def _evidence_entities(
     for opening in openings:
         if not isinstance(opening, dict):
             continue
-        spans = _quote_spans(text, opening.get("quote") or "")
-        if not spans:
-            for place in opening.get("places", []):
-                if not isinstance(place, dict):
-                    continue
-                names = [place.get(k) for k in ("name", "city", "region", "country")]
-                for name in filter(lambda item: isinstance(item, str), names):
-                    spans.extend(_quote_spans(text, name))
+        quote_spans = _quote_spans(text, opening.get("quote") or "")
+        spans = _place_mentions(text, opening, quote_spans)
         for span in spans:
             entities.append(_entity("openings", span, opening))
         if opening.get("quote") or opening.get("places"):
@@ -364,6 +534,19 @@ def _evidence_entities(
     authorization_value = _slot_value(extracted, "workAuthorization")
     authorization_record = _field_record(extracted, "workAuthorization")
     authorization_spans = _quote_spans(text, authorization_record.get("quote") or "")
+    authorization_terms = (
+        r"right\s+to\s+work|authorized\s+to\s+work|authorised\s+to\s+work|"
+        r"legally\s+eligible\s+to\s+work|work\s+permit|visa\s+sponsorship|"
+        r"citizenship|sponsorship|droit\s+de\s+travailler|autorisé(?:e)?\s+à\s+travailler|"
+        r"autorisation\s+de\s+travail|permis\s+de\s+travail|visa"
+    )
+    targeted_authorization: list[tuple[int, int, str]] = []
+    for q_start, q_end, _ in authorization_spans:
+        for match in re.finditer(authorization_terms, text[q_start:q_end], re.IGNORECASE):
+            start, end = q_start + match.start(), q_start + match.end()
+            targeted_authorization.append((start, end, text[start:end]))
+    if targeted_authorization:
+        authorization_spans = targeted_authorization
     for span in authorization_spans:
         entities.append(
             _entity("work_authorization", span, authorization_value)
@@ -375,12 +558,53 @@ def _evidence_entities(
     return entities, unaligned
 
 
+def _resolve_span_overlaps(
+    annotations: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], Counter[str]]:
+    """Keep the most specific non-overlapping span annotations in each document."""
+    priority = {
+        "salary": 100,
+        "years_required": 95,
+        "work_authorization": 90,
+        "openings": 85,
+        "contract_months": 80,
+        "required_languages": 75,
+        "technologies": 70,
+    }
+    spans = [item for item in annotations if "start" in item]
+
+    def rank(item: dict[str, Any]) -> tuple[int, int, int, int, str]:
+        length = item["end"] - item["start"]
+        # A longer technology name is more informative; other evidence should be minimal.
+        size_rank = -length if item["type"] == "technologies" else length
+        return (
+            -priority.get(item["type"], 0),
+            size_rank,
+            item["start"],
+            -item["end"],
+            item["type"],
+        )
+
+    accepted: list[dict[str, Any]] = []
+    dropped: Counter[str] = Counter()
+    for candidate in sorted(spans, key=rank):
+        if any(
+            candidate["start"] < kept["end"] and kept["start"] < candidate["end"]
+            for kept in accepted
+        ):
+            dropped[candidate["type"]] += 1
+        else:
+            accepted.append(candidate)
+    return sorted(accepted, key=lambda item: (item["start"], item["end"], item["type"])), dropped
+
+
 def convert_export(
     document: dict[str, Any],
     limit: int | None = None,
     split: str = "review",
     sample_ids: Sequence[str] | None = None,
-) -> tuple[dict[str, Any], dict[str, Any]]:
+    language: str = "en",
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Counter[str]]]:
     """Return slot definitions and job records from an exporter document."""
     samples = document.get("samples")
     if not isinstance(samples, list):
@@ -397,13 +621,12 @@ def convert_export(
         if missing:
             raise ValueError(f"sample ids not found in export: {', '.join(missing)}")
         samples = [samples_by_id[sample_id] for sample_id in sample_ids]
-    schema = next(
-        (sample.get("schema") for sample in samples if isinstance(sample, dict) and sample.get("schema")),
-        {"version": 4, "fields": []},
-    )
     jobs: list[dict[str, Any]] = []
     seen: set[str] = set()
     role_values = set(ROLE_VALUES)
+    aligned_counts: Counter[str] = Counter()
+    unaligned_counts: Counter[str] = Counter()
+    overlap_counts: Counter[str] = Counter()
     for index, sample in enumerate(samples):
         if not isinstance(sample, dict):
             raise ValueError(f"sample {index} must be a mapping")
@@ -423,17 +646,20 @@ def convert_export(
         if job_id in seen:
             raise ValueError(f"duplicate job id: {job_id}")
         seen.add(job_id)
-        title = normalized.get("title") or raw.get("payload", {}).get("title")
-        text = normalized.get("descriptionText") or raw.get("payload", {}).get("descriptionText")
+        payload = raw.get("payload") if isinstance(raw, dict) else {}
+        payload = payload if isinstance(payload, dict) else {}
+        title = normalized.get("title") or payload.get("title")
+        text = normalized.get("descriptionText") or payload.get("descriptionText")
         if not isinstance(title, str) or not isinstance(text, str):
             raise ValueError(f"{job_id}: title and descriptionText must be strings")
         normalized_text = LiteralString(f"title: {title}, description: {text}")
         skill_entities, unaligned_skills = _skill_entities(normalized_text, extracted)
         evidence_entities, unaligned_fields = _evidence_entities(normalized_text, extracted)
-        entities = sorted(
-            [*skill_entities, *evidence_entities],
-            key=lambda entity: (entity["start"], entity["end"], entity["type"]),
-        )
+        unaligned_counts.update("technologies" for _ in unaligned_skills)
+        unaligned_counts.update(unaligned_fields)
+        entities, dropped = _resolve_span_overlaps([*skill_entities, *evidence_entities])
+        overlap_counts.update(dropped)
+        aligned_counts.update(entity["type"] for entity in entities)
         authorization = _slot_value(extracted, "workAuthorization")
         sponsorship = (
             authorization.get("sponsorship", "unstated")
@@ -446,7 +672,11 @@ def convert_export(
             "seniority": _slot_value(extracted, "seniority") or "unstated",
             "sponsorship": sponsorship or "unstated",
             "is_software_engineering_role": (
-                "yes" if is_software_role is True else "no" if is_software_role is False else "unstated"
+                "yes"
+                if is_software_role is True
+                else "no"
+                if is_software_role is False
+                else "unstated"
             ),
             "arrangement": _slot_value(extracted, "arrangement") or "unstated",
             "contract_type": _slot_value(extracted, "contractType") or "unstated",
@@ -468,7 +698,7 @@ def convert_export(
     definition = {
         "name": "job_description",
         "version": 1,
-        "languages": ["en"],
+        "languages": ["en", "fr"],
         "intents": [{"name": "job.posting", "description": "A job posting."}],
         "entities": [
             {
@@ -479,32 +709,32 @@ def convert_export(
             {
                 "name": "years_required",
                 "type": "text",
-                "description": "Verbatim experience-duration evidence; normalized range is in attributes.",
+                "description": "Verbatim experience-duration evidence with a normalized range.",
             },
             {
                 "name": "openings",
                 "type": "text",
-                "description": "Verbatim opening-location evidence with place and timezone details in attributes.",
+                "description": "Verbatim place evidence with normalized location details.",
             },
             {
                 "name": "salary",
                 "type": "text",
-                "description": "Verbatim compensation evidence with normalized range in attributes.",
+                "description": "Verbatim compensation evidence with a normalized range.",
             },
             {
                 "name": "contract_months",
                 "type": "text",
-                "description": "Verbatim fixed-term duration with the month count in attributes.",
+                "description": "Verbatim fixed-term duration with the month count normalized.",
             },
             {
                 "name": "required_languages",
                 "type": "text",
-                "description": "Verbatim language requirement with language and proficiency in attributes.",
+                "description": "Verbatim language mention with normalized code and proficiency.",
             },
             {
                 "name": "work_authorization",
                 "type": "text",
-                "description": "Verbatim authorization or sponsorship evidence with normalized requirements in attributes.",
+                "description": "Verbatim authorization evidence with normalized requirements.",
             },
         ],
         # Document datasets use the same segment configuration convention as the
@@ -525,7 +755,9 @@ def convert_export(
             },
             {
                 "name": "seniority",
-                "allowed_values": ["junior", "mid", "senior", "staff", "principal", "lead", "unstated"],
+                "allowed_values": [
+                    "junior", "mid", "senior", "staff", "principal", "lead", "unstated"
+                ],
                 "applies_to": ["job.posting"],
                 "input": {"fields": ["text"]},
                 "unstated": "unstated",
@@ -563,7 +795,9 @@ def convert_export(
             },
             {
                 "name": "engagement",
-                "allowed_values": ["agency", "contractor", "employee", "eor", "per_task", "unstated"],
+                "allowed_values": [
+                    "agency", "contractor", "employee", "eor", "per_task", "unstated"
+                ],
                 "applies_to": ["job.posting"],
                 "input": {"fields": ["text"]},
                 "unstated": "unstated",
@@ -600,17 +834,21 @@ def convert_export(
                 else "job_description_train" if limit is None else f"job_description_{limit}_jobs"
             ),
             "version": "1.0",
-            "language": "en",
+            "language": language,
             "kind": "document",
             "domain": "job_description",
             "entity_schema": {"name": "job_description", "version": 1},
-            "reference_date": "2026-12-03",
+            "reference_date": "2026-12-04",
             "reference_timezone": "Africa/Casablanca",
-            "reference_time": "2026-12-03T08:00:00Z",
+            "reference_time": "2026-12-04T08:00:00Z",
             "examples": dataset_jobs,
         }
     }
-    return definition, dataset
+    return definition, dataset, {
+        "aligned": aligned_counts,
+        "unaligned": unaligned_counts,
+        "overlaps_dropped": overlap_counts,
+    }
 
 
 def _write_yaml(path: Path, value: Any) -> None:
@@ -621,24 +859,118 @@ def _write_yaml(path: Path, value: Any) -> None:
             "w", encoding="utf-8", dir=path.parent, delete=False
         ) as output:
             temporary = output.name
-            yaml.dump(value, output, Dumper=JobDumper, sort_keys=False, allow_unicode=True, width=100)
+            yaml.dump(
+                value,
+                output,
+                Dumper=JobDumper,
+                sort_keys=False,
+                allow_unicode=True,
+                width=100,
+            )
             output.write("\n")
         os.replace(temporary, path)
+        os.chmod(path, 0o644)
     finally:
         if temporary and os.path.exists(temporary):
             os.unlink(temporary)
 
 
+def _load_language_detector() -> Any:
+    import sys
+
+    source_dir = str(ROOT_DIR / "src")
+    if source_dir not in sys.path:
+        sys.path.insert(0, source_dir)
+    from app.language.detection import FastTextDetector
+
+    return FastTextDetector(ROOT_DIR / "models" / "lid.176.ftz")
+
+
+def _sample_text(sample: dict[str, Any]) -> str:
+    normalized = sample.get("normalized") or {}
+    raw = sample.get("raw") or {}
+    payload = raw.get("payload") if isinstance(raw, dict) else {}
+    payload = payload if isinstance(payload, dict) else {}
+    title = normalized.get("title") or payload.get("title") or ""
+    description = normalized.get("descriptionText") or payload.get("descriptionText") or ""
+    return f"{title}\n{description}"
+
+
+def _filter_supported_languages(
+    samples: Sequence[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, str], Counter[str]]:
+    detector = _load_language_detector()
+    kept: list[dict[str, Any]] = []
+    languages_by_id: dict[str, str] = {}
+    skipped: Counter[str] = Counter()
+    for sample in samples:
+        metadata = sample.get("metadata") or {}
+        job_id = str(metadata.get("jobId", ""))
+        result = detector.detect(_sample_text(sample))
+        if result.status == "detected" and result.language in {"en", "fr"}:
+            kept.append(sample)
+            languages_by_id[job_id] = result.language
+        else:
+            code = result.candidates[0].code if result.candidates else "unknown"
+            skipped[f"{result.status}:{code}"] += 1
+    return kept, languages_by_id, skipped
+
+
+def _write_train_eval(
+    dataset: dict[str, Any],
+    languages_by_id: dict[str, str],
+    output_dir: Path,
+    eval_fraction: float,
+) -> tuple[dict[str, int], dict[str, int]]:
+    examples = dataset["dataset"]["examples"]
+    for example in examples:
+        example["_language"] = languages_by_id[str(example["id"])]
+    train_rows, eval_rows = split_examples(examples, eval_fraction)
+    counts: dict[str, int] = {}
+    for split_name, rows in (("train", train_rows), ("eval", eval_rows)):
+        for language in ("en", "fr"):
+            lang_rows = [
+                {key: value for key, value in row.items() if key != "_language"}
+                for row in rows
+                if row["_language"] == language
+            ]
+            header = dict(dataset["dataset"])
+            header.update(
+                name=f"job_description_{split_name}",
+                language=language,
+                examples=lang_rows,
+            )
+            _write_yaml(
+                output_dir / language / f"{split_name}.yaml", {"dataset": header}
+            )
+            counts[f"{language}_{split_name}"] = len(lang_rows)
+    return counts, {
+        "train": len(train_rows),
+        "eval": len(eval_rows),
+    }
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT, help="JSON export from export_job_dataset.py")
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=DEFAULT_INPUT,
+        help="JSON export from export_job_dataset.py",
+    )
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--limit", type=int, help="Write only the first N jobs to N_jobs.yaml")
     parser.add_argument(
         "--split",
-        choices=("review", "train", "eval"),
+        choices=("review", "train", "eval", "both"),
         default="review",
-        help="Write a review file or a training/evaluation dataset under en/",
+        help="Write a review file, a selected split, or deterministic en/fr train and eval splits",
+    )
+    parser.add_argument(
+        "--eval-fraction",
+        type=float,
+        default=0.2,
+        help="Evaluation share for --split both (default: 0.2)",
     )
     parser.add_argument(
         "--ids",
@@ -655,7 +987,31 @@ def main() -> None:
         raise SystemExit("--limit must be positive")
     if args.ids and args.limit is not None:
         raise SystemExit("--ids and --limit cannot be used together")
-    definition, dataset = convert_export(document, args.limit, args.split, args.ids)
+    if args.split == "both" and (args.ids or args.limit is not None):
+        raise SystemExit("--split both uses the complete export; do not pass --ids or --limit")
+    if args.split == "both":
+        samples = document.get("samples")
+        if not isinstance(samples, list):
+            raise SystemExit("input export must contain a samples list")
+        supported, languages_by_id, skipped = _filter_supported_languages(samples)
+        filtered = {**document, "samples": supported}
+        definition, dataset, report = convert_export(filtered, split="train")
+        _write_yaml(args.output_dir / "def.yaml", definition)
+        per_split, totals = _write_train_eval(
+            dataset, languages_by_id, args.output_dir, args.eval_fraction
+        )
+        print(
+            f"Generated train/eval from {len(supported)} supported-language jobs: "
+            f"train={totals['train']}, eval={totals['eval']} ({per_split})"
+        )
+        if skipped:
+            print(f"Skipped unsupported or uncertain languages: {dict(sorted(skipped.items()))}")
+        if report["unaligned"]:
+            print(f"Unaligned extracted evidence by field: {dict(report['unaligned'])}")
+        if report["overlaps_dropped"]:
+            print(f"Overlapping spans omitted by priority: {dict(report['overlaps_dropped'])}")
+        return
+    definition, dataset, _ = convert_export(document, args.limit, args.split, args.ids)
     _write_yaml(args.output_dir / "def.yaml", definition)
     if args.split in {"train", "eval"}:
         dataset_path = args.output_dir / "en" / f"{args.split}.yaml"
