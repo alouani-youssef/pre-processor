@@ -11,6 +11,7 @@ once per language and shared by all labels and folds.
 """
 
 import argparse
+import gc
 import json
 import shutil
 import sys
@@ -159,6 +160,11 @@ def train_language(
         for future in futures:
             label_name, result = future.result()
             metrics["labels"][label_name] = result
+        # Ensure all threads are completed before proceeding
+        executor.shutdown(wait=True)
+
+    # Force garbage collection to clean up encoder resources
+    gc.collect()
     return metrics
 
 
