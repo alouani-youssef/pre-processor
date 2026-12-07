@@ -1,0 +1,66 @@
+# Sponsorship keyword rules: identifies job postings that offer visa/work authorization sponsorship
+# Format: list of {pattern: regex, value: label_value}
+# Methodology: Case-insensitive regex matching on sponsorship-related keywords
+
+patterns:
+  # Direct sponsorship mentions
+  - pattern: 'visa\s+(sponsored?|sponsor|sponsorship)'
+    value: "yes"
+  - pattern: 'h-?1b\s+sponsor'
+    value: "yes"
+  - pattern: 'we\s+sponsor'
+    value: "yes"
+  - pattern: 'will\s+sponsor'
+    value: "yes"
+  - pattern: 'sponsor\s+(visa|work|h-?1b)'
+    value: "yes"
+  - pattern: 'can\s+sponsor'
+    value: "yes"
+
+  # Work authorization mentions
+  - pattern: 'work\s+authorization'
+    value: "yes"
+  - pattern: 'work\s+permit'
+    value: "yes"
+  - pattern: 'work\s+visa'
+    value: "yes"
+  - pattern: 'employment\s+visa'
+    value: "yes"
+
+  # Relocation + sponsorship
+  - pattern: 'relocation\s+(assistance|package|support|allowance)'
+    value: "yes"
+
+  # Immigration support
+  - pattern: 'immigration\s+(support|assistance|attorney|lawyer)'
+    value: "yes"
+  - pattern: 'visa\s+(assistance|support)'
+    value: "yes"
+
+  # Green card
+  - pattern: '(green\s+card|permanent\s+residency|pr\s+sponsorship)'
+    value: "yes"
+
+  # Explicit rejections
+  - pattern: 'no\s+(visa|sponsorship|h-?1b)'
+    value: "no"
+  - pattern: 'not\s+sponsor'
+    value: "no"
+  - pattern: 'cannot\s+sponsor'
+    value: "no"
+
+  # Citizenship requirements
+  - pattern: 'us\s+citizen'
+    value: "no"
+  - pattern: 'must\s+be.*us\s+citizen'
+    value: "no"
+  - pattern: 'citizens?\s+only'
+    value: "no"
+
+  # Pre-existing authorization required
+  - pattern: 'must\s+have.*work\s+authorization'
+    value: "no"
+  - pattern: 'already\s+authorized'
+    value: "no"
+  - pattern: 'pre-?existing\s+authorization'
+    value: "no"

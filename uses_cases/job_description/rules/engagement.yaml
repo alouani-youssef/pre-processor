@@ -1,0 +1,68 @@
+# Engagement type rules: identifies contract structure and engagement model
+# Format: list of {pattern: regex, value: label_value}
+# Methodology: Case-insensitive regex matching on engagement-related keywords
+
+patterns:
+  # Employee indicators
+  - pattern: 'w-?2\s+employee'
+    value: "employee"
+  - pattern: 'permanent\s+employee'
+    value: "employee"
+  - pattern: 'full-?time\s+employee'
+    value: "employee"
+  - pattern: 'direct\s+(hire|employee)'
+    value: "employee"
+  - pattern: 'employee\s+(position|role)'
+    value: "employee"
+  - pattern: 'annual\s+salary'
+    value: "employee"
+  - pattern: 'health\s+insurance'
+    value: "employee"
+  - pattern: '(401k|dental|vision|paid\s+time\s+off|pto)'
+    value: "employee"
+
+  # Contractor indicators
+  - pattern: '1099\s+contractor'
+    value: "contractor"
+  - pattern: 'independent\s+contractor'
+    value: "contractor"
+  - pattern: 'contract\s+(position|role|to\s+hire)'
+    value: "contractor"
+  - pattern: 'contract-?to-?hire'
+    value: "contractor"
+
+  # Freelance indicators
+  - pattern: 'freelance'
+    value: "freelance"
+  - pattern: 'freelancer'
+    value: "freelance"
+  - pattern: 'project\s*-?based'
+    value: "freelance"
+  - pattern: 'on-?demand'
+    value: "freelance"
+
+  # EOR indicators
+  - pattern: 'employer\s+of\s+record|eor'
+    value: "eor"
+
+  # Agency indicators
+  - pattern: 'staffing\s+agency|temp\s+agency'
+    value: "agency"
+  - pattern: 'staffing'
+    value: "agency"
+  - pattern: 'agency'
+    value: "agency"
+
+  # Per-task indicators
+  - pattern: 'per\s*-?task'
+    value: "per_task"
+  - pattern: 'task\s*-?based'
+    value: "per_task"
+
+  # Temporary indicators
+  - pattern: 'temporary|temp\s+position'
+    value: "temporary"
+  - pattern: 'short\s*-?term'
+    value: "temporary"
+  - pattern: 'seasonal'
+    value: "temporary"

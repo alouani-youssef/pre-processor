@@ -100,7 +100,11 @@ labels:
   input:
     fields:
     - text
+  rules:
+    file: rules/sponsorship.yaml
+    key: patterns
   unstated: unstated
+  precision_target: 0.75
 - name: is_software_engineering_role
   allowed_values:
   - 'yes'
@@ -152,13 +156,19 @@ labels:
   - employee
   - eor
   - per_task
+  - freelance
+  - temporary
   - unstated
   applies_to:
   - job.posting
   input:
     fields:
     - text
+  rules:
+    file: rules/engagement.yaml
+    key: patterns
   unstated: unstated
+  precision_target: 0.75
 slots:
   job.posting:
   - name: role_kind
