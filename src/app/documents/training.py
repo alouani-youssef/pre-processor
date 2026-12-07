@@ -112,15 +112,9 @@ def train_language(
         all_texts += intent_texts + [e.text for e in eval_.examples]
     all_texts = list(dict.fromkeys(all_texts))
 
-    # Pre-compute embeddings in persistent cache for speed, then use standard cache for training
-    # This ensures the trained classifiers use standard encoder (compatible with inference)
-    if cache_dir:
-        persistent_cache = PersistentCachedEncoder(doc_encoder, cache_dir)
-        persistent_cache.encode(all_texts)
-
-    # Train with standard CachedEncoder (inference-compatible)
+    # Train with standard CachedEncoder (inference-compatible, no +persist suffix)
     cached = CachedEncoder(doc_encoder)
-    cached.encode(all_texts)
+    cached.encode(list(dict.fromkeys(all_texts)))
 
     metrics: dict[str, Any] = {"encoder": cached.name, "labels": {}}
     if len(intents) < 2:
